@@ -1,0 +1,63 @@
+# Standalone dev infrastructure for the Dispatch service — its own Postgres (rider_dispatch)
+# and Redis, following the same service-definition pattern as
+# Rider_BookingsAPI/docker-compose.yml and docker-compose.postgres.yml (read-only reference
+# only — this compose file is independent and does not depend on the monolith's).
+#
+# Start: docker compose up -d
+# Then:  ./gradlew bootRun   (or run the built jar / Dockerfile image)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rider-dispatch-postgres
+    environment:
+      POSTGRES_DB: rider_dispatch
+      POSTGRES_USER: rider
+      POSTGRES_PASSWORD: rider
+    ports:
+      - "5433:5432"
+    volumes:
+      - dispatch_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rider -d rider_dispatch"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: rider-dispatch-redis
+    ports:
+      - "6380:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - dispatch_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dispatch-service:
+    build: .
+    container_name: rider-dispatch-service
+    ports:
+      - "9108:9108"
+    environment:
+      DATASOURCE_URL: jdbc:postgresql://postgres:5432/rider_dispatch
+      DATASOURCE_USERNAME: rider
+      DATASOURCE_PASSWORD: rider
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      LOCATION_SERVICE_URL: http://host.docker.internal:9110
+      RIDE_SERVICE_URL: http://host.docker.internal:9115
+      PRICING_SERVICE_URL: http://host.docker.internal:9114
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  dispatch_postgres_data:
+  dispatch_redis_data:

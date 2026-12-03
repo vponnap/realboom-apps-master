@@ -1,0 +1,141 @@
+<div class="drv-review">
+  <header class="drv-review__head">
+    <div class="drv-review__who">
+      <span class="drv-review__avatar" aria-hidden="true">{{ view.initials(accountDriver) }}</span>
+      <div>
+        <h2 class="drv-review__title" id="driver-review-title">{{ 'adminDrivers.reviewDialog.title' | translate: { name: view.name(accountDriver) } }}</h2>
+        <div class="drv-review__meta">
+          <span class="wk-chip wk-chip--brand" *ngIf="driver.review?.stepName">
+            <i class="bi bi-diagram-3" aria-hidden="true"></i> {{ driver.review?.stepName }}
+          </span>
+          <span *ngIf="driver.review?.reference">{{ 'adminDrivers.reviewDialog.reference' | translate }}: <strong>{{ driver.review?.reference }}</strong></span>
+          <span *ngIf="submission?.createdAt">{{ 'adminDrivers.reviewDialog.submitted' | translate }}: {{ view.formatDate(submission?.createdAt) }}</span>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="drv-review__close" [disabled]="saving" [title]="'adminShared.buttons.close' | translate"
+            [attr.aria-label]="'adminShared.buttons.close' | translate" (click)="close()">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <div class="drv-review__body">
+    <div class="drv-review__state" role="status" data-testid="review-loading" *ngIf="state === 'loading'">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'adminDrivers.review.loading' | translate }}
+    </div>
+
+    <div class="wk-note wk-note--danger" role="alert" data-testid="review-load-error" *ngIf="state === 'error'">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <span>{{ 'adminDrivers.reviewDialog.loadFailed' | translate }}</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" (click)="load()">{{ 'adminDrivers.common.retry' | translate }}</button>
+    </div>
+
+    <ng-container *ngIf="state === 'ready'">
+      <!-- An open onboarding review: what the applicant entered and uploaded -->
+      <ng-container *ngIf="hasReview">
+        <section class="drv-review__section">
+          <h3>{{ 'adminDrivers.reviewDialog.answersTitle' | translate }}</h3>
+          <dl class="drv-review__facts" data-testid="review-answers">
+            <ng-container *ngFor="let row of visibleAnswers">
+              <dt>{{ row.field }}</dt>
+              <dd>{{ row.value }}</dd>
+            </ng-container>
+          </dl>
+          <button type="button" class="btn btn-link btn-sm px-0" *ngIf="hiddenAnswerCount > 0" (click)="toggleAllAnswers()">
+            {{ (showAllAnswers ? 'adminDrivers.reviewDialog.showLess' : 'adminDrivers.reviewDialog.showAll') | translate: { count: answers.length } }}
+          </button>
+        </section>
+
+        <section class="drv-review__section">
+          <h3>{{ 'adminDrivers.reviewDialog.documentsTitle' | translate }}</h3>
+          <p class="drv-review__muted" *ngIf="reviewDocuments.length === 0">{{ 'adminDrivers.review.noDocs' | translate }}</p>
+          <ul class="drv-review__docs" data-testid="review-documents" *ngIf="reviewDocuments.length > 0">
+            <li *ngFor="let doc of reviewDocuments">
+              <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+              <span class="drv-review__doc-name">
+                <strong>{{ doc.label }}</strong>
+                <small>{{ doc.fileName || '—' }} · {{ sizeOf(doc.sizeBytes) }}</small>
+              </span>
+              <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="doc.stored === false || openingDocument !== null"
+                      (click)="openDocument(doc)">
+                <span class="spinner-border spinner-border-sm me-1" *ngIf="openingDocument === doc.fieldKey" aria-hidden="true"></span>
+                {{ 'adminDrivers.review.viewDocument' | translate }}
+              </button>
+            </li>
+          </ul>
+          <p class="drv-review__error" role="alert" *ngIf="documentFailed">{{ 'adminDrivers.reviewDialog.documentFailed' | translate }}</p>
+        </section>
+      </ng-container>
+
+      <!-- A driver account with no open review: its profile and documents -->
+      <ng-container *ngIf="!hasReview">
+        <section class="drv-review__section">
+          <dl class="drv-review__facts" data-testid="review-profile">
+            <dt>{{ 'adminDrivers.review.phone' | translate }}</dt><dd>{{ view.phone(accountDriver) || '—' }}</dd>
+            <dt>{{ 'adminDrivers.review.city' | translate }}</dt><dd>{{ accountDriver.city || '—' }}</dd>
+            <dt>{{ 'adminDrivers.review.vehicle' | translate }}</dt><dd>{{ view.vehicleType(accountDriver) }} · {{ view.vehicleNumber(accountDriver) }}</dd>
+            <dt>{{ 'adminDrivers.review.vendor' | translate }}</dt><dd>{{ view.vendor(accountDriver) }}</dd>
+            <dt>{{ 'adminDrivers.review.kycStatus' | translate }}</dt>
+            <dd>{{ (view.statusKey(detail?.kyc_status || accountDriver.status) || '') | translate }}</dd>
+          </dl>
+        </section>
+        <section class="drv-review__section">
+          <h3>{{ 'adminDrivers.reviewDialog.documentsTitle' | translate }}</h3>
+          <p class="drv-review__muted" *ngIf="accountDocuments.length === 0">{{ 'adminDrivers.review.noDocs' | translate }}</p>
+          <ul class="drv-review__docs" *ngIf="accountDocuments.length > 0">
+            <li *ngFor="let entry of accountDocuments">
+              <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+              <span class="drv-review__doc-name">
+                <strong>{{ view.docTypeKey(entry[0]) ? (view.docTypeKey(entry[0])! | translate) : view.formatDocLabel(entry[0]) }}</strong>
+                <small *ngIf="view.docStatusKey(entry[1].status) as statusKey">{{ statusKey | translate }}</small>
+              </span>
+              <a class="btn btn-sm btn-outline-primary" *ngIf="documentLink(entry[1]) as link" [href]="link" target="_blank" rel="noopener">
+                {{ 'adminDrivers.review.viewDocument' | translate }}
+              </a>
+            </li>
+          </ul>
+        </section>
+      </ng-container>
+
+      <!-- The decision, like completing a workflow task -->
+      <section class="drv-review__section drv-review__decide" data-testid="review-decision">
+        <h3>{{ 'adminDrivers.reviewDialog.decisionTitle' | translate }}</h3>
+        <p class="drv-review__muted" data-testid="review-read-only" *ngIf="allowed.length === 0">{{ 'adminDrivers.reviewDialog.readOnly' | translate }}</p>
+
+        <ng-container *ngIf="allowed.length > 0">
+          <div class="drv-review__choices" role="radiogroup" [attr.aria-label]="'adminDrivers.reviewDialog.decisionTitle' | translate">
+            <button type="button" role="radio" *ngFor="let option of allowed" class="drv-review__choice"
+                    [class.drv-review__choice--on]="decision === option" [ngClass]="'drv-review__choice--' + option"
+                    [attr.aria-checked]="decision === option" [attr.data-testid]="'decision-' + option" [disabled]="saving"
+                    (click)="choose(option)">
+              <strong>{{ 'adminDrivers.reviewDialog.decisions.' + option | translate }}</strong>
+              <small>{{ (!hasReview && option === 'APPROVED' ? 'adminDrivers.review.noteApprove' : 'adminDrivers.reviewDialog.hints.' + option) | translate }}</small>
+            </button>
+          </div>
+
+          <label class="drv-review__note-label" for="driver-review-note">
+            {{ 'adminDrivers.review.notesLabel' | translate }}
+            <span class="drv-review__muted">{{ 'adminDrivers.reviewDialog.noteRequired' | translate }}</span>
+          </label>
+          <textarea id="driver-review-note" class="form-control" rows="3" maxlength="1000" [(ngModel)]="note"
+                    [placeholder]="'adminDrivers.review.notesPlaceholder' | translate" [disabled]="saving"
+                    [class.is-invalid]="noteRequired && !note.trim()"></textarea>
+
+          <div class="wk-note wk-note--danger mt-2" role="alert" data-testid="review-save-error" *ngIf="saveError">{{ saveError }}</div>
+        </ng-container>
+      </section>
+    </ng-container>
+  </div>
+
+  <footer class="drv-review__foot">
+    <button type="button" class="btn btn-link me-auto" data-testid="review-open-page" *ngIf="canOpenPage" [disabled]="saving" (click)="openPage()">
+      <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> {{ 'adminDrivers.reviewDialog.openPage' | translate }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="saving" (click)="close()">{{ 'adminShared.buttons.close' | translate }}</button>
+    <button type="button" class="btn btn-primary" data-testid="review-submit" *ngIf="state === 'ready' && allowed.length > 0"
+            [disabled]="!canSubmit" (click)="submit()">
+      <span class="spinner-border spinner-border-sm me-1" *ngIf="saving" aria-hidden="true"></span>
+      {{ 'adminDrivers.reviewDialog.submit' | translate }}
+    </button>
+  </footer>
+</div>

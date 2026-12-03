@@ -1,0 +1,145 @@
+@use '../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+.cr-ltr {
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
+.cr-break {
+  overflow-wrap: anywhere;
+}
+
+.cr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cr-link {
+  margin-inline-start: 0.5rem;
+  color: wk.$brand;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+.cr-madeby {
+  margin: 0.6rem 0 0;
+}
+
+.cr-quote {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.9rem;
+  border-inline-start: 3px solid wk.$soft-border;
+  border-radius: 4px;
+  background: wk.$soft-surface;
+  color: wk.$ink;
+  font-size: 0.88rem;
+}
+
+.cr-counters {
+  margin-top: 0.9rem;
+}
+
+.cr-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  font-size: 0.88rem;
+
+  dt { color: wk.$muted; font-weight: 600; }
+  dd { margin: 0; color: wk.$ink; }
+}
+
+.cr-snapshots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+
+  .wk-section { margin-bottom: 0; min-width: 0; }
+
+  @media (max-width: 800px) { grid-template-columns: 1fr; }
+}
+
+.cr-pre {
+  max-height: 360px;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+// Diff line highlights come from the status pill tokens so they follow the theme.
+.cr-line {
+  white-space: pre;
+}
+
+.cr-line--added {
+  background: var(--theme-success-pill-bg, color-mix(in srgb, #16a34a 18%, transparent));
+}
+
+.cr-line--removed {
+  background: var(--theme-failed-pill-bg, color-mix(in srgb, #dc2626 18%, transparent));
+}
+
+.cr-line--changed {
+  background: var(--theme-pending-pill-bg, color-mix(in srgb, #f59e0b 22%, transparent));
+}
+
+.cr-diff {
+  margin-bottom: 1rem;
+}
+
+.cr-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.9rem;
+  border-inline-start: 2px solid wk.$soft-border;
+
+  li { position: relative; margin-bottom: 1rem; padding-inline-start: 0.5rem; }
+  li:last-child { margin-bottom: 0; }
+  li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(-0.9rem - 6px);
+    top: 0.35rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: wk.$brand;
+  }
+}
+
+.cr-tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cr-tl-text {
+  margin-top: 0.15rem;
+  color: wk.$ink;
+  font-size: 0.88rem;
+}
+
+:host-context([dir='rtl']) .wk-dir-icon {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.cr-bar {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+// Field changes table: what was removed reads red, what was added reads green.
+.cr-val--before > span, .cr-val--before > ng-container { color: #b91c1c; }
+.cr-val--before { background: rgba(220, 38, 38, 0.06); }
+.cr-val--after { background: rgba(22, 163, 74, 0.08); font-weight: 600; }
+.cr-val--after > span { color: #166534; }

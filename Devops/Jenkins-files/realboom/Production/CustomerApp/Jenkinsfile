@@ -1,0 +1,172 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'GATEWAY_ORIGIN',
+            defaultValue: 'https://realboom.thebridaldesire.com',
+            description: 'ApiGateway origin baked into the build (RIDER_GATEWAY_ORIGIN dart-define)'
+        )
+    }
+
+    environment {
+        IMAGE_NAME = 'realboom-prod-customerapp-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-prod-customerapp-container'
+        HOST_PORT = '8103'
+        CONTAINER_PORT = '80'
+        // Flutter SDK image used only for the build stage (Dart >=3.3 required by pubspec).
+        FLUTTER_IMAGE = 'ghcr.io/cirruslabs/flutter:stable'
+        // Google Maps browser key (Maps JavaScript API, restricted by HTTP referrer to this app's site). The web build
+        // draws Google Maps with it; without it the app falls back to OpenStreetMap.
+        GOOGLE_MAPS_WEB_KEY = credentials('realboom_prod_google_maps_web_key')
+        // Per-service resource limits
+        MEM_LIMIT = '128m'
+        CPU_LIMIT = '0.25'
+    }
+
+    stages {
+        // Rider_CustomerApp's pubspec has a path dependency on
+        // ../Rider_DriverApp/third_party/flutter_ringtone_player, so both folders are needed.
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        sparseCheckoutPaths: [
+                            [path: 'Rider_CustomerApp'],
+                            [path: 'Rider_DriverApp/third_party']
+                        ]
+                    ]]
+                ])
+            }
+        }
+
+        // The app repo ships no Dockerfile/nginx config for the Flutter web build, so they are
+        // generated here. Build context is the workspace root so the ../Rider_DriverApp path
+        // dependency resolves the same way it does in the repo.
+        stage('Prepare Docker Files') {
+            steps {
+                writeFile file: 'Dockerfile.web', text: '''\
+ARG FLUTTER_IMAGE=ghcr.io/cirruslabs/flutter:stable
+FROM ${FLUTTER_IMAGE} AS build
+ARG GATEWAY_ORIGIN
+ARG GOOGLE_MAPS_WEB_KEY
+WORKDIR /src
+COPY Rider_DriverApp/third_party Rider_DriverApp/third_party
+COPY Rider_CustomerApp Rider_CustomerApp
+WORKDIR /src/Rider_CustomerApp
+RUN flutter config --no-analytics && flutter pub get
+RUN flutter build web --release --dart-define=RIDER_GATEWAY_ORIGIN=${GATEWAY_ORIGIN} --dart-define=MAP_PROVIDER=google --dart-define=GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_WEB_KEY}
+
+FROM nginx:alpine
+COPY --from=build /src/Rider_CustomerApp/build/web /usr/share/nginx/html
+COPY nginx.web.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+'''
+                writeFile file: 'nginx.web.conf', text: '''\
+server {
+    listen 80;
+    server_name _;
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_proxied any;
+    gzip_types text/plain text/css text/javascript application/javascript application/json application/wasm image/svg+xml;
+
+    # Entry point and service worker must never be cached, or a stale shell keeps loading the
+    # previous deploy's main.dart.js.
+    location = /index.html { add_header Cache-Control "no-store, no-cache, must-revalidate" always; }
+    location = /flutter_service_worker.js { add_header Cache-Control "no-store, no-cache, must-revalidate" always; }
+    location = /flutter_bootstrap.js { add_header Cache-Control "no-store, no-cache, must-revalidate" always; }
+    location = /version.json { add_header Cache-Control "no-store, no-cache, must-revalidate" always; }
+    # main.dart.js keeps the same file name on every deploy, so a 7-day cache (below) leaves browsers running the
+    # previous build for a week. no-cache = revalidate with the ETag each load (a cheap 304 when unchanged).
+    location = /main.dart.js { add_header Cache-Control "no-cache" always; }
+
+    location ~* \\.(js|css|wasm|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|otf)$ {
+        expires 7d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
+    # SPA fallback (Flutter router)
+    location / {
+        add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+        try_files $uri $uri/ /index.html;
+    }
+}
+'''
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh """
+                    docker build -f Dockerfile.web \
+                        --build-arg FLUTTER_IMAGE=${FLUTTER_IMAGE} \
+                        --build-arg GATEWAY_ORIGIN=${params.GATEWAY_ORIGIN} \
+                        --build-arg GOOGLE_MAPS_WEB_KEY=\$GOOGLE_MAPS_WEB_KEY \
+                        -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                """
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

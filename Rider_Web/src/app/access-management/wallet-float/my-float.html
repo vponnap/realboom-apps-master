@@ -1,0 +1,44 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="'nav.items.myFloat' | translate"
+  [subtitle]="'walletFloat.my.subtitle' | translate">
+</rou-page-header>
+
+<div class="table-surface">
+  <div class="table-surface__body">
+    <p class="franchise-state" *ngIf="isLoading">{{ 'walletFloat.my.loading' | translate }}</p>
+    <p class="franchise-state franchise-state--error" *ngIf="hasError">{{ 'walletFloat.my.errorMessage' | translate }}</p>
+
+    <ng-container *ngIf="summary as s">
+      <p class="franchise-state franchise-state--error" role="alert" *ngIf="s.belowAlert">
+        {{ 'walletFloat.lowBalance' | translate: { threshold: (s.alertThreshold | rouMoney) } }}
+      </p>
+      <p class="franchise-hint" *ngIf="!s.accountId">{{ 'walletFloat.noFloatYet' | translate }}</p>
+
+      <div class="franchise-grid">
+        <article class="franchise-card"><header class="franchise-card__head"><strong>{{ 'walletFloat.balance' | translate }}</strong></header>
+          <p class="float-amount">{{ s.balance | rouMoney }}</p></article>
+        <article class="franchise-card"><header class="franchise-card__head"><strong>{{ 'walletFloat.creditLimit' | translate }}</strong></header>
+          <p class="float-amount">{{ s.creditLimit | rouMoney }}</p></article>
+        <article class="franchise-card"><header class="franchise-card__head"><strong>{{ 'walletFloat.available' | translate }}</strong></header>
+          <p class="float-amount">{{ s.available | rouMoney }}</p></article>
+        <article class="franchise-card"><header class="franchise-card__head"><strong>{{ 'walletFloat.creditUsed' | translate }}</strong></header>
+          <p class="float-amount">{{ s.creditUsed | rouMoney }}</p></article>
+      </div>
+
+      <p>
+        <span class="franchise-status">{{ statusLabel(s.status) }}</span>
+        <span class="franchise-hint" *ngIf="s.alertThreshold !== null"> {{ 'walletFloat.alertAt' | translate: { threshold: (s.alertThreshold | rouMoney) } }}</span>
+        <span class="franchise-hint" *ngIf="s.alertThreshold === null"> {{ 'walletFloat.noAlert' | translate }}</span>
+      </p>
+      <p class="franchise-hint" *ngIf="s.status !== 'ACTIVE'">{{ 'walletFloat.notActiveHint' | translate }}</p>
+
+      <div class="franchise-actions">
+        <ng-container *rouHasPrivilege="privileges.selfStatement">
+          <a class="btn-secondary" routerLink="/access-management/my-statement" [queryParams]="{ account: 'FLOAT' }">{{ 'walletFloat.my.statementLink' | translate }}</a>
+        </ng-container>
+        <button type="button" class="btn-secondary" [disabled]="isLoading" (click)="load()">{{ 'walletFloat.refresh' | translate }}</button>
+      </div>
+    </ng-container>
+  </div>
+</div>

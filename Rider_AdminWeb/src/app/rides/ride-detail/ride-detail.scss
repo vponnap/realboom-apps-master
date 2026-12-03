@@ -1,0 +1,154 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+@include wk.list;
+
+// ── Summary ──────────────────────────────────────────────────────────────────────────────────────
+.ride-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__fare {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  &__amount {
+    font-family: wk.$font;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: wk.$ink;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__ids {
+    flex: 1 1 320px;
+    max-width: 460px;
+  }
+}
+
+// ── Route ────────────────────────────────────────────────────────────────────────────────────────
+.route-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-inline-start: 1.5rem;
+
+  // the line that joins pickup to drop
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.6rem;
+    inset-inline-start: 0.42rem;
+    border-inline-start: 2px dashed color-mix(in srgb, #{wk.$muted} 45%, transparent);
+  }
+
+  &__stop {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+
+    > div { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+  }
+
+  &__dot {
+    position: absolute;
+    inset-inline-start: -1.5rem;
+    inset-block-start: 0.25rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 3px solid wk.$panel;
+
+    &--pickup { background: #16a34a; box-shadow: 0 0 0 2px color-mix(in srgb, #16a34a 35%, transparent); }
+    &--drop { background: #dc2626; box-shadow: 0 0 0 2px color-mix(in srgb, #dc2626 35%, transparent); }
+  }
+
+  &__label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: wk.$muted;
+  }
+
+  &__address {
+    font-weight: 600;
+    color: wk.$ink;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ── Timeline ─────────────────────────────────────────────────────────────────────────────────────
+.ride-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  padding-inline-start: 1.5rem;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: 0.42rem;
+    border-inline-start: 2px solid wk.$soft-border;
+  }
+
+  &__step {
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+
+    > div { display: flex; flex-direction: column; gap: 0.1rem; }
+  }
+
+  &__dot {
+    position: absolute;
+    inset-inline-start: -1.5rem;
+    inset-block-start: 0.2rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 3px solid wk.$panel;
+    background: wk.$muted;
+
+    &--created { background: #3b82f6; }
+    &--started { background: #f59e0b; }
+    &--completed { background: #16a34a; }
+  }
+
+  &__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: wk.$muted;
+  }
+}
+
+.wk-card .wk-section__title { margin-bottom: 0.9rem; }

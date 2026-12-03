@@ -1,0 +1,152 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.journal.title' | translate"
+    [subtitle]="journalId"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate"
+    [showBack]="true"
+    [backLabel]="'walletAdminShared.buttons.backToList' | translate"
+    (backClick)="back()">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading || !canRead">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+      <ng-container *rouHasPrivilege="'WALLET_ADMIN_JOURNAL_REVERSE'">
+        <button type="button" class="btn btn-danger" *ngIf="canReverse(journal)" [disabled]="reversing" (click)="reverse()">
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ 'adminWallet.journal.reverse' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminJournal"></app-screen-help>
+
+  <div class="wk-note wk-note--warning" *ngIf="!canRead"><i class="bi bi-lock" aria-hidden="true"></i> {{ 'adminWallet.journal.noPrivilege' | translate }}</div>
+  <app-loading-state *ngIf="loading && !journal"></app-loading-state>
+  <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="journal as j">
+    <div class="wk-note" *ngIf="j.reversalOfJournalId">
+      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+      {{ 'adminWallet.journal.reversalOf' | translate }}
+      <a class="wk-mono" [routerLink]="['..', j.reversalOfJournalId]">{{ j.reversalOfJournalId }}</a>
+    </div>
+    <div class="wk-note wk-note--warning" *ngIf="j.status === 'REVERSED'">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ 'adminWallet.journal.isReversed' | translate }}
+    </div>
+
+    <div class="wk-note wk-note--info" *ngIf="sentence(j) as s">
+      <i class="bi bi-chat-left-text" aria-hidden="true"></i> <strong>{{ s.key | translate: s.params }}</strong>
+    </div>
+
+    <section class="wk-panel">
+      <header class="wk-panel__head">
+        <h3 class="wk-panel__title"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'adminWallet.journal.summary' | translate }}</h3>
+      </header>
+      <app-key-value-list [items]="summary(j)"></app-key-value-list>
+    </section>
+
+    <div class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminWallet.journal.entries' | translate }}</h2></div>
+        <span class="wk-chip wk-chip--neutral">{{ j.entries.length }}</span>
+      </div>
+      <div class="table-surface__body">
+        <div class="table-frame">
+          <table class="table align-middle common-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'adminWallet.fields.accountNo' | translate }}</th>
+                <th>{{ 'adminWallet.fields.accountType' | translate }}</th>
+                <th>{{ 'adminWallet.fields.owner' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.debit' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.credit' | translate }}</th>
+                <th>{{ 'adminWallet.fields.app' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.balanceAfter' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let e of j.entries">
+                <td class="wk-mono"><strong>{{ e.accountNo }}</strong></td>
+                <td>{{ e.accountType | walletLabel: 'accountType' | translate }}</td>
+                <td>
+                  {{ e.ownerType | walletLabel: 'ownerType' | translate }}
+                  <span class="wk-sub wk-mono">{{ e.ownerId | personName }}</span>
+                </td>
+                <td class="wk-num">{{ e.direction === 'DEBIT' ? (e.amount | walletMoney) : '' }}</td>
+                <td class="wk-num">{{ e.direction === 'CREDIT' ? (e.amount | walletMoney) : '' }}</td>
+                <td class="wk-mono">{{ e.appCode }}</td>
+                <td class="wk-num">{{ e.balanceAfter | walletMoney }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-surface" *ngIf="j.lots.length">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminWallet.journal.lots' | translate }}</h2></div>
+      </div>
+      <div class="table-surface__body">
+        <div class="table-frame">
+          <table class="table align-middle common-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'adminWallet.fields.lotId' | translate }}</th>
+                <th>{{ 'adminWallet.fields.sourceApp' | translate }}</th>
+                <th>{{ 'adminWallet.fields.sourceType' | translate }}</th>
+                <th>{{ 'adminWallet.fields.sourceAgent' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.originalAmount' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.remainingAmount' | translate }}</th>
+                <th>{{ 'adminWallet.fields.createdAt' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let l of j.lots">
+                <td class="wk-mono">{{ l.lotId }}</td>
+                <td class="wk-mono">{{ l.sourceAppCode }}</td>
+                <td class="wk-mono">{{ l.sourceType }}</td>
+                <td class="wk-mono">{{ (l.sourceAgentId | personName) || ('walletAdminShared.fields.none' | translate) }}</td>
+                <td class="wk-num">{{ l.originalAmount | walletMoney }}</td>
+                <td class="wk-num">{{ l.remainingAmount | walletMoney }}</td>
+                <td class="wk-nowrap">{{ l.createdAt | rouDate: 'medium' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-surface" *ngIf="j.allocations.length">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminWallet.journal.allocations' | translate }}</h2></div>
+      </div>
+      <div class="table-surface__body">
+        <div class="table-frame">
+          <table class="table align-middle common-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'adminWallet.fields.lotId' | translate }}</th>
+                <th>{{ 'adminWallet.fields.sourceApp' | translate }}</th>
+                <th>{{ 'adminWallet.fields.sourceAgent' | translate }}</th>
+                <th>{{ 'adminWallet.fields.consumingApp' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.amount' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of j.allocations">
+                <td class="wk-mono">{{ a.lotId }}</td>
+                <td class="wk-mono">{{ a.sourceAppCode }}</td>
+                <td class="wk-mono">{{ (a.sourceAgentId | personName) || ('walletAdminShared.fields.none' | translate) }}</td>
+                <td class="wk-mono">{{ a.consumingAppCode }}</td>
+                <td class="wk-num">{{ a.amount | walletMoney }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

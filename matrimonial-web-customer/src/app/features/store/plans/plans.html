@@ -1,0 +1,105 @@
+<section class="plans">
+  <rou-page-header
+    [kicker]="'customerApp.nav.sections.more' | translate"
+    [title]="'customerApp.store.title' | translate"
+    [subtitle]="'customerApp.store.subtitle' | translate"
+    [loading]="loading">
+  </rou-page-header>
+  <rou-screen-help screen="plans"></rou-screen-help>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.store.errors.load' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="load()">{{ 'customerApp.connections.retry' | translate }}</button>
+  </div>
+
+  <article class="plans-current" *ngIf="subscription && !loading">
+    <div>
+      <span class="plans-current__badge" [class.plans-current__badge--off]="!active">{{ 'customerApp.store.subscriptionStatus.' + subscription.status | translate }}</span>
+      <h2>{{ subscription.planName }}</h2>
+      <p>
+        <ng-container *ngIf="active; else ended">{{ 'customerApp.store.expiresOn' | translate: { date: (subscription.expiresAt | date: 'mediumDate'), days: remainingDays } }}</ng-container>
+        <ng-template #ended>{{ 'customerApp.store.endedOn' | translate: { date: (subscription.expiresAt | date: 'mediumDate') } }}</ng-template>
+      </p>
+    </div>
+    <button type="button" class="btn-secondary" *ngIf="active" [disabled]="cancelling" (click)="cancelSubscription()">{{ 'customerApp.store.cancel' | translate }}</button>
+  </article>
+
+  <article class="plans-wait" *ngIf="purchase.stage === 'awaiting'" role="status">
+    <h2>{{ 'customerApp.store.awaitingTitle' | translate }}</h2>
+    <p>{{ 'customerApp.store.awaitingText' | translate }}</p>
+    <div class="plans-wait__actions">
+      <button type="button" class="btn-secondary" (click)="abandon()">{{ 'customerApp.store.awaitingAbandon' | translate }}</button>
+      <button type="button" class="btn-primary" (click)="confirmAwaiting()">{{ 'customerApp.store.awaitingDone' | translate }}</button>
+    </div>
+  </article>
+  <p class="cu-loading" *ngIf="purchase.stage === 'confirming'" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>{{ 'customerApp.store.confirming' | translate }}</p>
+
+  <div class="cu-empty" *ngIf="!loading && !failed && plans.length === 0">
+    <span class="cu-empty__icon"><i class="bi bi-award" aria-hidden="true"></i></span>
+    <p>{{ 'customerApp.store.noPlans' | translate }}</p>
+  </div>
+
+  <div class="plans-note" *ngIf="!canBuy && !loading" role="note" data-testid="plans-view-only">
+    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    <div>
+      <strong>{{ 'customerApp.store.viewOnly.title' | translate }}</strong>
+      <p>{{ 'customerApp.store.viewOnly.text' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="plans-grid" *ngIf="plans.length > 0 && features.plansVisible">
+    <article class="plan" *ngFor="let plan of plans; trackBy: trackPlan" [class.plan--recommended]="plan.recommended" [class.plan--current]="isCurrent(plan)">
+      <span class="plan__ribbon" *ngIf="plan.recommended">{{ 'customerApp.store.recommended' | translate }}</span>
+      <span class="plan__tier" [attr.data-tier]="plan.tier">{{ (plan.tier ? 'customerApp.store.tiers.' + plan.tier : 'customerApp.store.tiers.none') | translate }}</span>
+      <h3>{{ plan.name }}</h3>
+      <p class="plan__tagline" *ngIf="plan.tagline">{{ plan.tagline }}</p>
+      <p class="plan__price">
+        {{ money(plan.price) }}
+        <span class="plan__was" *ngIf="plan.listPrice && plan.discountPercent">{{ money(plan.listPrice) }}</span>
+      </p>
+      <p class="plan__save" *ngIf="plan.discountPercent">{{ 'customerApp.store.discount' | translate: { percent: plan.discountPercent } }}</p>
+      <p class="plan__duration">{{ lengthOf(plan.durationDays).key | translate: lengthOf(plan.durationDays).params }}</p>
+      <p class="plan__permonth" *ngIf="perMonth(plan) as monthly">{{ 'customerApp.store.perMonth' | translate: { price: money(monthly) } }}</p>
+      <h4 class="plan__includes">{{ 'customerApp.store.includes' | translate }}</h4>
+      <ul class="plan__benefits">
+        <li *ngFor="let line of benefitsOf(plan)" [class.plan__benefit--off]="!line.included">
+          <i class="bi" [ngClass]="line.included ? 'bi-check-circle-fill' : 'bi-dash-circle'" aria-hidden="true"></i>
+          <span>{{ line.key ? (line.key | translate: line.params) : line.text }}</span>
+        </li>
+      </ul>
+      <p class="plan__current" *ngIf="isCurrent(plan)"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ 'customerApp.store.currentPlan' | translate }}</p>
+      <button type="button" class="btn-primary" *ngIf="canBuy" [disabled]="buyingId !== null || purchase.stage !== 'idle'" (click)="buy(plan)">
+        <span *ngIf="buyingId === plan.id" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ (active ? 'customerApp.store.extend' : 'customerApp.store.buy') | translate }}
+      </button>
+    </article>
+  </div>
+
+  <section class="plan-history" *ngIf="history.length > 0 && !loading" aria-labelledby="plan-history-title">
+    <h2 id="plan-history-title">{{ 'customerApp.store.history.title' | translate }}</h2>
+    <p class="plan-history__sub">{{ 'customerApp.store.history.subtitle' | translate }}</p>
+    <ol class="history-list">
+      <li class="history-item" *ngFor="let entry of history; trackBy: trackHistory" [class.history-item--current]="entry.current">
+        <div class="history-item__head">
+          <span class="history-item__name"><i class="bi bi-award" aria-hidden="true"></i> {{ entry.planName }}</span>
+          <span class="history-item__status" [attr.data-status]="entry.status">{{ 'customerApp.store.subscriptionStatus.' + entry.status | translate }}</span>
+        </div>
+        <p class="history-item__period"><i class="bi bi-calendar-range" aria-hidden="true"></i>
+          {{ 'customerApp.store.history.period' | translate: { from: (entry.startedAt | date: 'mediumDate'), to: (entry.expiresAt | date: 'mediumDate') } }}</p>
+        <ul class="history-item__facts">
+          <li *ngIf="money(entry.amount) as paid"><i class="bi bi-receipt" aria-hidden="true"></i> {{ 'customerApp.store.history.paid' | translate: { amount: paid } }}</li>
+          <li><i class="bi bi-telephone" aria-hidden="true"></i>
+            <ng-container *ngIf="entry.contactViewsIncluded < 0; else capped">{{ 'customerApp.store.history.contactsUnlimited' | translate: { used: entry.contactViewsUsed } }}</ng-container>
+            <ng-template #capped>{{ 'customerApp.store.history.contactsOf' | translate: { used: entry.contactViewsUsed, included: entry.contactViewsIncluded } }}</ng-template>
+          </li>
+          <li><i class="bi bi-heart" aria-hidden="true"></i> {{ 'customerApp.store.history.interests' | translate: { count: entry.interestsSent } }}</li>
+          <li data-testid="usage-messages"><i class="bi bi-chat-dots" aria-hidden="true"></i> {{ 'customerApp.store.history.messages' | translate: { count: entry.messagesSent } }}</li>
+          <li data-testid="usage-views"><i class="bi bi-eye" aria-hidden="true"></i> {{ 'customerApp.store.history.views' | translate: { count: entry.profileViewsReceived } }}</li>
+          <li data-testid="usage-saved"><i class="bi bi-star" aria-hidden="true"></i> {{ 'customerApp.store.history.saved' | translate: { count: entry.profilesSaved } }}</li>
+          <li data-testid="usage-searches"><i class="bi bi-search" aria-hidden="true"></i> {{ 'customerApp.store.history.searches' | translate: { count: entry.premiumSearches } }}</li>
+        </ul>
+      </li>
+    </ol>
+  </section>
+</section>

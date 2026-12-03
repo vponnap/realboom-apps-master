@@ -1,0 +1,15 @@
+<rou-searchable-select
+  [inputId]="inputId"
+  [ngModel]="value"
+  (ngModelChange)="pick($event)"
+  [ngModelOptions]="{ standalone: true }"
+  [disabled]="disabled"
+  [loading]="directory.state() === 'loading'"
+  [loadFailed]="directory.state() === 'failed'"
+  [allowOther]="directory.state() === 'failed'"
+  [showUnavailableNotice]="directory.state() !== 'ready'"
+  [ariaLabel]="ariaLabel"
+  [placeholder]="placeholder"
+  (retry)="retry()">
+  <rou-ss-option *ngFor="let franchise of directory.all()" [value]="franchise.unitId" [label]="franchise.label"></rou-ss-option>
+</rou-searchable-select>

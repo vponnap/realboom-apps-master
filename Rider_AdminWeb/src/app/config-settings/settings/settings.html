@@ -1,0 +1,74 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminConfigSettings.kicker' | translate"
+    [title]="'adminConfigSettings.list.title' | translate"
+    [subtitle]="'adminConfigSettings.list.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminSettings"></rou-screen-help>
+
+  <rou-stat-cards *ngIf="stats.total" [stats]="statCards"></rou-stat-cards>
+
+  <div class="wk-toolbar st-toolbar">
+    <div class="wk-search">
+      <i class="bi bi-search wk-search__icon" aria-hidden="true"></i>
+      <input type="search" class="form-control form-control-sm wk-search__input" [(ngModel)]="q" (ngModelChange)="onSearch()" maxlength="100"
+        [attr.aria-label]="'adminShared.fields.search' | translate"
+        [placeholder]="'adminConfigSettings.list.searchPlaceholder' | translate" />
+    </div>
+    <label class="st-select">
+      <span class="wk-field__label">{{ 'adminConfigSettings.list.category' | translate }}</span>
+      <rou-searchable-select
+       
+        [(ngModel)]="category"
+        (ngModelChange)="load()"
+        [allowOther]="false"
+        [placeholder]="'adminShared.fields.all' | translate">
+        <rou-ss-option *ngFor="let c of categories" [value]="c" [label]="c"></rou-ss-option>
+      </rou-searchable-select>
+    </label>
+    <label class="st-select">
+      <span class="wk-field__label">{{ 'adminConfigSettings.list.risk' | translate }}</span>
+      <rou-searchable-select
+       
+        [(ngModel)]="risk"
+        (ngModelChange)="load()"
+        [allowOther]="false"
+        [placeholder]="'adminShared.fields.all' | translate">
+        <rou-ss-option *ngFor="let r of riskFilters" [value]="r" [label]="riskKeys[r] | translate"></rou-ss-option>
+      </rou-searchable-select>
+    </label>
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="hasFilters" (click)="clearFilters()">
+      {{ 'adminShared.buttons.reset' | translate }}
+    </button>
+    <span class="wk-hint st-count" *ngIf="!loading && !errorMessage" aria-live="polite">{{ 'adminConfigSettings.list.count' | translate: { count: count } }}</span>
+  </div>
+
+  <app-loading-state *ngIf="loading && !groups.length"></app-loading-state>
+  <app-error-state *ngIf="errorMessage" [message]="errorMessage" (retry)="load()"></app-error-state>
+  <app-empty-state *ngIf="!loading && !errorMessage && !groups.length" [title]="'adminConfigSettings.list.empty' | translate"></app-empty-state>
+
+  <section class="wk-panel wk-panel--flush st-group" *ngFor="let g of groups; trackBy: trackCategory">
+    <button type="button" class="st-group__head" (click)="toggle(g.category)" [attr.aria-expanded]="!collapsed.has(g.category)">
+      <i class="bi wk-dir-icon" [ngClass]="collapsed.has(g.category) ? 'bi-chevron-right' : 'bi-chevron-down'" aria-hidden="true"></i>
+      <span class="st-group__title">{{ g.category }}</span>
+      <span class="wk-chip wk-chip--brand">{{ g.items.length }}</span>
+    </button>
+    <rou-common-table *ngIf="!collapsed.has(g.category)" [columns]="columns" [rows]="g.items" [isLoading]="loading" [hasError]="false"
+                      [emptyMessage]="'adminConfigSettings.list.empty' | translate" [showActionsColumn]="true"
+                      [actionsLabel]="'adminShared.buttons.view' | translate" [clickableRows]="true" (rowClick)="open($event)">
+      <ng-template #rowActions let-item>
+        <a class="btn btn-outline-secondary btn-sm" [routerLink]="[item.definition.key]" (click)="$event.stopPropagation()"
+          [attr.aria-label]="('adminShared.buttons.view' | translate) + ' ' + item.definition.key">
+          <i class="bi bi-chevron-right wk-dir-icon" aria-hidden="true"></i>
+        </a>
+      </ng-template>
+    </rou-common-table>
+  </section>
+</div>

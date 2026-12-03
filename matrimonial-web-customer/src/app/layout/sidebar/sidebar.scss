@@ -1,0 +1,551 @@
+// Ported (simplified) from Rider_Web sidebar. Pinned to the inline-start edge (right in RTL) through logical
+// properties; only the off-canvas slide direction needs an RTL override.
+.sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 256px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sidebar-bg-start), var(--sidebar-bg-end));
+  color: var(--sidebar-text);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.collapsed {
+    width: 64px;
+  }
+
+  @media (max-width: 768px) {
+    width: min(286px, calc(100vw - 48px));
+    transform: translateX(-100%);
+
+    &.mobile-open {
+      transform: translateX(0);
+    }
+  }
+}
+
+:host-context([dir='rtl']) .sidebar {
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.18);
+
+  @media (max-width: 768px) {
+    transform: translateX(100%);
+
+    &.mobile-open {
+      transform: translateX(0);
+    }
+  }
+}
+
+:host-context([dir='rtl']) .flip-rtl {
+  transform: scaleX(-1);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 64px;
+  padding: 1rem;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.brand-logo-img {
+  height: 38px;
+  max-width: 110px;
+  flex-shrink: 0;
+  object-fit: contain;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.brand-name {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.brand-rail-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+}
+
+.brand-logo-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+
+  img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--sidebar-muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+
+  &:hover {
+    color: var(--sidebar-text);
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 2px;
+  }
+}
+
+.mobile-close-btn {
+  @media (min-width: 769px) {
+    display: none;
+  }
+}
+
+.collapse-btn--desktop {
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  padding: 0.5rem 0 1rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.nav-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1rem 1rem 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: start;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: -3px;
+  }
+}
+
+.nav-section-label__chevron {
+  font-size: 0.7rem;
+  transition: transform 0.15s ease;
+
+  &.is-folded {
+    transform: rotate(-90deg);
+  }
+}
+
+:host-context([dir='rtl']) .nav-section-label__chevron.is-folded {
+  transform: rotate(90deg);
+}
+
+.nav-section-rule {
+  margin: 0.6rem 0.9rem;
+  border-color: rgba(255, 255, 255, 0.18);
+  opacity: 1;
+}
+
+.nav-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-row {
+  position: relative;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1px 0;
+  padding: 0.62rem 1rem;
+  color: var(--sidebar-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+
+  .bi {
+    flex-shrink: 0;
+    min-width: 1.1rem;
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--sidebar-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: -3px;
+    color: var(--sidebar-text);
+  }
+
+  &.active {
+    background: rgba(255, 255, 255, 0.13);
+    color: var(--sidebar-text);
+    font-weight: 600;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 3px;
+      border-start-end-radius: 3px;
+      border-end-end-radius: 3px;
+      background: var(--brand-chip);
+    }
+  }
+}
+
+.nav-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Matched part of a label while searching
+.nav-match {
+  padding: 0;
+  background: transparent;
+  color: var(--sidebar-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.nav-empty {
+  margin: 1rem;
+  color: var(--sidebar-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+// Search box
+.sidebar-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0.5rem 0.875rem 0.125rem;
+}
+
+.sidebar-search__icon {
+  position: absolute;
+  inset-inline-start: 0.7rem;
+  color: var(--sidebar-muted);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.sidebar-search__input {
+  width: 100%;
+  height: 2.1rem;
+  padding-block: 0;
+  padding-inline: 2.1rem 1.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sidebar-text);
+  font-size: 0.8125rem;
+  outline: none;
+  transition: background 0.15s, border-color 0.15s;
+
+  &::placeholder {
+    color: var(--sidebar-muted);
+    opacity: 0.85;
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+}
+
+.sidebar-search__clear {
+  position: absolute;
+  inset-inline-end: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.65rem;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--sidebar-text);
+  }
+}
+
+// Pinned and recent pages
+.nav-quick {
+  margin-block-end: 0.35rem;
+  padding: 0 0 0.25rem;
+}
+
+.nav-quick__title {
+  margin: 0;
+  padding: 0.6rem 1rem 0.25rem;
+  color: var(--sidebar-muted);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav-quick__link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1rem;
+  overflow: hidden;
+  color: var(--sidebar-muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .bi {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+  }
+
+  &:hover,
+  &.active {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--sidebar-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: -3px;
+  }
+}
+
+// Pin button on a menu line: shown on hover or focus, always when pinned (and always on touch screens, which have no hover)
+.nav-pin {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--sidebar-muted);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+
+  .bi {
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+
+  &.is-pinned {
+    color: var(--sidebar-text);
+    opacity: 1;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    opacity: 1;
+  }
+}
+
+.nav-row:hover .nav-pin,
+.nav-row:focus-within .nav-pin {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .nav-pin {
+    opacity: 0.7;
+  }
+}
+
+// Footer: the member, as a link to the profile
+.sidebar-footer {
+  padding: 0.875rem 1rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.user-block {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem;
+  border-radius: 0.55rem;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  transition: background 0.15s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: 2px;
+  }
+
+  &.centered {
+    justify-content: center;
+  }
+}
+
+.user-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--sidebar-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.user-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.user-name {
+  overflow: hidden;
+  color: var(--sidebar-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-role {
+  overflow: hidden;
+  color: var(--sidebar-muted);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .nav-item,
+  .nav-section-label,
+  .nav-section-label__chevron,
+  .sidebar-search__input,
+  .user-block {
+    transition: none;
+  }
+}
+
+.sidebar.collapsed {
+  .brand {
+    justify-content: center;
+    padding-inline: 0.75rem;
+  }
+
+  .nav-item {
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 0;
+  }
+
+  .sidebar-footer {
+    padding-inline: 0.75rem;
+  }
+}

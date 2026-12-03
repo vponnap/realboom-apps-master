@@ -1,0 +1,221 @@
+<section class="settings">
+  <div class="centre-hero">
+    <div class="centre-hero__text">
+      <p class="centre-hero__kicker">{{ 'customerApp.accountCentre.kicker' | translate }}</p>
+      <h2>{{ 'customerApp.settings.title' | translate }}</h2>
+      <p>{{ 'customerApp.settings.subtitle' | translate }}</p>
+    </div>
+    <ul class="centre-hero__stats" *ngIf="account">
+      <li><span>{{ 'customerApp.accountCentre.stats.verification' | translate }}</span><strong>{{ 'customerApp.accountCentre.stats.verificationValue' | translate: { done: verifiedCount, total: 3 } }}</strong></li>
+      <li><span>{{ 'customerApp.accountCentre.stats.theme' | translate }}</span><strong>{{ currentTheme }}</strong></li>
+    </ul>
+  </div>
+
+  <app-account-centre-tabs active="account"></app-account-centre-tabs>
+
+  <div class="settings__state settings__state--error" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.settings.errors.load' | translate }}</span>
+    <button type="button" class="settings__link" (click)="load()">{{ 'customerApp.settings.retry' | translate }}</button>
+  </div>
+
+  <div class="settings__layout">
+    <div class="settings__main">
+      <!-- Account and verification -->
+      <article class="settings-card" *ngIf="account as a">
+        <header class="sc-head">
+          <span class="sc-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+          <div>
+            <h3>{{ 'customerApp.settings.account.title' | translate }}</h3>
+            <p>{{ 'customerApp.settings.verification.progress' | translate: { done: verifiedCount, total: 3 } }}</p>
+          </div>
+        </header>
+
+        <div class="acct">
+          <span class="acct__avatar" aria-hidden="true">{{ initial }}</span>
+          <dl class="acct__facts">
+            <div *ngIf="a.email"><dt><i class="bi bi-envelope" aria-hidden="true"></i>{{ 'customerApp.settings.account.email' | translate }}</dt><dd>{{ a.email }}</dd></div>
+            <div *ngIf="a.phoneNumber"><dt><i class="bi bi-telephone" aria-hidden="true"></i>{{ 'customerApp.settings.account.phone' | translate }}</dt><dd>{{ a.phoneNumber }}</dd></div>
+            <div *ngIf="a.lastLoginAt"><dt><i class="bi bi-clock-history" aria-hidden="true"></i>{{ 'customerApp.settings.account.lastLogin' | translate }}</dt><dd>{{ a.lastLoginAt | date: 'medium' }}</dd></div>
+          </dl>
+        </div>
+
+        <div class="progress-track" role="progressbar" [attr.aria-valuenow]="verifiedPercent" aria-valuemin="0" aria-valuemax="100"
+          [attr.aria-label]="'customerApp.settings.verification.title' | translate">
+          <span class="progress-fill" [style.width.%]="verifiedPercent"></span>
+        </div>
+
+        <ul class="checks">
+          <li class="check" [class.check--done]="a.phoneVerified">
+            <i class="bi" [ngClass]="a.phoneVerified ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>
+            <span class="check__label">{{ 'customerApp.home.checks.phone' | translate }}</span>
+            <span class="chip" [class.chip--ok]="a.phoneVerified">{{ (a.phoneVerified ? 'customerApp.settings.status.verified' : 'customerApp.settings.status.pending') | translate }}</span>
+          </li>
+          <li class="check" [class.check--done]="a.emailVerified">
+            <i class="bi" [ngClass]="a.emailVerified ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>
+            <span class="check__label">{{ 'customerApp.home.checks.email' | translate }}</span>
+            <span class="chip" [class.chip--ok]="a.emailVerified">{{ (a.emailVerified ? 'customerApp.settings.status.verified' : 'customerApp.settings.status.pending') | translate }}</span>
+          </li>
+          <li class="check" [class.check--done]="a.photoVerified">
+            <i class="bi" [ngClass]="a.photoVerified ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>
+            <span class="check__label">{{ 'customerApp.home.checks.photo' | translate }}</span>
+            <span class="chip" [class.chip--ok]="a.photoVerified">{{ (a.photoVerified ? 'customerApp.settings.status.verified' : 'customerApp.settings.status.pending') | translate }}</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Phone verification -->
+      <article class="settings-card" *ngIf="account && !account.phoneVerified">
+        <header class="sc-head">
+          <span class="sc-icon"><i class="bi bi-phone" aria-hidden="true"></i></span>
+          <div>
+            <h3>{{ 'customerApp.settings.phone.title' | translate }}</h3>
+            <p>{{ 'customerApp.settings.phone.text' | translate }}</p>
+          </div>
+        </header>
+        <form [formGroup]="phoneForm" (ngSubmit)="codeSent ? verifyCode() : sendCode()" novalidate class="settings-form">
+          <div class="settings-field">
+            <label>{{ 'customerApp.settings.phone.label' | translate }}</label>
+            <rou-phone-number-input class="st-phone" formControlName="phone" [showLabel]="false" [isRequired]="true"></rou-phone-number-input>
+            <p class="field-error" *ngIf="phoneForm.controls.phone.touched && phoneForm.controls.phone.invalid">{{ 'customerApp.settings.phone.invalid' | translate }}</p>
+          </div>
+          <div class="settings-field" *ngIf="codeSent">
+            <label for="st-code">{{ 'customerApp.settings.phone.code' | translate }}</label>
+            <input id="st-code" type="text" formControlName="code" class="st-input st-input--code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+            <p class="field-error" *ngIf="phoneForm.controls.code.touched && phoneForm.controls.code.invalid">{{ 'customerApp.settings.phone.codeInvalid' | translate }}</p>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="btn-secondary" *ngIf="codeSent" [disabled]="phoneBusy" (click)="sendCode()">{{ 'customerApp.settings.phone.resend' | translate }}</button>
+            <button type="submit" class="btn-primary" [disabled]="phoneBusy">{{ (codeSent ? 'customerApp.settings.phone.verify' : 'customerApp.settings.phone.send') | translate }}</button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Notification preferences -->
+      <article class="settings-card">
+        <header class="sc-head">
+          <span class="sc-icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+          <div>
+            <h3>{{ 'customerApp.settings.notifications.title' | translate }}</h3>
+            <p>{{ 'customerApp.settings.notifications.text' | translate }}</p>
+          </div>
+        </header>
+        <form [formGroup]="preferenceForm" (ngSubmit)="savePreferences()" class="settings-form">
+          <ul class="prefs">
+            <li class="pref" *ngFor="let e of events">
+              <span class="pref__icon"><i class="bi" [ngClass]="eventIcon(e.key)" aria-hidden="true"></i></span>
+              <label class="pref__label" [for]="'st-' + e.key">{{ e.labelKey | translate }}</label>
+              <rou-searchable-select [inputId]="'st-' + e.key" [formControlName]="e.key" [allowOther]="false">
+                <rou-ss-option *ngFor="let c of channels" [value]="c" [label]="'customerApp.settings.notifications.channels.' + c | translate"></rou-ss-option>
+              </rou-searchable-select>
+            </li>
+          </ul>
+          <div class="settings-actions">
+            <button type="submit" class="btn-primary" [disabled]="savingPreferences">{{ 'customerApp.settings.notifications.save' | translate }}</button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Appearance -->
+      <article class="settings-card">
+        <header class="sc-head">
+          <span class="sc-icon"><i class="bi bi-palette" aria-hidden="true"></i></span>
+          <div>
+            <h3>{{ 'customerApp.settings.appearance.title' | translate }}</h3>
+            <p>{{ 'customerApp.settings.appearance.text' | translate }}</p>
+          </div>
+        </header>
+        <div class="theme-grid" role="radiogroup" [attr.aria-label]="'customerApp.settings.appearance.title' | translate">
+          <button type="button" class="theme-swatch" *ngFor="let t of themes" role="radio" [attr.aria-checked]="currentTheme === t.id"
+                  [class.theme-swatch--on]="currentTheme === t.id" (click)="pickTheme(t.id)">
+            <span class="theme-swatch__preview" [style.background]="t.surface">
+              <span class="theme-swatch__side" [style.background]="t.sidebar"></span>
+              <span class="theme-swatch__bar" [style.background]="t.bar"></span>
+              <span class="theme-swatch__card" [style.background]="t.cardBg" [style.border-color]="t.cardBorder"></span>
+              <span class="theme-swatch__accent" [style.background]="t.accent"></span>
+            </span>
+            <span class="theme-swatch__name">{{ t.name }}</span>
+            <small>{{ (t.mode === 'Dark' ? 'customerApp.settings.appearance.dark' : 'customerApp.settings.appearance.light') | translate }}</small>
+            <i class="bi bi-check-circle-fill theme-swatch__tick" *ngIf="currentTheme === t.id" aria-hidden="true"></i>
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <aside class="settings__side">
+      <!-- More screens -->
+      <article class="settings-card">
+        <header class="sc-head">
+          <span class="sc-icon"><i class="bi bi-grid" aria-hidden="true"></i></span>
+          <div><h3>{{ 'customerApp.settings.more.title' | translate }}</h3></div>
+        </header>
+        <ul class="tiles">
+          <li>
+            <a [routerLink]="paths.preferences" class="tile">
+              <span class="tile__icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+              <span class="tile__text">{{ 'customerApp.settings.more.preferences' | translate }}</span>
+              <i class="bi bi-chevron-right tile__go flip-rtl" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="paths.blocked" class="tile">
+              <span class="tile__icon"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+              <span class="tile__text">{{ 'customerApp.settings.more.blocked' | translate }}</span>
+              <i class="bi bi-chevron-right tile__go flip-rtl" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/help" class="tile">
+              <span class="tile__icon"><i class="bi bi-question-circle" aria-hidden="true"></i></span>
+              <span class="tile__text">{{ 'customerApp.nav.items.help' | translate }}</span>
+              <i class="bi bi-chevron-right tile__go flip-rtl" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/legal/terms" class="tile">
+              <span class="tile__icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+              <span class="tile__text">{{ 'customerApp.legal.termsLink' | translate }}</span>
+              <i class="bi bi-chevron-right tile__go flip-rtl" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/legal/privacy" class="tile">
+              <span class="tile__icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+              <span class="tile__text">{{ 'customerApp.legal.privacyLink' | translate }}</span>
+              <i class="bi bi-chevron-right tile__go flip-rtl" aria-hidden="true"></i>
+            </a>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Security -->
+      <article class="settings-card settings-card--danger">
+        <header class="sc-head">
+          <span class="sc-icon sc-icon--danger"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+          <div><h3>{{ 'customerApp.settings.security.title' | translate }}</h3></div>
+        </header>
+        <div class="settings-danger">
+          <div>
+            <strong>{{ 'customerApp.settings.security.logoutAll' | translate }}</strong>
+            <p>{{ 'customerApp.settings.security.logoutAllText' | translate }}</p>
+          </div>
+          <button type="button" class="btn-secondary" [disabled]="busyAction !== null" (click)="logoutEverywhere()">{{ 'customerApp.settings.security.logoutAll' | translate }}</button>
+        </div>
+        <div class="settings-danger">
+          <div>
+            <strong>{{ 'customerApp.settings.security.deactivate' | translate }}</strong>
+            <p>{{ 'customerApp.settings.security.deactivateText' | translate }}</p>
+          </div>
+          <button type="button" class="btn-secondary" [disabled]="busyAction !== null" (click)="deactivate()">{{ 'customerApp.settings.security.deactivate' | translate }}</button>
+        </div>
+        <div class="settings-danger">
+          <div>
+            <strong>{{ 'customerApp.settings.security.delete' | translate }}</strong>
+            <p>{{ 'customerApp.settings.security.deleteText' | translate }}</p>
+          </div>
+          <button type="button" class="settings-delete" [disabled]="busyAction !== null" (click)="deleteAccount()">{{ 'customerApp.settings.security.delete' | translate }}</button>
+        </div>
+      </article>
+    </aside>
+  </div>
+</section>

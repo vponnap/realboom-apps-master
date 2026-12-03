@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:rider="http://rider.com/workflow/extensions"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Routes on the applicant's form answers. A vehicle that is an SUV or has more than 6 seats gets an extra
+      "Vehicle inspection" first; everything else goes straight to "Final review". Change the condition to suit your form.
+      The answers must be listed in the Onboarding service setting onboarding.workflow.answer-variables
+      (here: vehicleType,seats); each is passed to the flow as answer_<fieldKey>.
+    -->
+    <process id="tpl-byanswer" name="Template byAnswer" isExecutable="true">
+        <startEvent id="startEvent" name="Submitted"/>
+        <exclusiveGateway id="route" name="Needs inspection?"/>
+        <userTask id="inspection" name="Vehicle inspection"/>
+        <userTask id="finalReview" name="Final review"/>
+        <exclusiveGateway id="decision" name="Approved?"/>
+        <endEvent id="endApproved" name="Approved"><extensionElements><flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/></extensionElements></endEvent>
+        <endEvent id="endRejected" name="Rejected"><extensionElements><flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/></extensionElements></endEvent>
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="route"/>
+        <sequenceFlow id="flowInspect" name="SUV or 7+ seats" sourceRef="route" targetRef="inspection">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${answer_vehicleType == 'SUV' || answer_seats > 6}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowStraight" name="Otherwise" sourceRef="route" targetRef="finalReview">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${answer_vehicleType != 'SUV' && answer_seats <= 6}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowInspected" sourceRef="inspection" targetRef="finalReview"/>
+        <sequenceFlow id="flowReviewed" sourceRef="finalReview" targetRef="decision"/>
+        <sequenceFlow id="flowApproved" name="Approved" sourceRef="decision" targetRef="endApproved"><conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVED'}]]></conditionExpression></sequenceFlow>
+        <sequenceFlow id="flowRejected" name="Rejected" sourceRef="decision" targetRef="endRejected"><conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'REJECTED'}]]></conditionExpression></sequenceFlow>
+    </process>
+</definitions>

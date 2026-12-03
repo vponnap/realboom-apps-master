@@ -1,0 +1,42 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminTrainVikalp.kicker' | translate"
+  [title]="'adminTrainVikalp.title' | translate"
+  [subtitle]="'adminTrainVikalp.subtitle' | translate"
+  [lastUpdated]="lastUpdated"
+  [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+  [loading]="loading"
+  [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  <div actions class="wk-actions">
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+<rou-screen-help screen="adminTrainVikalp"></rou-screen-help>
+
+<div class="wk-note" role="note">
+  <i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminTrainVikalp.banner' | translate }}
+</div>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <h3 class="wk-panel__title">
+      {{ 'adminTrainVikalp.title' | translate }}
+      <span class="wk-chip wk-chip--brand">{{ 'adminTrainVikalp.count' | translate: { count: total } }}</span>
+    </h3>
+  </div>
+  <div class="table-surface__body">
+    <app-loading-state *ngIf="loading && !rows.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+    <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+    <ng-container *ngIf="!errorMessage">
+      <rou-common-table [columns]="columns" [rows]="rows" [isLoading]="loading && !rows.length" [hasError]="false"
+        [emptyMessage]="'adminTrainVikalp.empty' | translate" [showActionsColumn]="false"></rou-common-table>
+      <rou-table-footer *ngIf="total > 0" [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="hasMore"
+        [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizeOptions"
+        (pageChange)="onPage($event + 1)" (sizeChange)="onPageSize($event)"></rou-table-footer>
+    </ng-container>
+  </div>
+</div>
+</div>

@@ -1,0 +1,15 @@
+code,name,parent_code,unit_type,ladder
+OPS,Operations,,DIVISION,Standard
+OPS-QA,Quality Assurance,OPS,TEAM,
+OPS-SUP,Support,OPS,TEAM,Standard
+bad code!,Has A Space And A Bang,OPS,TEAM,
+,Missing Code,OPS,TEAM,
+NONAME,,OPS,TEAM,
+OPS,Duplicate Of The First Row,,DIVISION,
+LOST,Parent Does Not Exist,GHOST,TEAM,
+CHILD-OF-LOST,Parent Was Rejected,LOST,TEAM,
+LOOP-A,Loop A,LOOP-B,TEAM,
+LOOP-B,Loop B,LOOP-A,TEAM,
+SELF,Its Own Parent,SELF,TEAM,
+WRONGLADDER,Unknown Ladder,OPS,TEAM,No Such Ladder
+NOLADDER,Valid But No Ladder And No Ladder Above,,DIVISION,

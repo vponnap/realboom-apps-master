@@ -1,0 +1,687 @@
+// Public opening page. Colours come from the shared theme tokens; logical properties keep it right in RTL languages.
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--workspace-panel, #fff);
+  color: var(--edu-ink);
+}
+
+$hero: linear-gradient(135deg, var(--theme-hero-start, #0b6e4f) 0%, var(--theme-hero-mid, #14936b) 50%, var(--theme-hero-end, #4fbe93) 100%);
+$accent: linear-gradient(120deg, var(--button-accent-start), var(--button-accent-end));
+
+// ---- Buttons -------------------------------------------------------------------------------------------------------
+%pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1.15rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--theme-highlight-soft);
+  }
+}
+
+.btn-solid-pill {
+  @extend %pill;
+  background: $accent;
+  color: #fff;
+  box-shadow: 0 8px 20px var(--theme-soft-shadow);
+}
+
+.btn-outline-pill {
+  @extend %pill;
+  border: 1.5px solid var(--button-accent-start);
+  color: var(--button-accent-start);
+  background: transparent;
+}
+
+.btn-ghost-pill {
+  @extend %pill;
+  border: 1.5px solid var(--workspace-border);
+  color: var(--edu-ink);
+  background: var(--workspace-panel);
+
+  &--light {
+    border-color: rgba(255, 255, 255, 0.7);
+    color: #fff;
+    background: transparent;
+  }
+}
+
+.btn-light-pill {
+  @extend %pill;
+  background: #fff;
+  color: var(--theme-hero-start);
+}
+
+.btn-lg {
+  padding: 0.75rem 1.6rem;
+  font-size: 1.05rem;
+}
+
+// ---- Top bar -------------------------------------------------------------------------------------------------------
+.landing__bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem clamp(1rem, 4vw, 3rem);
+  background: var(--header-bg, var(--workspace-panel));
+  border-block-end: 1px solid var(--header-border, var(--workspace-border));
+  box-shadow: var(--header-shadow, none);
+  backdrop-filter: blur(14px);
+}
+
+.landing__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--edu-ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+
+  img {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.7rem;
+    object-fit: cover;
+  }
+}
+
+.landing__nav {
+  display: flex;
+  gap: 1.4rem;
+  margin-inline-start: 1.5rem;
+
+  a {
+    color: var(--edu-muted);
+    font-weight: 600;
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--button-accent-start);
+    }
+  }
+}
+
+.landing__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-inline-start: auto;
+
+  // The shared switcher pins itself to the top-right corner of the screen; here it sits in the row, before Login,
+  // and takes the same pill shape as the buttons next to it.
+  ::ng-deep rou-language-switcher {
+    position: static;
+  }
+
+  ::ng-deep .lang-switcher-btn {
+    height: 38px;
+    padding: 0 0.9rem;
+    border-color: var(--workspace-border);
+    background: transparent;
+    color: var(--edu-ink);
+  }
+
+  .btn-outline-pill,
+  .btn-solid-pill {
+    height: 38px;
+    padding-block: 0;
+  }
+
+  .btn-outline-pill {
+    color: var(--edu-ink);
+  }
+}
+
+// A thin divider between the language choice and the account buttons.
+.landing__bar-divider {
+  width: 1px;
+  height: 1.6rem;
+  background: var(--workspace-border);
+}
+
+// ---- Hero ----------------------------------------------------------------------------------------------------------
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: calc(clamp(2rem, 6vw, 5rem) + 3.5rem) clamp(1rem, 6vw, 5rem) clamp(3.5rem, 7vw, 6rem);
+  // Festive layers over the theme gradient: a toran along the top and a faint scatter of petals.
+  background:
+    url('/assets/backgrounds/toran.svg') top center / 180px auto repeat-x,
+    url('/assets/backgrounds/petals.svg') 0 0 / 160px 160px repeat,
+    $hero;
+  color: #fff;
+  overflow: hidden;
+
+  // A large mandala turning slowly behind the illustration.
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: -12%;
+    width: min(62vw, 760px);
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    background: url('/assets/backgrounds/mandala.svg') center / contain no-repeat;
+    opacity: 0.16;
+    animation: mandala-spin 120s linear infinite;
+    pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-end: -30%;
+    inset-inline-start: -10%;
+    width: min(60vw, 720px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 65%);
+    pointer-events: none;
+  }
+}
+
+.hero__copy {
+  position: relative;
+  z-index: 1;
+
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 4.6vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.12;
+  }
+}
+
+.hero__eyebrow {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.hero__lead {
+  max-width: 36rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.1rem;
+  opacity: 0.92;
+}
+
+.hero__points {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+  }
+
+  i {
+    color: var(--button-accent-end, #fff);
+    background: #fff;
+    border-radius: 50%;
+  }
+}
+
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero .btn-ghost-pill {
+  border-color: rgba(255, 255, 255, 0.75);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+// The animated wedding illustration (its own CSS animations live inside the SVG).
+.hero__art {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, 520px);
+  animation: art-in 0.8s ease both;
+}
+
+.hero__illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.28));
+}
+
+@keyframes mandala-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes art-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+// ---- Quick start ---------------------------------------------------------------------------------------------------
+.quick {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 72rem;
+  margin: -2.5rem auto 0;
+  padding: 0 clamp(1rem, 4vw, 2rem);
+}
+
+.quick__card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.2rem;
+  background: var(--workspace-panel);
+  box-shadow: 0 16px 34px var(--theme-soft-shadow);
+
+  h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0;
+    color: var(--edu-muted);
+    font-size: 0.92rem;
+  }
+}
+
+.quick__icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: $accent;
+  color: #fff;
+  font-size: 1.35rem;
+
+  &--alt {
+    background: $hero;
+  }
+}
+
+// ---- Content blocks ------------------------------------------------------------------------------------------------
+.block {
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 6vw, 5rem);
+  scroll-margin-block-start: 4.5rem;
+
+  &--tinted {
+    background: linear-gradient(160deg, var(--app-bg-start, #f0f4ff), var(--app-bg-end, #e8edf5));
+  }
+}
+
+.block__title {
+  margin: 0 0 0.5rem;
+  text-align: center;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 800;
+}
+
+.block__lead {
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+  color: var(--edu-muted);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.steps__item {
+  position: relative;
+  padding: 1.75rem 1.4rem 1.4rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.2rem;
+  background: var(--workspace-panel);
+  text-align: center;
+
+  h3 {
+    margin: 0.75rem 0 0.4rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0;
+    color: var(--edu-muted);
+  }
+}
+
+.steps__num {
+  position: absolute;
+  inset-block-start: -0.9rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: $accent;
+  color: #fff;
+  font-weight: 800;
+
+  :host-context([dir='rtl']) & {
+    translate: 50% 0;
+  }
+}
+
+.steps__icon {
+  font-size: 2.2rem;
+  color: var(--theme-hero-start);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+  max-width: 68rem;
+  margin: 1.75rem auto 0;
+}
+
+.features__item {
+  padding: 1.35rem;
+  border-radius: 1.1rem;
+  background: var(--workspace-panel);
+  border: 1px solid var(--workspace-border);
+
+  i {
+    display: inline-grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.8rem;
+    background: var(--theme-highlight-soft);
+    color: var(--button-accent-start);
+    font-size: 1.3rem;
+  }
+
+  h3 {
+    margin: 0.8rem 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0;
+    color: var(--edu-muted);
+    font-size: 0.95rem;
+  }
+}
+
+.browse {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.1rem;
+  max-width: 68rem;
+  margin: 0 auto;
+}
+
+.browse__group {
+  padding: 1.25rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.1rem;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.9rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+
+    i {
+      color: var(--button-accent-start);
+    }
+  }
+}
+
+.browse__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.browse__chip {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--theme-soft-surface, var(--app-bg-start));
+  border: 1px solid var(--theme-soft-border, var(--workspace-border));
+  color: var(--edu-ink);
+  font-size: 0.88rem;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--button-accent-start);
+    color: var(--button-accent-start);
+    outline: none;
+  }
+}
+
+.about {
+  max-width: 52rem;
+  margin: 0 auto;
+  text-align: center;
+
+  p {
+    color: var(--edu-muted);
+    line-height: 1.7;
+  }
+}
+
+.about__note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.cta-band {
+  position: relative;
+  padding: clamp(2.5rem, 6vw, 4rem) clamp(1rem, 6vw, 5rem);
+  background:
+    url('/assets/backgrounds/mandala.svg') left -120px center / 360px auto no-repeat,
+    url('/assets/backgrounds/mandala.svg') right -120px center / 360px auto no-repeat,
+    url('/assets/backgrounds/petals.svg') 0 0 / 160px 160px repeat,
+    $hero;
+  color: #fff;
+  text-align: center;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0 0 1.5rem;
+    opacity: 0.9;
+  }
+
+  .hero__ctas {
+    justify-content: center;
+  }
+}
+
+// ---- Footer --------------------------------------------------------------------------------------------------------
+.footer {
+  padding: 2.5rem clamp(1rem, 6vw, 5rem) 1.25rem;
+  border-block-start: 1px solid var(--workspace-border);
+}
+
+.footer__cols {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  a,
+  span {
+    display: block;
+    margin-block-end: 0.45rem;
+    color: var(--edu-muted);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: var(--button-accent-start);
+  }
+}
+
+.footer__brand {
+  img {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.8rem;
+    object-fit: cover;
+  }
+
+  strong {
+    display: block;
+    margin-block: 0.5rem 0.2rem;
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--edu-muted);
+  }
+}
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--workspace-border);
+  color: var(--edu-muted);
+  font-size: 0.85rem;
+}
+
+// ---- Smaller screens -----------------------------------------------------------------------------------------------
+@media (max-width: 960px) {
+  .landing__nav {
+    display: none;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__art {
+    width: min(100%, 380px);
+  }
+
+  .quick,
+  .steps,
+  .features {
+    grid-template-columns: 1fr;
+  }
+
+  .steps {
+    gap: 1.75rem;
+  }
+
+  .footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .landing__bar-register {
+    display: none;
+  }
+
+  .quick__card {
+    grid-template-columns: auto 1fr;
+
+    a {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .footer__cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__art,
+  .hero::before {
+    animation: none;
+  }
+}
+
+// On a phone the language button shows only its icon, so the row still fits beside the logo.
+@media (max-width: 560px) {
+  .landing__bar-divider {
+    display: none;
+  }
+
+  .landing__bar-actions ::ng-deep .lang-switcher-label {
+    display: none;
+  }
+}

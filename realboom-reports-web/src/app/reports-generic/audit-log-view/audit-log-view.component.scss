@@ -1,0 +1,153 @@
+/*
+ * Trace log dialog. Renders in the overlay, so the component uses ViewEncapsulation.None and every selector hangs
+ * off .tracelogs. Host variables give light/dark; logical properties give RTL. Code boxes stay dark in both themes
+ * (they show raw JSON).
+ */
+/* The content scrolls inside its own box, so the dialog pane itself must not scroll as well. */
+.rpt-dialog-pane.report-template-preview-dialog {
+  overflow: hidden;
+}
+
+.tracelogs {
+  height: 100%;
+  overflow: auto;
+  padding: 0 16px 16px;
+  background: var(--theme-soft-surface, var(--bs-tertiary-bg, #f8f9fb));
+  color: var(--edu-ink, #111827);
+
+  .report-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin-inline: -16px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, var(--theme-hero-start, #0f2f47) 0%, var(--theme-hero-end, #174261) 100%);
+    color: #ffffff;
+  }
+
+  .close-icon {
+    font-size: 1rem;
+    opacity: 0.8;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      opacity: 1;
+      transform: rotate(90deg);
+    }
+  }
+
+  hr {
+    display: none;
+  }
+
+  .insideWrapper {
+    margin-block-start: 16px;
+  }
+
+  .block {
+    background: var(--workspace-panel, var(--bs-card-bg, #ffffff));
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-block-end: 16px;
+    border: 1px solid var(--workspace-border, var(--bs-border-color, #e6e8eb));
+  }
+
+  .block-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--edu-muted, #6b7280);
+    margin-block-end: 6px;
+    text-transform: uppercase;
+  }
+
+  .block-value {
+    font-size: 14px;
+    color: var(--edu-ink, #111827);
+    word-break: break-word;
+  }
+
+  .code-box {
+    background: #0f172a;
+    color: #e5e7eb;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    height: 160px;
+    overflow: auto;
+    text-align: start;
+    direction: ltr;
+
+    &.scrollable {
+      max-height: 300px;
+      overflow-y: auto;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  }
+
+  .side-card {
+    background: var(--workspace-panel, var(--bs-card-bg, #ffffff));
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid var(--workspace-border, var(--bs-border-color, #e6e8eb));
+    position: sticky;
+    top: 96px;
+  }
+
+  .meta-item {
+    margin-block-end: 14px;
+  }
+
+  .meta-label {
+    font-size: 12px;
+    color: var(--edu-muted, #6b7280);
+    font-weight: 500;
+  }
+
+  .meta-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--edu-ink, #111827);
+  }
+
+  .badge-method {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--brand-chip, #eef2ff);
+    color: var(--rou-primary, #3730a3);
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .badge-status.success {
+    color: var(--theme-success-pill-text, #065f46);
+  }
+
+  .badge-status.error {
+    color: var(--theme-failed-pill-text, #991b1b);
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    direction: ltr;
+    text-align: start;
+  }
+}

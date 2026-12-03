@@ -1,0 +1,165 @@
+# Alert rules. They are evaluated by Prometheus and shown under Alerts in Prometheus (http://localhost:9190/alerts through the
+# SSH tunnel) and in the "Firing alerts" tile of the Platform Overview dashboard. No Alertmanager is deployed, so nothing is
+# sent by email/Slack yet: add Alertmanager (or Grafana contact points) when you want notifications.
+groups:
+  - name: realboom-services
+    rules:
+      - alert: ServiceStoppedReporting
+        # Seen 15 minutes ago, not seen now (metrics expire ~5 minutes after the last push).
+        expr: count by (service_name)(process_uptime_seconds offset 15m) unless count by (service_name)(process_uptime_seconds)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.service_name }} stopped reporting metrics"
+          description: "No metrics from {{ $labels.service_name }} for several minutes. The service is probably down or restarting in a loop."
+
+      - alert: HighHeapUsage
+        expr: 100 * sum by (service_name)(jvm_memory_used_bytes{area="heap"}) / sum by (service_name)(jvm_memory_max_bytes{area="heap"}) > 90
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }} heap above 90%"
+          description: "Heap has been above 90% of its maximum for 10 minutes: a leak or an undersized heap."
+
+      - alert: HighErrorRate
+        expr: |
+          100 * sum by (service_name)(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+              / clamp_min(sum by (service_name)(rate(http_server_requests_seconds_count[5m])), 0.0001) > 5
+          and sum by (service_name)(rate(http_server_requests_seconds_count[5m])) > 0.05
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.service_name }}: more than 5% of requests fail with 5xx"
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum by (le, service_name)(rate(http_server_requests_seconds_bucket[5m]))) > 2
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }}: p95 latency above 2 seconds"
+
+      - alert: ConnectionPoolExhausted
+        expr: max by (service_name, pool)(hikaricp_connections_pending) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }}: threads are waiting for a database connection"
+
+      - alert: HighErrorLogRate
+        expr: sum by (service_name)(rate(logback_events_total{level="error"}[5m])) > 1
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }} logs more than 1 error per second"
+
+  - name: realboom-data-stores
+    rules:
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "PostgreSQL is down or unreachable"
+
+      - alert: PostgresConnectionsHigh
+        expr: 100 * sum(pg_stat_database_numbackends) / max(pg_settings_max_connections) > 80
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "PostgreSQL connections above 80% of max_connections"
+
+      - alert: PostgresCacheHitRatioLow
+        expr: |
+          100 * sum(rate(pg_stat_database_blks_hit[10m]))
+              / clamp_min(sum(rate(pg_stat_database_blks_hit[10m])) + sum(rate(pg_stat_database_blks_read[10m])), 1) < 90
+          and sum(rate(pg_stat_database_blks_read[10m])) > 10
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "PostgreSQL cache hit ratio below 90%"
+
+      - alert: KafkaBrokerDown
+        expr: max(kafka_brokers) < 1 or absent(kafka_brokers)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "No Kafka broker is reachable"
+
+      - alert: KafkaConsumerLagHigh
+        expr: sum by (consumergroup, topic)(kafka_consumergroup_lag) > 1000
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Consumer group {{ $labels.consumergroup }} is {{ $value }} messages behind on {{ $labels.topic }}"
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Redis {{ $labels.instance }} is down"
+
+      - alert: RedisMemoryHigh
+        expr: redis_memory_used_bytes / (redis_memory_max_bytes > 0) > 0.9
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Redis {{ $labels.instance }} memory above 90% of its limit"
+
+      - alert: ElasticsearchClusterRed
+        expr: elasticsearch_cluster_health_status{color="red"} == 1
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Elasticsearch cluster status is RED"
+
+  - name: realboom-infrastructure
+    rules:
+      - alert: HostDiskSpaceCritical
+        expr: 100 * node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} < 12
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Root disk has less than 12% free ({{ $value | printf \"%.1f\" }}%)"
+          description: "Builds, image pulls and container logs start failing with 'no space left on device'. Prune images/logs or grow the EBS volume."
+
+      - alert: HostDiskSpaceLow
+        expr: 100 * node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} < 25
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "Root disk has less than 25% free"
+
+      - alert: HostMemoryHigh
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Host memory above 90%"
+
+      - alert: HostCpuHigh
+        expr: 100 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 85
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "Host CPU above 85% for 15 minutes"
+
+      - alert: ContainerRestartingFrequently
+        expr: sum by (name)(changes(container_start_time_seconds{name=~"realboom-.*"}[15m])) > 3
+        labels: {severity: critical}
+        annotations:
+          summary: "Container {{ $labels.name }} restarted more than 3 times in 15 minutes"
+
+      - alert: ContainerMemoryNearLimit
+        expr: container_memory_working_set_bytes{name=~"realboom-.*"} / (container_spec_memory_limit_bytes{name=~"realboom-.*"} > 0) > 0.92
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Container {{ $labels.name }} is above 92% of its memory limit (OOM-kill risk)"
+
+      - alert: MetricsTargetDown
+        expr: up == 0
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }})"

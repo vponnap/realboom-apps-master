@@ -1,0 +1,97 @@
+<!-- Inline filter bar, same pattern as the Rider_Web lists (`list-filters` + `.input` controls). -->
+<form class="list-filters rpt-filters" autocomplete="off" (ngSubmit)="applyFilters()">
+    <!-- Product picker shared by every list that filters on the product. -->
+    <ng-template #productField>
+        <rou-searchable-select
+          name="prodName"
+          [(ngModel)]="filters.productName"
+          [ariaLabel]="'reports.common.search.productName' | translate"
+          [allowOther]="false">
+          <rou-ss-option [value]="undefined" [label]="'reports.common.search.selectProduct' | translate"></rou-ss-option>
+          <rou-ss-option *ngFor="let product of productNames" [value]="product.productName" [label]="product.productName"></rou-ss-option>
+        </rou-searchable-select>
+    </ng-template>
+    <!-- Report format picker (generated reports and templates). -->
+    <ng-template #reportFormatField let-labelKey>
+        <rou-searchable-select name="rprTy" [(ngModel)]="filters.reportFormat" [ariaLabel]="labelKey | translate" [allowOther]="false">
+          <rou-ss-option [value]="undefined" [label]="labelKey | translate"></rou-ss-option>
+          <rou-ss-option *ngFor="let option of reportFormats" [value]="option" [label]="option"></rou-ss-option>
+        </rou-searchable-select>
+    </ng-template>
+
+    <ng-container [ngSwitch]="tableID">
+        <ng-container *ngSwitchCase="'REPORTS_CONFIGURATION'">
+            <ng-container *ngTemplateOutlet="productField"></ng-container>
+        </ng-container>
+        <ng-container *ngSwitchCase="'REPORTS_CUSTOM_FIELDS'">
+            <ng-container *ngTemplateOutlet="productField"></ng-container>
+        </ng-container>
+        <ng-container *ngSwitchCase="'SYSTEM_CONFIGURATION'">
+            <ng-container *ngTemplateOutlet="productField"></ng-container>
+            <input class="input" type="text" name="Dprd" [(ngModel)]="filters.databaseProvider"
+                [placeholder]="'reports.common.search.databaseProvider' | translate"
+                [attr.aria-label]="'reports.common.search.databaseProvider' | translate">
+            <input class="input" type="text" name="flPrd" [(ngModel)]="filters.storageProvider"
+                [placeholder]="'reports.common.search.fileStorageProvider' | translate"
+                [attr.aria-label]="'reports.common.search.fileStorageProvider' | translate">
+            <input class="input" type="text" name="mlPrd" [(ngModel)]="filters.mailProvider"
+                [placeholder]="'reports.common.search.mailProvider' | translate"
+                [attr.aria-label]="'reports.common.search.mailProvider' | translate">
+        </ng-container>
+        <ng-container *ngSwitchCase="'REPORTS'">
+            <ng-container *ngTemplateOutlet="productField"></ng-container>
+            <ng-container *ngTemplateOutlet="reportFormatField; context: { $implicit: 'reports.common.search.reportFormat' }"></ng-container>
+            <input class="input" type="text" name="flNam" [(ngModel)]="filters.fileName"
+                [placeholder]="'reports.common.search.fileName' | translate"
+                [attr.aria-label]="'reports.common.search.fileName' | translate">
+            <input class="input" type="text" name="flpath" [(ngModel)]="filters.filePath"
+                [placeholder]="'reports.common.search.filePath' | translate"
+                [attr.aria-label]="'reports.common.search.filePath' | translate">
+            <rou-searchable-select
+              name="flsts"
+              [(ngModel)]="filters.fileStatus"
+              [ariaLabel]="'reports.common.search.fileStatus' | translate"
+              [allowOther]="false">
+              <rou-ss-option [value]="undefined" [label]="'reports.common.search.fileStatus' | translate"></rou-ss-option>
+              <rou-ss-option *ngFor="let option of filestatus" [value]="option" [label]="option"></rou-ss-option>
+            </rou-searchable-select>
+            <input class="input" type="date" name="txnDte" [(ngModel)]="filters.fileGeneratedDate" [max]="todayIso"
+                [title]="'reports.common.search.fileGeneratedDate' | translate"
+                [attr.aria-label]="'reports.common.search.fileGeneratedDate' | translate">
+            <rou-searchable-select
+              name="ccl"
+              [(ngModel)]="filters.deliveryChannel"
+              [ariaLabel]="'reports.common.search.communicationChannel' | translate"
+              [allowOther]="false">
+              <rou-ss-option [value]="undefined" [label]="'reports.common.search.communicationChannel' | translate"></rou-ss-option>
+              <rou-ss-option *ngFor="let option of deliveryChannel" [value]="option" [label]="option"></rou-ss-option>
+            </rou-searchable-select>
+            <rou-searchable-select
+              name="dlsts"
+              [(ngModel)]="filters.deliveryStatus"
+              [ariaLabel]="'reports.common.search.deliveryStatus' | translate"
+              [allowOther]="false">
+              <rou-ss-option [value]="undefined" [label]="'reports.common.search.deliveryStatus' | translate"></rou-ss-option>
+              <rou-ss-option *ngFor="let option of deliveryStatus" [value]="option" [label]="option"></rou-ss-option>
+            </rou-searchable-select>
+            <input class="input" type="text" name="mid" [(ngModel)]="filters.merchantId"
+                [placeholder]="'reports.common.search.merchantId' | translate"
+                [attr.aria-label]="'reports.common.search.merchantId' | translate">
+        </ng-container>
+        <ng-container *ngSwitchCase="'REPORTS_TEMPLATE'">
+            <ng-container *ngTemplateOutlet="productField"></ng-container>
+            <input class="input" type="text" name="tmpnm" [(ngModel)]="filters.templateName"
+                [placeholder]="'reports.common.search.templateName' | translate"
+                [attr.aria-label]="'reports.common.search.templateName' | translate">
+            <input class="input" type="text" name="desc" [(ngModel)]="filters.description"
+                [placeholder]="'reports.common.search.description' | translate"
+                [attr.aria-label]="'reports.common.search.description' | translate">
+            <ng-container *ngTemplateOutlet="reportFormatField; context: { $implicit: 'reports.common.search.reportType' }"></ng-container>
+        </ng-container>
+    </ng-container>
+
+    <button type="submit" class="btn-accent" [disabled]="!isAnyFilterSet()">
+        <i class="bi bi-funnel"></i> {{ 'reports.common.table.filter' | translate }}
+    </button>
+    <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'reports.common.table.clear' | translate }}</button>
+</form>

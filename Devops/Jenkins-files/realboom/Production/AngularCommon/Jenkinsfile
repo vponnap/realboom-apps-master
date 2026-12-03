@@ -1,0 +1,84 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    environment {
+        LIB_DIR = 'Rider-angular-common'
+        LIB_DIST = 'dist/rou-shared-lib'
+        // Shared drop folder for the packed library. Inside JENKINS_HOME so every job (running as
+        // the jenkins user) can write and read it; the AdminWeb and Web pipelines copy the .tgz from
+        // here into their build context before `docker build`.
+        SHARED_LIB_STORE = '/var/lib/jenkins/artifacts/rou-shared-lib'
+        // Same Node major the consuming apps build with (their Dockerfiles use node:20).
+        NODE_IMAGE = 'node:20'
+        // npm download cache reused across builds. A jenkins-owned host folder, not a Docker named
+        // volume: named volumes are created root-owned and the build runs as the jenkins uid.
+        NPM_CACHE_DIR = '/var/lib/jenkins/.cache/realboom-npm'
+    }
+
+    stages {
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        sparseCheckoutPaths: [[path: 'Rider-angular-common']]
+                    ]]
+                ])
+            }
+        }
+
+        // Built inside a Node container, so the Jenkins host needs no Node/npm. Runs as the
+        // jenkins uid/gid so the workspace files stay deletable by cleanWs(); the npm cache is a
+        // named volume so repeat builds don't re-download every package. Mounted at /workspace --
+        // never /lib, which would hide the image's own system libraries. package-lock.json is
+        // git-ignored in Rider-angular-common, so fall back to `npm install` when it's absent.
+        stage('Build & Pack rou-shared-lib') {
+            steps {
+                dir("${LIB_DIR}") {
+                    sh """
+                        mkdir -p ${NPM_CACHE_DIR}
+                        docker run --rm \
+                            --user \$(id -u):\$(id -g) \
+                            -e HOME=/tmp \
+                            -e npm_config_cache=/npm-cache \
+                            -v ${NPM_CACHE_DIR}:/npm-cache \
+                            -v "\$PWD":/workspace -w /workspace \
+                            --memory=1536m \
+                            ${NODE_IMAGE} \
+                            sh -c 'if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi && npx ng build && cd ${LIB_DIST} && rm -f *.tgz && npm pack'
+                        ls -l ${LIB_DIST}/*.tgz
+                    """
+                }
+            }
+        }
+
+        stage('Store TGZ') {
+            steps {
+                // Copy first, then swap: a failed copy never leaves the store empty for the apps.
+                sh """
+                    mkdir -p ${SHARED_LIB_STORE}
+                    NEW_TGZ=\$(ls ${LIB_DIR}/${LIB_DIST}/rou-shared-lib-*.tgz | head -1)
+                    cp "\$NEW_TGZ" ${SHARED_LIB_STORE}/.incoming.tgz
+                    rm -f ${SHARED_LIB_STORE}/rou-shared-lib-*.tgz
+                    mv ${SHARED_LIB_STORE}/.incoming.tgz ${SHARED_LIB_STORE}/\$(basename "\$NEW_TGZ")
+                    ls -l ${SHARED_LIB_STORE}
+                """
+                archiveArtifacts artifacts: "${LIB_DIR}/${LIB_DIST}/*.tgz", fingerprint: true
+            }
+        }
+    }
+
+    post {
+        success { echo "rou-shared-lib packed and stored in ${SHARED_LIB_STORE} -- re-run the AdminWeb and Web jobs to pick it up." }
+        failure { echo 'rou-shared-lib build failed; the previously stored .tgz (if any) is unchanged.' }
+    }
+}

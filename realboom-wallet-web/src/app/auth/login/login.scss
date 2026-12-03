@@ -1,0 +1,321 @@
+// Ported (simplified) from Rider_Web auth/login: hero gradient background with a single sign-in card.
+// Logical properties (inline-start/end) keep it correct in right-to-left languages.
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 78% 82%, rgba(212, 160, 23, 0.22) 0%, transparent 32%),
+    radial-gradient(circle at 18% 18%, rgba(3, 53, 34, 0.55) 0%, transparent 36%),
+    linear-gradient(135deg, var(--theme-hero-start, #0b6e4f) 0%, var(--theme-hero-mid, #14936b) 48%, var(--theme-hero-end, #4fbe93) 100%);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-end: -24%;
+    inset-inline-end: -10%;
+    width: min(52vw, 760px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 117, 191, 0.38), transparent 68%);
+    pointer-events: none;
+  }
+}
+
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 420px);
+  padding: clamp(1.25rem, 3vw, 1.85rem);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(248, 251, 255, 0.96);
+  box-shadow: 0 24px 58px rgba(15, 53, 111, 0.24);
+  color: #101828;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block-end: 0.85rem;
+  border-block-end: 1px solid rgba(27, 42, 74, 0.12);
+}
+
+.login-logo-box {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(15, 53, 111, 0.14);
+}
+
+.login-logo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.login-brand-text {
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    font-size: 0.78rem;
+    color: #43516c;
+  }
+}
+
+.login-heading {
+  margin: 1rem 0 0.9rem;
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #43516c;
+  }
+}
+
+.login-notice,
+.login-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-block-end: 0.85rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+
+  .bi {
+    flex-shrink: 0;
+    margin-block-start: 0.1rem;
+  }
+}
+
+.login-notice {
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: #eff6ff;
+  color: #1e3a8a;
+
+  &--warning {
+    border-color: rgba(217, 119, 6, 0.35);
+    background: #fffbeb;
+    color: #92400e;
+  }
+}
+
+.login-error {
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.field-group {
+  margin-block-end: 0.75rem;
+}
+
+.label {
+  display: block;
+  margin-block-end: 0.35rem;
+  color: #111827;
+  font-size: 0.78rem;
+  font-weight: 800;
+
+  span {
+    color: var(--danger-text, #b91c1c);
+  }
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  inset-inline-start: 0.8rem;
+  color: #64748b;
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid rgba(17, 42, 82, 0.16);
+  border-radius: 10px;
+  padding: 0.64rem 0.9rem;
+  background: #edf4ff;
+  color: #101828;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+
+  &::placeholder {
+    color: #64748b;
+  }
+
+  &:focus {
+    border-color: color-mix(in srgb, var(--rou-primary) 48%, transparent);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--field-focus-ring, rgba(11, 110, 79, 0.15));
+  }
+
+  &.with-icon {
+    padding-inline-start: 2.35rem;
+  }
+
+  &.with-suffix {
+    padding-inline-end: 2.75rem;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: rgba(220, 38, 38, 0.55);
+  }
+}
+
+.totp-input {
+  letter-spacing: 0.35em;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-suffix-btn {
+  position: absolute;
+  inset-inline-end: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(17, 42, 82, 0.18);
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #64748b;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--sidebar-bg-end, #064b32);
+    border-color: color-mix(in srgb, var(--rou-primary) 35%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sidebar-bg-end, #064b32);
+    outline-offset: 1px;
+  }
+}
+
+.field-error {
+  margin: 0.28rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #dc2626;
+}
+
+.login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 46px;
+  margin-block-start: 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--button-accent-start, #d4a017), var(--button-accent-end, #a67d0e));
+  color: #fff;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  box-shadow: 0 12px 24px rgba(166, 125, 14, 0.28);
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 28px rgba(166, 125, 14, 0.34);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(166, 125, 14, 0.45);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #111827;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--sidebar-bg-end, #064b32);
+  }
+}
+
+.back-button {
+  margin-block-start: 0.85rem;
+}
+
+:host-context([dir='rtl']) .flip-rtl {
+  transform: scaleX(-1);
+}
+
+.powered-by {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: clamp(1rem, 3vw, 2rem);
+  inset-block-end: clamp(0.75rem, 2vw, 1.5rem);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 620px) {
+  .login-page {
+    place-items: start center;
+    padding: 4.5rem 1rem 3rem;
+  }
+
+  .login-card {
+    border-radius: 16px;
+  }
+}

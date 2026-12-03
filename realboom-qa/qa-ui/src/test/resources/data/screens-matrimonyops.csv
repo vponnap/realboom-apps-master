@@ -1,0 +1,36 @@
+# Test catalog of matrimonial-web-ops (the matrimony operations portal, a federated remote mounted by Rider_Web under /matrimony): one line per screen = one test case.
+# These screens run inside the staff portal (Rider_Web), so the tests open them there. screenKey is the screen's key (area.screen, lower case,
+# like system.qa): where the app has its own SCREEN_KEY constant use that value; the others are derived from the route and must be set to the
+# real key when the screen gets one. tcId = ROU_MO_<number>: the stable test case number, never reused or renumbered.
+# Add a new screen at the END with the next free number, then run: node scripts/gen-screen-features.mjs
+# Columns: tcId,screenKey,path,labelKey (sidebar label, only a name in the report),area (the area tag: uam, wallet, matrimony, ...)
+tcId,screenKey,path,labelKey,area,access,idSource
+ROU_MO_001,matrimony.agent.dashboard,/matrimony/agent,nav.items.matrimonyAgentDashboard,matrimony
+ROU_MO_002,matrimony.agent.add-customer,/matrimony/agent/add-customer,nav.items.matrimonyAddCustomer,matrimony
+ROU_MO_003,matrimony.dashboard,/matrimony/dashboard,nav.items.matrimonyDashboard,matrimony
+ROU_MO_004,matrimony.profile-review.queue,/matrimony/profile-review,nav.items.matrimonyProfileReview,matrimony
+ROU_MO_005,matrimony.activations,/matrimony/activations,nav.items.matrimonyActivations,matrimony
+ROU_MO_006,matrimony.photo-verification,/matrimony/photo-verification,nav.items.matrimonyPhotoVerification,matrimony
+ROU_MO_007,matrimony.rm-cases,/matrimony/rm-cases,nav.items.matrimonyRmCases,matrimony
+ROU_MO_008,matrimony.reports,/matrimony/reports,nav.items.matrimonyReports,matrimony
+ROU_MO_009,matrimony.blocks,/matrimony/blocks,nav.items.matrimonyBlocks,matrimony
+ROU_MO_010,matrimony.payments,/matrimony/payments,nav.items.matrimonyPayments,matrimony
+ROU_MO_011,matrimony.insights,/matrimony/insights,nav.items.matrimonyInsights,matrimony
+ROU_MO_012,matrimony.match-digest,/matrimony/match-digest,nav.items.matrimonyMatchDigest,matrimony
+ROU_MO_013,matrimony.success-stories,/matrimony/success-stories,nav.items.matrimonySuccessStories,matrimony
+ROU_MO_014,matrimony.subscription-plans,/matrimony/subscription-plans,nav.items.matrimonySubscriptionPlans,matrimony
+ROU_MO_015,matrimony.platform-config,/matrimony/platform-config,nav.items.matrimonyPlatformConfig,matrimony
+ROU_MO_016,matrimony.operational-settings,/matrimony/operational-settings,nav.items.matrimonyOperationalSettings,matrimony
+ROU_MO_017,matrimony.audit-log,/matrimony/audit-log,-,matrimony
+ROU_MO_018,matrimony.settings,/matrimony/settings,-,matrimony
+ROU_MO_019,matrimony.subscription-plans.editor,/matrimony/subscription-plans/new,-,matrimony
+ROU_MO_020,matrimony.subscription_plans_edit,/matrimony/subscription-plans/{id}/edit,nav.items.matrimonySubscriptionPlans,matrimony,member,GET /api/v1/matrimony/ops/subscription-plans?page=0&size=1 | $.content[0].id
+ROU_MO_021,matrimony.agent.biodata,/matrimony/agent/biodata,nav.items.matrimonyCustomerBiodata,matrimony
+ROU_MO_022,matrimony.agent.proposals,/matrimony/agent/proposals,nav.items.matrimonyProposals,matrimony
+ROU_MO_023,matrimony.agent.proposal-detail,/matrimony/agent/proposals/{id},nav.items.matrimonyProposals,matrimony,member,GET /api/v1/matrimony/agent/franchise/proposals?page=0&size=1 | $.content[0].id
+ROU_MO_024,matrimony.agent.customer-consent,/matrimony/agent/consent,nav.items.matrimonyCustomerConsent,matrimony
+ROU_MO_025,matrimony.agent.reassign,/matrimony/agent/reassign,nav.items.matrimonyReassignCustomers,matrimony
+ROU_MO_026,matrimony.agent.complaints,/matrimony/agent/complaints,nav.items.matrimonyComplaints,matrimony
+ROU_MO_027,matrimony.agent.ratings,/matrimony/agent/ratings,nav.items.matrimonyAgentRatings,matrimony
+ROU_MO_028,matrimony.agent.funnel,/matrimony/agent/funnel,nav.items.matrimonyFunnel,matrimony
+ROU_MO_029,matrimony.agent.customer-media,/matrimony/agent/profile-media,nav.items.matrimonyCustomerMedia,matrimony

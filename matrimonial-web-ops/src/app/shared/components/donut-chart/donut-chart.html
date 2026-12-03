@@ -1,0 +1,50 @@
+<div class="donut-chart">
+  <div class="donut-svg-wrap">
+    <svg
+      viewBox="0 0 100 100"
+      role="img"
+      [attr.aria-label]="'matrimonyOps.shared.charts.donutAria' | translate: { label: centerLabel || ('matrimonyOps.shared.charts.total' | translate), total: total }"
+    >
+      <circle cx="50" cy="50" [attr.r]="radius" class="donut-track"></circle>
+      @if (total === 0) {
+        <circle
+          cx="50"
+          cy="50"
+          [attr.r]="radius"
+          class="donut-empty-ring"
+          fill="none"
+          stroke-width="12"
+        ></circle>
+      } @else {
+        @for (seg of computedSegments; track seg.label) {
+          <circle
+            cx="50"
+            cy="50"
+            [attr.r]="radius"
+            fill="none"
+            stroke-width="12"
+            stroke-linecap="butt"
+            [attr.stroke]="seg.color"
+            [attr.stroke-dasharray]="seg.dashArray"
+            [attr.stroke-dashoffset]="seg.dashOffset"
+            transform="rotate(-90 50 50)"
+          ></circle>
+        }
+      }
+    </svg>
+    <div class="donut-center">
+      <span class="donut-total">{{ total }}</span>
+      <span class="donut-label">{{ centerLabel || ('matrimonyOps.shared.charts.total' | translate) }}</span>
+    </div>
+  </div>
+
+  <ul class="donut-legend">
+    @for (seg of segments; track seg.label) {
+      <li>
+        <span class="donut-dot" [style.background]="seg.color"></span>
+        <span class="donut-legend-label">{{ seg.label }}</span>
+        <span class="donut-legend-value">{{ seg.value }}</span>
+      </li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,137 @@
+<rou-page-header
+  [kicker]="'nav.sections.qaAutomation' | translate"
+  [title]="'qaDashboard.apiDocuments.title' | translate"
+  [subtitle]="'qaDashboard.apiDocuments.subtitle' | translate"
+  [loading]="isLoadingModules || isLoadingDocument"
+  [loadingLabel]="'shared.pageHeader.loading' | translate">
+</rou-page-header>
+
+<ng-container *rouHasPrivilege="privileges.list">
+  <p class="qa-state qa-state--error" role="alert" *ngIf="modulesFailed">{{ 'qaDashboard.loadFailed' | translate }}</p>
+  <p class="qa-state" *ngIf="isLoadingModules && modules.length === 0 && !modulesFailed">{{ 'qaDashboard.loading' | translate }}</p>
+  <p class="qa-state qa-empty" *ngIf="!isLoadingModules && !modulesFailed && modules.length === 0">{{ 'qaDashboard.apiDocuments.noModules' | translate }}</p>
+
+  <div class="qa-docs" *ngIf="modules.length > 0">
+    <!-- The modules -->
+    <nav class="qa-docs__modules qa-card" [attr.aria-label]="'qaDashboard.apiDocuments.modules' | translate">
+      <h3>{{ 'qaDashboard.apiDocuments.modules' | translate }}</h3>
+      <ul class="qa-module-list">
+        <li *ngFor="let m of modules; trackBy: trackByModule">
+          <button type="button" class="qa-module-item" [class.qa-module-item--active]="m.module === selected"
+                  [attr.aria-current]="m.module === selected ? 'true' : null" (click)="selectModule(m.module)">
+            <span class="qa-module-item__name">{{ m.module }}</span>
+            <span class="qa-module-item__count">{{ m.endpointCount === null ? '—' : ('qaDashboard.apiDocuments.endpointCount' | translate: { count: m.endpointCount }) }}</span>
+            <span class="qa-pill qa-module-item__doc" [ngClass]="m.document ? 'qa-pill--success' : 'qa-pill--neutral'">
+              {{ (m.document ? 'qaDashboard.apiDocuments.hasDocument' : 'qaDashboard.apiDocuments.noDocument') | translate }}
+            </span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- The open module -->
+    <section class="qa-docs__main">
+      <p class="qa-state qa-pick" *ngIf="!selected">{{ 'qaDashboard.apiDocuments.pickModule' | translate }}</p>
+
+      <ng-container *ngIf="selected">
+        <header class="qa-docs__head">
+          <h2>{{ selected }}</h2>
+          <span class="qa-actions qa-no-print">
+            <a class="btn-secondary qa-link-swagger" [routerLink]="links.swagger"><i class="bi bi-braces"></i> {{ 'qaDashboard.apiDocuments.swagger' | translate }}</a>
+            <a class="btn-secondary qa-link-javadoc" [routerLink]="links.javadoc"><i class="bi bi-file-earmark-code"></i> {{ 'qaDashboard.apiDocuments.javadoc' | translate }}</a>
+          </span>
+        </header>
+
+        <!-- Document: viewer or editor -->
+        <section class="qa-card qa-docs__doc">
+          <ng-container *ngIf="!editing">
+            <div class="qa-docs__bar qa-no-print">
+              <h3>{{ document?.title || ('qaDashboard.apiDocuments.document' | translate) }}</h3>
+              <span class="qa-actions">
+                <ng-container *rouHasPrivilege="privileges.create">
+                  <button type="button" class="btn-secondary qa-edit-doc" (click)="startEdit()">
+                    <i class="bi bi-pencil"></i> {{ (document ? 'qaDashboard.apiDocuments.edit' : 'qaDashboard.apiDocuments.write') | translate }}
+                  </button>
+                </ng-container>
+                <ng-container *rouHasPrivilege="privileges.delete">
+                  <button type="button" class="btn-secondary qa-delete-doc" *ngIf="document" (click)="confirmDelete()">
+                    <i class="bi bi-trash"></i> {{ 'qaDashboard.apiDocuments.delete' | translate }}
+                  </button>
+                </ng-container>
+              </span>
+            </div>
+            <p class="qa-state" *ngIf="isLoadingDocument">{{ 'qaDashboard.loading' | translate }}</p>
+            <p class="qa-state qa-state--error" role="alert" *ngIf="documentFailed">{{ 'qaDashboard.apiDocuments.loadFailed' | translate }}</p>
+            <p class="qa-state qa-no-document" *ngIf="!document && !isLoadingDocument && !documentFailed">{{ 'qaDashboard.apiDocuments.noDocument' | translate }}</p>
+            <article class="qa-markdown qa-document" *ngIf="document" [innerHTML]="documentHtml"></article>
+          </ng-container>
+
+          <ng-container *ngIf="editing">
+            <div class="qa-field">
+              <label for="api-doc-title">{{ 'qaDashboard.apiDocuments.docTitle' | translate }}</label>
+              <input id="api-doc-title" class="input qa-doc-title" type="text" [(ngModel)]="draftTitle" maxlength="200" />
+            </div>
+            <div class="qa-editor">
+              <div class="qa-field">
+                <label for="api-doc-markdown">{{ 'qaDashboard.apiDocuments.markdown' | translate }}</label>
+                <textarea id="api-doc-markdown" class="input qa-mono qa-doc-markdown" rows="18" spellcheck="false"
+                          [ngModel]="draftMarkdown" (ngModelChange)="onDraftInput($event)"
+                          [attr.aria-invalid]="draftIssueKey ? 'true' : null" [attr.aria-describedby]="draftIssueKey ? 'api-doc-error' : 'api-doc-hint'"></textarea>
+                <p class="qa-hint" id="api-doc-hint">
+                  {{ 'qaDashboard.apiDocuments.markdownHint' | translate }}
+                  <span class="qa-doc-counter">{{ 'qaDashboard.apiDocuments.counter' | translate: { bytes: draftBytes, max: maxBytes } }}</span>
+                </p>
+                <p class="qa-field-error" id="api-doc-error" role="alert" *ngIf="draftIssueKey as key">{{ key | translate }}</p>
+              </div>
+              <div class="qa-preview">
+                <h4>{{ 'qaDashboard.apiDocuments.preview' | translate }}</h4>
+                <article class="qa-markdown qa-doc-preview" [innerHTML]="draftHtml"></article>
+              </div>
+            </div>
+            <div class="qa-form-actions qa-no-print">
+              <button type="button" class="btn-accent qa-save-doc" (click)="save()" [disabled]="isSaving || !!draftIssueKey">
+                {{ (isSaving ? 'qaDashboard.studio.editor.saving' : 'qaDashboard.studio.editor.save') | translate }}
+              </button>
+              <button type="button" class="btn-secondary qa-cancel-doc" (click)="cancelEdit()" [disabled]="isSaving">{{ 'qaDashboard.apiDocuments.cancel' | translate }}</button>
+            </div>
+          </ng-container>
+        </section>
+
+        <!-- The module's endpoints, from the inventory -->
+        <section class="qa-card qa-docs__endpoints" *rouHasPrivilege="dashboardPrivileges.endpointList">
+          <div class="qa-docs__bar">
+            <h3>{{ 'qaDashboard.apiDocuments.endpoints' | translate }}</h3>
+            <a class="qa-link-inventory" [routerLink]="links.inventory">{{ 'qaDashboard.apiDocuments.openInventory' | translate }}</a>
+          </div>
+          <p class="qa-state" *ngIf="isLoadingEndpoints">{{ 'qaDashboard.loading' | translate }}</p>
+          <p class="qa-state qa-no-endpoints" *ngIf="!isLoadingEndpoints && moduleEndpoints.length === 0">{{ 'qaDashboard.apiDocuments.noEndpoints' | translate }}</p>
+          <div class="qa-table-wrap" *ngIf="moduleEndpoints.length > 0">
+            <table class="common-table qa-table qa-module-endpoints">
+              <thead>
+                <tr>
+                  <th>{{ 'qaDashboard.endpointInventory.method' | translate }}</th>
+                  <th>{{ 'qaDashboard.endpointInventory.endpoint' | translate }}</th>
+                  <th>{{ 'qaDashboard.apiDocuments.tested' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let e of moduleEndpoints" class="qa-module-endpoint-row">
+                  <td><span class="qa-method" [ngClass]="methodClass(e.method)">{{ e.method }}</span></td>
+                  <td class="qa-mono">{{ e.path }}</td>
+                  <td>
+                    <span class="qa-pill" [ngClass]="e.hitCount > 0 ? 'qa-pill--success' : 'qa-pill--neutral'">
+                      {{ (e.hitCount > 0 ? 'qaDashboard.apiDocuments.testedYes' : 'qaDashboard.apiDocuments.testedNo') | translate }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="qa-hint" *ngIf="moduleEndpointTotal > moduleEndpoints.length">
+            {{ 'qaDashboard.apiDocuments.moreEndpoints' | translate: { shown: moduleEndpoints.length, total: moduleEndpointTotal } }}
+          </p>
+        </section>
+      </ng-container>
+    </section>
+  </div>
+</ng-container>

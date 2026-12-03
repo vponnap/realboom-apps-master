@@ -1,0 +1,217 @@
+<div class="station-queue-page container-fluid py-4">
+
+  <rou-page-header
+    [kicker]="'stationQueue.pageHeader.kicker' | translate"
+    [title]="'stationQueue.pageHeader.title' | translate"
+    [subtitle]="'stationQueue.pageHeader.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="d-flex gap-2">
+      <button *rouHasPrivilege="'BOOKINGS_STATION_CREATE'" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2"
+              (click)="openCreateDialog()">
+        <i class="bi bi-plus-lg"></i> {{ 'stationQueue.addStation' | translate }}
+      </button>
+      <button class="btn btn-primary btn-sm d-flex align-items-center gap-2"
+              (click)="refreshQueue()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'stationQueue.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminStationQueue"></rou-screen-help>
+
+  <!-- ── Metrics Cards ──────────────────────────────────────────────────── -->
+  <div class="mb-4" *ngIf="!loading || stations.length > 0">
+    <rou-stat-cards [stats]="statCards"></rou-stat-cards>
+  </div>
+
+  <!-- Table Surface -->
+  <div class="table-surface">
+    <div class="table-surface__body">
+
+      <!-- Filters & Search -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="filter-tabs">
+          <button
+            *ngFor="let f of queueFilters"
+            class="filter-tab-btn"
+            [class.active]="queueFilter === f.value"
+            (click)="setQueueFilter(f.value)">
+            {{ f.labelKey | translate }}
+            <span class="sq-tab-count" *ngIf="f.value === 'active'">{{ activeQueues }}</span>
+          </button>
+        </div>
+        <div class="search-wrapper">
+          <i class="bi bi-search search-icon"></i>
+          <input
+            type="text"
+            class="form-control search-input"
+            [placeholder]="'stationQueue.filters.searchPlaceholder' | translate"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange()" />
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div class="app-state app-state--error" *ngIf="!loading && error">
+        <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+        <h3>{{ 'stationQueue.error.title' | translate }}</h3>
+        <p>{{ error }}</p>
+        <button class="btn btn-outline-primary btn-sm" (click)="refreshQueue()">
+          <i class="bi bi-arrow-clockwise me-1"></i> {{ 'stationQueue.error.retry' | translate }}
+        </button>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div *ngIf="loading" class="table-skeleton" [attr.aria-label]="'stationQueue.loadingAria' | translate">
+        <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5,6,7,8]"></div>
+      </div>
+
+      <!-- Table -->
+      <ng-container *ngIf="!error && !loading">
+        <rou-common-table
+          [columns]="columns"
+          [rows]="paginatedEntries"
+          [isLoading]="loading"
+          [hasError]="false"
+          [emptyMessage]="emptyMessage"
+          [actionsLabel]="'stationQueue.table.actions' | translate"
+          [showActionsColumn]="true">
+          <ng-template #rowActions let-row>
+            <ng-container *rouHasPrivilege="'BOOKINGS_STATION_QUEUE_LEAVE'">
+              <button *ngIf="row.driverId"
+                class="row-action-btn danger"
+                [title]="'stationQueue.rowActions.removeDriver' | translate"
+                [disabled]="removingDriverId === row.driverId"
+                (click)="removeDriver(row.stationCode, row.driverId)">
+                <i class="bi"
+                   [class.bi-person-dash]="removingDriverId !== row.driverId"
+                   [class.bi-hourglass-split]="removingDriverId === row.driverId"></i>
+              </button>
+            </ng-container>
+            <ng-container *ngIf="row.position === 1 || row.position === 0">
+              <button
+                *rouHasPrivilege="'BOOKINGS_STATION_UPDATE'"
+                class="row-action-btn"
+                [title]="'stationQueue.rowActions.editStation' | translate"
+                (click)="openEditDialog(row.stationRef)">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button
+                *rouHasPrivilege="'BOOKINGS_STATION_QUEUE_LEAVE'"
+                class="row-action-btn"
+                [title]="'stationQueue.rowActions.clearQueue' | translate"
+                [disabled]="!row.stationRef.entries.length"
+                (click)="requestClearStation(row.stationRef)">
+                <i class="bi bi-trash3"></i>
+              </button>
+              <button
+                *rouHasPrivilege="'BOOKINGS_STATION_DELETE'"
+                class="row-action-btn danger"
+                [title]="'stationQueue.rowActions.deactivateStation' | translate"
+                [disabled]="row.stationRef.entries.length > 0"
+                (click)="deactivateStation(row.stationRef)">
+                <i class="bi bi-slash-circle"></i>
+              </button>
+            </ng-container>
+          </ng-template>
+        </rou-common-table>
+
+        <rou-table-footer
+          [page]="page - 1"
+          [size]="limit"
+          [itemCount]="paginatedEntries.length"
+          [hasMore]="page < totalPages"
+          [totalItems]="flatEntries.length"
+          [loading]="loading"
+          [sizeOptions]="pageSizeOptions"
+          (pageChange)="onPage($event + 1)"
+          (sizeChange)="onPageSize($event)"></rou-table-footer>
+      </ng-container>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Create / Edit Station Modal ────────────────────────────────────── -->
+<div class="sq-overlay" *ngIf="showStationDialog" (click)="closeStationDialog()">
+  <div class="sq-modal sq-modal--wide" (click)="$event.stopPropagation()">
+    <div class="sq-modal__icon sq-modal__icon--blue">
+      <i class="bi" [class.bi-plus-circle-fill]="!editingStation" [class.bi-pencil-fill]="editingStation"></i>
+    </div>
+    <h2 class="sq-modal__title">{{ (editingStation ? 'stationQueue.stationModal.editTitle' : 'stationQueue.stationModal.addTitle') | translate }}</h2>
+
+    <div class="sq-form">
+      <!-- Station Code -->
+      <div class="sq-form__group">
+        <label class="sq-form__label">{{ 'stationQueue.stationModal.codeLabel' | translate }} <span class="sq-form__req">*</span></label>
+        <input class="sq-form__input" type="text" [placeholder]="'stationQueue.stationModal.codePlaceholder' | translate"
+               [(ngModel)]="stationForm.stationCode"
+               [disabled]="!!editingStation"
+               maxlength="10" />
+        <span class="sq-form__hint" *ngIf="!editingStation">{{ 'stationQueue.stationModal.codeHint' | translate }}</span>
+      </div>
+
+      <!-- Station Name -->
+      <div class="sq-form__group">
+        <label class="sq-form__label">{{ 'stationQueue.stationModal.nameLabel' | translate }} <span class="sq-form__req">*</span></label>
+        <input class="sq-form__input" type="text" [placeholder]="'stationQueue.stationModal.namePlaceholder' | translate"
+               [(ngModel)]="stationForm.stationName" />
+      </div>
+
+      <!-- Coordinates row -->
+      <div class="sq-form__row">
+        <div class="sq-form__group">
+          <label class="sq-form__label">{{ 'stationQueue.stationModal.latLabel' | translate }} <span class="sq-form__req">*</span></label>
+          <input class="sq-form__input" type="number" step="0.000001" [placeholder]="'stationQueue.stationModal.latPlaceholder' | translate"
+                 [(ngModel)]="stationForm.stationLat" />
+        </div>
+        <div class="sq-form__group">
+          <label class="sq-form__label">{{ 'stationQueue.stationModal.lngLabel' | translate }} <span class="sq-form__req">*</span></label>
+          <input class="sq-form__input" type="number" step="0.000001" [placeholder]="'stationQueue.stationModal.lngPlaceholder' | translate"
+                 [(ngModel)]="stationForm.stationLng" />
+        </div>
+      </div>
+
+      <p class="sq-form__hint sq-form__hint--info">
+        <i class="bi bi-info-circle me-1"></i>
+        <span [innerHTML]="'stationQueue.stationModal.coordHint' | translate"></span>
+      </p>
+
+      <div class="sq-form__error" *ngIf="stationError">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ stationError }}
+      </div>
+    </div>
+
+    <div class="sq-modal__actions">
+      <button class="btn-secondary" (click)="closeStationDialog()" [disabled]="stationSubmitting">{{ 'stationQueue.stationModal.cancel' | translate }}</button>
+      <button class="btn-primary" (click)="submitStation()" [disabled]="stationSubmitting">
+        <i class="bi" [class.bi-check-lg]="!stationSubmitting" [class.bi-hourglass-split]="stationSubmitting"></i>
+        {{ (stationSubmitting ? 'stationQueue.stationModal.saving' : (editingStation ? 'stationQueue.stationModal.saveChanges' : 'stationQueue.stationModal.createStation')) | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Confirm Clear Modal ─────────────────────────────────────────────── -->
+<div class="sq-overlay" *ngIf="confirmClearStation" (click)="cancelClear()">
+  <div class="sq-modal" (click)="$event.stopPropagation()">
+    <div class="sq-modal__icon">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+    </div>
+    <h2 class="sq-modal__title">{{ 'stationQueue.clearModal.title' | translate }}</h2>
+    <p class="sq-modal__body" [innerHTML]="'stationQueue.clearModal.body' | translate: {
+      count: confirmClearStation.entries.length,
+      name: escapeHtml(confirmClearStation.stationName),
+      code: escapeHtml(confirmClearStation.stationCode)
+    }"></p>
+    <div class="sq-modal__actions">
+      <button class="btn-secondary" (click)="cancelClear()">{{ 'stationQueue.clearModal.cancel' | translate }}</button>
+      <button class="btn-danger" (click)="confirmClear()">
+        <i class="bi bi-trash3 me-1"></i> {{ 'stationQueue.clearModal.confirm' | translate }}
+      </button>
+    </div>
+  </div>
+</div>

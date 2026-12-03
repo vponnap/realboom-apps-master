@@ -1,0 +1,499 @@
+<div class="profile-page">
+
+  <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+  <div class="profile-hero mb-4">
+    <div class="profile-hero__copy">
+      <span class="eyebrow">{{ 'profile.hero.eyebrow' | translate }}</span>
+      <h1>{{ 'profile.hero.headline' | translate }}</h1>
+      <p>{{ 'profile.hero.copy' | translate: { appName: branding.appName } }}</p>
+    </div>
+    <div class="profile-hero__metrics">
+      <article class="hero-metric" *ngFor="let m of heroMetrics">
+        <span class="hero-metric__label">{{ m.label }}</span>
+        <strong class="hero-metric__value">{{ m.value }}</strong>
+        <p class="hero-metric__note">{{ m.note }}</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- ── Shell ─────────────────────────────────────────────────────────── -->
+  <div class="profile-shell">
+
+    <ul class="nav profile-tabs mb-4" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="myProfile-tab" data-bs-toggle="tab" data-bs-target="#myProfile" type="button" role="tab">
+          <i class="bi bi-person-fill"></i><span>{{ 'profile.tabs.myProfile' | translate }}</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="preferences-tab" data-bs-toggle="tab" data-bs-target="#preferences" type="button" role="tab">
+          <i class="bi bi-sliders"></i><span>{{ 'profile.tabs.preferences' | translate }}</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
+          <i class="bi bi-shield-lock-fill"></i><span>{{ 'profile.tabs.security' | translate }}</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" type="button" role="tab">
+          <i class="bi bi-clock-history"></i><span>{{ 'profile.tabs.activity' | translate }}</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- ═══════════ TAB: MY PROFILE ═══════════ -->
+      <div class="tab-pane fade show active" id="myProfile" role="tabpanel">
+        <div class="profile-grid">
+
+          <aside class="profile-sidebar">
+            <div class="pf-card pf-card--center">
+              <!-- Profile photo: uploaded with <rou-doc-upload> into DMS under the user's own folder
+                   (category "profile-photo", owner = this user's id), with the same crop step as the Home demo. -->
+              <div class="pf-avatar-upload" *ngIf="user?.id; else avatarInitial">
+                <rou-doc-upload
+                  inputId="profile-photo"
+                  [label]="'profile.photo.label' | translate"
+                  [hints]="'profile.photo.hints' | translate"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  [maxSizeMB]="5"
+                  preview="circle"
+                  [enableCrop]="true"
+                  [cropAspectRatio]="1"
+                  category="profile-photo"
+                  [ownerId]="user!.id"
+                  [autoLoad]="true"
+                  [deleteOnRemove]="true"
+                  (uploaded)="onPhotoUploaded()"
+                  (removed)="onPhotoRemoved()"
+                  (rejected)="onPhotoRejected($event)">
+                </rou-doc-upload>
+              </div>
+              <ng-template #avatarInitial><div class="pf-avatar">{{ userInitial }}</div></ng-template>
+              <span class="pf-role-badge">{{ user?.status || 'ACTIVE' }}</span>
+              <h2 class="pf-name">{{ userDisplayName || branding.appName + ' User' }}</h2>
+              <p class="pf-email">{{ user?.email || '—' }}</p>
+
+              <div class="pf-chips">
+                <span class="pf-chip" [class.pf-chip--danger]="!mfaEnabled">
+                  <i class="bi" [class.bi-shield-check-fill]="mfaEnabled" [class.bi-shield-exclamation]="!mfaEnabled"></i>
+                  {{ (mfaEnabled ? 'profile.mfa.enabledChip' : 'profile.mfa.disabledChip') | translate }}
+                </span>
+              </div>
+
+              <div class="pf-meta-list">
+                <div class="pf-meta-item">
+                  <i class="bi bi-calendar3"></i>
+                  <span>{{ 'profile.memberSince' | translate: { date: memberSince } }}</span>
+                </div>
+                <div class="pf-meta-item" *ngIf="user?.phoneNumber?.number">
+                  <i class="bi bi-telephone"></i>
+                  <span>{{ user?.phoneNumber?.number }}</span>
+                </div>
+              </div>
+
+              <button class="pf-edit-btn" [class.pf-edit-btn--cancel]="isEditing" (click)="toggleEdit()">
+                <i class="bi" [class.bi-pencil-fill]="!isEditing" [class.bi-x-lg]="isEditing"></i>
+                {{ (isEditing ? 'shared.adminCrud.cancel' : 'profile.editProfile') | translate }}
+              </button>
+            </div>
+          </aside>
+
+          <section class="profile-main">
+            <div class="pf-card">
+              <div class="pf-card__header">
+                <span class="section-kicker">{{ 'profile.identity.kicker' | translate }}</span>
+                <h3>{{ 'profile.identity.title' | translate }}</h3>
+              </div>
+
+              <div class="pf-info-grid" *ngIf="!isEditing">
+                <article class="pf-info-item" *ngFor="let d of profileDetails">
+                  <span class="pf-info-label">{{ d.label }}</span>
+                  <strong class="pf-info-value">{{ d.value }}</strong>
+                </article>
+              </div>
+
+              <ng-container *ngIf="isEditing">
+              <form class="pf-edit-form" autocomplete="off">
+                <div class="pf-field">
+                  <label class="pf-field__label">{{ 'profile.form.fullName.label' | translate }}</label>
+                  <input type="text" class="form-control pf-input" [(ngModel)]="editDraft.fullName" name="fullName" [placeholder]="'profile.form.fullName.placeholder' | translate">
+                </div>
+                <div class="pf-field">
+                  <label class="pf-field__label">{{ 'profile.form.email.label' | translate }}</label>
+                  <input type="email" class="form-control pf-input" [(ngModel)]="editDraft.email" name="email" [placeholder]="'profile.form.email.placeholder' | translate">
+                </div>
+                <div class="pf-field">
+                  <rou-phone-number-input [(ngModel)]="editDraft.phoneNumber" name="phoneNumber" #phoneCtrl="ngModel" [label]="'profile.form.phoneNumber.label' | translate"></rou-phone-number-input>
+                </div>
+                <div class="pf-field">
+                  <label class="pf-field__label">{{ 'profile.form.timezone.label' | translate }}</label>
+                  <app-timezone-picker [(value)]="editDraft.timezone"></app-timezone-picker>
+                </div>
+                <div class="pf-field">
+                  <label class="pf-field__label">{{ 'profile.form.preferredLanguage.label' | translate }}</label>
+                  <rou-searchable-select
+                   
+                    [(ngModel)]="editDraft.preferredLanguage"
+                    name="preferredLanguage"
+                    [allowOther]="false"
+                    [placeholder]="'shared.adminCrud.select' | translate">
+                    <rou-ss-option *ngFor="let l of languages" [value]="l" [label]="languageLabel(l)"></rou-ss-option>
+                  </rou-searchable-select>
+                </div>
+                <div class="pf-field">
+                  <label class="pf-field__label">{{ 'profile.form.gender.label' | translate }}</label>
+                  <rou-searchable-select
+                   
+                    [(ngModel)]="editDraft.gender"
+                    name="gender"
+                    [allowOther]="false"
+                    [placeholder]="'shared.adminCrud.select' | translate">
+                    <rou-ss-option *ngFor="let g of genders" [value]="g" [label]="g"></rou-ss-option>
+                  </rou-searchable-select>
+                </div>
+              </form>
+
+              <div class="pf-edit-actions">
+                <span class="tf-dirty-pill" *ngIf="hasProfileChanges">
+                  <i class="bi bi-dot"></i> {{ 'shared.adminCrud.unsavedChanges' | translate }}
+                </span>
+                <button type="button" class="btn btn-outline-secondary pf-btn-cancel" (click)="cancelEdit()">{{ 'shared.adminCrud.cancel' | translate }}</button>
+                <button type="button" class="pf-btn-save" [disabled]="savingProfile || phoneCtrl.invalid" (click)="saveProfile()">
+                  <span *ngIf="!savingProfile"><i class="bi bi-check-lg me-1"></i>{{ 'profile.form.saveChanges' | translate }}</span>
+                  <span *ngIf="savingProfile"><span class="spinner-border spinner-border-sm me-1"></span>{{ 'shared.adminCrud.saving' | translate }}</span>
+                </button>
+              </div>
+              </ng-container>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ═══════════ TAB: PREFERENCES ═══════════ -->
+      <div class="tab-pane fade" id="preferences" role="tabpanel">
+        <div class="pf-sec-grid">
+
+          <div class="pf-card pf-sec-card">
+            <div class="pf-card__header"><span class="section-kicker">{{ 'profile.preferences.interface.kicker' | translate }}</span><h3>{{ 'profile.preferences.interface.title' | translate }}</h3></div>
+            <div class="pf-field mb-3">
+              <label class="pf-field__label">{{ 'profile.preferences.interface.theme.label' | translate }}</label>
+              <rou-searchable-select
+               
+                [(ngModel)]="preferencesForm.ui.themeId"
+                (ngModelChange)="previewAppearance()"
+                name="prefTheme"
+                [allowOther]="false"
+                [placeholder]="'profile.preferences.interface.theme.default' | translate">
+                <rou-ss-option *ngFor="let choice of themeChoices" [value]="choice.value" [label]="choice.label"></rou-ss-option>
+              </rou-searchable-select>
+              <small class="text-muted">{{ 'profile.preferences.interface.theme.hint' | translate }}</small>
+            </div>
+            <div class="pf-field mb-3">
+              <label class="pf-field__label">{{ 'profile.preferences.interface.fontSize.label' | translate }}</label>
+              <rou-searchable-select
+               
+                [(ngModel)]="preferencesForm.ui.fontScale"
+                (ngModelChange)="previewAppearance()"
+                name="prefFontSize"
+                [allowOther]="false">
+                <rou-ss-option *ngFor="let scale of fontScales" [value]="scale" [label]="fontScaleKey(scale) | translate"></rou-ss-option>
+              </rou-searchable-select>
+              <small class="text-muted">{{ 'profile.preferences.interface.fontSize.hint' | translate }}</small>
+            </div>
+            <div class="pf-toggle-list">
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.ui.compactMode" (ngModelChange)="previewAppearance()"><span>{{ 'profile.preferences.interface.compactMode' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.ui.animationsEnabled" (ngModelChange)="previewAppearance()"><span>{{ 'profile.preferences.interface.animations' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.ui.showSidebar"><span>{{ 'profile.preferences.interface.showSidebar' | translate }}</span></label>
+            </div>
+          </div>
+
+          <div class="pf-card pf-sec-card">
+            <div class="pf-card__header"><span class="section-kicker">{{ 'profile.preferences.notifications.kicker' | translate }}</span><h3>{{ 'profile.preferences.notifications.title' | translate }}</h3></div>
+            <div class="pf-toggle-list">
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.notification.emailEnabled"><span>{{ 'profile.preferences.notifications.email' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.notification.smsEnabled"><span>{{ 'profile.preferences.notifications.sms' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.notification.pushEnabled"><span>{{ 'profile.preferences.notifications.push' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.notification.whatsappEnabled"><span>{{ 'profile.preferences.notifications.whatsapp' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.notification.inAppEnabled"><span>{{ 'profile.preferences.notifications.inApp' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.notification.doNotDisturb"><span>{{ 'profile.preferences.notifications.doNotDisturb' | translate }}</span></label>
+            </div>
+          </div>
+
+          <div class="pf-card pf-sec-card">
+            <div class="pf-card__header"><span class="section-kicker">{{ 'profile.preferences.accessibility.kicker' | translate }}</span><h3>{{ 'profile.preferences.accessibility.title' | translate }}</h3></div>
+            <div class="pf-toggle-list">
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.accessibility.highContrast" (ngModelChange)="previewAppearance()"><span>{{ 'profile.preferences.accessibility.highContrast' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.accessibility.screenReader" (ngModelChange)="previewAppearance()"><span>{{ 'profile.preferences.accessibility.screenReader' | translate }}</span></label>
+              <label class="pf-toggle"><input type="checkbox" [(ngModel)]="preferencesForm.accessibility.reducedMotion" (ngModelChange)="previewAppearance()"><span>{{ 'profile.preferences.accessibility.reducedMotion' | translate }}</span></label>
+            </div>
+          </div>
+
+          <div class="pf-card pf-sec-card">
+            <div class="pf-card__header"><span class="section-kicker">{{ 'profile.preferences.regional.kicker' | translate }}</span><h3>{{ 'profile.preferences.regional.title' | translate }}</h3></div>
+            <div class="pf-edit-form">
+              <div class="pf-field">
+                <label class="pf-field__label">{{ 'profile.preferences.regional.language' | translate }}</label>
+                <rou-searchable-select
+                 
+                  [(ngModel)]="preferencesForm.regional.language"
+                  [allowOther]="false"
+                  [placeholder]="'shared.adminCrud.select' | translate">
+                  <rou-ss-option *ngFor="let l of languages" [value]="l" [label]="languageLabel(l)"></rou-ss-option>
+                </rou-searchable-select>
+              </div>
+              <div class="pf-field">
+                <label class="pf-field__label">{{ 'profile.form.timezone.label' | translate }}</label>
+                <input type="text" class="form-control pf-input" [(ngModel)]="preferencesForm.regional.timezone" [placeholder]="'profile.form.timezone.placeholder' | translate">
+              </div>
+              <div class="pf-field">
+                <label class="pf-field__label">{{ 'profile.preferences.regional.currency' | translate }}</label>
+                <input type="text" class="form-control pf-input" [(ngModel)]="preferencesForm.regional.currency" [placeholder]="'profile.preferences.regional.currencyPlaceholder' | translate">
+              </div>
+              <div class="pf-field">
+                <label class="pf-field__label">{{ 'profile.preferences.regional.dateFormat' | translate }}</label>
+                <input type="text" class="form-control pf-input" [(ngModel)]="preferencesForm.regional.dateFormat" [placeholder]="'profile.preferences.regional.dateFormatPlaceholder' | translate">
+              </div>
+            </div>
+          </div>
+
+          <div class="pf-card pf-card--full pf-pref-actions">
+            <span class="tf-dirty-pill" *ngIf="hasPreferenceChanges">
+              <i class="bi bi-dot"></i> {{ 'shared.adminCrud.unsavedChanges' | translate }}
+            </span>
+            <button type="button" class="pf-btn-primary" [disabled]="savingPreferences" (click)="savePreferences()">
+              <span *ngIf="!savingPreferences"><i class="bi bi-check-lg me-1"></i>{{ 'profile.preferences.savePreferences' | translate }}</span>
+              <span *ngIf="savingPreferences"><span class="spinner-border spinner-border-sm me-1"></span>{{ 'shared.adminCrud.saving' | translate }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ TAB: SECURITY ═══════════ -->
+      <div class="tab-pane fade" id="security" role="tabpanel">
+        <div class="pf-sec-grid">
+
+          <!-- 2FA -->
+          <div class="pf-card pf-sec-card">
+            <div class="pf-sec-card__head">
+              <div><span class="section-kicker">{{ 'profile.security.twoFactor.kicker' | translate }}</span><h3>{{ 'profile.security.twoFactor.title' | translate }}</h3></div>
+              <span class="pf-status-pill" [class.pf-status-pill--ok]="mfaEnabled">
+                <i class="bi" [class.bi-shield-check]="mfaEnabled" [class.bi-shield-exclamation]="!mfaEnabled"></i>
+                {{ (mfaEnabled ? 'profile.security.twoFactor.protected' : 'profile.security.twoFactor.atRisk') | translate }}
+              </span>
+            </div>
+            <p class="pf-body-copy">{{ 'profile.security.twoFactor.copy' | translate }}</p>
+            <div class="pf-stat-grid">
+              <div class="pf-stat-item">
+                <span>{{ 'profile.security.twoFactor.status' | translate }}</span>
+                <strong>{{ (mfaEnabled ? 'profile.security.enabled' : 'profile.security.disabled') | translate }}</strong>
+              </div>
+              <div class="pf-stat-item">
+                <span>{{ 'profile.security.twoFactor.method' | translate }}</span>
+                <strong>{{ mfaMethodLabel }}</strong>
+              </div>
+              <div class="pf-stat-item">
+                <span>{{ 'profile.security.twoFactor.account' | translate }}</span>
+                <strong>{{ user?.email || '—' }}</strong>
+              </div>
+            </div>
+
+            <div class="pf-sec-actions" *ngIf="!mfaEnrollment">
+              <button type="button" class="pf-btn-primary pf-sec-btn" [disabled]="enrollingMfa" (click)="startEnrollTotp()">
+                <i class="bi bi-shield-plus"></i>
+                {{ (enrollingMfa ? 'profile.security.twoFactor.starting' : (mfaEnabled ? 'profile.security.twoFactor.addAnother' : 'profile.security.twoFactor.enable')) | translate }}
+              </button>
+            </div>
+
+            <div class="pf-mfa-enroll" *ngIf="mfaEnrollment">
+              <p class="pf-body-copy">{{ 'profile.security.twoFactor.scanCopy' | translate }}</p>
+              <div class="pf-mfa-enroll__qr">
+                <img [src]="'data:image/png;base64,' + mfaEnrollment.qrCodeImageBase64" [attr.alt]="'profile.security.twoFactor.scanAlt' | translate">
+              </div>
+              <div class="pf-field">
+                <label class="pf-field__label">{{ 'profile.security.twoFactor.manualKeyLabel' | translate }}</label>
+                <code class="pf-mfa-enroll__secret">{{ mfaEnrollment.secret }}</code>
+              </div>
+              <div class="pf-field">
+                <label class="pf-field__label">{{ 'profile.security.twoFactor.verificationCodeLabel' | translate }}</label>
+                <input type="text" class="form-control pf-input" [(ngModel)]="mfaVerifyCode" maxlength="6" placeholder="123456" autocomplete="one-time-code">
+              </div>
+              <div class="pf-edit-actions">
+                <button type="button" class="btn btn-outline-secondary pf-btn-cancel" (click)="cancelEnrollTotp()">{{ 'shared.adminCrud.cancel' | translate }}</button>
+                <button type="button" class="pf-btn-save" [disabled]="!mfaVerifyCode || verifyingMfa" (click)="confirmEnrollTotp()">
+                  <span *ngIf="!verifyingMfa"><i class="bi bi-check-lg me-1"></i>{{ 'profile.security.twoFactor.verifyActivate' | translate }}</span>
+                  <span *ngIf="verifyingMfa"><span class="spinner-border spinner-border-sm me-1"></span>{{ 'profile.security.twoFactor.verifying' | translate }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Login details -->
+          <div class="pf-card pf-sec-card">
+            <div class="pf-card__header"><span class="section-kicker">{{ 'profile.security.loginDetails.kicker' | translate }}</span><h3>{{ 'profile.security.loginDetails.title' | translate }}</h3></div>
+            <div class="pf-stat-grid pf-stat-grid--auto">
+              <div class="pf-stat-item" *ngFor="let s of accountStatItems">
+                <span>{{ s.label }}</span>
+                <strong>{{ s.value }}</strong>
+              </div>
+            </div>
+            <p class="pf-body-copy mt-3" *ngIf="loginSecurity?.accountLocked">
+              <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>
+              {{ 'profile.security.loginDetails.accountLocked' | translate }}
+            </p>
+          </div>
+
+          <!-- Theme selector — full width -->
+          <div class="pf-card pf-card--full">
+            <div class="pf-card__header">
+              <span class="section-kicker">{{ 'profile.security.theme.kicker' | translate }}</span>
+              <h3>{{ 'profile.security.theme.title' | translate }}</h3>
+            </div>
+            <p class="pf-body-copy">{{ 'profile.security.theme.copy' | translate }}</p>
+
+            <div class="pf-theme-grid">
+              <button type="button" class="pf-theme-card"
+                *ngFor="let t of themeOptions"
+                [class.pf-theme-card--active]="t.active"
+                (click)="selectTheme(t.id)">
+                <div class="pf-theme-preview">
+                  <div class="pf-theme-preview__sidebar" [style.background]="t.sidebar"></div>
+                  <div class="pf-theme-preview__body" [style.background]="t.surface">
+                    <div class="pf-theme-preview__bar" [style.background]="t.bar"></div>
+                    <div class="pf-theme-preview__card" [style.background]="t.cardBg" [style.border-color]="t.cardBorder"></div>
+                    <div class="pf-theme-preview__accent" [style.background]="t.accent"></div>
+                  </div>
+                </div>
+                <div class="pf-theme-info">
+                  <div class="pf-theme-info__left">
+                    <strong>{{ t.name }}</strong>
+                    <span>{{ 'profile.security.theme.modeSuffix' | translate: { mode: t.mode } }}</span>
+                  </div>
+                  <span class="pf-theme-check" *ngIf="t.active">
+                    <i class="bi bi-check-circle-fill"></i>
+                  </span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sessions — full width -->
+          <div class="pf-card pf-card--full">
+            <div class="pf-card__header"><span class="section-kicker">{{ 'profile.security.sessions.kicker' | translate }}</span><h3>{{ 'profile.security.sessions.title' | translate }}</h3></div>
+            <p class="pf-body-copy">{{ 'profile.security.sessions.copy' | translate }}</p>
+
+            <div class="pf-session-toolbar">
+              <button type="button" class="pf-btn-outline" (click)="loadSessions()">
+                <i class="bi bi-arrow-clockwise"></i> {{ 'profile.security.sessions.refresh' | translate }}
+              </button>
+              <button type="button" class="pf-btn-primary" (click)="revokeAllSessions()">
+                <i class="bi bi-box-arrow-right"></i> {{ 'profile.security.sessions.signOutEverywhere' | translate }}
+              </button>
+            </div>
+
+            <div class="pf-session-list" *ngIf="sessions.length > 0">
+              <article class="pf-session-item" *ngFor="let s of sessions">
+                <div class="pf-session-icon"><i class="bi" [ngClass]="sessionIcon(s)"></i></div>
+                <div class="pf-session-body">
+                  <strong>{{ 'profile.security.sessions.browserOnOs' | translate: { browser: (s.browser || ('profile.security.sessions.unknownBrowser' | translate)), os: (s.operatingSystem || ('profile.security.sessions.unknownOs' | translate)) } }}</strong>
+                  <span>{{ s.ipAddress || '—' }}{{ s.city ? ' · ' + s.city : '' }}{{ s.country ? ', ' + s.country : '' }}</span>
+                  <span *ngIf="sessionPosition(s) as pos" class="pf-session-pos">
+                    <i class="bi bi-geo-alt"></i>
+                    <a [href]="pos.url" target="_blank" rel="noopener noreferrer">{{ pos.label }} · {{ 'profile.security.sessions.viewOnMap' | translate }}</a>
+                  </span>
+                  <span>{{ 'profile.security.sessions.lastActive' | translate: { time: ((s.lastActivityAt | rouDate:'medium') || '—') } }}</span>
+                </div>
+                <div class="pf-session-side">
+                  <button type="button" class="pf-btn-danger-sm" [disabled]="revokingSessionId === s.sessionId" (click)="revokeSession(s)">
+                    {{ (revokingSessionId === s.sessionId ? 'profile.security.sessions.revoking' : 'profile.security.sessions.revoke') | translate }}
+                  </button>
+                </div>
+              </article>
+            </div>
+            <div class="pf-empty" *ngIf="sessions.length === 0">
+              <i class="bi bi-laptop"></i>
+              <span>{{ 'profile.security.sessions.empty' | translate }}</span>
+            </div>
+          </div>
+
+          <!-- MFA methods — full width -->
+          <div class="pf-card pf-card--full">
+            <div class="pf-card__header"><span class="section-kicker">{{ 'profile.security.twoFactor.kicker' | translate }}</span><h3>{{ 'profile.security.mfaMethods.title' | translate }}</h3></div>
+
+            <div class="pf-session-list" *ngIf="mfaMethods.length > 0">
+              <article class="pf-session-item" *ngFor="let m of mfaMethods">
+                <div class="pf-session-icon"><i class="bi bi-shield-lock"></i></div>
+                <div class="pf-session-body">
+                  <strong>{{ m.mfaType }}</strong>
+                  <span>{{ (m.enabled ? 'profile.security.enabled' : 'profile.security.disabled') | translate }}{{ m.primary ? (' · ' + ('profile.security.mfaMethods.primary' | translate)) : '' }}</span>
+                </div>
+                <div class="pf-session-side">
+                  <button *ngIf="m.enabled" type="button" class="pf-btn-danger-sm" (click)="disableMfa(m)">{{ 'profile.security.mfaMethods.disable' | translate }}</button>
+                  <button type="button" class="pf-btn-danger-sm" (click)="removeMfa(m)">{{ 'profile.security.mfaMethods.remove' | translate }}</button>
+                </div>
+              </article>
+            </div>
+            <div class="pf-empty" *ngIf="mfaMethods.length === 0">
+              <i class="bi bi-shield-x"></i>
+              <span>{{ 'profile.security.mfaMethods.empty' | translate }}</span>
+            </div>
+          </div>
+
+          <!-- Devices — full width -->
+          <div class="pf-card pf-card--full">
+            <div class="pf-card__header"><span class="section-kicker">{{ 'profile.security.devices.kicker' | translate }}</span><h3>{{ 'profile.security.devices.title' | translate }}</h3></div>
+
+            <div class="pf-session-list" *ngIf="devices.length > 0">
+              <article class="pf-session-item" *ngFor="let d of devices">
+                <div class="pf-session-icon"><i class="bi" [ngClass]="deviceIcon(d)"></i></div>
+                <div class="pf-session-body">
+                  <strong>{{ d.deviceName || d.model || ('profile.security.devices.unknownDevice' | translate) }}</strong>
+                  <span>{{ d.browser ? d.browser + ' · ' : '' }}{{ d.platform || '—' }} · {{ (d.trusted ? 'profile.security.devices.trusted' : 'profile.security.devices.notTrusted') | translate }}{{ d.blocked ? (' · ' + ('profile.security.devices.blocked' | translate)) : '' }}</span>
+                  <span>{{ 'profile.security.sessions.lastActive' | translate: { time: ((d.lastActiveAt | rouDate:'medium') || '—') } }}</span>
+                </div>
+                <div class="pf-session-side">
+                  <span class="pf-status-pill" [class.pf-status-pill--ok]="d.trusted">{{ (d.trusted ? 'profile.security.devices.trusted' : 'profile.security.devices.untrusted') | translate }}</span>
+                  <button type="button" class="pf-btn-outline" (click)="toggleTrust(d)">{{ (d.trusted ? 'profile.security.devices.untrust' : 'profile.security.devices.trust') | translate }}</button>
+                  <button type="button" class="pf-btn-outline" (click)="toggleBlock(d)">{{ (d.blocked ? 'profile.security.devices.unblock' : 'profile.security.devices.block') | translate }}</button>
+                  <button type="button" class="pf-btn-danger-sm" (click)="removeDevice(d)">{{ 'profile.security.mfaMethods.remove' | translate }}</button>
+                </div>
+              </article>
+            </div>
+            <div class="pf-empty" *ngIf="devices.length === 0">
+              <i class="bi bi-hdd-stack"></i>
+              <span>{{ 'profile.security.devices.empty' | translate }}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ═══════════ TAB: ACTIVITY ═══════════ -->
+      <div class="tab-pane fade" id="activity" role="tabpanel">
+        <div class="pf-card">
+          <div class="pf-card__header"><span class="section-kicker">{{ 'profile.tabs.activity' | translate }}</span><h3>{{ 'profile.activity.title' | translate }}</h3></div>
+          <div class="pf-activity-list">
+            <article class="pf-activity-item" *ngFor="let e of activityEvents">
+              <div class="pf-activity-icon" [ngClass]="e.color">
+                <i class="bi" [ngClass]="e.icon"></i>
+              </div>
+              <div class="pf-activity-body">
+                <strong>{{ e.title }}</strong>
+                <span>{{ e.desc }}</span>
+              </div>
+              <span class="pf-activity-time">{{ e.time }}</span>
+            </article>
+            <div class="pf-empty" *ngIf="activityEvents.length === 0">
+              <i class="bi bi-clock-history"></i>
+              <span>{{ 'profile.activity.empty' | translate }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

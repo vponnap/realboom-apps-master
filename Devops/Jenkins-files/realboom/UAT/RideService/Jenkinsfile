@@ -1,0 +1,295 @@
+// ENVIRONMENT: UAT (branch uat; containers realboom-uat-*, network realboom-uat-network, databases realboom_uat_*,
+//               credentials realboom_uat_* -- see UAT/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    tools {
+        gradle 'gradle-9'
+        jdk 'jdk21'
+    }
+
+    parameters {
+        // Origin of the public trip-tracking page (Rider_Web /track) put in WhatsApp share links: {origin}/track#{token}.
+        // Used only when the admin setting ride.share.baseUrl is empty (an admin value wins). Must be https://host with no
+        // path; an invalid value stops RideService at startup, an empty one turns sharing off (503 RIDE_SHARE_NOT_CONFIGURED).
+        // UAT has no public domain of its own yet: this is the staff-portal origin in UAT's gateway CORS_ORIGINS. Set UAT's own
+        // Rider_Web origin here once UAT is published, otherwise share links open the production portal.
+        string(name: 'RIDE_SHARE_BASE_URL', defaultValue: 'https://ops.pasupukumkuma.net', description: 'Public origin of the trip-tracking page (https://host, no path). Empty = sharing off unless ride.share.baseUrl is set.')
+    }
+
+    environment {
+        SPRING_PROFILES_ACTIVE = 'prod'
+        IMAGE_NAME = 'realboom-uat-ride-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-uat-ride-container'
+        HOST_PORT = '9115'
+        CONTAINER_PORT = '9013'
+        DOCKER_NETWORK = 'realboom-uat-network'
+        // Per-service resource limits
+        MEM_LIMIT = '640m'
+        CPU_LIMIT = '0.5'
+        // JVM flags (heap %, metaspace/code-cache/direct-memory caps, SerialGC, ExitOnOutOfMemoryError)
+        // live in the service's Dockerfile. Don't pass -e JAVA_TOOL_OPTIONS here: it would replace
+        // the image's value entirely and silently drop those caps.
+        // Keep Gradle from eating host memory during builds
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+
+        POSTGRES_CONTAINER_NAME = 'realboom-uat-postgres-container'
+        // Shared Postgres superuser: same 'realboom_postgres_creds' that UAM used to create the container.
+        POSTGRES_CREDS = credentials('realboom_uat_postgres_creds')
+        POSTGRES_USER = "${POSTGRES_CREDS_USR}"
+        POSTGRES_PASSWORD = "${POSTGRES_CREDS_PSW}"
+        POSTGRES_DB_NAME = 'realboom_uat_ride'
+
+        REDIS_CONTAINER_NAME = 'realboom-uat-redis'
+        REDIS_HOST_PORT = '6579'
+        EUREKA_CREDS = credentials('realboom_uat_eureka_creds') 
+        KAFKA_CONTAINER_NAME = 'realboom-uat-kafka'
+        KAFKA_HOST_PORT = '9093'
+
+        // Must be the SAME value as UAM, the gateway and every other service: UAM signs the tokens with it and each
+        // service validates them with it. A different value here makes RideService answer 401 to every request.
+        JWT_SECRET = credentials('realboom_uat_jwt_secret')
+        // Live settings from Rider_ConfigService (config client). Set CONFIG_LIVE_ENABLED to 'true' to read tunables from Config
+        // instead of this service's own properties; 'false' keeps the properties. The token comes from the Jenkins secret-text
+        // credential 'realboom_internal_service_token' and MUST equal the RIDER_INTERNAL_SERVICE_TOKEN the ConfigService pipeline uses.
+        CONFIG_LIVE_ENABLED = 'false'
+        CONFIG_SERVICE_URL = 'http://realboom-uat-config-container:9022'
+        CONFIG_POLL_INTERVAL_SECONDS = '30'
+        RIDER_INTERNAL_SERVICE_TOKEN = credentials('realboom_uat_internal_service_token')
+    }
+
+    stages {
+        // Percent-encode the credential before it goes into a URL's userinfo segment -- a raw
+        // '@' (or ':', '/', '#', '%') in the password would otherwise collide with the URL's own
+        // delimiters and get mis-parsed into the wrong username/password, causing a 401 that has
+        // nothing to do with the credential actually being wrong.
+        stage('Prepare Eureka Credentials') {
+            steps {
+                script {
+                    env.EUREKA_USER_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_USR, 'UTF-8')
+                    env.EUREKA_PASS_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_PSW, 'UTF-8')
+                }
+            }
+        }
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'uat']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        // Gradle composite build: settings.gradle has includeBuild('../Rider_ResilientClient').
+                        sparseCheckoutPaths: [
+                            [path: 'Rider_RideService'],
+                            [path: 'Rider_ResilientClient']
+                        ]
+                    ]]
+                ])
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('Rider_RideService') {
+                    sh '''
+                        chmod +x ./gradlew
+                        ./gradlew clean build -x test --no-daemon \
+                          -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m" \
+                          -Dkotlin.compiler.execution.strategy=in-process
+                    '''
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('Rider_RideService') {
+                    sh """
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        stage('Ensure Postgres') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    # A stopped container (crash, daemon restart) still "exists", so start it rather than skip creation
+                    docker start ${POSTGRES_CONTAINER_NAME} >/dev/null || true
+
+                    if [ -z "\$(docker ps -aq -f name=^${POSTGRES_CONTAINER_NAME}\$)" ]; then
+                        docker run -d \
+                            --name ${POSTGRES_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p 5433:5432 \
+                            --restart unless-stopped \
+                            -v realboom_uat_pgdata:/var/lib/postgresql/data \
+                            -e POSTGRES_USER=${POSTGRES_USER} \
+                            -e POSTGRES_PASSWORD=${POSTGRES_PASSWORD} \
+                            -e POSTGRES_DB=${POSTGRES_USER} \
+                            postgres:16
+                        sleep 10
+                    fi
+
+                    # Wait for Postgres; fail with its logs instead of carrying on against a dead container
+                    for i in \$(seq 1 30); do
+                        docker exec ${POSTGRES_CONTAINER_NAME} pg_isready >/dev/null 2>&1 && break
+                        sleep 2
+                    done
+                    if ! docker exec ${POSTGRES_CONTAINER_NAME} pg_isready; then
+                        echo "Postgres is not ready after 60s" >&2
+                        docker logs --tail 50 ${POSTGRES_CONTAINER_NAME} >&2 || true
+                        exit 1
+                    fi
+
+                    docker exec ${POSTGRES_CONTAINER_NAME} \
+                        psql -U ${POSTGRES_USER} -tc "SELECT 1 FROM pg_database WHERE datname = '${POSTGRES_DB_NAME}'" | grep -q 1 \
+                        || docker exec ${POSTGRES_CONTAINER_NAME} psql -U ${POSTGRES_USER} -c "CREATE DATABASE ${POSTGRES_DB_NAME}"
+                """
+            }
+        }
+
+        stage('Ensure Redis') {
+            steps {
+                sh """
+                    if [ -z "\$(docker ps -q -f name=^${REDIS_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${REDIS_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${REDIS_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p ${REDIS_HOST_PORT}:6379 \
+                            --restart unless-stopped \
+                            redis:7 || docker start ${REDIS_CONTAINER_NAME}
+                    fi
+                """
+            }
+        }
+
+        // Producer side of the ride-created/ride-lifecycle events Rider_DispatchService consumes —
+        // must point at the same broker.
+        stage('Ensure Kafka') {
+            steps {
+                sh """
+                    if [ -z "\$(docker ps -q -f name=^${KAFKA_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${KAFKA_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${KAFKA_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p ${KAFKA_HOST_PORT}:9092 \
+                            --memory=1g --memory-swap=1g \
+                            -e KAFKA_HEAP_OPTS="-Xms512m -Xmx512m" \
+                            --restart unless-stopped \
+                            -e KAFKA_NODE_ID=1 \
+                            -e KAFKA_PROCESS_ROLES=broker,controller \
+                            -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
+                            -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093 \
+                            -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://${KAFKA_CONTAINER_NAME}:9092 \
+                            -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT \
+                            -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@${KAFKA_CONTAINER_NAME}:9093 \
+                            -e KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT \
+                            -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
+                            -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \
+                            -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 \
+                            -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 \
+                            apache/kafka:3.7.0 || docker start ${KAFKA_CONTAINER_NAME}
+                    fi
+                    # The broker may exist but be stopped or sit on another network, and a service started right after must be able to
+                    # resolve and reach it (otherwise it dies with "No resolvable bootstrap urls"): attach it, then wait until it answers.
+                    docker start ${KAFKA_CONTAINER_NAME} >/dev/null 2>&1 || true
+                    docker network connect ${DOCKER_NETWORK} ${KAFKA_CONTAINER_NAME} >/dev/null 2>&1 || true
+                    for i in \$(seq 1 30); do
+                        docker exec ${KAFKA_CONTAINER_NAME} /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 && break
+                        sleep 2
+                    done
+                    if ! docker exec ${KAFKA_CONTAINER_NAME} /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1; then
+                        echo "Kafka (${KAFKA_CONTAINER_NAME}) is not answering after 60s" >&2
+                        docker logs --tail 50 ${KAFKA_CONTAINER_NAME} >&2 || true
+                        exit 1
+                    fi
+                """
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    # The command line below carries the registry password (URL-encoded, so Jenkins cannot mask it): keep it out of the console log.
+                    set +x
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE} \
+                        -e SERVER_PORT=${CONTAINER_PORT} \
+                        -e DATASOURCE_URL="jdbc:postgresql://${POSTGRES_CONTAINER_NAME}:5432/${POSTGRES_DB_NAME}" \
+                        -e DATASOURCE_USERNAME=${POSTGRES_USER} \
+                        -e DATASOURCE_PASSWORD=${POSTGRES_PASSWORD} \
+                        -e REDIS_HOST=${REDIS_CONTAINER_NAME} \
+                        -e REDIS_SSL=false \
+                        -e REDIS_USERNAME= \
+                        -e REDIS_PASSWORD= \
+                        -e REDIS_PORT=6379 \
+                        -e LOGGING_FILE_NAME= \
+                        -e EUREKA_URL="http://${EUREKA_USER_ENC}:${EUREKA_PASS_ENC}@realboom-uat-registry-container:8761/eureka/" \
+                        -e KAFKA_BOOTSTRAP_SERVERS=${KAFKA_CONTAINER_NAME}:9092 \
+                        -e KAFKA_SECURITY_PROTOCOL=PLAINTEXT \
+                        -e KAFKA_SASL_JAAS_CONFIG=unused \
+                        -e JWT_SECRET="\$JWT_SECRET" \
+                        -e CONFIG_LIVE_ENABLED=${CONFIG_LIVE_ENABLED} \
+                        -e CONFIG_SERVICE_URL=${CONFIG_SERVICE_URL} \
+                        -e WALLET_SERVICE_URL=http://realboom-uat-wallet-container:9121 \
+                        -e UAM_SERVICE_URL=http://realboom-uat-uam-container:9003 \
+                        -e FRANCHISE_SERVICE_URL=http://realboom-uat-franchise-container:9124 \
+                        -e CONFIG_POLL_INTERVAL_SECONDS=${CONFIG_POLL_INTERVAL_SECONDS} \
+                        -e RIDER_INTERNAL_SERVICE_TOKEN="\${RIDER_INTERNAL_SERVICE_TOKEN}" \
+                        -e PRICING_SERVICE_URL=http://realboom-uat-pricing-container:9010 \
+                        -e DISPATCH_SERVICE_URL=http://realboom-uat-dispatch-container:9012 \
+                        -e PAYMENT_SERVICE_URL=http://realboom-uat-payment-container:9014 \
+                        -e LOCATION_SERVICE_URL=http://realboom-uat-location-container:9011 \
+                        -e NMS_SERVICE_URL=http://realboom-uat-nms-container:9015 \
+                        -e RIDE_SHARE_BASE_URL="\${RIDE_SHARE_BASE_URL}" \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

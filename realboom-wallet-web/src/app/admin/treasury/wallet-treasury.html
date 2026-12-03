@@ -1,0 +1,109 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.treasury.title' | translate"
+    [subtitle]="'adminWallet.treasury.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminTreasury"></app-screen-help>
+
+  <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <div class="wk-stats" *ngIf="treasury.budgets.length">
+    <div class="wk-stat" *ngFor="let b of treasury.budgets; trackBy: trackByApp">
+      <div class="wk-stat__icon wk-stat__icon--green"><i class="bi bi-safe" aria-hidden="true"></i></div>
+      <div class="wk-stat__body">
+        <p class="wk-stat__label">{{ b.appCode }}</p>
+        <p class="wk-stat__value">{{ b.balance | walletMoney }}</p>
+        <span class="wk-stat__hint">{{ 'adminWallet.treasury.left' | translate }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="wk-note wk-note--info" *ngIf="!loading && !errorMessage && !treasury.budgets.length">
+    <i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'adminWallet.treasury.notLimited' | translate }}
+  </div>
+
+  <div class="table-surface" *rouHasPrivilege="'WALLET_ADMIN_TREASURY_ALLOCATION_CREATE'">
+    <div class="table-surface__header"><div class="table-heading"><h2>{{ 'adminWallet.treasury.formTitle' | translate }}</h2></div></div>
+    <div class="table-surface__body">
+      <form class="wk-form-grid wk-form-grid--end" (ngSubmit)="submit()">
+        <div>
+          <label class="form-label" for="t-app">{{ 'adminWallet.treasury.app' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="t-app"
+            name="app"
+            [(ngModel)]="appCode"
+            [disabled]="saving"
+            [allowOther]="false"
+            [placeholder]="'adminWallet.treasury.chooseApp' | translate">
+            <rou-ss-option *ngFor="let a of apps" [value]="a.appCode" [label]="a.displayName"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div>
+          <label class="form-label" for="t-direction">{{ 'adminWallet.treasury.direction' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="t-direction"
+            name="direction"
+            [(ngModel)]="direction"
+            [disabled]="saving"
+            [allowOther]="false">
+            <rou-ss-option *ngFor="let d of directions" [value]="d" [label]="'adminWallet.treasury.directions.' + d | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div>
+          <label class="form-label" for="t-amount">{{ 'adminWallet.treasury.amount' | translate }}</label>
+          <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="t-amount" name="amount" class="form-control text-end" inputmode="decimal" [(ngModel)]="amount" [disabled]="saving" /></div>
+        </div>
+        <div class="wk-form-grid__wide">
+          <label class="form-label" for="t-note">{{ 'adminWallet.treasury.note' | translate }}</label>
+          <input id="t-note" name="note" class="form-control" [attr.maxlength]="noteMax" [(ngModel)]="note" [disabled]="saving"
+                 [placeholder]="'adminWallet.treasury.notePlaceholder' | translate" />
+          <small class="wk-hint">{{ 'adminWallet.treasury.formHint' | translate }}</small>
+        </div>
+        <div class="wk-form-grid__wide wk-form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="!canSubmit"><i class="bi bi-safe" aria-hidden="true"></i> {{ 'adminWallet.treasury.submit' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-surface">
+    <div class="table-surface__header"><div class="table-heading"><h2>{{ 'adminWallet.treasury.movementsTitle' | translate }}</h2></div></div>
+    <div class="table-surface__body">
+      <app-empty-state *ngIf="!loading && !errorMessage && !treasury.movements.length" [message]="'adminWallet.treasury.empty' | translate"></app-empty-state>
+      <div class="table-frame" *ngIf="treasury.movements.length">
+        <table class="table align-middle common-table mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'adminWallet.treasury.columns.when' | translate }}</th>
+              <th>{{ 'adminWallet.treasury.columns.app' | translate }}</th>
+              <th>{{ 'adminWallet.treasury.columns.what' | translate }}</th>
+              <th class="wk-num">{{ 'adminWallet.treasury.columns.amount' | translate }}</th>
+              <th class="wk-num">{{ 'adminWallet.treasury.columns.after' | translate }}</th>
+              <th>{{ 'adminWallet.treasury.columns.by' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of treasury.movements">
+              <td class="wk-nowrap">{{ m.createdAt | rouDate: 'medium' }}</td>
+              <td class="wk-mono">{{ m.appCode }}</td>
+              <td>{{ 'adminWallet.treasury.kinds.' + m.kind | translate }}<small class="d-block text-muted" *ngIf="m.note">{{ m.note }}</small></td>
+              <td class="wk-num">{{ m.amount | walletMoney }}</td>
+              <td class="wk-num">{{ m.balanceAfter | walletMoney }}</td>
+              <td>{{ m.actor | personName }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

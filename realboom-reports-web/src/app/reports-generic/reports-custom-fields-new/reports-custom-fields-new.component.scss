@@ -1,0 +1,203 @@
+/*
+ * Custom field configuration form. Looks native in Rider_Web: colours come from the host's CSS variables (light/dark
+ * follow data-theme); logical properties keep it correct in Arabic (RTL).
+ */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.cf-page {
+  padding-block: 0.25rem 1.5rem;
+  color: var(--edu-ink, inherit);
+}
+
+.text-label {
+  color: var(--edu-muted, #5a6a7e);
+}
+
+.text-title {
+  color: var(--edu-ink, #1b2a4a);
+}
+
+.text-subheader2,
+.text-subheader5 {
+  color: var(--edu-muted, #5a6a7e);
+}
+
+.required-label::after {
+  content: ' *';
+  color: var(--danger-text, #dc2626);
+  font-weight: 600;
+  margin-inline-start: 0.25rem;
+}
+
+.main-card,
+.mapping-card,
+.save-card {
+  margin-block-end: 1rem;
+  background: var(--workspace-panel, var(--bs-card-bg, #fff));
+  border: 1px solid var(--workspace-border, var(--bs-border-color, #e3e8ef));
+  border-radius: var(--rou-panel-radius, 16px);
+  box-shadow: var(--rou-panel-shadow, 0 6px 16px rgba(15, 23, 42, 0.06));
+  color: var(--edu-ink, inherit);
+}
+
+.selected-product-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+
+  .left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.card-icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--rou-primary, #003580);
+  color: var(--rou-on-primary, #fff);
+}
+
+.mapping-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 0.75rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.mapping-table {
+  background: var(--theme-soft-surface, var(--bs-tertiary-bg, #f6f8fb));
+  border: 1px solid var(--theme-soft-border, var(--bs-border-color, #e3e8ef));
+}
+
+.table-row {
+  margin-inline: 0;
+  background: var(--workspace-panel, var(--bs-card-bg, #fff));
+  border: 1px solid var(--workspace-border, var(--bs-border-color, #e3e8ef));
+}
+
+.index-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-chip, rgba(0, 53, 128, 0.1));
+  color: var(--rou-primary, #003580);
+  font-weight: 600;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.chip-purple {
+  background: var(--brand-chip, rgba(0, 53, 128, 0.1));
+  color: var(--rou-primary, #003580);
+}
+
+.chip-green {
+  background: var(--theme-success-pill-bg, #dcfce7);
+  color: var(--theme-success-pill-text, #166534);
+}
+
+.inner-table {
+  margin-inline-start: 3rem;
+}
+
+.inner-header {
+  margin-inline: 0;
+  border-block-end: 1px solid var(--workspace-border, #e3e8ef);
+  color: var(--edu-muted, #5a6a7e);
+}
+
+.inner-row {
+  margin-inline: 0;
+  border-radius: 10px;
+  background: var(--workspace-panel, var(--bs-card-bg, #fff));
+  border: 1px solid var(--workspace-border, var(--bs-border-color, #e3e8ef));
+}
+
+.mapping-empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--edu-muted, #5a6a7e);
+}
+
+.save-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  .save-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .save-text p {
+    margin: 0;
+  }
+
+  .save-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .highlight {
+    font-weight: 600;
+    color: var(--rou-primary, #003580);
+  }
+
+  .cancel-btn {
+    color: var(--edu-ink, #1b2a4a) !important;
+    border-color: var(--workspace-border, #cbd5e1);
+  }
+}
+
+.reset-btn,
+.cancel-btn {
+  color: var(--edu-ink, inherit);
+}
+
+.invalid-feedback {
+  font-size: 0.8rem;
+}
+
+.chip i {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 767.98px) {
+  .inner-table {
+    margin-inline-start: 0;
+  }
+}

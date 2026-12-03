@@ -1,0 +1,67 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="'nav.items.myEarnings' | translate"
+  [subtitle]="'accessManagement.myEarnings.subtitle' | translate">
+</rou-page-header>
+
+<div class="table-surface">
+  <div class="table-surface__body">
+    <p class="franchise-hint">{{ 'accessManagement.myEarnings.walletNotice' | translate }}</p>
+    <p class="franchise-state franchise-state--error" *ngIf="hasError">{{ 'accessManagement.myEarnings.errorMessage' | translate }}</p>
+
+    <section class="franchise-form" *rouHasPrivilege="privileges.readStatement">
+      <h4>{{ 'accessManagement.myEarnings.accountsTitle' | translate }}</h4>
+      <rou-common-table [columns]="accountColumns" [rows]="accounts"
+                        [emptyMessage]="'accessManagement.myEarnings.noAccounts' | translate">
+        <ng-template rouCell="ownerType" let-account>{{ accountLabel(account) }}</ng-template>
+        <ng-template rouCell="settled" let-account>{{ account.settled | rouMoney }}</ng-template>
+        <ng-template rouCell="pending" let-account>{{ account.pending | rouMoney }}</ng-template>
+        <ng-template rouCell="reserved" let-account>{{ account.reserved | rouMoney }}</ng-template>
+        <ng-template rouCell="available" let-account>{{ account.available | rouMoney }}</ng-template>
+      </rou-common-table>
+    </section>
+
+    <section class="franchise-form" *rouHasPrivilege="privileges.listEntries">
+      <h4>{{ 'accessManagement.myEarnings.entriesTitle' | translate }}</h4>
+      <div class="franchise-grid">
+        <label *ngIf="accounts.length > 1">{{ 'accessManagement.myEarnings.account' | translate }}
+          <select class="input" [(ngModel)]="selectedAccount" name="earningsAccount">
+            <option *ngFor="let account of accounts" [value]="accountKey(account)">{{ accountLabel(account) }}</option>
+          </select>
+        </label>
+        <label>{{ 'accessManagement.myEarnings.state' | translate }}
+          <select class="input" [(ngModel)]="state" name="earningsState">
+            <option *ngFor="let code of states" [value]="code">{{ stateLabel(code) }}</option>
+          </select>
+        </label>
+        <label>{{ 'accessManagement.myEarnings.from' | translate }}
+          <input class="input" type="date" [(ngModel)]="from" name="earningsFrom" />
+        </label>
+        <label>{{ 'accessManagement.myEarnings.to' | translate }}
+          <input class="input" type="date" [(ngModel)]="to" name="earningsTo" />
+        </label>
+        <div class="franchise-actions">
+          <button type="button" class="btn-accent" [disabled]="isLoading" (click)="load()">{{ 'accessManagement.myEarnings.apply' | translate }}</button>
+        </div>
+      </div>
+      <rou-common-table [columns]="entryColumns" [rows]="entries" [isLoading]="isLoading"
+                        [emptyMessage]="'accessManagement.myEarnings.noEntries' | translate">
+        <ng-template rouCell="postedAt" let-entry>{{ entry.postedAt | rouDate:'medium' }}</ng-template>
+        <ng-template rouCell="journalType" let-entry>{{ entry.journalType }}</ng-template>
+        <ng-template rouCell="direction" let-entry>{{ directionLabel(entry.direction) }}</ng-template>
+        <ng-template rouCell="amount" let-entry>{{ entry.amount | rouMoney }}</ng-template>
+      </rou-common-table>
+      <rou-table-footer
+        [page]="page"
+        [size]="pageSize"
+        [itemCount]="entries.length"
+        [hasMore]="!isLast"
+        [totalItems]="total"
+        [loading]="isLoading"
+        [sizeOptions]="pageSizeOptions"
+        (pageChange)="goToPage($event)"
+        (sizeChange)="onPageSizeChange($event)">
+      </rou-table-footer>
+    </section>
+  </div>
+</div>

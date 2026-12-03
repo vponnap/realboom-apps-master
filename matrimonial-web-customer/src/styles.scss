@@ -1,0 +1,291 @@
+/* App-wide styles. The theme (colours, typography, [data-theme] variants) comes from rou-shared-lib's
+   theme/styles.scss + typography.scss, listed before this file in angular.json. */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+// ---- Account centre: the banner and tab pills shared by the profile and settings screens ----
+.centre-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 1.5rem;
+  color: #fff;
+  background: linear-gradient(120deg, var(--button-accent-start), var(--button-accent-end));
+
+  h2 {
+    margin: 0.15rem 0;
+    font-size: 1.6rem;
+  }
+
+  p {
+    margin: 0;
+    opacity: 0.9;
+  }
+}
+
+.centre-hero__kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.centre-hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    min-width: 7rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  span {
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+
+  strong {
+    font-size: 1.05rem;
+  }
+}
+
+.centre-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.centre-tabs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 999px;
+  background: var(--workspace-panel);
+  color: var(--edu-muted);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &.active {
+    border-color: transparent;
+    color: #fff;
+    background: linear-gradient(90deg, var(--button-accent-start), var(--button-accent-end));
+  }
+}
+
+// ---- Customer UI kit: the states and building blocks every screen shares ---------------------------------
+// Built from the theme variables only, so each colour theme, dark mode and RTL restyle it. Use these classes
+// instead of one-off "xxx__state" styles in a feature.
+
+/// Error banner with a retry button: <div class="cu-alert" role="alert"><i class="bi bi-exclamation-triangle"></i><span>…</span><button class="cu-alert__btn">…</button></div>
+.cu-alert {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  background: var(--danger-soft, rgba(220, 38, 38, 0.1));
+  color: var(--danger-text, #b91c1c);
+  font-weight: 600;
+
+  > .bi {
+    font-size: 1.1rem;
+  }
+}
+
+.cu-alert__btn {
+  margin-inline-start: auto;
+  padding: 0.25rem 0.95rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+
+/// Nothing to show yet: <div class="cu-empty"><span class="cu-empty__icon"><i class="bi bi-…"></i></span><p>…</p></div>
+.cu-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1.5rem;
+  border: 1.5px dashed var(--workspace-border);
+  border-radius: 1.25rem;
+  background: var(--workspace-panel);
+  color: var(--edu-muted);
+  text-align: center;
+
+  p {
+    max-width: 30rem;
+    margin: 0;
+  }
+}
+
+.cu-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: var(--theme-highlight-soft);
+  color: var(--button-accent-start);
+  font-size: 1.6rem;
+}
+
+.cu-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--edu-muted);
+}
+
+/// Shimmering placeholders: .cu-skel is any bar; .cu-skel-card a member-card sized block; .cu-skel-row a list row.
+.cu-skel {
+  display: block;
+  height: 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--theme-highlight-soft) 25%, var(--workspace-border) 50%, var(--theme-highlight-soft) 75%);
+  background-size: 200% 100%;
+  animation: cu-shimmer 1.3s linear infinite;
+}
+
+.cu-skel--short {
+  width: 55%;
+}
+
+.cu-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 1rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: var(--workspace-panel);
+
+  .cu-skel:first-child {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 0;
+  }
+
+  .cu-skel:not(:first-child) {
+    margin-inline: 1rem;
+  }
+}
+
+.cu-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.1rem;
+  background: var(--workspace-panel);
+
+  .cu-skel--avatar {
+    flex: none;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+  }
+}
+
+@keyframes cu-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cu-skel {
+    animation: none;
+  }
+}
+
+/// Small coloured label: <span class="cu-chip cu-chip--success">…</span> (success | warning | danger | info | muted)
+.cu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.7rem;
+  border-radius: 999px;
+  background: var(--theme-highlight-soft);
+  color: var(--edu-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &--success {
+    background: color-mix(in srgb, var(--bs-success, #198754) 14%, transparent);
+    color: var(--bs-success, #198754);
+  }
+
+  &--warning {
+    background: color-mix(in srgb, #d99a00 16%, transparent);
+    color: var(--bs-warning-text-emphasis, #8a6500);
+  }
+
+  &--danger {
+    background: var(--danger-soft, rgba(220, 38, 38, 0.12));
+    color: var(--danger-text, #b91c1c);
+  }
+
+  &--info {
+    background: color-mix(in srgb, #0284c7 14%, transparent);
+    color: #0369a1;
+  }
+
+  &--muted {
+    background: var(--workspace-border);
+    color: var(--edu-muted);
+  }
+}
+
+/// Standard surface and its heading with an icon bubble.
+.cu-card {
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.25rem;
+  background: var(--workspace-panel);
+  box-shadow: var(--theme-soft-shadow, 0 8px 32px rgba(11, 110, 79, 0.05));
+}
+
+.cu-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: var(--edu-muted);
+}
+

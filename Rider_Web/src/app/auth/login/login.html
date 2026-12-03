@@ -1,0 +1,167 @@
+<main class="login-page" appPointerTilt>
+  <rou-language-switcher></rou-language-switcher>
+  <section class="login-shell" [attr.aria-label]="'login.ariaLabel' | translate: { appName: branding.appName }">
+    <div class="login-story">
+      <img *ngIf="storyIllustration" class="story-art" [src]="storyIllustration" alt="" aria-hidden="true" data-testid="login-story-art" />
+      <div class="story-badge">{{ branding.loginStory?.badge ?? ('login.story.badge' | translate) }}</div>
+
+      <h1>{{ branding.loginStory?.headline ?? ('login.story.headline' | translate) }}</h1>
+
+      <p class="story-copy">
+        {{ branding.loginStory?.copy ?? ('login.story.copy' | translate) }}
+      </p>
+
+      <div class="feature-list" [attr.aria-label]="'login.features.ariaLabel' | translate">
+        <div class="feature-row">
+          <span>01</span>
+          <p>{{ branding.loginStory?.features?.[0] ?? ('login.features.pnrBooking' | translate) }}</p>
+        </div>
+        <div class="feature-row">
+          <span>02</span>
+          <p>{{ branding.loginStory?.features?.[1] ?? ('login.features.liveTracking' | translate) }}</p>
+        </div>
+        <div class="feature-row">
+          <span>03</span>
+          <p>{{ branding.loginStory?.features?.[2] ?? ('login.features.wallet' | translate) }}</p>
+        </div>
+      </div>
+
+      <div class="story-stats" [attr.aria-label]="'login.stats.ariaLabel' | translate">
+        <div>
+          <strong>{{ branding.loginStory?.stats?.[0]?.value ?? '24/7' }}</strong>
+          <span>{{ branding.loginStory?.stats?.[0]?.label ?? ('login.stats.bookingAccess' | translate) }}</span>
+        </div>
+        <div>
+          <strong>{{ branding.loginStory?.stats?.[1]?.value ?? '99.9%' }}</strong>
+          <span>{{ branding.loginStory?.stats?.[1]?.label ?? ('login.stats.serviceUptime' | translate) }}</span>
+        </div>
+        <div>
+          <strong>{{ branding.loginStory?.stats?.[2]?.value ?? ('login.stats.secure' | translate) }}</strong>
+          <span>{{ branding.loginStory?.stats?.[2]?.label ?? ('login.stats.protectedSignIn' | translate) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="login-panel" [attr.aria-label]="'login.panelAriaLabel' | translate">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-logo-box">
+            <img [src]="branding.logoImagePath" [alt]="'login.logoAlt' | translate: { appName: branding.appName }" class="login-logo" />
+          </div>
+          <div>
+            <h2>{{ branding.appName }}</h2>
+            <p>{{ branding.tagline }}</p>
+          </div>
+        </div>
+
+        <div class="login-heading">
+          <h3>{{ 'login.heading.title' | translate }}</h3>
+          <p>{{ 'login.heading.accountSubtitle' | translate }}</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="field-group">
+            <label class="label" for="email">{{ 'login.form.identifier.label' | translate }} <span>*</span></label>
+            <div class="input-wrapper">
+              <i class="bi bi-person input-icon"></i>
+              <input
+                id="email"
+                type="text"
+                formControlName="email"
+                [placeholder]="'login.form.identifier.placeholder' | translate"
+                class="input with-icon"
+                autocomplete="username"
+              />
+            </div>
+            <p class="field-error" *ngIf="emailCtrl?.touched && emailCtrl?.errors?.['required']">
+              {{ 'login.form.identifier.required' | translate }}
+            </p>
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="password">{{ 'login.form.password.label' | translate }} <span>*</span></label>
+            <div class="input-wrapper">
+              <i class="bi bi-lock input-icon"></i>
+              <input
+                id="password"
+                [type]="hidePassword ? 'password' : 'text'"
+                formControlName="password"
+                [placeholder]="'login.form.password.placeholder' | translate"
+                class="input with-icon with-suffix"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="input-suffix-btn"
+                (click)="hidePassword = !hidePassword"
+                tabindex="-1"
+                [attr.aria-label]="(hidePassword ? 'login.form.password.show' : 'login.form.password.hide') | translate"
+              >
+                <i class="bi" [class.bi-eye]="hidePassword" [class.bi-eye-slash]="!hidePassword"></i>
+              </button>
+            </div>
+            <p class="field-error" *ngIf="passwordCtrl?.touched && passwordCtrl?.errors?.['required']">
+              {{ 'login.form.password.required' | translate }}
+            </p>
+            <p class="field-hint" *ngIf="!passwordCtrl?.touched || !passwordCtrl?.errors?.['minlength']">
+              {{ 'login.form.password.minLength' | translate }}
+            </p>
+            <p class="field-error" *ngIf="passwordCtrl?.touched && passwordCtrl?.errors?.['minlength']">
+              {{ 'login.form.password.minLength' | translate }}
+            </p>
+          </div>
+
+          <div class="field-group" *ngIf="showTotp">
+            <label class="label" for="totp">{{ 'login.form.totp.label' | translate }}</label>
+            <div class="input-wrapper">
+              <i class="bi bi-shield-lock input-icon"></i>
+              <input
+                id="totp"
+                type="text"
+                formControlName="totp_code"
+                placeholder="123456"
+                class="input with-icon"
+                maxlength="6"
+                autocomplete="one-time-code"
+              />
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-option">
+              <input type="checkbox" />
+              <span>{{ 'login.form.rememberMe' | translate }}</span>
+            </label>
+            <button type="button" class="text-button" (click)="goToForgotPassword()">{{ 'login.form.forgotPassword' | translate }}</button>
+          </div>
+
+          <button type="submit" class="login-submit" [disabled]="loading || form.invalid">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm"></span>
+            {{ (loading ? 'login.actions.signingIn' : (showTotp ? 'login.actions.verifyAndSignIn' : 'login.actions.login')) | translate }}
+          </button>
+        </form>
+
+        <ng-container>
+          <div class="auth-divider" aria-hidden="true"><span>{{ 'login.divider' | translate }}</span></div>
+
+          <button type="button" class="google-signin-btn" [disabled]="googleLoading" (click)="signInWithGoogle()">
+            <span *ngIf="googleLoading" class="spinner-border spinner-border-sm"></span>
+            <img *ngIf="!googleLoading" src="assets/icons/google_g_logo.svg" alt="" class="google-signin-btn__icon" />
+            {{ (googleLoading ? 'login.actions.signingIn' : 'login.actions.google') | translate }}
+          </button>
+        </ng-container>
+
+        <!-- Self sign-up is switched off for now: accounts are created by an administrator. Restore this line to offer "Create one" again.
+        <p class="create-account">{{ 'login.links.noAccount' | translate }} <a routerLink="/auth/register">{{ 'login.links.createAccount' | translate }}</a></p>
+        -->
+
+        <div class="trust-row" [attr.aria-label]="'login.trust.ariaLabel' | translate">
+          <span><i class="bi bi-lock-fill"></i> {{ 'login.trust.ssl' | translate }}</span>
+          <span><i class="bi bi-check-square-fill"></i> {{ 'login.trust.soc2' | translate }}</span>
+          <span><i class="bi bi-clock-fill"></i> {{ 'login.trust.uptime' | translate }}</span>
+        </div>
+      </div>
+    </aside>
+  </section>
+  <span class="powered-by">{{ branding.poweredBy }}</span>
+</main>

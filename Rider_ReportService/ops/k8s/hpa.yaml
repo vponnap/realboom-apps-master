@@ -1,0 +1,43 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: rider-report-service
+  labels:
+    app: rider-report-service
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: rider-report-service
+  # PLACEHOLDERS, to be replaced by a load test with realistic report sizes.
+  #   minReplicas: at least 2 so that a deploy or node loss keeps the API and the queue workers available.
+  #   maxReplicas: bounded by the data stores, not by CPU: every pod runs queue workers that open Mongo/Dremio
+  #                connections, so maxReplicas x (Mongo pool + report.queue.worker.max-active-jobs) must stay inside the
+  #                database limits.
+  # Scheduled jobs (daily/monthly report scheduler, archival) are guarded by the Redis lock (ReportLockService), so
+  # adding replicas does not run them twice.
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    # CPU utilisation is a percentage of the CPU REQUEST (500m here); report generation (XLSX/PDF rendering) is CPU
+    # and heap bound, so CPU is the right first signal.
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # Scale up fast (a burst of month-end reports is short), scale down slowly so running jobs are not cut off.
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 600
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 300

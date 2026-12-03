@@ -1,0 +1,3 @@
+rootProject.name = 'realboom-workflow-service'
+
+includeBuild('../Rider_ResilientClient')

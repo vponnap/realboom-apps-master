@@ -1,0 +1,349 @@
+<main class="vp-page">
+  <section class="vp-shell" [attr.aria-label]="'adminVendorPortal.aria.page' | translate">
+
+    <!-- ── Left story panel ── -->
+    <div class="vp-story">
+      <div class="story-badge">{{ 'adminVendorPortal.story.badge' | translate }}</div>
+
+      <h1>{{ 'adminVendorPortal.story.headline' | translate }}</h1>
+
+      <p class="story-copy">
+        {{ 'adminVendorPortal.story.copy' | translate }}
+      </p>
+
+      <div class="benefit-list">
+        <div class="benefit-row">
+          <span>01</span>
+          <p>{{ 'adminVendorPortal.story.benefit1' | translate }}</p>
+        </div>
+        <div class="benefit-row">
+          <span>02</span>
+          <p>{{ 'adminVendorPortal.story.benefit2' | translate }}</p>
+        </div>
+        <div class="benefit-row">
+          <span>03</span>
+          <p>{{ 'adminVendorPortal.story.benefit3' | translate }}</p>
+        </div>
+      </div>
+
+      <div class="story-stats">
+        <div>
+          <strong>500+</strong>
+          <span>{{ 'adminVendorPortal.story.activeVendors' | translate }}</span>
+        </div>
+        <div>
+          <strong>₹2Cr+</strong>
+          <span>{{ 'adminVendorPortal.story.monthlyPayouts' | translate }}</span>
+        </div>
+        <div>
+          <strong>24/7</strong>
+          <span>{{ 'adminVendorPortal.story.operatorSupport' | translate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Right form panel ── -->
+    <aside class="vp-form-panel" [attr.aria-label]="'adminVendorPortal.aria.form' | translate">
+      <div class="vp-card">
+
+        <!-- Brand -->
+        <div class="vp-brand">
+          <div class="vp-logo-box">
+            <img src="assets/bestride-logo.svg" [alt]="'adminVendorPortal.brand.logoAlt' | translate" class="vp-logo" />
+          </div>
+          <div>
+            <h2>{{ 'adminVendorPortal.brand.title' | translate }}</h2>
+            <p>{{ 'adminVendorPortal.brand.subtitle' | translate }}</p>
+          </div>
+        </div>
+
+        <!-- Step tracker -->
+        <div class="vp-stepper">
+          <div class="vp-stepper-track">
+            <div class="vp-stepper-line-bg"></div>
+            <div class="vp-stepper-line-active" [style.width.%]="progressPercent"></div>
+          </div>
+          <div class="vp-stepper-steps">
+            <div
+              *ngFor="let step of steps; let i = index"
+              class="vp-step"
+              [class.active]="isStepActive(i)"
+              [class.completed]="isStepCompleted(i)"
+            >
+              <div class="vp-step-circle">
+                <i *ngIf="isStepCompleted(i)" class="bi bi-check-lg"></i>
+                <i *ngIf="!isStepCompleted(i)" [class]="'bi ' + step.icon"></i>
+              </div>
+              <span class="vp-step-label">{{ step.titleKey | translate }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── STEP 0: Business Information ── -->
+        <div *ngIf="currentStep === 0" class="vp-step-panel">
+          <div class="vp-step-header">
+            <div class="vp-step-icon-box">
+              <i class="bi bi-building"></i>
+            </div>
+            <div>
+              <h3 class="vp-step-title">{{ 'adminVendorPortal.steps.business' | translate }}</h3>
+              <p class="vp-step-desc">{{ 'adminVendorPortal.register.business.description' | translate }}</p>
+            </div>
+          </div>
+          <form [formGroup]="businessForm" autocomplete="off">
+            <div class="vp-fields-grid">
+              <div class="field-group">
+                <label class="vp-label">{{ 'adminVendorPortal.register.business.businessName' | translate }} <span>*</span></label>
+                <input
+                  type="text"
+                  class="vp-input"
+                  formControlName="business_name"
+                  [placeholder]="'adminVendorPortal.register.business.businessNamePlaceholder' | translate"
+                  [class.invalid]="businessForm.get('business_name')?.invalid && businessForm.get('business_name')?.touched"
+                />
+                <p class="field-error" *ngIf="businessForm.get('business_name')?.invalid && businessForm.get('business_name')?.touched">{{ 'adminVendorPortal.register.business.businessNameError' | translate }}</p>
+              </div>
+              <div class="field-group">
+                <label class="vp-label">{{ 'adminVendorPortal.register.business.ownerName' | translate }} <span>*</span></label>
+                <input
+                  type="text"
+                  class="vp-input"
+                  formControlName="owner_name"
+                  [placeholder]="'adminVendorPortal.register.business.ownerNamePlaceholder' | translate"
+                  [class.invalid]="businessForm.get('owner_name')?.invalid && businessForm.get('owner_name')?.touched"
+                />
+                <p class="field-error" *ngIf="businessForm.get('owner_name')?.invalid && businessForm.get('owner_name')?.touched">{{ 'adminVendorPortal.register.business.ownerNameError' | translate }}</p>
+              </div>
+              <div class="field-group">
+                <label class="vp-label">{{ 'adminVendorPortal.register.business.email' | translate }} <span>*</span></label>
+                <input
+                  type="email"
+                  class="vp-input"
+                  formControlName="email"
+                  placeholder="contact@sharmatravels.com"
+                  [class.invalid]="businessForm.get('email')?.invalid && businessForm.get('email')?.touched"
+                />
+                <p class="field-error" *ngIf="businessForm.get('email')?.invalid && businessForm.get('email')?.touched">{{ 'adminVendorPortal.register.business.emailError' | translate }}</p>
+              </div>
+              <div class="field-group">
+                <label class="vp-label">{{ 'adminVendorPortal.register.business.phone' | translate }} <span>*</span></label>
+                <rou-phone-number-input
+                  class="vp-phone"
+                  formControlName="phone"
+                  [showLabel]="false"
+                  [isRequired]="true"
+                ></rou-phone-number-input>
+                <p class="field-error" *ngIf="businessForm.get('phone')?.invalid && businessForm.get('phone')?.touched">{{ 'adminVendorPortal.register.business.phoneError' | translate }}</p>
+              </div>
+              <div class="field-group col-span-2">
+                <label class="vp-label">{{ 'adminVendorPortal.register.business.city' | translate }} <span>*</span></label>
+                <input
+                  type="text"
+                  class="vp-input"
+                  formControlName="city"
+                  [placeholder]="'adminVendorPortal.register.business.cityPlaceholder' | translate"
+                  [class.invalid]="businessForm.get('city')?.invalid && businessForm.get('city')?.touched"
+                />
+                <p class="field-error" *ngIf="businessForm.get('city')?.invalid && businessForm.get('city')?.touched">{{ 'adminVendorPortal.register.business.cityError' | translate }}</p>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- ── STEP 1: Tax Information ── -->
+        <div *ngIf="currentStep === 1" class="vp-step-panel">
+          <div class="vp-step-header">
+            <div class="vp-step-icon-box">
+              <i class="bi bi-file-text"></i>
+            </div>
+            <div>
+              <h3 class="vp-step-title">{{ 'adminVendorPortal.steps.tax' | translate }}</h3>
+              <p class="vp-step-desc">{{ 'adminVendorPortal.register.tax.description' | translate }}</p>
+            </div>
+          </div>
+          <form [formGroup]="taxForm" autocomplete="off">
+            <div class="vp-fields-grid">
+              <div class="field-group">
+                <label class="vp-label">{{ 'adminVendorPortal.register.tax.gst' | translate }} <span>*</span></label>
+                <input
+                  type="text"
+                  class="vp-input vp-mono"
+                  formControlName="gst_number"
+                  [placeholder]="'adminVendorPortal.register.tax.gstPlaceholder' | translate"
+                  maxlength="15"
+                  style="text-transform:uppercase"
+                  [class.invalid]="taxForm.get('gst_number')?.invalid && taxForm.get('gst_number')?.touched"
+                />
+                <p class="field-hint">{{ 'adminVendorPortal.register.tax.gstHint' | translate }}</p>
+                <p class="field-error" *ngIf="taxForm.get('gst_number')?.touched && taxForm.get('gst_number')?.errors?.['required']">{{ 'adminVendorPortal.register.tax.gstRequired' | translate }}</p>
+                <p class="field-error" *ngIf="taxForm.get('gst_number')?.touched && (taxForm.get('gst_number')?.errors?.['minlength'] || taxForm.get('gst_number')?.errors?.['maxlength'])">{{ 'adminVendorPortal.register.tax.gstLength' | translate }}</p>
+                <p class="field-error" *ngIf="taxForm.get('gst_number')?.touched && taxForm.get('gst_number')?.errors?.['pattern']">{{ 'adminVendorPortal.register.tax.gstFormat' | translate }}</p>
+              </div>
+              <div class="field-group">
+                <label class="vp-label">{{ 'adminVendorPortal.register.tax.pan' | translate }} <span>*</span></label>
+                <input
+                  type="text"
+                  class="vp-input vp-mono"
+                  formControlName="pan_number"
+                  [placeholder]="'adminVendorPortal.register.tax.panPlaceholder' | translate"
+                  maxlength="10"
+                  style="text-transform:uppercase"
+                  [class.invalid]="taxForm.get('pan_number')?.invalid && taxForm.get('pan_number')?.touched"
+                />
+                <p class="field-error" *ngIf="taxForm.get('pan_number')?.touched && taxForm.get('pan_number')?.errors?.['required']">{{ 'adminVendorPortal.register.tax.panRequired' | translate }}</p>
+                <p class="field-error" *ngIf="taxForm.get('pan_number')?.touched && (taxForm.get('pan_number')?.errors?.['minlength'] || taxForm.get('pan_number')?.errors?.['maxlength'])">{{ 'adminVendorPortal.register.tax.panLength' | translate }}</p>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- ── STEP 2: Fleet Information ── -->
+        <div *ngIf="currentStep === 2" class="vp-step-panel">
+          <div class="vp-step-header">
+            <div class="vp-step-icon-box">
+              <i class="bi bi-truck"></i>
+            </div>
+            <div>
+              <h3 class="vp-step-title">{{ 'adminVendorPortal.steps.fleet' | translate }}</h3>
+              <p class="vp-step-desc">{{ 'adminVendorPortal.register.fleet.description' | translate }}</p>
+            </div>
+          </div>
+          <form [formGroup]="fleetForm" autocomplete="off">
+            <div class="vp-fleet-card">
+              <label class="vp-label">{{ 'adminVendorPortal.register.fleet.expectedSize' | translate }}</label>
+              <div class="vp-range-row">
+                <span class="vp-range-label">10</span>
+                <input
+                  type="range"
+                  class="vp-range"
+                  formControlName="expected_fleet_size"
+                  min="10"
+                  max="40"
+                />
+                <span class="vp-range-label">40</span>
+              </div>
+              <div class="vp-fleet-badge-wrap">
+                <div class="vp-fleet-badge">
+                  <span class="vp-fleet-number">{{ fleetSize }}</span>
+                  <span class="vp-fleet-unit">{{ 'adminVendorPortal.register.fleet.vehiclesUnit' | translate }}</span>
+                </div>
+              </div>
+              <p class="field-hint" style="text-align:center;margin-top:0.5rem">{{ 'adminVendorPortal.register.fleet.limits' | translate }}</p>
+            </div>
+
+            <div class="vp-vehicle-types">
+              <label class="vp-label">{{ 'adminVendorPortal.register.fleet.vehicleTypes' | translate }} <span>*</span></label>
+              <div class="vp-chip-group">
+                <button
+                  *ngFor="let type of vehicleTypes"
+                  type="button"
+                  class="vp-chip"
+                  [class.selected]="isVehicleSelected(type.value)"
+                  (click)="toggleVehicleType(type.value)"
+                >
+                  {{ type.labelKey | translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- ── STEP 3: Bank Details ── -->
+        <div *ngIf="currentStep === 3" class="vp-step-panel">
+          <div class="vp-step-header">
+            <div class="vp-step-icon-box">
+              <i class="bi bi-credit-card"></i>
+            </div>
+            <div>
+              <h3 class="vp-step-title">{{ 'adminVendorPortal.steps.bank' | translate }}</h3>
+              <p class="vp-step-desc">{{ 'adminVendorPortal.register.bank.description' | translate }}</p>
+            </div>
+          </div>
+          <form [formGroup]="bankForm" autocomplete="off">
+            <div class="vp-fields-grid">
+              <div class="field-group">
+                <label class="vp-label">{{ 'adminVendorPortal.register.bank.accountNumber' | translate }} <span>*</span></label>
+                <input
+                  type="text"
+                  class="vp-input vp-mono"
+                  formControlName="account_number"
+                  [placeholder]="'adminVendorPortal.register.bank.accountNumberPlaceholder' | translate"
+                  [class.invalid]="bankForm.get('account_number')?.invalid && bankForm.get('account_number')?.touched"
+                />
+                <p class="field-error" *ngIf="bankForm.get('account_number')?.invalid && bankForm.get('account_number')?.touched">{{ 'adminVendorPortal.register.bank.accountNumberError' | translate }}</p>
+              </div>
+              <div class="field-group">
+                <label class="vp-label">{{ 'adminVendorPortal.register.bank.ifsc' | translate }} <span>*</span></label>
+                <input
+                  type="text"
+                  class="vp-input vp-mono"
+                  formControlName="ifsc"
+                  [placeholder]="'adminVendorPortal.register.bank.ifscPlaceholder' | translate"
+                  maxlength="11"
+                  style="text-transform:uppercase"
+                  [class.invalid]="bankForm.get('ifsc')?.invalid && bankForm.get('ifsc')?.touched"
+                />
+                <p class="field-error" *ngIf="bankForm.get('ifsc')?.touched && bankForm.get('ifsc')?.errors?.['required']">{{ 'adminVendorPortal.register.bank.ifscRequired' | translate }}</p>
+                <p class="field-error" *ngIf="bankForm.get('ifsc')?.touched && (bankForm.get('ifsc')?.errors?.['minlength'] || bankForm.get('ifsc')?.errors?.['maxlength'])">{{ 'adminVendorPortal.register.bank.ifscLength' | translate }}</p>
+              </div>
+              <div class="field-group col-span-2">
+                <label class="vp-label">{{ 'adminVendorPortal.register.bank.holder' | translate }} <span>*</span></label>
+                <input
+                  type="text"
+                  class="vp-input"
+                  formControlName="account_name"
+                  [placeholder]="'adminVendorPortal.register.bank.holderPlaceholder' | translate"
+                  [class.invalid]="bankForm.get('account_name')?.invalid && bankForm.get('account_name')?.touched"
+                />
+                <p class="field-error" *ngIf="bankForm.get('account_name')?.invalid && bankForm.get('account_name')?.touched">{{ 'adminVendorPortal.register.bank.holderError' | translate }}</p>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div *ngIf="submitError" class="vp-submit-error" role="alert">
+          <i class="bi bi-exclamation-triangle"></i>
+          <span>{{ submitError }}</span>
+        </div>
+
+        <!-- Navigation -->
+        <div class="vp-actions">
+          <button
+            type="button"
+            class="vp-btn-back"
+            (click)="prevStep()"
+            [class.invisible]="currentStep === 0"
+          >
+            <i class="bi bi-chevron-left"></i> {{ 'adminVendorPortal.register.nav.back' | translate }}
+          </button>
+
+          <button
+            *ngIf="currentStep < steps.length - 1"
+            type="button"
+            class="vp-btn-next"
+            (click)="nextStep()"
+          >
+            {{ 'adminVendorPortal.register.nav.next' | translate }} <i class="bi bi-chevron-right"></i>
+          </button>
+
+          <button
+            *ngIf="currentStep === steps.length - 1"
+            type="button"
+            class="vp-btn-submit"
+            [disabled]="submitting"
+            (click)="onSubmit()"
+          >
+            <span class="spinner-border spinner-border-sm" *ngIf="submitting"></span>
+            {{ (submitting ? 'adminVendorPortal.register.nav.submitting' : 'adminVendorPortal.register.nav.submit') | translate }}
+            <i class="bi bi-check-circle-fill" *ngIf="!submitting"></i>
+          </button>
+        </div>
+
+        <p class="vp-signin-link">{{ 'adminVendorPortal.register.nav.alreadyRegistered' | translate }} <a routerLink="/auth/login">{{ 'adminVendorPortal.register.nav.signIn' | translate }}</a></p>
+
+      </div>
+    </aside>
+  </section>
+
+  <span class="powered-by">Powered by Heuristiq</span>
+</main>

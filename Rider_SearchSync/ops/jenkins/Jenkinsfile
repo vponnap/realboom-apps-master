@@ -1,0 +1,51 @@
+// Parameterised Jenkins pipeline to run Rider_SearchSync on demand (first load, repair, dry run, confirmed reconcile).
+// Scheduled runs belong to the Kubernetes CronJobs (ops/k8s); this is the operator's button.
+//
+// Credentials are bound from the Jenkins store (ids below are examples) and exported as environment variables for scripts/run-sync.sh;
+// they are never passed as arguments. The build is marked FAILED for every non-zero exit code, UNSTABLE for 3 (rejected records),
+// so a run that wrote everything it could but rejected some rows is visible without being a hard failure.
+pipeline {
+    agent { label 'docker' }
+    options { timeout(time: 4, unit: 'HOURS'); disableConcurrentBuilds() }
+    parameters {
+        string(name: 'JOBS', defaultValue: 'uam-user-mongo', description: 'Job name(s), comma separated (--list-jobs prints them)')
+        choice(name: 'MODE', choices: ['FULL', 'INCREMENTAL', 'DATE_RANGE', 'RECONCILE', 'PARITY'], description: 'What to do')
+        booleanParam(name: 'DRY_RUN', defaultValue: true, description: 'Read, transform and validate only; write and delete nothing')
+        string(name: 'FROM', defaultValue: '', description: 'DATE_RANGE start (inclusive), 2026-03-01 or an ISO instant')
+        string(name: 'TO', defaultValue: '', description: 'DATE_RANGE end (exclusive)')
+        string(name: 'TENANT', defaultValue: '', description: 'Restrict to one organization id (optional)')
+        booleanParam(name: 'CONFIRM', defaultValue: false, description: 'RECONCILE only: really delete the stale documents')
+        string(name: 'RUN_KEY', defaultValue: '', description: 'Re-use the key of a failed run to resume it')
+        string(name: 'IMAGE', defaultValue: 'registry.example.com/railcab-search-sync:latest', description: 'Image to run')
+    }
+    stages {
+        stage('Sync') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'search-sync-es-url', variable: 'ELASTICSEARCH_URL'),
+                    usernamePassword(credentialsId: 'search-sync-es', usernameVariable: 'ELASTICSEARCH_USERNAME', passwordVariable: 'ELASTICSEARCH_PASSWORD'),
+                    string(credentialsId: 'search-sync-db-url', variable: 'SEARCHSYNC_DB_URL'),
+                    usernamePassword(credentialsId: 'search-sync-db', usernameVariable: 'SEARCHSYNC_DB_USER', passwordVariable: 'SEARCHSYNC_DB_PASSWORD'),
+                    string(credentialsId: 'search-sync-uam-mongodb-uri', variable: 'UAM_MONGODB_URI')
+                    // add the connection credentials of the jobs you run (README, "Configuration")
+                ]) {
+                    script {
+                        def args = ["--job=${params.JOBS}", "--mode=${params.MODE}"]
+                        if (params.DRY_RUN) { args << '--dry-run' }
+                        if (params.FROM) { args << "--from=${params.FROM}" }
+                        if (params.TO) { args << "--to=${params.TO}" }
+                        if (params.TENANT) { args << "--tenant=${params.TENANT}" }
+                        if (params.CONFIRM) { args << '--confirm' }
+                        if (params.RUN_KEY) { args << "--run-key=${params.RUN_KEY}" }
+                        // run-sync.sh validates every argument; the credentials reach the container by name (docker run -e NAME)
+                        withEnv(["SYNC_IMAGE=${params.IMAGE}"]) {
+                            int code = sh(returnStatus: true, script: "scripts/run-sync.sh ${args.join(' ')}")
+                            if (code == 3) { unstable('Finished with rejected records: see searchsync_rejected for this run id') }
+                            else if (code != 0) { error("Rider_SearchSync exited with ${code}") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

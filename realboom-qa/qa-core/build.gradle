@@ -1,0 +1,9 @@
+apply plugin: 'java-library'
+
+dependencies {
+    api "io.rest-assured:rest-assured:${restAssuredVersion}"
+    api "io.qameta.allure:allure-java-commons:${allureVersion}"
+    api "org.assertj:assertj-core:${assertjVersion}"
+    api "com.fasterxml.jackson.core:jackson-databind:2.18.2"
+    api "org.junit.jupiter:junit-jupiter-api:${junitVersion}"
+}

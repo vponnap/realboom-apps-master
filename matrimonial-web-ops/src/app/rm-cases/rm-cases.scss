@@ -1,0 +1,21 @@
+.assign-card {
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.assign-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+// Sits in the table's actions cell next to the notes button; keep it from stretching the row.
+.reassign-select {
+  width: auto;
+  min-width: 180px;
+}

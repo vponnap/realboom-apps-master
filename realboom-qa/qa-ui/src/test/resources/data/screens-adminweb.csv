@@ -1,0 +1,71 @@
+# Test catalog of Rider_AdminWeb (the admin portal, a federated remote mounted by Rider_Web under /admin): one line per screen = one test case.
+# These screens run inside the staff portal (Rider_Web), so the tests open them there. screenKey is the screen's key (area.screen, lower case,
+# like system.qa): where the app has its own SCREEN_KEY constant use that value; the others are derived from the route and must be set to the
+# real key when the screen gets one. tcId = ROU_AW_<number>: the stable test case number, never reused or renumbered.
+# Add a new screen at the END with the next free number, then run: node scripts/gen-screen-features.mjs
+# Columns: tcId,screenKey,path,labelKey (sidebar label, only a name in the report),area (the area tag: uam, wallet, matrimony, ...)
+tcId,screenKey,path,labelKey,area,access,idSource
+ROU_AW_001,admin.change-requests.list,/admin/change-requests,nav.items.changeRequests,admin
+ROU_AW_002,admin.dashboard,/admin/dashboard,nav.items.dashboard,admin
+ROU_AW_003,admin.sos,/admin/sos,nav.items.sos,admin
+ROU_AW_004,admin.rides,/admin/rides,nav.items.rides,admin
+ROU_AW_005,admin.support,/admin/support,nav.items.support,admin
+ROU_AW_006,admin.customers,/admin/customers,nav.items.customers,admin
+ROU_AW_007,admin.drivers,/admin/drivers,nav.items.drivers,admin
+ROU_AW_008,admin.vendors,/admin/vendors,nav.items.vendors,admin
+ROU_AW_009,admin.fleet,/admin/fleet,nav.items.fleet,admin
+ROU_AW_010,admin.fleet-map,/admin/fleet-map,nav.items.fleetMap,admin
+ROU_AW_011,admin.finance,/admin/finance,nav.items.finance,admin
+ROU_AW_012,admin.analytics,/admin/analytics,nav.items.analytics,admin
+ROU_AW_013,admin.fare-engine,/admin/fare-engine,nav.items.fareEngine,admin
+ROU_AW_014,admin.audit,/admin/audit,nav.items.auditLogs,admin
+ROU_AW_015,admin.train-admin.dashboard,/admin/train-admin/dashboard,nav.items.trainDashboard,train
+ROU_AW_016,admin.train-admin.bookings,/admin/train-admin/bookings,nav.items.trainBookings,train
+ROU_AW_017,admin.train-admin.pnr,/admin/train-admin/pnr,nav.items.trainPnr,train
+ROU_AW_018,admin.train-admin.refunds,/admin/train-admin/refunds,nav.items.trainRefunds,train
+ROU_AW_019,admin.train-admin.stuck-payments,/admin/train-admin/refunds/stuck,nav.items.trainStuckPayments,train
+ROU_AW_020,admin.train-admin.tdr,/admin/train-admin/tdr,nav.items.trainTdr,train
+ROU_AW_021,admin.train-admin.alerts,/admin/train-admin/alerts,nav.items.trainAlerts,train
+ROU_AW_022,admin.train-admin.vikalp,/admin/train-admin/vikalp,nav.items.trainVikalp,train
+ROU_AW_023,admin.train-admin.reconciliation,/admin/train-admin/reconciliation,nav.items.trainReconciliation,train
+ROU_AW_024,admin.train-admin.travel-users,/admin/train-admin/travel-users,nav.items.trainTravelUsers,train
+ROU_AW_025,admin.train-admin.irctc-accounts,/admin/train-admin/irctc-accounts,nav.items.trainIrctcAccounts,train
+ROU_AW_026,admin.train-admin.reports,/admin/train-admin/reports,nav.items.trainReports,train
+ROU_AW_027,admin.train-admin.report-jobs,/admin/train-admin/report-jobs,nav.items.trainReportJobs,train
+ROU_AW_028,admin.train-admin.class-commissions,/admin/train-admin/class-commissions,nav.items.trainCommissions,train
+ROU_AW_029,admin.config-settings.settings,/admin/config-settings,nav.items.configSettings,config
+ROU_AW_030,admin.config-settings.cities,/admin/config-settings/cities,nav.items.cities,config
+ROU_AW_031,admin.config-settings.banners,/admin/config-settings/banners,nav.items.banners,config
+ROU_AW_032,admin.config-settings.faqs,/admin/config-settings/faqs,nav.items.faqs,config
+ROU_AW_033,admin.config-settings.app-versions,/admin/config-settings/app-versions,nav.items.appVersions,config
+ROU_AW_034,admin.admin-users,/admin/admin-users,-,admin
+ROU_AW_035,admin.train-bookings,/admin/train-bookings,-,train
+ROU_AW_036,admin.station-queue,/admin/station-queue,-,admin
+ROU_AW_037,admin.scheduled-cabs,/admin/scheduled-cabs,-,admin
+ROU_AW_038,admin.notifications,/admin/notifications,-,admin
+ROU_AW_039,admin.notifications.in-app,/admin/notifications/in-app,-,admin
+ROU_AW_040,admin.drivers.onboard,/admin/drivers/onboard,-,admin
+ROU_AW_041,admin.audit-events,/admin/audit-events,-,admin
+ROU_AW_042,admin.profile,/admin/profile,-,admin
+ROU_AW_043,admin.change-requests.detail,/admin/change-requests/{id},nav.items.changeRequests,admin,member,GET /api/v1/workflow/change-requests?page=0&size=1 | $.object.items[0].id
+ROU_AW_044,admin.config-settings.settings-detail,/admin/config-settings/{id},nav.items.configSettings,config,member,GET /api/v1/config/settings?page=1&pageSize=1 | $.responseObject.content[0].definition.key
+ROU_AW_045,admin.config-settings.settings-history,/admin/config-settings/{id}/history,nav.items.configSettings,config,member,GET /api/v1/config/settings?page=1&pageSize=1 | $.responseObject.content[0].definition.key
+ROU_AW_046,franchise.fee_schedule,/admin/franchise-admin/fee-schedule,nav.items.franchiseFeeSchedule,uam
+ROU_AW_047,franchise.commission_plans,/admin/franchise-admin/commission-plans,nav.items.franchiseCommissionPlans,uam
+ROU_AW_048,franchise.referral_plans,/admin/franchise-admin/referral-plans,nav.items.franchiseReferralPlans,uam
+ROU_AW_049,franchise.payout_rules,/admin/franchise-admin/payout-rules,nav.items.franchisePayoutRules,uam
+ROU_AW_050,franchise.rule_resolver,/admin/franchise-admin/rule-resolver,nav.items.franchiseRuleResolver,uam
+ROU_AW_051,franchise.payout_approvals,/admin/franchise-admin/payout-approvals,nav.items.franchisePayoutApprovals,uam
+ROU_AW_052,franchise.ledger,/admin/franchise-admin/ledger,nav.items.franchiseLedger,uam
+ROU_AW_053,config.serviceability,/admin/config-settings/serviceability,nav.items.serviceability,config
+ROU_AW_054,admin.config-settings.vehicle-types,/admin/config-settings/vehicle-types,nav.items.vehicleTypes,config
+ROU_AW_055,franchise.fee_schedule.form,/admin/franchise-admin/fee-schedule/new,nav.items.franchiseFeeSchedule,uam
+ROU_AW_056,franchise.commission_plans.form,/admin/franchise-admin/commission-plans/new,nav.items.franchiseCommissionPlans,uam
+ROU_AW_057,franchise.referral_plans.form,/admin/franchise-admin/referral-plans/new,nav.items.franchiseReferralPlans,uam
+ROU_AW_058,franchise.payout_rules.form,/admin/franchise-admin/payout-rules/new,nav.items.franchisePayoutRules,uam
+ROU_AW_059,cash.driver_payouts,/admin/cash-ops/driver-payouts,nav.items.cashDriverPayouts,wallet
+ROU_AW_060,cash.offline_handovers,/admin/cash-ops/offline-handovers,nav.items.cashOfflineHandovers,wallet
+ROU_AW_061,cash.ledger_check,/admin/cash-ops/ledger-check,nav.items.cashLedgerCheck,uam
+ROU_AW_062,operations.ride-disputes,/admin/ride-disputes,nav.items.rideDisputes,admin
+ROU_AW_063,franchise.driver_subscriptions,/admin/franchise-admin/driver-subscriptions,nav.items.franchiseDriverSubscriptions,uam
+ROU_AW_064,admin.franchise-drivers.onboard,/admin/franchise-drivers/onboard,-,admin

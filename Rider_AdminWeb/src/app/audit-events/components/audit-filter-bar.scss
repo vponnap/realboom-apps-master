@@ -1,0 +1,7 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.host;
+@include wk.filters;
+
+// Grid columns come from Bootstrap (`row g-3` / `col-*`); labels use the kit label style.
+.wk-field__label { display: block; margin-bottom: 4px; }

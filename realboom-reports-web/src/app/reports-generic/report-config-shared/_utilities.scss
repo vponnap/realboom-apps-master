@@ -1,0 +1,74 @@
+/*
+ * Utility classes the report configuration screens rely on (the original app declared them globally in its
+ * typography / styles files). Ported here as component-scoped rules so nothing leaks into the host; colours come
+ * from the host theme variables so light, dark and the other themes work.
+ */
+
+.font-xs { font-size: 10px; }
+.font-sm { font-size: 12px; }
+.font-md { font-size: 14px; }
+.font-lg { font-size: 16px; }
+.font-xl { font-size: 20px; }
+.font-2xl { font-size: 24px; }
+
+.weight-regular { font-weight: 400; }
+.weight-medium { font-weight: 500; }
+.weight-semibold { font-weight: 600; }
+.weight-bold { font-weight: 700; }
+
+.text-title,
+.text-subtitle,
+.text-subheader3,
+.text-subheader4 { color: var(--edu-ink, #1d293d); }
+.text-header { color: var(--edu-ink, #1a365d); }
+.text-subheader,
+.text-subheader5 { color: var(--edu-muted, #808080); }
+.text-subheader2 { color: var(--edu-muted, #45556c); }
+.text-icon { color: var(--theme-hero-start, #234b76); }
+.text-white { color: #fff; }
+
+.icon-white {
+  stroke: #fff !important;
+  color: #fff !important;
+}
+
+.btn:disabled,
+fieldset:disabled .btn {
+  cursor: not-allowed !important;
+  pointer-events: all !important;
+  opacity: 0.6;
+}
+
+/* Required marker; mark required fields explicitly with `required-label` (works on a label or a span heading). */
+.required-label::after {
+  content: ' *';
+  color: var(--danger-text, #dc2626);
+  font-weight: 600;
+  margin-inline-start: 2px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  padding: 0;
+}
+
+/* Bootstrap's margin / padding helpers use physical sides; mirror them for right-to-left languages. */
+.ms-1 { margin-inline-start: 0.25rem !important; }
+.ms-2 { margin-inline-start: 0.5rem !important; }
+.ms-3 { margin-inline-start: 1rem !important; }
+.me-1 { margin-inline-end: 0.25rem !important; }
+.me-2 { margin-inline-end: 0.5rem !important; }
+.me-3 { margin-inline-end: 1rem !important; }
+.me-5 { margin-inline-end: 3rem !important; }
+.text-end { text-align: end !important; }

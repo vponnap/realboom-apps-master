@@ -1,0 +1,148 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.subscriptionPlans.kicker' | translate"
+  [title]="title"
+  [subtitle]="'matrimonyOps.subscriptionPlans.form.pageSubtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="back()">
+      <i class="bi bi-arrow-left"></i> {{ 'matrimonyOps.subscriptionPlans.form.back' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="planEditor"></app-screen-help>
+
+@if (loadFailed) {
+  <div class="card editor-error" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    <p>{{ 'matrimonyOps.subscriptionPlans.form.loadFailed' | translate }}</p>
+    <button type="button" class="btn-secondary" (click)="back()">{{ 'matrimonyOps.subscriptionPlans.form.back' | translate }}</button>
+  </div>
+} @else {
+  <form class="editor" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="editor__main">
+      <section class="card editor-section">
+        <h2>{{ 'matrimonyOps.subscriptionPlans.form.sectionDetails' | translate }}</h2>
+        <div class="field">
+          <label for="plan-name">{{ 'matrimonyOps.subscriptionPlans.form.name' | translate }} <span class="req">*</span></label>
+          <input id="plan-name" class="form-control" formControlName="name" maxlength="80" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field-error">{{ 'matrimonyOps.subscriptionPlans.form.nameRequired' | translate }}</small>
+          }
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="plan-tier">{{ 'matrimonyOps.subscriptionPlans.form.tier' | translate }}</label>
+            <rou-searchable-select
+             
+              inputId="plan-tier"
+              formControlName="tier"
+              [allowOther]="false"
+              [placeholder]="'matrimonyOps.subscriptionPlans.tiers.none' | translate">
+              @for (tier of tiers; track tier) {
+              <rou-ss-option [value]="tier" [label]="'matrimonyOps.subscriptionPlans.tiers.' + tier | translate"></rou-ss-option>
+              }
+            </rou-searchable-select>
+          </div>
+          <div class="field">
+            <label for="plan-sort">{{ 'matrimonyOps.subscriptionPlans.form.sortOrder' | translate }}</label>
+            <input id="plan-sort" type="number" min="0" class="form-control" formControlName="sortOrder" />
+            <small class="field-hint">{{ 'matrimonyOps.subscriptionPlans.form.sortOrderHint' | translate }}</small>
+          </div>
+        </div>
+        <div class="field">
+          <label for="plan-tagline">{{ 'matrimonyOps.subscriptionPlans.form.tagline' | translate }}</label>
+          <input id="plan-tagline" class="form-control" formControlName="tagline" maxlength="160" [placeholder]="'matrimonyOps.subscriptionPlans.form.taglinePlaceholder' | translate" />
+        </div>
+      </section>
+
+      <section class="card editor-section">
+        <h2>{{ 'matrimonyOps.subscriptionPlans.form.sectionPricing' | translate }}</h2>
+        <div class="field-row field-row--3">
+          <div class="field">
+            <label for="plan-days">{{ 'matrimonyOps.subscriptionPlans.form.duration' | translate }}</label>
+            <input id="plan-days" type="number" min="1" class="form-control" formControlName="durationDays" />
+          </div>
+          <div class="field">
+            <label for="plan-price">{{ 'matrimonyOps.subscriptionPlans.form.price' | translate }} <span class="req">*</span></label>
+            <rou-amount-input inputId="plan-price" valueMode="number" [showLabel]="false" [currency]="form.controls.currency.value"
+                              [label]="'matrimonyOps.subscriptionPlans.form.price' | translate" formControlName="price"></rou-amount-input>
+            @if (form.controls.price.touched && form.controls.price.invalid) {
+              <small class="field-error">{{ 'matrimonyOps.subscriptionPlans.form.priceInvalid' | translate }}</small>
+            }
+          </div>
+          <div class="field">
+            <label for="plan-currency">{{ 'matrimonyOps.subscriptionPlans.form.currency' | translate }}</label>
+            <input id="plan-currency" class="form-control" formControlName="currency" maxlength="3" />
+          </div>
+        </div>
+        <div class="field field--narrow">
+          <label for="plan-list">{{ 'matrimonyOps.subscriptionPlans.form.listPrice' | translate }}</label>
+          <rou-amount-input inputId="plan-list" valueMode="number" [showLabel]="false" [currency]="form.controls.currency.value"
+                              [label]="'matrimonyOps.subscriptionPlans.form.listPrice' | translate" formControlName="listPrice"></rou-amount-input>
+          <small class="field-hint">{{ 'matrimonyOps.subscriptionPlans.form.listPriceHint' | translate }}</small>
+        </div>
+      </section>
+
+      <section class="card editor-section">
+        <h2>{{ 'matrimonyOps.subscriptionPlans.form.sectionIncluded' | translate }}</h2>
+        <div class="field">
+          <label for="plan-contacts">{{ 'matrimonyOps.subscriptionPlans.form.contactViews' | translate }}</label>
+          <div class="field-row field-row--tight">
+            <rou-searchable-select inputId="plan-contacts" formControlName="contactMode" [allowOther]="false">
+              @for (mode of contactModes; track mode) {
+              <rou-ss-option [value]="mode" [label]="'matrimonyOps.subscriptionPlans.form.contactMode.' + mode | translate"></rou-ss-option>
+              }
+            </rou-searchable-select>
+            @if (form.controls.contactMode.value === 'LIMITED') {
+              <input type="number" min="1" class="form-control" formControlName="contactCap" [attr.aria-label]="'matrimonyOps.subscriptionPlans.form.contactCap' | translate" />
+            }
+          </div>
+          <small class="field-hint">{{ 'matrimonyOps.subscriptionPlans.form.contactViewsHint' | translate }}</small>
+        </div>
+        <div class="check-grid">
+          <label class="check"><input type="checkbox" formControlName="unlimitedInterests" /> {{ 'matrimonyOps.subscriptionPlans.form.unlimitedInterests' | translate }}</label>
+          <label class="check"><input type="checkbox" formControlName="premiumSearchFilters" /> {{ 'matrimonyOps.subscriptionPlans.form.premiumSearchFilters' | translate }}</label>
+          <label class="check"><input type="checkbox" formControlName="profileHighlight" /> {{ 'matrimonyOps.subscriptionPlans.form.profileHighlight' | translate }}</label>
+          <label class="check"><input type="checkbox" formControlName="relationshipManager" /> {{ 'matrimonyOps.subscriptionPlans.form.relationshipManager' | translate }}</label>
+        </div>
+        <div class="field">
+          <label for="plan-benefits">{{ 'matrimonyOps.subscriptionPlans.form.benefits' | translate }}</label>
+          <textarea id="plan-benefits" class="form-control" rows="4" formControlName="benefitsText"></textarea>
+          <small class="field-hint" [class.field-error]="benefitLineCount > maxBenefitLines">
+            {{ 'matrimonyOps.subscriptionPlans.form.benefitsHint' | translate: { count: benefitLineCount, max: maxBenefitLines } }}
+          </small>
+        </div>
+      </section>
+
+      <section class="card editor-section">
+        <h2>{{ 'matrimonyOps.subscriptionPlans.form.sectionDisplay' | translate }}</h2>
+        <label class="check"><input type="checkbox" formControlName="recommended" /> {{ 'matrimonyOps.subscriptionPlans.form.recommended' | translate }}</label>
+        @if (isEditing) {
+          <label class="check"><input type="checkbox" formControlName="active" /> {{ 'matrimonyOps.subscriptionPlans.form.onSale' | translate }}</label>
+        }
+      </section>
+
+      @if (saveError) {
+        <p class="field-error" role="alert">{{ saveError }}</p>
+      }
+
+      <div class="editor__actions">
+        <button type="button" class="btn-secondary" (click)="back()">{{ 'matrimonyOps.subscriptionPlans.form.cancel' | translate }}</button>
+        <button type="submit" class="btn-primary" [disabled]="saving">
+          @if (saving) {
+            <span class="spinner-border spinner-border-sm"></span>
+          }
+          {{ 'matrimonyOps.subscriptionPlans.form.save' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <aside class="editor__preview">
+      <h2>{{ 'matrimonyOps.subscriptionPlans.form.preview' | translate }}</h2>
+      <app-plan-card [plan]="preview" [preview]="true"></app-plan-card>
+      <p class="editor__note">{{ 'matrimonyOps.subscriptionPlans.form.futureOnly' | translate }}</p>
+    </aside>
+  </form>
+}

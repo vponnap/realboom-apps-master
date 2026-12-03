@@ -1,0 +1,342 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.operationalSettings.system' | translate"
+  [title]="'matrimonyOps.operationalSettings.title' | translate"
+  [subtitle]="'matrimonyOps.operationalSettings.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.operationalSettings.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="operationalSettings"></app-screen-help>
+
+@if (loading) {
+  <div class="section-loading">
+    <span class="spinner-border"></span>
+  </div>
+} @else {
+  <div class="tab-toggle" role="tablist">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        role="tab"
+        class="tab-btn"
+        [class.active]="activeTab === tab.id"
+        [attr.aria-selected]="activeTab === tab.id"
+        (click)="selectTab(tab.id)"
+      >
+        <i class="bi {{ tab.icon }}"></i> {{ tab.labelKey | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="card settings-panel tab-fade">
+    <!-- Matching weights -->
+    @if (activeTab === 'weights') {
+      <h4><i class="bi bi-heart-pulse"></i> {{ 'matrimonyOps.operationalSettings.weights.title' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.operationalSettings.weights.description' | translate }}</p>
+      <form [formGroup]="weightsForm" (ngSubmit)="saveWeights()">
+        <div class="settings-fields">
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.age' | translate }}</label>
+            <input type="number" step="0.01" class="form-control" formControlName="weightAge" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.location' | translate }}</label>
+            <input type="number" step="0.01" class="form-control" formControlName="weightLocation" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.community' | translate }}</label>
+            <input type="number" step="0.01" class="form-control" formControlName="weightCommunity" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.educationProfession' | translate }}</label>
+            <input type="number" step="0.01" class="form-control" formControlName="weightEducationProfession" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.height' | translate }}</label>
+            <input type="number" step="0.01" class="form-control" formControlName="weightHeight" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.maritalStatus' | translate }}</label>
+            <input type="number" step="0.01" class="form-control" formControlName="weightMaritalStatus" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.income' | translate }}</label>
+            <input type="number" step="0.01" class="form-control" formControlName="weightIncome" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.topN' | translate }}</label>
+            <input type="number" class="form-control" formControlName="topN" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.weights.candidatePool' | translate }}</label>
+            <input type="number" class="form-control" formControlName="candidatePoolSize" />
+            <span class="field-hint">{{ 'matrimonyOps.operationalSettings.weights.candidatePoolHint' | translate }}</span>
+          </div>
+        </div>
+        <div class="settings-actions" *rouHasPrivilege="updatePrivilege[activeTab]">
+          <button type="submit" class="btn-primary" [disabled]="saving.weights || weightsForm.invalid">
+            @if (saving.weights) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.operationalSettings.save' | translate }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetAll()">{{ 'matrimonyOps.operationalSettings.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+
+    <!-- Interest limits -->
+    @if (activeTab === 'interest') {
+      <h4><i class="bi bi-send-heart"></i> {{ 'matrimonyOps.operationalSettings.interest.title' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.operationalSettings.interest.description' | translate }}</p>
+      <form [formGroup]="interestForm" (ngSubmit)="saveInterest()">
+        <div class="settings-fields">
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.interest.resendCooldown' | translate }}</label>
+            <input type="number" class="form-control" formControlName="resendCooldownDays" />
+            <span class="field-hint">{{ 'matrimonyOps.operationalSettings.interest.resendCooldownHint' | translate }}</span>
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.interest.freeDailyLimit' | translate }}</label>
+            <input type="number" class="form-control" formControlName="freeDailyLimit" />
+          </div>
+        </div>
+        <div class="settings-actions" *rouHasPrivilege="updatePrivilege[activeTab]">
+          <button type="submit" class="btn-primary" [disabled]="saving.interest || interestForm.invalid">
+            @if (saving.interest) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.operationalSettings.save' | translate }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetAll()">{{ 'matrimonyOps.operationalSettings.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+
+    <!-- Boost -->
+    @if (activeTab === 'boost') {
+      <h4><i class="bi bi-rocket-takeoff"></i> {{ 'matrimonyOps.operationalSettings.boost.title' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.operationalSettings.boost.description' | translate }}</p>
+      <form [formGroup]="boostForm" (ngSubmit)="saveBoost()">
+        <div class="settings-fields">
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.boost.duration' | translate }}</label>
+            <input type="number" class="form-control" formControlName="durationHours" />
+          </div>
+        </div>
+        <div class="settings-actions" *rouHasPrivilege="updatePrivilege[activeTab]">
+          <button type="submit" class="btn-primary" [disabled]="saving.boost || boostForm.invalid">
+            @if (saving.boost) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.operationalSettings.save' | translate }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetAll()">{{ 'matrimonyOps.operationalSettings.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+
+    <!-- Payment gateway -->
+    @if (activeTab === 'paymentGateway') {
+      <h4><i class="bi bi-credit-card"></i> {{ 'matrimonyOps.operationalSettings.paymentGateway.title' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.operationalSettings.paymentGateway.description' | translate }}</p>
+      <form [formGroup]="paymentGatewayForm" (ngSubmit)="savePaymentGateway()">
+        <div class="settings-fields">
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.paymentGateway.activeProvider' | translate }}</label>
+            <rou-searchable-select formControlName="activeProvider" [allowOther]="false">
+              @for (option of paymentGatewayOptions; track option.value) {
+              <rou-ss-option [value]="option.value" [label]="option.labelKey | translate"></rou-ss-option>
+              }
+            </rou-searchable-select>
+          </div>
+        </div>
+        <div class="settings-actions" *rouHasPrivilege="updatePrivilege[activeTab]">
+          <button type="submit" class="btn-primary" [disabled]="saving.paymentGateway || paymentGatewayForm.invalid">
+            @if (saving.paymentGateway) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.operationalSettings.save' | translate }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetAll()">{{ 'matrimonyOps.operationalSettings.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+
+    <!-- Account limits -->
+    @if (activeTab === 'accountLimits') {
+      <h4><i class="bi bi-sliders2"></i> {{ 'matrimonyOps.operationalSettings.accountLimits.title' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.operationalSettings.accountLimits.description' | translate }}</p>
+      <form [formGroup]="accountLimitsForm" (ngSubmit)="saveAccountLimits()">
+        <div class="settings-fields">
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.accountLimits.phoneOtpExpiry' | translate }}</label>
+            <input type="number" class="form-control" formControlName="phoneOtpExpiryMinutes" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.accountLimits.maxPhotoSize' | translate }}</label>
+            <input type="number" class="form-control" formControlName="maxPhotoSizeMb" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.accountLimits.maxPhotos' | translate }}</label>
+            <input type="number" class="form-control" formControlName="maxPhotosPerProfile" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.accountLimits.maxProfilesDigest' | translate }}</label>
+            <input type="number" class="form-control" formControlName="maxProfilesPerDigestRun" />
+            <span class="field-hint">{{ 'matrimonyOps.operationalSettings.accountLimits.maxProfilesDigestHint' | translate }}</span>
+          </div>
+        </div>
+        <div class="settings-actions" *rouHasPrivilege="updatePrivilege[activeTab]">
+          <button type="submit" class="btn-primary" [disabled]="saving.accountLimits || accountLimitsForm.invalid">
+            @if (saving.accountLimits) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.operationalSettings.save' | translate }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetAll()">{{ 'matrimonyOps.operationalSettings.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+
+    <!-- Onboarding fee & referral rewards -->
+    @if (activeTab === 'onboarding') {
+      <h4><i class="bi bi-cash-coin"></i> {{ 'matrimonyOps.operationalSettings.onboarding.title' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.operationalSettings.onboarding.description' | translate }}</p>
+      <form [formGroup]="onboardingForm" (ngSubmit)="saveOnboarding()">
+        <div class="settings-fields">
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.onboarding.fee' | translate }}</label>
+            <rou-amount-input valueMode="number" [showLabel]="false" [currency]="onboardingForm.controls['onboardingFeeCurrency'].value"
+                              [label]="'matrimonyOps.operationalSettings.onboarding.fee' | translate" formControlName="onboardingFeeAmount"></rou-amount-input>
+            <span class="field-hint">{{ 'matrimonyOps.operationalSettings.onboarding.feeHint' | translate }}</span>
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.onboarding.currency' | translate }}</label>
+            <input class="form-control" formControlName="onboardingFeeCurrency" maxlength="3" />
+            <span class="field-hint">{{ 'matrimonyOps.operationalSettings.onboarding.currencyHint' | translate }}</span>
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.onboarding.agentReward' | translate }}</label>
+            <input type="number" min="0" class="form-control" formControlName="agentReferralRewardCredits" />
+            <span class="field-hint">{{ 'matrimonyOps.operationalSettings.onboarding.agentRewardHint' | translate }}</span>
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.onboarding.customerReward' | translate }}</label>
+            <input type="number" min="0" class="form-control" formControlName="customerReferralRewardCredits" />
+            <span class="field-hint">{{ 'matrimonyOps.operationalSettings.onboarding.customerRewardHint' | translate }}</span>
+          </div>
+        </div>
+        <div class="settings-actions" *rouHasPrivilege="updatePrivilege[activeTab]">
+          <button type="submit" class="btn-primary" [disabled]="saving.onboarding">
+            @if (saving.onboarding) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.operationalSettings.save' | translate }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetAll()">{{ 'matrimonyOps.operationalSettings.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+
+    <!-- Moderation -->
+    @if (activeTab === 'moderation') {
+      <h4><i class="bi bi-person-check"></i> {{ 'matrimonyOps.operationalSettings.moderation.title' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.operationalSettings.moderation.description' | translate }}</p>
+      <form [formGroup]="moderationForm" (ngSubmit)="saveModeration()">
+        <div class="settings-fields">
+          <div class="form-group form-group--wide">
+            <label class="toggle-row">
+              <input type="checkbox" formControlName="autoApproveProfiles" />
+              <span>{{ 'matrimonyOps.operationalSettings.moderation.autoApprove' | translate }}</span>
+            </label>
+            <span class="field-hint">{{ 'matrimonyOps.operationalSettings.moderation.autoApproveHint' | translate }}</span>
+          </div>
+        </div>
+        <div class="settings-actions" *rouHasPrivilege="updatePrivilege[activeTab]">
+          <button type="submit" class="btn-primary" [disabled]="saving.moderation">
+            @if (saving.moderation) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.operationalSettings.save' | translate }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetAll()">{{ 'matrimonyOps.operationalSettings.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+
+    <!-- Rate limits -->
+    @if (activeTab === 'rateLimits') {
+      <h4><i class="bi bi-speedometer2"></i> {{ 'matrimonyOps.operationalSettings.rateLimits.title' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.operationalSettings.rateLimits.description' | translate }}</p>
+      <form [formGroup]="rateLimitForm" (ngSubmit)="saveRateLimits()">
+        <div class="settings-fields settings-fields--wide">
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.registerIpCapacity' | translate }}</label>
+            <input type="number" class="form-control" formControlName="registerIpCapacity" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.registerIpWindow' | translate }}</label>
+            <input type="number" class="form-control" formControlName="registerIpWindowMinutes" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.registerEmailCapacity' | translate }}</label>
+            <input type="number" class="form-control" formControlName="registerEmailCapacity" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.registerEmailWindow' | translate }}</label>
+            <input type="number" class="form-control" formControlName="registerEmailWindowMinutes" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.loginIpCapacity' | translate }}</label>
+            <input type="number" class="form-control" formControlName="loginIpCapacity" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.loginIpWindow' | translate }}</label>
+            <input type="number" class="form-control" formControlName="loginIpWindowMinutes" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.loginEmailCapacity' | translate }}</label>
+            <input type="number" class="form-control" formControlName="loginEmailCapacity" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.loginEmailWindow' | translate }}</label>
+            <input type="number" class="form-control" formControlName="loginEmailWindowMinutes" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.phoneOtpCapacity' | translate }}</label>
+            <input type="number" class="form-control" formControlName="phoneOtpCapacity" />
+          </div>
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.operationalSettings.rateLimits.phoneOtpWindow' | translate }}</label>
+            <input type="number" class="form-control" formControlName="phoneOtpWindowMinutes" />
+          </div>
+        </div>
+        <div class="settings-actions" *rouHasPrivilege="updatePrivilege[activeTab]">
+          <button type="submit" class="btn-primary" [disabled]="saving.rateLimits || rateLimitForm.invalid">
+            @if (saving.rateLimits) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.operationalSettings.save' | translate }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetAll()">{{ 'matrimonyOps.operationalSettings.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+  </div>
+
+  @if (settings) {
+    <p class="settings-updated-note">
+      @if (settings.updatedByUserId) {
+        {{ 'matrimonyOps.operationalSettings.updatedAtBy' | translate: { date: (settings.updatedAt | date: 'MMM d, y, h:mm a'), user: settings.updatedByUserId } }}
+      } @else {
+        {{ 'matrimonyOps.operationalSettings.updatedAt' | translate: { date: (settings.updatedAt | date: 'MMM d, y, h:mm a') } }}
+      }
+    </p>
+  }
+}

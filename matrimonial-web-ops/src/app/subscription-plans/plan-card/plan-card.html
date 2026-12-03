@@ -1,0 +1,70 @@
+<article class="plan-card" [class.plan-card--recommended]="plan.recommended" [class.plan-card--off]="!plan.active" [attr.data-tier]="plan.tier">
+  @if (plan.recommended) {
+    <span class="plan-ribbon">{{ 'matrimonyOps.subscriptionPlans.recommended' | translate }}</span>
+  }
+  <header class="plan-card__head">
+    <span class="tier-badge" [attr.data-tier]="plan.tier">
+      {{ (plan.tier ? 'matrimonyOps.subscriptionPlans.tiers.' + plan.tier : 'matrimonyOps.subscriptionPlans.tiers.none') | translate }}
+    </span>
+    <span class="chip-group">
+      @if (plan.shared && !preview) {
+        <span class="status-chip status-chip--shared" [title]="'matrimonyOps.subscriptionPlans.sharedHint' | translate">{{ 'matrimonyOps.subscriptionPlans.shared' | translate }}</span>
+      }
+      @if (!plan.active) {
+        <span class="status-chip">{{ 'matrimonyOps.subscriptionPlans.inactive' | translate }}</span>
+      }
+    </span>
+  </header>
+  <h3 class="plan-card__name">{{ plan.name || ('matrimonyOps.subscriptionPlans.unnamed' | translate) }}</h3>
+  @if (plan.tagline) {
+    <p class="plan-card__tagline">{{ plan.tagline }}</p>
+  }
+  <div class="plan-card__price">
+    <span class="price-now">{{ plan.price | rouMoney }}</span>
+    @if (plan.listPrice && plan.discountPercent) {
+      <span class="price-was">{{ plan.listPrice | rouMoney }}</span>
+      <span class="discount-chip">{{ 'matrimonyOps.subscriptionPlans.discount' | translate: { percent: plan.discountPercent } }}</span>
+    }
+  </div>
+  <p class="plan-card__duration">
+    <i class="bi bi-calendar3"></i>
+    {{ duration.key | translate: duration.params }}
+  </p>
+  <ul class="benefit-list">
+    @for (line of lines; track $index) {
+      <li [class.benefit--off]="!line.included">
+        <i class="bi" [ngClass]="line.included ? 'bi-check-circle-fill' : 'bi-dash-circle'"></i>
+        <span>{{ line.key ? (line.key | translate: line.params) : line.text }}</span>
+      </li>
+    }
+  </ul>
+  @if (!preview) {
+    <footer class="plan-card__foot">
+      <div class="plan-stats">
+        <span><i class="bi bi-people"></i> {{ 'matrimonyOps.subscriptionPlans.members' | translate: { count: members } }}</span>
+        @if (expiringSoon > 0) {
+          <span class="plan-stats__warn"><i class="bi bi-hourglass-split"></i> {{ 'matrimonyOps.subscriptionPlans.endingSoon' | translate: { count: expiringSoon } }}</span>
+        }
+      </div>
+      <div class="plan-actions">
+        <button *rouHasPrivilege="privileges.update" type="button" class="btn-secondary" [hidden]="plan.editable === false" (click)="edit.emit(plan)">
+          <i class="bi bi-pencil"></i> {{ 'matrimonyOps.subscriptionPlans.edit' | translate }}
+        </button>
+        <button *rouHasPrivilege="privileges.create" type="button" class="btn-secondary" (click)="duplicate.emit(plan)">
+          <i class="bi bi-copy"></i> {{ 'matrimonyOps.subscriptionPlans.duplicate' | translate }}
+        </button>
+        @if (plan.editable === false) {
+          <!-- A shared plan is changed by the platform organization only: duplicate it to make a plan of your own. -->
+        } @else if (plan.active) {
+          <button *rouHasPrivilege="privileges.deactivate" type="button" class="btn-secondary" [disabled]="busy" (click)="deactivate.emit(plan)">
+            {{ 'matrimonyOps.subscriptionPlans.deactivate' | translate }}
+          </button>
+        } @else {
+          <button *rouHasPrivilege="privileges.activate" type="button" class="btn-secondary" [disabled]="busy" (click)="activate.emit(plan)">
+            {{ 'matrimonyOps.subscriptionPlans.activate' | translate }}
+          </button>
+        }
+      </div>
+    </footer>
+  }
+</article>

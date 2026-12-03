@@ -1,0 +1,85 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.profileReview.kicker' | translate"
+  [title]="'matrimonyOps.profileReview.title' | translate"
+  [subtitle]="'matrimonyOps.profileReview.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.profileReview.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="profileReview"></app-screen-help>
+
+<div class="tab-toggle">
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab === 'pending'"
+    (click)="setTab('pending')"
+  >
+    {{ 'matrimonyOps.profileReview.tabs.pending' | translate }}
+  </button>
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab === 'all'"
+    (click)="setTab('all')"
+  >
+    {{ 'matrimonyOps.profileReview.tabs.all' | translate }}
+  </button>
+</div>
+
+<rou-common-table
+  [columns]="columns"
+  [rows]="profiles"
+  [isLoading]="loading"
+  [hasError]="!!errorMessage"
+  [errorMessage]="errorMessage ?? ''"
+  [emptyMessage]="emptyMessage"
+  [clickableRows]="true"
+  [showActionsColumn]="canActOnRows"
+  (rowClick)="openDetail($event)"
+>
+  <ng-template #rowActions let-profile>
+    @if (profile.reviewStatus === 'PENDING_REVIEW') {
+      <button
+        *rouHasPrivilege="privileges.approve"
+        type="button"
+        class="row-action-btn"
+        [disabled]="actingId === profile.id"
+        (click)="approve(profile, $event)"
+        [title]="'matrimonyOps.profileReview.actions.approve' | translate"
+        [attr.aria-label]="'matrimonyOps.profileReview.actions.approve' | translate"
+      >
+        <i class="bi bi-check-lg"></i>
+      </button>
+      <button
+        *rouHasPrivilege="privileges.reject"
+        type="button"
+        class="row-action-btn danger"
+        [disabled]="actingId === profile.id"
+        (click)="reject(profile, $event)"
+        [title]="'matrimonyOps.profileReview.actions.reject' | translate"
+        [attr.aria-label]="'matrimonyOps.profileReview.actions.reject' | translate"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    } @else {
+      <span class="text-muted">—</span>
+    }
+  </ng-template>
+</rou-common-table>
+<rou-table-footer
+  [page]="page"
+  [size]="size"
+  [itemCount]="profiles.length"
+  [hasMore]="hasMore"
+  [totalItems]="totalItems"
+  [loading]="loading"
+  [sizeOptions]="sizeOptions"
+  (pageChange)="goToPage($event)"
+  (sizeChange)="changeSize($event)"
+></rou-table-footer>

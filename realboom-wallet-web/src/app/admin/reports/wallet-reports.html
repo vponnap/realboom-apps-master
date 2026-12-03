@@ -1,0 +1,106 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.reports.title' | translate"
+    [subtitle]="'adminWallet.reports.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'walletAdminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate: 'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+  </rou-page-header>
+
+  <app-screen-help screen="adminReports"></app-screen-help>
+  <app-wallet-scope-note (changed)="load()"></app-wallet-scope-note>
+
+  <div class="wk-note wk-note--warning" *ngIf="!tabs.length"><i class="bi bi-lock" aria-hidden="true"></i> {{ 'adminWallet.reports.noPrivilege' | translate }}</div>
+
+  <ng-container *ngIf="tabs.length">
+    <div class="wk-toolbar">
+      <div class="tab-toggle" role="tablist">
+        <button type="button" role="tab" class="tab-btn" *ngFor="let t of tabs" [class.active]="tab === t.id" [attr.aria-selected]="tab === t.id" (click)="select(t.id)">
+          <i class="bi" [ngClass]="t.icon" aria-hidden="true"></i> {{ t.labelKey | translate }}
+        </button>
+      </div>
+
+      <form class="list-filters" (ngSubmit)="load()" autocomplete="off">
+        <input type="date" name="from" class="input" [(ngModel)]="range.from"
+               [title]="'walletAdminShared.fields.from' | translate" [attr.aria-label]="'walletAdminShared.fields.from' | translate" />
+        <input type="date" name="to" class="input" [(ngModel)]="range.to"
+               [title]="'walletAdminShared.fields.to' | translate" [attr.aria-label]="'walletAdminShared.fields.to' | translate" />
+        <button type="submit" class="btn-accent" [disabled]="loading"><i class="bi bi-funnel" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.apply' | translate }}</button>
+        <div class="wk-field__error list-filters__error" role="alert" *ngIf="dateError">{{ 'walletAdminShared.validation.dateOrder' | translate }}</div>
+      </form>
+    </div>
+
+    <app-loading-state *ngIf="loading"></app-loading-state>
+    <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+    <div class="table-surface" *ngIf="tab === 'appSummary' && !loading && !errorMessage">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminWallet.reports.tabs.appSummary' | translate }}</h2></div>
+      </div>
+      <div class="table-surface__body">
+        <app-empty-state *ngIf="!summary.length" [message]="'adminWallet.reports.empty' | translate"></app-empty-state>
+        <div class="table-frame" *ngIf="summary.length">
+          <table class="table table-hover align-middle common-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'adminWallet.fields.app' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.issued' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.purchased' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.consumed' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.refunded' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.commission' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of summary">
+                <td class="wk-mono"><strong>{{ r.appCode }}</strong></td>
+                <td class="wk-num">{{ r.issued | walletMoney }}</td>
+                <td class="wk-num">{{ r.purchased | walletMoney }}</td>
+                <td class="wk-num">{{ r.consumed | walletMoney }}</td>
+                <td class="wk-num">{{ r.refunded | walletMoney }}</td>
+                <td class="wk-num">{{ r.commission | walletMoney }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-surface" *ngIf="tab === 'settlement' && !loading && !errorMessage">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminWallet.reports.tabs.settlement' | translate }}</h2></div>
+      </div>
+      <div class="table-surface__body">
+        <p class="wk-hint">{{ 'adminWallet.reports.settlementHint' | translate }}</p>
+        <app-empty-state *ngIf="!matrix.sources.length" [message]="'adminWallet.reports.empty' | translate"></app-empty-state>
+        <div class="table-frame" *ngIf="matrix.sources.length">
+          <table class="table align-middle common-table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'adminWallet.reports.sourceVsConsuming' | translate }}</th>
+                <th scope="col" class="wk-num wk-mono" *ngFor="let c of matrix.consumers">{{ c }}</th>
+                <th scope="col" class="wk-num">{{ 'adminWallet.reports.total' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let s of matrix.sources">
+                <th scope="row" class="wk-mono">{{ s }}</th>
+                <td class="wk-num" *ngFor="let c of matrix.consumers">{{ matrix.cells[s][c] ? (matrix.cells[s][c] | walletMoney) : ('walletAdminShared.fields.none' | translate) }}</td>
+                <td class="wk-num"><strong>{{ matrix.rowTotals[s] | walletMoney }}</strong></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{{ 'adminWallet.reports.total' | translate }}</th>
+                <td class="wk-num" *ngFor="let c of matrix.consumers"><strong>{{ matrix.columnTotals[c] | walletMoney }}</strong></td>
+                <td class="wk-num"><strong>{{ matrix.grandTotal | walletMoney }}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

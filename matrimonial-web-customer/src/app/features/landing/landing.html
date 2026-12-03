@@ -1,0 +1,163 @@
+<ng-container *ngIf="{ offered: registrationOffered$ | async } as reg">
+  <div class="landing">
+    <header class="landing__bar">
+      <a class="landing__brand" routerLink="/" data-testid="landing-brand">
+        <img [src]="branding.logoImagePath" [alt]="'customerApp.login.logoAlt' | translate: { appName: branding.appName }" />
+        <span>{{ branding.appName }}</span>
+      </a>
+
+      <nav class="landing__nav" [attr.aria-label]="'customerApp.landing.nav.label' | translate">
+        <a *ngFor="let s of sections" href="#" (click)="jump($event, s.id)">{{ s.key | translate }}</a>
+      </nav>
+
+      <div class="landing__bar-actions">
+        <rou-language-switcher></rou-language-switcher>
+        <span class="landing__bar-divider" aria-hidden="true"></span>
+        <a class="btn-outline-pill" [routerLink]="paths.login" data-testid="landing-login">
+          <i class="bi bi-box-arrow-in-right flip-rtl" aria-hidden="true"></i>{{ 'customerApp.landing.actions.login' | translate }}
+        </a>
+        <a *ngIf="reg.offered" class="btn-solid-pill landing__bar-register" [routerLink]="paths.register" data-testid="landing-register-top">
+          {{ 'customerApp.landing.actions.registerFree' | translate }}
+        </a>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Hero: message on one side, a decorative collage on the other. -->
+      <section class="hero">
+        <div class="hero__copy">
+          <p class="hero__eyebrow">{{ branding.tagline }}</p>
+          <h1>{{ 'customerApp.landing.hero.title' | translate }}</h1>
+          <p class="hero__lead">{{ 'customerApp.landing.hero.lead' | translate: { appName: branding.appName } }}</p>
+          <ul class="hero__points">
+            <li *ngFor="let p of heroPoints"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{{ p | translate }}</li>
+          </ul>
+          <div class="hero__ctas">
+            <a *ngIf="reg.offered" class="btn-solid-pill btn-lg" [routerLink]="paths.register" data-testid="landing-register-hero">
+              {{ 'customerApp.landing.actions.registerFree' | translate }}
+            </a>
+            <a class="btn-ghost-pill btn-lg" [routerLink]="paths.login" data-testid="landing-login-hero">
+              {{ 'customerApp.landing.actions.haveAccount' | translate }}
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__art" aria-hidden="true">
+          <img class="hero__illustration" [src]="heroIllustration" alt="" />
+        </div>
+      </section>
+
+      <!-- Quick start: the two ways in, side by side. -->
+      <section class="quick">
+        <div class="quick__card">
+          <div class="quick__icon"><i class="bi bi-person-plus" aria-hidden="true"></i></div>
+          <div>
+            <h2>{{ 'customerApp.landing.quick.newTitle' | translate }}</h2>
+            <p>{{ (reg.offered ? 'customerApp.landing.quick.newText' : 'customerApp.landing.quick.closedText') | translate }}</p>
+          </div>
+          <a class="btn-solid-pill" [routerLink]="joinPath(reg.offered)" data-testid="landing-quick-join">
+            {{ (reg.offered ? 'customerApp.landing.actions.registerFree' : 'customerApp.landing.actions.login') | translate }}
+          </a>
+        </div>
+        <div class="quick__card">
+          <div class="quick__icon quick__icon--alt"><i class="bi bi-person-check" aria-hidden="true"></i></div>
+          <div>
+            <h2>{{ 'customerApp.landing.quick.memberTitle' | translate }}</h2>
+            <p>{{ 'customerApp.landing.quick.memberText' | translate }}</p>
+          </div>
+          <a class="btn-outline-pill" [routerLink]="paths.login" data-testid="landing-quick-login">{{ 'customerApp.landing.actions.login' | translate }}</a>
+        </div>
+      </section>
+
+      <section class="block" id="how-it-works">
+        <h2 class="block__title">{{ 'customerApp.landing.steps.title' | translate }}</h2>
+        <p class="block__lead">{{ 'customerApp.landing.steps.lead' | translate }}</p>
+        <ol class="steps">
+          <li *ngFor="let s of steps; let i = index" class="steps__item">
+            <span class="steps__num">{{ i + 1 }}</span>
+            <i class="bi {{ s.icon }} steps__icon" aria-hidden="true"></i>
+            <h3>{{ s.titleKey | translate }}</h3>
+            <p>{{ s.textKey | translate }}</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="block block--tinted" id="why-us">
+        <h2 class="block__title">{{ 'customerApp.landing.features.title' | translate: { appName: branding.appName } }}</h2>
+        <div class="features">
+          <article *ngFor="let f of features" class="features__item">
+            <i class="bi {{ f.icon }}" aria-hidden="true"></i>
+            <h3>{{ f.titleKey | translate }}</h3>
+            <p>{{ f.textKey | translate }}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="block" id="browse" *ngIf="browseGroups$ | async as groups">
+        <ng-container *ngIf="groups.length">
+          <h2 class="block__title">{{ 'customerApp.landing.browse.title' | translate }}</h2>
+          <p class="block__lead">{{ 'customerApp.landing.browse.lead' | translate }}</p>
+          <div class="browse">
+            <div *ngFor="let g of groups" class="browse__group" [attr.data-testid]="'landing-browse-' + g.category">
+              <h3><i class="bi {{ g.icon }}" aria-hidden="true"></i>{{ g.titleKey | translate }}</h3>
+              <div class="browse__chips">
+                <a *ngFor="let v of g.values" class="browse__chip" [routerLink]="joinPath(reg.offered)">{{ v }}</a>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </section>
+
+      <section class="block block--tinted" id="about">
+        <div class="about">
+          <h2 class="block__title">{{ 'customerApp.landing.about.title' | translate: { appName: branding.appName } }}</h2>
+          <p>{{ 'customerApp.landing.about.text' | translate: { appName: branding.appName } }}</p>
+          <p class="about__note"><i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'customerApp.landing.about.note' | translate }}</p>
+        </div>
+      </section>
+
+      <section class="cta-band">
+        <h2>{{ 'customerApp.landing.cta.title' | translate }}</h2>
+        <p>{{ 'customerApp.landing.cta.text' | translate }}</p>
+        <div class="hero__ctas">
+          <a *ngIf="reg.offered" class="btn-light-pill btn-lg" [routerLink]="paths.register" data-testid="landing-register-cta">
+            {{ 'customerApp.landing.actions.registerFree' | translate }}
+          </a>
+          <a class="btn-ghost-pill btn-ghost-pill--light btn-lg" [routerLink]="paths.login" data-testid="landing-login-cta">
+            {{ 'customerApp.landing.actions.login' | translate }}
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__cols">
+        <div class="footer__brand">
+          <img [src]="branding.logoImagePath" alt="" />
+          <strong>{{ branding.appName }}</strong>
+          <p>{{ branding.tagline }}</p>
+        </div>
+        <div>
+          <h3>{{ 'customerApp.landing.footer.account' | translate }}</h3>
+          <a [routerLink]="paths.login">{{ 'customerApp.landing.actions.login' | translate }}</a>
+          <a *ngIf="reg.offered" [routerLink]="paths.register">{{ 'customerApp.landing.actions.registerFree' | translate }}</a>
+        </div>
+        <div>
+          <h3>{{ 'customerApp.landing.footer.information' | translate }}</h3>
+          <a [routerLink]="paths.terms">{{ 'customerApp.legal.termsLink' | translate }}</a>
+          <a [routerLink]="paths.privacy">{{ 'customerApp.legal.privacyLink' | translate }}</a>
+        </div>
+        <div *ngIf="branding.supportEmail || branding.supportPhone">
+          <h3>{{ 'customerApp.landing.footer.contact' | translate }}</h3>
+          <a *ngIf="branding.supportEmail" [href]="'mailto:' + branding.supportEmail" data-testid="landing-support-email">{{ branding.supportEmail }}</a>
+          <span *ngIf="branding.supportPhone" dir="ltr">{{ branding.supportPhone }}</span>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>{{ 'customerApp.landing.footer.purpose' | translate }}</span>
+        <span>{{ 'customerApp.landing.footer.copyright' | translate: { year: year, appName: branding.appName } }}</span>
+        <span>{{ branding.poweredBy }}</span>
+      </div>
+    </footer>
+  </div>
+</ng-container>

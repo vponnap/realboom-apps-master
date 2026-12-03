@@ -1,0 +1,42 @@
+<section class="notes">
+  <rou-page-header
+    [kicker]="'customerApp.notifications.kicker' | translate"
+    [title]="'customerApp.notifications.title' | translate"
+    [subtitle]="'customerApp.notifications.subtitle' | translate"
+    [loading]="loading">
+    <div actions>
+      <button type="button" class="btn-secondary" [disabled]="!anyUnread" (click)="markAllRead()">
+        <i class="bi bi-check2-all" aria-hidden="true"></i> {{ 'customerApp.notifications.markAll' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="notifications"></rou-screen-help>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.notifications.errors.load' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="load(0)">{{ 'customerApp.notifications.retry' | translate }}</button>
+  </div>
+
+  <div class="cu-empty" *ngIf="!loading && !failed && items.length === 0">
+    <span class="cu-empty__icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+    <p>{{ 'customerApp.notifications.empty' | translate }}</p>
+  </div>
+
+  <ul class="notes__list" *ngIf="items.length > 0">
+    <li *ngFor="let n of items; trackBy: trackItem">
+      <button type="button" class="note" [class.note--unread]="!n.read" (click)="open(n)">
+        <span class="note__dot" *ngIf="!n.read" [attr.aria-label]="'customerApp.notifications.unread' | translate"></span>
+        <span class="note__text">
+          <span class="note__title">{{ n.title }}</span>
+          <span class="note__message">{{ n.message }}</span>
+        </span>
+        <span class="note__time">{{ n.createdAt | date: 'medium' }}</span>
+      </button>
+    </li>
+  </ul>
+
+  <button type="button" class="btn-secondary notes__more" *ngIf="hasMore" [disabled]="loading" (click)="load(page + 1)">
+    {{ 'customerApp.notifications.loadMore' | translate }}
+  </button>
+</section>

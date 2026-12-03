@@ -1,0 +1,35 @@
+# Standalone local run of the Pricing microservice plus its own Postgres instance.
+# Postgres service config follows the pattern of Rider_BookingsAPI's
+# docker-compose.postgres.yml, but with its own DB name/volume/port so it can run
+# alongside the monolith's stack without colliding.
+#
+#   docker compose up -d --build
+#
+services:
+  pricing-postgres:
+    image: postgres:16-alpine
+    container_name: rider-pricing-postgres
+    environment:
+      POSTGRES_DB: rider_pricing
+      POSTGRES_USER: rider
+      POSTGRES_PASSWORD: rider
+    ports:
+      - "5433:5432"
+    volumes:
+      - pricing_postgres_data:/var/lib/postgresql/data
+
+  pricing-service:
+    build: .
+    container_name: rider-pricing-service
+    depends_on:
+      - pricing-postgres
+    environment:
+      DATASOURCE_URL: jdbc:postgresql://pricing-postgres:5432/rider_pricing
+      DATASOURCE_USERNAME: rider
+      DATASOURCE_PASSWORD: rider
+      SPRING_PROFILES_ACTIVE: prod
+    ports:
+      - "9114:9114"
+
+volumes:
+  pricing_postgres_data:

@@ -1,0 +1,235 @@
+<div class="notifications-page container-fluid py-4">
+
+  <rou-page-header
+    [kicker]="'adminNotifications.pageHeader.kicker' | translate"
+    [title]="'adminNotifications.pageHeader.title' | translate"
+    [subtitle]="'adminNotifications.pageHeader.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }">
+  </rou-page-header>
+  <rou-screen-help screen="adminNotifications"></rou-screen-help>
+
+  <!-- Filter tabs + actions -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div class="filter-tabs">
+      <button class="filter-tab-btn" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">
+        {{ 'adminNotifications.tabs.all' | translate }} <span class="tab-count">{{ broadcasts.length }}</span>
+      </button>
+      <button class="filter-tab-btn" [class.active]="statusFilter === 'SENT'" (click)="setStatusFilter('SENT')">
+        {{ 'adminNotifications.tabs.sent' | translate }} <span class="tab-count">{{ countByStatus('SENT') }}</span>
+      </button>
+      <button class="filter-tab-btn" [class.active]="statusFilter === 'SCHEDULED'" (click)="setStatusFilter('SCHEDULED')">
+        {{ 'adminNotifications.tabs.scheduled' | translate }} <span class="tab-count">{{ countByStatus('SCHEDULED') }}</span>
+      </button>
+      <button class="filter-tab-btn" [class.active]="statusFilter === 'FAILED'" (click)="setStatusFilter('FAILED')">
+        {{ 'adminNotifications.tabs.failed' | translate }} <span class="tab-count tab-count--warn">{{ countByStatus('FAILED') }}</span>
+      </button>
+      <button class="filter-tab-btn" [class.active]="statusFilter === 'CANCELLED'" (click)="setStatusFilter('CANCELLED')">
+        {{ 'adminNotifications.tabs.cancelled' | translate }}
+      </button>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <div class="search-box">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" class="search-input" [placeholder]="'adminNotifications.searchPlaceholder' | translate"
+          [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()" />
+      </div>
+      <button *rouHasPrivilege="'ADMIN_NOTIFICATION_SEND'" class="fn-primary-btn" (click)="openBroadcastDialog()">
+        <i class="bi bi-send-fill"></i> {{ 'adminNotifications.newBroadcast' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="table-skeleton mb-4">
+    <div class="skeleton-row" *ngFor="let row of [1,2,3,4,5]"></div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && hasError" class="app-state app-state--error">
+    <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+    <h3>{{ 'adminNotifications.error.title' | translate }}</h3>
+    <p>{{ 'adminNotifications.error.copy' | translate }}</p>
+    <button class="fn-primary-btn" (click)="loadBroadcasts()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'adminNotifications.error.retry' | translate }}
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-surface" *ngIf="!isLoading && !hasError">
+    <div class="table-surface__body">
+      <rou-common-table
+        [columns]="broadcastColumns"
+        [rows]="filteredBroadcasts"
+        [isLoading]="isLoading"
+        [hasError]="false"
+        [emptyMessage]="(searchQuery ? 'adminNotifications.empty.noMatchTitle' : 'adminNotifications.empty.noneTitle') | translate"
+        [showActionsColumn]="true">
+        <ng-template #rowActions let-row>
+          <button class="row-action-btn" [title]="'adminNotifications.actions.viewDetails' | translate" (click)="viewBroadcast(row)">
+            <i class="bi bi-eye"></i>
+          </button>
+          <ng-container *rouHasPrivilege="'ADMIN_NOTIFICATION_CANCEL'">
+            <button class="row-action-btn" style="color:#d97706;border-color:#fed7aa"
+              *ngIf="row.status === 'SCHEDULED'"
+              [disabled]="cancellingId === row.id"
+              [title]="'adminNotifications.actions.cancelBroadcast' | translate"
+              (click)="cancelScheduled(row)">
+              <span *ngIf="cancellingId === row.id" class="spinner-border spinner-border-sm" role="status"></span>
+              <i *ngIf="cancellingId !== row.id" class="bi bi-x-circle"></i>
+            </button>
+          </ng-container>
+        </ng-template>
+      </rou-common-table>
+    </div>
+  </div>
+
+  <!-- Templates -->
+  <div class="fn-section-header mt-5 mb-3">
+    <div>
+      <h2 class="fn-section-title">{{ 'adminNotifications.templates.title' | translate }}</h2>
+      <p class="fn-section-sub">{{ 'adminNotifications.templates.subtitle' | translate }}</p>
+    </div>
+    <button class="fn-secondary-btn" (click)="loadTemplates()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'adminNotifications.templates.load' | translate }}
+    </button>
+  </div>
+
+  <div class="fn-action-card mb-4">
+    <div class="fn-action-card__head">
+      <div class="fn-action-card__icon fn-action-card__icon--blue"><i class="bi bi-file-earmark-text"></i></div>
+      <div>
+        <p class="fn-action-card__title">{{ 'adminNotifications.templates.addTitle' | translate }}</p>
+        <p class="fn-action-card__sub">{{ 'adminNotifications.templates.addSubtitle' | translate }}</p>
+      </div>
+    </div>
+    <div class="fn-action-card__body">
+      <div class="fn-form-grid-3 mb-3">
+        <div class="fn-field">
+          <label class="fn-label">{{ 'adminNotifications.templates.name' | translate }}</label>
+          <input type="text" class="fn-input" [placeholder]="'adminNotifications.templates.namePlaceholder' | translate" [(ngModel)]="templateDraft.name">
+        </div>
+        <div class="fn-field">
+          <label class="fn-label">{{ 'adminNotifications.templates.channel' | translate }}</label>
+          <rou-searchable-select [(ngModel)]="templateDraft.channel" [allowOther]="false">
+            <rou-ss-option *ngFor="let c of templateChannels" [value]="c" [label]="formatChannel(c)"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div class="fn-field">
+          <label class="fn-label">{{ 'adminNotifications.templates.subject' | translate }}</label>
+          <input type="text" class="fn-input" [placeholder]="'adminNotifications.templates.subjectPlaceholder' | translate" [(ngModel)]="templateDraft.subject">
+        </div>
+      </div>
+      <div class="fn-form-grid-2 mb-3">
+        <div class="fn-field">
+          <label class="fn-label">{{ 'adminNotifications.templates.body' | translate }}</label>
+          <input type="text" class="fn-input" [placeholder]="'adminNotifications.templates.bodyPlaceholder' | translate" [(ngModel)]="templateDraft.body">
+        </div>
+        <div class="fn-field">
+          <label class="fn-label">{{ 'adminNotifications.templates.variables' | translate }}</label>
+          <input type="text" class="fn-input" placeholder="driverName, amount" [(ngModel)]="templateDraft.variables">
+        </div>
+      </div>
+      <button *rouHasPrivilege="'ADMIN_NOTIFICATION_TEMPLATE_CREATE_ADMIN'" class="fn-primary-btn" (click)="createTemplate()" [disabled]="!templateDraft.name || !templateDraft.body">
+        <i class="bi bi-plus-lg"></i> {{ 'adminNotifications.templates.add' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="table-surface" *ngIf="templates.length > 0">
+    <div class="table-surface__body">
+      <rou-common-table
+        [columns]="templateColumns"
+        [rows]="templates"
+        [isLoading]="false"
+        [hasError]="false"
+        [showActionsColumn]="false">
+      </rou-common-table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Broadcast detail drawer ──────────────────────────────────────────── -->
+<div class="bc-backdrop" *ngIf="selectedBroadcast" (click)="closeDetail()"></div>
+
+<aside class="bc-drawer" [class.bc-drawer--open]="!!selectedBroadcast" *ngIf="selectedBroadcast">
+  <!-- Header -->
+  <div class="bc-drawer__head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="notif-channel-icon" [ngClass]="getChannelIconBg(selectedBroadcast.channels)">
+        <i class="bi" [ngClass]="getChannelIcon(selectedBroadcast.channels)"></i>
+      </div>
+      <div>
+        <h3 class="bc-drawer__title">{{ selectedBroadcast.title }}</h3>
+        <span class="status-pill mt-1 d-inline-block" [ngClass]="getStatusBadgeClass(selectedBroadcast.status)">
+          {{ statusLabel(selectedBroadcast.status) }}
+        </span>
+      </div>
+    </div>
+    <button class="bc-close-btn" (click)="closeDetail()" [attr.aria-label]="'adminNotifications.common.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="bc-drawer__body">
+
+    <div class="bc-section">
+      <p class="bc-section__label">{{ 'adminNotifications.detail.message' | translate }}</p>
+      <p class="bc-section__value bc-message">{{ selectedBroadcast.message }}</p>
+    </div>
+
+    <div class="bc-section">
+      <p class="bc-section__label">{{ 'adminNotifications.detail.channels' | translate }}</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <span *ngFor="let c of selectedBroadcast.channels" class="role-chip">{{ formatChannel(c) }}</span>
+        <span *ngIf="!selectedBroadcast.channels.length" class="user-meta">—</span>
+      </div>
+    </div>
+
+    <div class="bc-row-2">
+      <div class="bc-section">
+        <p class="bc-section__label">{{ 'adminNotifications.detail.audience' | translate }}</p>
+        <p class="bc-section__value">{{ displayAudience(selectedBroadcast) }}</p>
+      </div>
+      <div class="bc-section" *ngIf="displayCity(selectedBroadcast)">
+        <p class="bc-section__label">{{ 'adminNotifications.detail.city' | translate }}</p>
+        <p class="bc-section__value"><i class="bi bi-geo-alt me-1"></i>{{ displayCity(selectedBroadcast) }}</p>
+      </div>
+    </div>
+
+    <div class="bc-row-2">
+      <div class="bc-section">
+        <p class="bc-section__label">{{ 'adminNotifications.detail.createdAt' | translate }}</p>
+        <p class="bc-section__value">{{ formatDate(displayCreatedAt(selectedBroadcast)) }}</p>
+      </div>
+      <div class="bc-section" *ngIf="selectedBroadcast.status === 'SCHEDULED' && displayScheduledAt(selectedBroadcast)">
+        <p class="bc-section__label">{{ 'adminNotifications.detail.scheduledAt' | translate }}</p>
+        <p class="bc-section__value"><i class="bi bi-calendar-clock me-1"></i>{{ formatDate(displayScheduledAt(selectedBroadcast)) }}</p>
+      </div>
+    </div>
+
+    <div class="bc-section">
+      <p class="bc-section__label">{{ 'adminNotifications.detail.broadcastId' | translate }}</p>
+      <p class="bc-section__value bc-id">{{ selectedBroadcast.id }}</p>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="bc-drawer__foot">
+    <button class="fn-secondary-btn" (click)="closeDetail()">
+      <i class="bi bi-x"></i> {{ 'adminNotifications.common.close' | translate }}
+    </button>
+<ng-container *rouHasPrivilege="'ADMIN_NOTIFICATION_CANCEL'">
+    <button class="fn-primary-btn"
+      *ngIf="selectedBroadcast.status === 'SCHEDULED'"
+      [disabled]="cancellingId === selectedBroadcast.id"
+      (click)="cancelScheduled(selectedBroadcast)">
+      <i class="bi bi-x-circle"></i> {{ 'adminNotifications.actions.cancelBroadcast' | translate }}
+    </button>
+</ng-container>
+  </div>
+</aside>

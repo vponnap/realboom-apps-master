@@ -1,0 +1,27 @@
+@use '../../shared/styles/workspace-ui' as wk;
+@use '../config-ui' as cfg;
+
+@include wk.kit;
+@include cfg.cfg;
+
+.vt-cities {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.vt-city {
+  align-items: center;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.5rem;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+}
+
+.vt-city__name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

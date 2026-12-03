@@ -1,0 +1,330 @@
+<div class="receipt-detail-page container-fluid py-4">
+
+  <app-page-header
+    kicker="Inventory"
+    [title]="receipt ? ('Receipt ' + receipt.reference) : 'Receipt Detail'"
+    subtitle="Add lines, run QA release, post to the ledger and reconcile on close"
+    [lastUpdated]="null"
+    [loading]="loading">
+    <button actions class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i>
+      Back
+    </button>
+  </app-page-header>
+
+  <!-- Error State -->
+  <div class="app-state app-state--error" *ngIf="!loading && hasError">
+    <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+    <h3>Receipt could not be loaded</h3>
+    <p>Check the receipt id, the connection, or retry the request.</p>
+    <button class="btn btn-outline-primary btn-sm" (click)="fetchReceipt()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Retry
+    </button>
+  </div>
+
+  <!-- Loading Skeleton -->
+  <div *ngIf="loading && !receipt" class="table-skeleton" aria-label="Loading receipt">
+    <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5]"></div>
+  </div>
+
+  <ng-container *ngIf="!hasError && receipt">
+
+    <!-- ── Header Info ─────────────────────────────────────────────────── -->
+    <div class="card mb-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <span [ngClass]="getStatePillClass(receipt.state)">{{ formatEnum(receipt.state) }}</span>
+      </div>
+
+      <div class="detail-section">
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Reference</label>
+              <span class="field-value font-mono">{{ receipt.reference }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Source Type</label>
+              <span class="field-value">{{ formatEnum(receipt.sourceType) }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Source Ref</label>
+              <span class="field-value">{{ receipt.sourceRef || '—' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Supplier Ref</label>
+              <span class="field-value">{{ receipt.supplierRef || '—' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Site Id</label>
+              <span class="field-value font-mono" [title]="receipt.siteId">{{ shortId(receipt.siteId) }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Legal Entity Id</label>
+              <span class="field-value font-mono" [title]="receipt.legalEntityId">{{ shortId(receipt.legalEntityId) }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Movement Set Id</label>
+              <span class="field-value font-mono" [title]="receipt.movementSetId || ''">{{ receipt.movementSetId ? shortId(receipt.movementSetId) : '—' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Version</label>
+              <span class="field-value">{{ receipt.version }}</span>
+            </div>
+          </div>
+
+          <ng-container *ngIf="receipt.sourceType === 'BLIND'">
+            <div class="col-12 col-md-6">
+              <div class="detail-field">
+                <label class="field-label">Blind Reason</label>
+                <span class="field-value">{{ receipt.blindReason || '—' }}</span>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="detail-field">
+                <label class="field-label">Blind Approver</label>
+                <span class="field-value">{{ receipt.blindApprover || '—' }}</span>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Workflow Actions ────────────────────────────────────────────── -->
+    <div class="card mb-4 workflow-toolbar">
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary d-flex align-items-center gap-2" *ngIf="canAddLine" (click)="toggleAddLinePanel()">
+          <i class="bi" [ngClass]="showAddLinePanel ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
+          Add Line
+        </button>
+        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" *ngIf="canPostReceipt"
+                [disabled]="workingAction !== null" (click)="promptPostReceipt()">
+          <span *ngIf="workingAction === 'post'" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="workingAction !== 'post'" class="bi bi-journal-check"></i>
+          Post Receipt
+        </button>
+        <button type="button" class="btn btn-outline-primary d-flex align-items-center gap-2" *ngIf="canCloseReceipt"
+                [disabled]="workingAction !== null" (click)="promptCloseReceipt()">
+          <span *ngIf="workingAction === 'close'" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="workingAction !== 'close'" class="bi bi-clipboard-check"></i>
+          Close &amp; Reconcile
+        </button>
+        <button type="button" class="btn btn-outline-danger d-flex align-items-center gap-2 ms-auto" *ngIf="canReverseReceipt"
+                [disabled]="workingAction !== null" (click)="promptReverse()">
+          <span *ngIf="workingAction === 'reverse'" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="workingAction !== 'reverse'" class="bi bi-arrow-counterclockwise"></i>
+          Reverse
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Add Line (inline expandable panel) ─────────────────────────── -->
+    <div class="card mb-4 add-line-panel" *ngIf="showAddLinePanel">
+      <h5 class="receipt-section-title mb-3">Add Receipt Line</h5>
+
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Item Id <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="newLine.itemId" placeholder="Required" />
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label fw-semibold">Expected Qty <span class="text-danger">*</span></label>
+          <input type="number" min="0" step="any" class="form-control" [(ngModel)]="newLine.expectedQuantity" placeholder="0" />
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label fw-semibold">Received Qty <span class="text-danger">*</span></label>
+          <input type="number" min="0" step="any" class="form-control" [(ngModel)]="newLine.receivedQuantity" placeholder="0" />
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label">Lot</label>
+          <input type="text" class="form-control" [(ngModel)]="newLine.lot" placeholder="Optional" />
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label">Serial</label>
+          <input type="text" class="form-control" [(ngModel)]="newLine.serial" placeholder="Optional" />
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label">Expiry Date</label>
+          <input type="date" class="form-control" [(ngModel)]="newLine.expiryDate" />
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label">Unit Cost</label>
+          <input type="number" min="0" step="any" class="form-control" [(ngModel)]="newLine.unitCost" placeholder="Optional" />
+        </div>
+        <div class="col-6 col-md-4" *ngIf="newLine.overToleranceApproved">
+          <label class="form-label">Over-Tolerance Approver <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="newLine.overToleranceApprover" placeholder="Approver id or name" />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control" rows="2" [(ngModel)]="newLine.notes" placeholder="Optional"></textarea>
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="requiresInspection" [(ngModel)]="newLine.requiresInspection" />
+            <label class="form-check-label" for="requiresInspection">Requires Inspection</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="damaged" [(ngModel)]="newLine.damaged" />
+            <label class="form-check-label" for="damaged">Damaged</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="overToleranceApproved" [(ngModel)]="newLine.overToleranceApproved" />
+            <label class="form-check-label" for="overToleranceApproved">Over-Tolerance Approved</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="shelfLifeOverride" [(ngModel)]="newLine.shelfLifeOverride" />
+            <label class="form-check-label" for="shelfLifeOverride">Shelf-Life Override</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="addingLine" (click)="cancelAddLine()">Cancel</button>
+        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="addingLine" (click)="submitAddLine()">
+          <span *ngIf="addingLine" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="!addingLine" class="bi bi-check2-circle"></i>
+          Add Line
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Lines Table ─────────────────────────────────────────────────── -->
+    <div class="table-surface mb-4">
+      <div class="table-surface__body">
+
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h5 class="receipt-section-title mb-0">Lines</h5>
+        </div>
+        <p class="receipt-section-note">
+          <i class="bi bi-info-circle me-1"></i>
+          "Requires Inspection" reflects the line's original flag -- the API does not report whether QA has
+          already released a line, so "Release Quarantine" stays available while the flag is set and the
+          backend will reject the call if it was already released.
+        </p>
+
+        <div class="table-frame">
+          <table class="table table-hover common-table mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Item Id</th>
+                <th>Expected</th>
+                <th>Received</th>
+                <th>Lot / Serial</th>
+                <th>Expiry</th>
+                <th>Unit Cost</th>
+                <th>Dest Location</th>
+                <th>Flags</th>
+                <th>Notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+
+              <tr *ngIf="receipt.lines.length === 0">
+                <td colspan="11">
+                  <div class="empty-state">
+                    <div class="empty-state__icon"><i class="bi bi-list-check"></i></div>
+                    <h3>No lines yet</h3>
+                    <p>Add a line to record what was received against this receipt.</p>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngFor="let line of receipt.lines; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td class="font-mono" [title]="line.itemId">{{ shortId(line.itemId) }}</td>
+                <td class="text-end">{{ line.expectedQuantity }}</td>
+                <td class="text-end fw-semibold">{{ line.receivedQuantity }}</td>
+                <td>{{ line.lot || '—' }} / {{ line.serial || '—' }}</td>
+                <td>{{ line.expiryDate ? (line.expiryDate | date:'MMM dd, yyyy') : '—' }}</td>
+                <td>{{ line.unitCost ?? '—' }}</td>
+                <td class="font-mono" [title]="line.destLocationId || ''">{{ line.destLocationId ? shortId(line.destLocationId) : '—' }}</td>
+                <td>
+                  <span class="line-flag" *ngIf="line.requiresInspection" title="Requires Inspection"><i class="bi bi-clipboard-pulse"></i></span>
+                  <span class="line-flag line-flag--danger" *ngIf="line.damaged" title="Damaged"><i class="bi bi-exclamation-triangle"></i></span>
+                  <span class="line-flag" *ngIf="line.overToleranceApproved" title="Over-Tolerance Approved"><i class="bi bi-shield-check"></i></span>
+                  <span class="text-muted" *ngIf="!line.requiresInspection && !line.damaged && !line.overToleranceApproved">—</span>
+                </td>
+                <td>{{ line.notes || '—' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      class="row-action-btn"
+                      title="Release Quarantine"
+                      *ngIf="canReleaseQuarantine(line)"
+                      [disabled]="releasingLineIndex === i"
+                      (click)="releaseQuarantine(line, i)">
+                      <span *ngIf="releasingLineIndex === i" class="spinner-border spinner-border-sm"></span>
+                      <i *ngIf="releasingLineIndex !== i" class="bi bi-unlock"></i>
+                    </button>
+                    <span class="text-muted small" *ngIf="!canReleaseQuarantine(line)">—</span>
+                  </div>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Close & Reconcile Result ────────────────────────────────────── -->
+    <div class="table-surface" *ngIf="closeResult">
+      <div class="table-surface__body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h5 class="receipt-section-title mb-0">Reconciliation Result</h5>
+        </div>
+        <p class="receipt-section-note">
+          <i class="bi bi-info-circle me-1"></i>
+          Expected vs. received quantities compared at close time. Cleared automatically the next time this receipt is closed again.
+        </p>
+
+        <div class="empty-state" *ngIf="closeResult.variances.length === 0">
+          <div class="empty-state__icon"><i class="bi bi-check2-circle"></i></div>
+          <h3>No variances</h3>
+          <p>Every line's received quantity matched what was expected.</p>
+        </div>
+
+        <div class="table-frame" *ngIf="closeResult.variances.length > 0">
+          <table class="table table-hover common-table mb-0">
+            <thead>
+              <tr>
+                <th>Item Id</th>
+                <th>Expected</th>
+                <th>Received</th>
+                <th>Variance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let v of closeResult.variances">
+                <td class="font-mono" [title]="v.itemId">{{ shortId(v.itemId) }}</td>
+                <td class="text-end">{{ v.expectedQuantity }}</td>
+                <td class="text-end">{{ v.receivedQuantity }}</td>
+                <td class="text-end fw-semibold" [class.text-danger]="v.variance !== 0">{{ v.variance }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>

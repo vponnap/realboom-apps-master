@@ -1,0 +1,6 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+@include wk.list;
+
+.bk-tabs { margin-bottom: 1rem; }

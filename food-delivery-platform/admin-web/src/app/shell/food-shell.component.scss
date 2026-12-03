@@ -1,0 +1,316 @@
+@use "@angular/material" as mat;
+
+// Every rule of the console lives under .food-admin (the shell's root element): no global selectors, so inside Rider_Web the
+// host page is never restyled. The Material theme and the design variables are scoped the same way.
+.food-admin {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: Inter,
+      density: 0,
+    )
+  );
+
+  --brand-50: #fff6f2;
+  --brand-100: #ffe8dd;
+  --brand-500: #f45b2a;
+  --brand-600: #dc4618;
+  --brand-700: #b93812;
+  --brand-gradient: linear-gradient(135deg, #ff7043 0%, #ed4b1b 100%);
+  --navy-950: #0b121a;
+  --navy-900: #111c27;
+  --navy-800: #192735;
+  --slate-900: #17202a;
+  --slate-700: #445164;
+  --slate-500: #697586;
+  --slate-300: #cdd5df;
+  --slate-200: #e3e8ef;
+  --slate-100: #f0f3f7;
+  --surface: #ffffff;
+  --canvas: #f5f7fa;
+  --success: #16794d;
+  --success-soft: #eaf8f1;
+  --warning: #9a6700;
+  --warning-soft: #fff7df;
+  --danger: #b42318;
+  --danger-soft: #fff0ee;
+  --info: #175cd3;
+  --info-soft: #eef4ff;
+  --sidebar-width: 272px;
+  --sidebar-compact: 88px;
+  --header-height: 72px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-card: 0 1px 2px #1018280a, 0 8px 24px #1018280d;
+  // Height of the area the console fills: the whole window on its own, the window minus the host's header when embedded.
+  --food-viewport-height: 100vh;
+
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--slate-900);
+  background: var(--canvas);
+  min-height: var(--food-viewport-height);
+  -webkit-font-smoothing: antialiased;
+
+  &.embedded {
+    --food-viewport-height: calc(100vh - 72px);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  .material-icons,
+  .mat-icon {
+    font-family: "Material Icons Round";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    position: relative;
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: clamp(20px, 2.5vw, 36px);
+  }
+
+  .page::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 220px;
+    pointer-events: none;
+    background: radial-gradient(circle at 80% 0%, #ffe6dc 0, transparent 42%);
+    opacity: 0.55;
+  }
+
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .page-head > div:first-child {
+    position: relative;
+  }
+
+  .page-head h1 {
+    margin: 0;
+    font-size: clamp(28px, 2.4vw, 38px);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  .page-head p {
+    max-width: 720px;
+    margin: 8px 0 0;
+    color: var(--slate-500);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .page-head button {
+    min-height: 44px;
+    padding-inline: 18px;
+    border-radius: var(--radius-sm);
+  }
+
+  .page-title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .page-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 14px;
+    color: #fff;
+    background: var(--brand-gradient);
+    box-shadow: 0 8px 18px #ef5b2533;
+  }
+
+  .page-icon .mat-icon {
+    overflow: visible;
+  }
+
+  .card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: clamp(18px, 2vw, 24px);
+  }
+
+  .card > h2:first-child {
+    margin-top: 0;
+  }
+
+  .section-heading {
+    margin: 0 0 18px;
+    font-size: 18px;
+  }
+
+  .muted {
+    color: var(--slate-500);
+  }
+
+  .success {
+    color: var(--success);
+    background: var(--success-soft);
+    border: 1px solid #b8e4cd;
+  }
+
+  .error {
+    color: var(--danger);
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    overflow-wrap: break-word;
+  }
+
+  h2 {
+    letter-spacing: -0.02em;
+  }
+
+  mat-form-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    font-size: 12px;
+  }
+
+  .mat-mdc-text-field-wrapper {
+    border-radius: var(--radius-sm) !important;
+  }
+
+  .mat-mdc-form-field-focus-overlay {
+    background: transparent !important;
+  }
+
+  .mat-mdc-raised-button,
+  .mat-mdc-unelevated-button,
+  .mat-mdc-outlined-button {
+    min-height: 44px;
+    border-radius: var(--radius-sm) !important;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .mat-mdc-unelevated-button.mat-primary {
+    background: var(--brand-gradient) !important;
+    box-shadow: 0 7px 16px #ef5b2526;
+  }
+
+  .mat-mdc-outlined-button {
+    border-color: var(--slate-300) !important;
+    color: var(--slate-700) !important;
+  }
+
+  .mat-mdc-outlined-button:hover {
+    background: var(--slate-100);
+  }
+
+  .mat-mdc-icon-button {
+    border-radius: 10px !important;
+    color: var(--slate-600, #526071) !important;
+  }
+
+  .mat-mdc-icon-button:hover {
+    background: var(--brand-50) !important;
+    color: var(--brand-600) !important;
+  }
+
+  .mat-mdc-paginator {
+    background: transparent !important;
+    border-top: 1px solid var(--slate-200);
+  }
+
+  .mat-mdc-tab-header {
+    border-bottom: 1px solid var(--slate-200);
+  }
+
+  .mat-mdc-tab .mdc-tab__text-label {
+    font-weight: 650;
+  }
+
+  .mat-mdc-form-field-icon-prefix,
+  .mat-mdc-form-field-icon-suffix {
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+  }
+
+  .mat-mdc-form-field-icon-prefix .mat-icon,
+  .mat-mdc-form-field-icon-suffix .mat-icon {
+    overflow: visible;
+  }
+
+  .mat-mdc-button-base {
+    max-width: 100%;
+  }
+
+  .mat-mdc-button-base .mat-icon {
+    flex: 0 0 auto;
+  }
+
+  .mat-mdc-tab-body-content {
+    overflow-x: hidden !important;
+  }
+
+  @media (max-width: 600px) {
+    .page {
+      padding: 18px 14px 28px;
+    }
+
+    .page-head {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .page-head > button {
+      width: 100%;
+    }
+
+    .page-icon {
+      width: 42px;
+      height: 42px;
+      flex-basis: 42px;
+      border-radius: 12px;
+    }
+  }
+}

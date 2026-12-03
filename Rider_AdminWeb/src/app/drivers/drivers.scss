@@ -1,0 +1,6 @@
+@use '../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+@include wk.list;
+
+.wk-nowrap { flex-wrap: nowrap; justify-content: flex-end; }

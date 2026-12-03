@@ -1,0 +1,71 @@
+<section class="table-surface om" *rouHasPrivilege="privileges.list">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'accessManagement.organizations.members.title' | translate }}</span>
+      <span class="om__count" *ngIf="totalElements">{{ totalElements }}</span>
+    </div>
+  </div>
+
+  <div class="table-surface__body">
+    <p class="om__hint">{{ 'accessManagement.organizations.members.hint' | translate }}</p>
+
+    <div class="om__add" *rouHasPrivilege="privileges.add">
+      <button type="button" class="btn-accent" [disabled]="busy" (click)="addPeople()">
+        <i class="bi bi-person-plus"></i> {{ 'accessManagement.organizations.members.addPeople' | translate }}
+      </button>
+    </div>
+
+    <p class="om__muted" *ngIf="isLoading">{{ 'shared.adminCrud.loading' | translate }}</p>
+    <p class="om__muted" *ngIf="!isLoading && rows.length === 0">{{ 'accessManagement.organizations.members.empty' | translate }}</p>
+
+    <div class="table-frame" *ngIf="rows.length">
+      <table class="common-table om__table">
+        <thead>
+          <tr>
+            <th>{{ 'accessManagement.organizations.members.member' | translate }}</th>
+            <th>{{ 'accessManagement.organizations.members.status' | translate }}</th>
+            <th>{{ 'accessManagement.organizations.members.joined' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows; trackBy: trackRow" [class.om__row--removed]="row.membership.status === 'REMOVED'">
+            <td>
+              <strong>{{ nameOf(row) }}</strong>
+              <small class="om__code">{{ row.email || row.userName }}</small>
+            </td>
+            <td>
+              <span class="om__status om__status--{{ row.membership.status }}">
+                {{ 'accessManagement.organizations.members.statuses.' + row.membership.status | translate }}
+              </span>
+            </td>
+            <td>{{ row.membership.joinedAt | rouDate: 'mediumDate' }}</td>
+            <td class="om__actions">
+              <ng-container *rouHasPrivilege="privileges.update">
+                <button type="button" class="btn-secondary" *ngIf="row.membership.status === 'ACTIVE'" [disabled]="busy" (click)="setStatus(row, 'SUSPENDED')">
+                  {{ 'accessManagement.organizations.members.pause' | translate }}
+                </button>
+                <button type="button" class="btn-secondary" *ngIf="row.membership.status !== 'ACTIVE'" [disabled]="busy" (click)="setStatus(row, 'ACTIVE')">
+                  {{ (row.membership.status === 'SUSPENDED' ? 'accessManagement.organizations.members.resume' : 'accessManagement.organizations.members.restore') | translate }}
+                </button>
+                <button type="button" class="btn-secondary danger" *ngIf="row.membership.status !== 'REMOVED'" [disabled]="busy" (click)="setStatus(row, 'REMOVED')">
+                  {{ 'accessManagement.organizations.members.remove' | translate }}
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="om__pager" *ngIf="totalPages > 1">
+      <button type="button" class="btn-secondary" [disabled]="page === 0 || isLoading" (click)="goTo(page - 1)">
+        <i class="bi bi-chevron-left"></i> {{ 'accessManagement.organizations.members.previous' | translate }}
+      </button>
+      <span>{{ page + 1 }} / {{ totalPages }}</span>
+      <button type="button" class="btn-secondary" [disabled]="page + 1 >= totalPages || isLoading" (click)="goTo(page + 1)">
+        {{ 'accessManagement.organizations.members.next' | translate }} <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</section>

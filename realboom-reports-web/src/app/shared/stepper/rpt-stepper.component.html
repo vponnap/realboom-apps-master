@@ -1,0 +1,69 @@
+<nav class="rpt-stepper" [attr.aria-label]="ariaLabel() || (text.navLabel | translate)">
+  <div class="rpt-head">
+    <span class="rpt-count" [id]="uid + '-count'">
+      {{ text.stepOf | translate: { current: currentNumber(), total: total() } }}
+    </span>
+    <div class="rpt-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percent()"
+      [attr.aria-valuetext]="text.progress | translate: { percent: percent() }" [attr.aria-labelledby]="uid + '-count'">
+      <span class="rpt-progress-bar" [style.width.%]="percent()"></span>
+    </div>
+  </div>
+
+  <!-- Compact bar (narrow layouts) -->
+  <div class="rpt-compact">
+    @if (current(); as cur) {
+      <p class="rpt-compact-title">
+        @if (cur.icon) {
+          <i class="bi rpt-compact-icon" [ngClass]="cur.icon" aria-hidden="true"></i>
+        }
+        <span>{{ cur.title | translate }}</span>
+      </p>
+    }
+    <label class="visually-hidden" [for]="uid + '-jump'">{{ text.jumpTo | translate }}</label>
+    <select class="form-select form-select-sm rpt-jump" [id]="uid + '-jump'" (change)="onJump($event)">
+      @for (view of views(); track view.key) {
+        <option [value]="view.index" [selected]="view.index === activeIndex()" [disabled]="view.state === 'locked'">
+          {{ view.index + 1 }}. {{ view.title | translate }}{{ view.state === 'done' ? ' ✓' : '' }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <!-- Vertical rail (wide layouts) -->
+  <ol class="rpt-list">
+    @for (view of views(); track view.key; let last = $last) {
+      <li class="rpt-item" [ngClass]="'is-' + view.state" [class.is-last]="last">
+        <button type="button" class="rpt-step" [attr.data-step-key]="view.key"
+          [attr.aria-current]="view.state === 'current' ? 'step' : null"
+          [attr.aria-disabled]="view.state === 'locked' ? 'true' : null"
+          [attr.tabindex]="view.state === 'locked' ? -1 : null"
+          [attr.title]="view.state === 'locked' ? (text.lockedHint | translate) : null"
+          [attr.aria-label]="text.itemLabel | translate: { number: view.index + 1, title: (view.title | translate), state: (stateKeys[view.state] | translate) }"
+          (click)="select(view.index)" (keydown)="onKeydown($event, view.index)">
+          <span class="rpt-marker" aria-hidden="true">
+            @if (view.state === 'done') {
+              <i class="bi bi-check-lg"></i>
+            } @else if (view.state === 'locked') {
+              <i class="bi bi-lock-fill rpt-lock"></i>
+            } @else {
+              {{ view.index + 1 }}
+            }
+          </span>
+          <span class="rpt-text">
+            <span class="rpt-title">{{ view.title | translate }}</span>
+            @if (view.summary) {
+              <span class="rpt-summary">{{ view.summary | translate }}</span>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ol>
+
+  @if (statusText(); as status) {
+    <p class="rpt-status" role="status" aria-live="polite">
+      <i class="bi bi-cloud-check" aria-hidden="true"></i>
+      <span>{{ status }}</span>
+    </p>
+  }
+</nav>

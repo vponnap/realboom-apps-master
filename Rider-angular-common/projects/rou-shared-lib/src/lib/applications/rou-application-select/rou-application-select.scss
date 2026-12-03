@@ -1,0 +1,54 @@
+// Same look as the library's other form controls (rou-address-input, rou-phone-number-input).
+.application-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.application-select__label {
+  font-weight: 600;
+  color: var(--edu-ink);
+  margin-bottom: 0;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.application-select__required {
+  color: #dc2626;
+  margin-left: 0.25rem;
+}
+
+.application-select__control {
+  border: 1.5px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--field-bg);
+  color: var(--field-text);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.95rem;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.application-select__control:focus {
+  border-color: var(--field-focus-ring, var(--rou-link, #003580));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rou-link, #003580) 12%, transparent);
+}
+
+.application-select__control:disabled {
+  opacity: 0.7;
+  background: var(--theme-soft-surface);
+}
+
+.application-select__message {
+  color: var(--field-placeholder);
+  font-size: 0.8rem;
+}
+
+.application-select__message.is-error {
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+.is-disabled {
+  opacity: 0.75;
+}

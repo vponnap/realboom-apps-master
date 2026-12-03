@@ -1,0 +1,69 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminTrainTdr.kicker' | translate"
+  [title]="'adminTrainTdr.title' | translate"
+  [subtitle]="'adminTrainTdr.subtitle' | translate"
+  [lastUpdated]="lastUpdated"
+  [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+  [loading]="loading"
+  [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  <div actions class="wk-actions">
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+<rou-screen-help screen="adminTrainTdr"></rou-screen-help>
+
+<div class="wk-note wk-note--warning" role="note">
+  <i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminTrainTdr.banner' | translate }}
+</div>
+<div class="wk-note" role="note" *ngIf="limitReached">
+  <i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminTrainTdr.limit' | translate }}
+</div>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <h3 class="wk-panel__title">
+      {{ 'adminTrainTdr.title' | translate }}
+      <span class="wk-chip wk-chip--brand">{{ 'adminTrainTdr.count' | translate: { count: rows.length } }}</span>
+    </h3>
+  </div>
+  <div class="table-surface__body">
+    <app-loading-state *ngIf="loading && !rows.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+    <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+    <rou-common-table *ngIf="!errorMessage" [columns]="bookingColumns" [rows]="rows" [isLoading]="loading && !rows.length" [hasError]="false"
+      [emptyMessage]="'adminTrainTdr.empty' | translate" [showActionsColumn]="false"></rou-common-table>
+  </div>
+</div>
+<div class="table-surface mt-4">
+  <div class="table-surface__header">
+    <h3 class="wk-panel__title">
+      {{ 'adminTrainTdr.filings.title' | translate }}
+      <span class="wk-chip wk-chip--brand">{{ 'adminTrainTdr.count' | translate: { count: filingsTotal } }}</span>
+    </h3>
+    <rou-searchable-select
+      class="w-auto"
+      [ngModel]="filingStatus"
+      (ngModelChange)="onFilingStatus($event)"
+      [ariaLabel]="'adminTrainTdr.filings.filterStatus' | translate"
+      [allowOther]="false"
+      [placeholder]="'adminTrainTdr.filings.allStatuses' | translate">
+      <rou-ss-option *ngFor="let code of filingStatuses" [value]="code" [label]="filingLabel(code)"></rou-ss-option>
+    </rou-searchable-select>
+  </div>
+  <div class="table-surface__body">
+    <app-loading-state *ngIf="filingsLoading && !filings.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+    <app-error-state *ngIf="filingsError && !filingsLoading" [message]="filingsError" (retry)="loadFilings()"></app-error-state>
+
+    <ng-container *ngIf="!filingsError">
+      <rou-common-table [columns]="filingColumns" [rows]="filings" [isLoading]="filingsLoading && !filings.length" [hasError]="false"
+        [emptyMessage]="'adminTrainTdr.filings.empty' | translate" [showActionsColumn]="false"></rou-common-table>
+      <rou-table-footer *ngIf="filingsTotal > 0" [page]="filingsPage - 1" [size]="filingsPageSize" [itemCount]="filings.length"
+        [hasMore]="filingsHasMore" [totalItems]="filingsTotal" [loading]="filingsLoading" [sizeOptions]="pageSizeOptions"
+        (pageChange)="onFilingsPage($event + 1)" (sizeChange)="onFilingsPageSize($event)"></rou-table-footer>
+    </ng-container>
+  </div>
+</div>
+</div>

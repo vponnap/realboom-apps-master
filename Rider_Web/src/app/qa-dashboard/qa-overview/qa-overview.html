@@ -1,0 +1,69 @@
+<app-qa-header [title]="'qaDashboard.overview.title' | translate" [subtitle]="'qaDashboard.overview.subtitle' | translate"
+               [workspace]="workspace" [loading]="isLoading" (workspaceChange)="setWorkspace($event)" (refresh)="reload()">
+</app-qa-header>
+
+<ng-container *rouHasPrivilege="privileges.overviewRead">
+  <div class="qa-mode qa-no-print" role="radiogroup" [attr.aria-label]="'qaDashboard.mode.label' | translate">
+    <button type="button" *ngFor="let m of modes" class="qa-mode__option" [class.qa-mode__option--active]="m === mode"
+            role="radio" [attr.aria-checked]="m === mode" [attr.data-mode]="m" (click)="setMode(m)">{{ modeKeys[m] | translate }}</button>
+  </div>
+
+  <app-qa-filter-bar [facets]="facets" [filters]="filters" [showRange]="true" (filtersChange)="onFiltersChange($event)"></app-qa-filter-bar>
+
+  <p class="qa-state qa-state--error" role="alert" *ngIf="hasError">{{ 'qaDashboard.loadFailed' | translate }}</p>
+  <p class="qa-state" *ngIf="isLoading && !hasData && !hasError">{{ 'qaDashboard.loading' | translate }}</p>
+  <p class="qa-state qa-empty" *ngIf="!isLoading && !hasError && !hasData">{{ 'qaDashboard.overview.empty' | translate }}</p>
+
+  <ng-container *ngIf="hasData">
+    <div class="qa-tiles">
+      <div class="qa-tile qa-tile--total">
+        <div class="qa-tile__label">{{ (mode === 'unique' ? 'qaDashboard.overview.totalUnique' : 'qaDashboard.overview.totalOverall') | translate }}</div>
+        <div class="qa-tile__value">{{ overview.totals.total }}</div>
+      </div>
+      <div class="qa-tile qa-tile--pass">
+        <div class="qa-tile__label">{{ 'qaDashboard.overview.passed' | translate }}</div>
+        <div class="qa-tile__value">{{ overview.totals.passed }}</div>
+        <div class="qa-tile__sub">{{ 'qaDashboard.overview.successPct' | translate: { percent: pct(overview.totals.successPct) } }}</div>
+      </div>
+      <div class="qa-tile qa-tile--fail">
+        <div class="qa-tile__label">{{ 'qaDashboard.overview.failed' | translate }}</div>
+        <div class="qa-tile__value">{{ overview.totals.failed }}</div>
+        <div class="qa-tile__sub">{{ 'qaDashboard.overview.failurePct' | translate: { percent: pct(overview.totals.failurePct) } }}</div>
+      </div>
+      <div class="qa-tile qa-tile--skip">
+        <div class="qa-tile__label">{{ 'qaDashboard.overview.skipped' | translate }}</div>
+        <div class="qa-tile__value">{{ overview.totals.skipped }}</div>
+        <div class="qa-tile__sub">{{ 'qaDashboard.overview.skippedPct' | translate: { percent: pct(overview.totals.skippedPct) } }}</div>
+      </div>
+      <div class="qa-tile qa-tile--duration">
+        <div class="qa-tile__label">{{ 'qaDashboard.overview.avgDuration' | translate }}</div>
+        <div class="qa-tile__value">{{ durationText(overview.totals.avgDurationMs) }}</div>
+      </div>
+    </div>
+
+    <div class="qa-grid">
+      <section class="qa-card">
+        <h3>{{ 'qaDashboard.overview.releaseTitle' | translate }}</h3>
+        <p class="qa-card__sub">{{ 'qaDashboard.overview.releaseSubtitle' | translate }}</p>
+        <app-qa-release-chart [releases]="overview.releases"></app-qa-release-chart>
+      </section>
+      <section class="qa-card">
+        <h3>{{ 'qaDashboard.overview.splitTitle' | translate }}</h3>
+        <p class="qa-card__sub">{{ 'qaDashboard.overview.splitSubtitle' | translate }}</p>
+        <app-qa-donut-chart [totals]="overview.totals"></app-qa-donut-chart>
+      </section>
+    </div>
+    <div class="qa-grid">
+      <section class="qa-card">
+        <h3>{{ 'qaDashboard.overview.trendTitle' | translate }}</h3>
+        <p class="qa-card__sub">{{ 'qaDashboard.overview.trendSubtitle' | translate }}</p>
+        <app-qa-line-chart [series]="trendSeries" labelKey="qaDashboard.overview.trendTitle"></app-qa-line-chart>
+      </section>
+      <section class="qa-card">
+        <h3>{{ 'qaDashboard.overview.volumeTitle' | translate }}</h3>
+        <p class="qa-card__sub">{{ 'qaDashboard.overview.volumeSubtitle' | translate }}</p>
+        <app-qa-line-chart [series]="volumeSeries" labelKey="qaDashboard.overview.volumeTitle"></app-qa-line-chart>
+      </section>
+    </div>
+  </ng-container>
+</ng-container>

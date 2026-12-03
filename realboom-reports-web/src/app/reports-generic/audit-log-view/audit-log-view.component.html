@@ -1,0 +1,80 @@
+<section class="container-fluid tracelogs">
+    <div class="d-flex justify-content-between align-items-start report-header">
+        <div>
+            <p class="font-xl text-white weight-regular">{{ 'reports.auditLog.title' | translate }}</p>
+        </div>
+        <i class="bi bi-x-lg close-icon" (click)="cancel()"></i>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col-12 insideWrapper">
+            <div class="row g-4">
+                <div class="col-md-7" >
+                    <div class="block">
+                        <div class="block-title">{{ 'reports.auditLog.labels.url' | translate }}</div>
+                        <div class="block-value text-break">
+                            {{ auditLogEntry.resource }}
+                        </div>
+                    </div>
+                    <div class="block">
+                        <div class="block-title">{{ 'reports.auditLog.labels.requestHeaders' | translate }}</div>
+                        <pre class="code-box" [innerHTML]="reqHeader | jsonBeautify"></pre>
+                    </div>
+                    <div class="block">
+                        <div class="block-title">{{ 'reports.auditLog.labels.requestBody' | translate }}</div>
+                        <pre class="code-box scrollable" [innerHTML]="auditLogEntry.requestBody | jsonBeautify"></pre>
+                    </div>
+                    <div class="block">
+                        <div class="block-title">{{ 'reports.auditLog.labels.responseHeaders' | translate }}</div>
+                        <pre class="code-box" [innerHTML]="respHeader | jsonBeautify"></pre>
+                    </div>
+                    <div class="block">
+                        <div class="block-title">{{ 'reports.auditLog.labels.responseBody' | translate }}</div>
+                        <pre class="code-box scrollable" [innerHTML]="auditLogEntry.responseBody | jsonBeautify"></pre>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="side-card">
+                        <div class="meta-item">
+                            <div class="meta-label">{{ 'reports.auditLog.labels.dateTime' | translate }}</div>
+                            <div class="meta-value">
+                                {{ auditLogEntry.loggedDateTime | rouDate: dateFormat }}
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">{{ 'reports.auditLog.labels.principal' | translate }}</div>
+                            <div class="meta-value">
+                                {{ auditLogEntry.trace?.principal || '-' }}
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">{{ 'reports.auditLog.labels.method' | translate }}</div>
+                            <div class="meta-value badge-method">
+                                {{ auditLogEntry.trace?.method || '-' }}
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">{{ 'reports.auditLog.labels.status' | translate }}</div>
+                            <div class="meta-value badge-status"
+                                [ngClass]="(auditLogEntry.trace?.status ?? 0) >= 400 ? 'error' : 'success'">
+                                {{ auditLogEntry.trace?.status }}
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">{{ 'reports.auditLog.labels.timeTaken' | translate }}</div>
+                            <div class="meta-value">
+                                {{ 'reports.auditLog.labels.milliseconds' | translate: { value: (auditLogEntry.trace?.timeTaken || '-') } }}
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">{{ 'reports.auditLog.labels.ipAddress' | translate }}</div>
+                            <div class="meta-value mono">
+                                {{ auditLogEntry.ip }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

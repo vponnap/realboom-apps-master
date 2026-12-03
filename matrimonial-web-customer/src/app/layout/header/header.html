@@ -1,0 +1,112 @@
+<header class="app-header">
+  <div class="header-start">
+    <button type="button" class="icon-btn menu-btn" [attr.aria-label]="i18n.openMenu | translate" (click)="menuClick.emit()">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <h1 class="header-title" data-testid="header-title">
+      <ng-container *ngIf="titleKey$ | async as key; else brandTitle">{{ key | translate }}</ng-container>
+      <ng-template #brandTitle>{{ branding.appName }}</ng-template>
+    </h1>
+  </div>
+
+  <div class="header-end">
+    <!-- Theme picker: every colour theme of the shared library, like the web app's header -->
+    <div class="menu-wrap">
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="theme-picker"
+        aria-haspopup="listbox"
+        [attr.aria-expanded]="themeMenuOpen"
+        [attr.aria-label]="i18n.changeTheme | translate"
+        [title]="i18n.changeTheme | translate"
+        (click)="toggleThemeMenu()"
+      >
+        <i class="bi bi-palette" aria-hidden="true"></i>
+      </button>
+      <div class="dropdown-panel theme-panel" *ngIf="themeMenuOpen" role="listbox" [attr.aria-label]="i18n.theme | translate">
+        <div class="dropdown-title">{{ i18n.theme | translate }}</div>
+        <div class="theme-options">
+          <button
+            *ngFor="let t of themes; trackBy: trackTheme"
+            type="button"
+            role="option"
+            class="theme-option"
+            [class.theme-option--on]="t.id === theme.currentTheme"
+            [attr.aria-selected]="t.id === theme.currentTheme"
+            (click)="selectTheme(t.id)"
+          >
+            <span class="theme-option__swatch" [style.background]="t.sidebar" aria-hidden="true">
+              <span class="theme-option__dot" [style.background]="t.accent"></span>
+            </span>
+            <span class="theme-option__name">{{ t.name }}</span>
+            <i class="bi bi-check2 theme-option__tick" *ngIf="t.id === theme.currentTheme" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <a routerLink="/notifications" class="icon-btn bell-btn" [attr.aria-label]="'customerApp.notifications.title' | translate" [title]="'customerApp.notifications.title' | translate">
+      <i class="bi bi-bell" aria-hidden="true"></i>
+      <span class="bell-badge" *ngIf="unread$ | async as count">{{ badge(count) }}</span>
+    </a>
+
+    <rou-language-switcher class="header-lang"></rou-language-switcher>
+
+    <!-- Profile menu -->
+    <div class="menu-wrap" *ngIf="user$ | async as user">
+      <button
+        type="button"
+        class="user-btn"
+        data-testid="user-menu"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="userMenuOpen"
+        [attr.aria-label]="i18n.userMenu | translate"
+        (click)="toggleUserMenu()"
+      >
+        <span class="user-avatar" aria-hidden="true">{{ initial(user) }}</span>
+        <span class="user-meta d-none d-sm-flex">
+          <span class="user-name">{{ displayName(user) }}</span>
+          <span class="user-role">{{ i18n.member | translate }}</span>
+        </span>
+        <i class="bi bi-chevron-down user-chevron" [class.user-chevron--open]="userMenuOpen" aria-hidden="true"></i>
+      </button>
+
+      <div class="dropdown-panel user-panel" *ngIf="userMenuOpen" role="menu">
+        <div class="user-card">
+          <span class="user-avatar user-avatar--lg" aria-hidden="true">{{ initial(user) }}</span>
+          <div class="user-card__meta">
+            <strong class="user-card__name">{{ displayName(user) }}</strong>
+            <span class="user-card__email" *ngIf="user.email">{{ user.email }}</span>
+            <span class="user-card__role">{{ i18n.member | translate }}</span>
+          </div>
+        </div>
+        <div class="dropdown-sep"></div>
+        <a class="menu-item" role="menuitem" routerLink="/profile" (click)="closeMenus()">
+          <i class="bi bi-person-circle" aria-hidden="true"></i>{{ i18n.myProfile | translate }}
+        </a>
+        <a class="menu-item" role="menuitem" routerLink="/settings" (click)="closeMenus()">
+          <i class="bi bi-gear" aria-hidden="true"></i>{{ i18n.accountSettings | translate }}
+        </a>
+        <a class="menu-item" role="menuitem" routerLink="/change-password" data-testid="change-password-link" (click)="closeMenus()">
+          <i class="bi bi-key" aria-hidden="true"></i>{{ i18n.changePassword | translate }}
+        </a>
+        <a class="menu-item" role="menuitem" routerLink="/plans" (click)="closeMenus()">
+          <i class="bi bi-award" aria-hidden="true"></i>{{ i18n.membership | translate }}
+        </a>
+        <button type="button" class="menu-item menu-item--toggle" role="menuitem" (click)="theme.toggle()">
+          <i class="bi" [class.bi-moon-stars-fill]="theme.isDark" [class.bi-sun-fill]="!theme.isDark" aria-hidden="true"></i>
+          <span class="menu-item__text">
+            <span>{{ (theme.isDark ? i18n.darkMode : i18n.lightMode) | translate }}</span>
+            <small>{{ (theme.isDark ? i18n.switchToLight : i18n.switchToDark) | translate }}</small>
+          </span>
+          <span class="switch" [class.switch--on]="theme.isDark" aria-hidden="true"><span class="switch__thumb"></span></span>
+        </button>
+        <div class="dropdown-sep"></div>
+        <button type="button" class="menu-item menu-item--danger" role="menuitem" data-testid="logout" (click)="logout()">
+          <i class="bi bi-box-arrow-right flip-rtl" aria-hidden="true"></i>{{ i18n.logout | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

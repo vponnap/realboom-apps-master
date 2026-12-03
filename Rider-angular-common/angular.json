@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "cli": {
+    "analytics": false
+  },
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "rou-shared-lib": {
+      "projectType": "library",
+      "root": "projects/rou-shared-lib",
+      "sourceRoot": "projects/rou-shared-lib/src",
+      "prefix": "rou",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/rou-shared-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/rou-shared-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/rou-shared-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/rou-shared-lib/tsconfig.spec.json",
+            "runner": "vitest",
+            "runnerConfig": "vitest.config.mjs",
+            "coverageInclude": ["projects/rou-shared-lib/src/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/public-api.ts"],
+            "coverageThresholds": {
+              "statements": 95,
+              "branches": 95,
+              "functions": 95,
+              "lines": 95
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,172 @@
+<div class="field-dialog">
+
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-input-cursor-text dialog-icon"></i>
+      <h2 class="dialog-title mb-0">{{ (isEdit ? 'onboardingForms.fieldDialog.titleEdit' : 'onboardingForms.fieldDialog.titleAdd') | translate }}</h2>
+    </div>
+    <button class="close-btn" type="button" (click)="cancel()" [title]="'onboardingForms.fieldDialog.close' | translate" [attr.aria-label]="'onboardingForms.fieldDialog.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="form" (ngSubmit)="submit()" class="dialog-body">
+
+    <!-- Error alert -->
+    <div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center gap-2 mb-4 py-2">
+      <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+      <span class="small">{{ errorMessage }}</span>
+    </div>
+
+    <!-- Key -->
+    <div class="mb-3">
+      <label class="label required-label">{{ 'onboardingForms.fieldDialog.key' | translate }}</label>
+      <input
+        type="text"
+        class="input"
+        [class.is-invalid]="hasError('key', 'required') || hasError('key', 'pattern') || form.get('key')?.hasError('keyDuplicate')"
+        [placeholder]="'onboardingForms.fieldDialog.keyPlaceholder' | translate"
+        formControlName="key"
+      />
+      <div *ngIf="hasError('key', 'required')" class="field-error">{{ 'onboardingForms.fieldDialog.keyRequired' | translate }}</div>
+      <div *ngIf="hasError('key', 'pattern')" class="field-error">{{ 'onboardingForms.fieldDialog.keyPattern' | translate }}</div>
+      <div *ngIf="form.get('key')?.hasError('keyDuplicate')" class="field-error" role="alert">{{ 'onboardingForms.rules.keyDuplicate' | translate: { field: form.get('key')?.value } }}</div>
+      <div class="field-helper">{{ 'onboardingForms.fieldDialog.keyHelper' | translate }}</div>
+    </div>
+
+    <!-- Label -->
+    <div class="mb-3">
+      <label class="label required-label">{{ 'onboardingForms.fieldDialog.label' | translate }}</label>
+      <input
+        type="text"
+        class="input"
+        [class.is-invalid]="hasError('label', 'required')"
+        [placeholder]="'onboardingForms.fieldDialog.labelPlaceholder' | translate"
+        formControlName="label"
+      />
+      <div *ngIf="hasError('label', 'required')" class="field-error">{{ 'onboardingForms.fieldDialog.labelRequired' | translate }}</div>
+    </div>
+
+    <!-- Type -->
+    <div class="mb-3">
+      <label class="label required-label">{{ 'onboardingForms.fieldDialog.type' | translate }}</label>
+      <rou-searchable-select formControlName="type" [allowOther]="false">
+        <rou-ss-option *ngFor="let type of fieldTypes" [value]="type" [label]="'onboardingForms.fieldTypes.' + type | translate"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+
+    <!-- Required -->
+    <div class="mb-3">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="fieldRequired" formControlName="required" />
+        <label class="form-check-label" for="fieldRequired">{{ 'onboardingForms.fieldDialog.requiredField' | translate }}</label>
+      </div>
+    </div>
+
+    <!-- Options (SELECT only) -->
+    <div class="mb-3" *ngIf="isSelectType">
+      <label class="label required-label">{{ 'onboardingForms.fieldDialog.options' | translate }}</label>
+      <div formArrayName="options" class="options-list">
+        <div class="option-row" *ngFor="let opt of optionsArray.controls; let i = index">
+          <input type="text" class="input" [formControlName]="i" [placeholder]="'onboardingForms.fieldDialog.optionPlaceholder' | translate" />
+          <button type="button" class="icon-btn danger" (click)="removeOption(i)" [attr.aria-label]="'onboardingForms.fieldDialog.removeOption' | translate">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn-secondary mt-2 add-option-btn" (click)="addOption()">
+        <i class="bi bi-plus-lg"></i> {{ 'onboardingForms.fieldDialog.addOption' | translate }}
+      </button>
+    </div>
+
+    <!-- Document type (DOCUMENT only): its file rules apply to the upload and its category becomes the field's -->
+    <div class="mb-3" *ngIf="isDocumentType">
+      <label class="label" for="fd-document-type">{{ 'onboardingForms.fieldDialog.documentType' | translate }}</label>
+      <select id="fd-document-type" class="input" formControlName="documentType" data-testid="field-document-type">
+        <option value="">{{ 'onboardingForms.fieldDialog.documentTypeNone' | translate }}</option>
+        <option *ngFor="let t of documentTypes" [value]="t.code">{{ t.label }}</option>
+      </select>
+      <div class="field-helper" *ngIf="!documentTypesFailed">{{ 'onboardingForms.fieldDialog.documentTypeHelper' | translate }}</div>
+      <div class="field-helper text-danger" *ngIf="documentTypesFailed">{{ 'onboardingForms.fieldDialog.documentTypesFailed' | translate }}</div>
+    </div>
+
+    <!-- Document category (DOCUMENT only); follows the document type when one is chosen -->
+    <div class="mb-3" *ngIf="isDocumentType">
+      <label class="label">{{ 'onboardingForms.fieldDialog.documentCategory' | translate }}</label>
+      <input
+        type="text"
+        class="input"
+        [placeholder]="'onboardingForms.fieldDialog.documentCategoryPlaceholder' | translate"
+        formControlName="documentCategory"
+      />
+      <div class="field-helper">{{ (categoryFromType ? 'onboardingForms.fieldDialog.documentCategoryFromType' : 'onboardingForms.fieldDialog.documentCategoryHelper') | translate }}</div>
+    </div>
+
+    <!-- Custom pattern (TEXT/PHONE/EMAIL only) -->
+    <ng-container *ngIf="isTextLikeType">
+      <div class="mb-3">
+        <label class="label">{{ 'onboardingForms.fieldDialog.pattern' | translate }}</label>
+        <input
+          type="text"
+          class="input"
+          [class.is-invalid]="hasRuleError('patternInvalid') || hasRuleError('patternTooLong')"
+          [placeholder]="'onboardingForms.fieldDialog.patternPlaceholder' | translate"
+          formControlName="pattern"
+        />
+        <div *ngIf="hasRuleError('patternInvalid')" class="field-error" role="alert">{{ 'onboardingForms.rules.patternInvalid' | translate: { field: form.get('key')?.value } }}</div>
+        <div *ngIf="hasRuleError('patternTooLong')" class="field-error" role="alert">{{ 'onboardingForms.rules.patternTooLong' | translate: { field: form.get('key')?.value, max: maxPatternLength } }}</div>
+        <div class="field-helper">{{ 'onboardingForms.fieldDialog.patternHelper' | translate }}</div>
+      </div>
+      <div class="mb-3">
+        <label class="label">{{ 'onboardingForms.fieldDialog.patternErrorMessage' | translate }}</label>
+        <input
+          type="text"
+          class="input"
+          [placeholder]="'onboardingForms.fieldDialog.patternErrorMessagePlaceholder' | translate"
+          formControlName="patternErrorMessage"
+        />
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="label">{{ 'onboardingForms.fieldDialog.minLength' | translate }}</label>
+          <input type="number" class="input" min="0" formControlName="minLength" />
+        </div>
+        <div class="col-6">
+          <label class="label">{{ 'onboardingForms.fieldDialog.maxLength' | translate }}</label>
+          <input type="number" class="input" min="0" formControlName="maxLength" />
+        </div>
+        <div class="col-12" *ngIf="hasRuleError('lengthRange')"><div class="field-error" role="alert">{{ 'onboardingForms.rules.lengthRange' | translate: { field: form.get('key')?.value } }}</div></div>
+        <div class="col-12" *ngIf="hasRuleError('lengthNegative')"><div class="field-error" role="alert">{{ 'onboardingForms.rules.lengthNegative' | translate: { field: form.get('key')?.value } }}</div></div>
+      </div>
+    </ng-container>
+
+    <!-- Range (NUMBER/CURRENCY only) -->
+    <div class="row g-2 mb-3" *ngIf="isNumericType">
+      <div class="col-6">
+        <label class="label">{{ 'onboardingForms.fieldDialog.minValue' | translate }}</label>
+        <input type="number" class="input" formControlName="minValue" />
+      </div>
+      <div class="col-6">
+        <label class="label">{{ 'onboardingForms.fieldDialog.maxValue' | translate }}</label>
+        <input type="number" class="input" formControlName="maxValue" />
+      </div>
+      <div class="col-12" *ngIf="hasRuleError('valueRange')"><div class="field-error" role="alert">{{ 'onboardingForms.rules.valueRange' | translate: { field: form.get('key')?.value } }}</div></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-3 pt-3 border-top align-items-center">
+      <span class="tf-dirty-pill" *ngIf="hasChanges">
+        <i class="bi bi-dot"></i> {{ 'shared.adminCrud.unsavedChanges' | translate }}
+      </span>
+      <button type="button" class="btn-secondary flex-fill" (click)="cancel()">
+        {{ 'shared.adminCrud.cancel' | translate }}
+      </button>
+      <button type="submit" class="btn-accent flex-fill" [disabled]="!canSubmit">
+        {{ (isEdit ? 'onboardingForms.fieldDialog.saveField' : 'onboardingForms.fieldDialog.addField') | translate }}
+      </button>
+    </div>
+
+  </form>
+</div>

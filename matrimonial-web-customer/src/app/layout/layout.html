@@ -1,0 +1,25 @@
+<a class="skip-link" href="#main-content">{{ i18n.skipToContent | translate }}</a>
+<div class="layout-wrapper" (keydown.escape)="closeMobile()">
+  <button
+    *ngIf="mobileOpen"
+    type="button"
+    class="mobile-overlay"
+    [attr.aria-label]="i18n.close | translate"
+    (click)="closeMobile()"
+  ></button>
+
+  <app-sidebar
+    [collapsed]="collapsed"
+    [mobileOpen]="mobileOpen"
+    (toggleCollapse)="toggleSidebar()"
+    (closeMobile)="closeMobile()"
+  ></app-sidebar>
+
+  <div class="main-content" [class.sidebar-collapsed]="collapsed">
+    <app-header (menuClick)="openMobile()"></app-header>
+    <main id="main-content" class="page-content" tabindex="-1">
+      <router-outlet></router-outlet>
+    </main>
+    <app-bottom-nav></app-bottom-nav>
+  </div>
+</div>

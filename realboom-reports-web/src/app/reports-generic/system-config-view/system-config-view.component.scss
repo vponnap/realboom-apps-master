@@ -1,0 +1,141 @@
+/*
+ * Read-only system configuration dialog. The dialog renders in the overlay (outside the shell), so the component uses
+ * ViewEncapsulation.None and every selector is prefixed with the root class. Colours come from the host variables.
+ */
+.rpt-system-config-view {
+  --scv-border: var(--workspace-border, rgba(11, 110, 79, 0.12));
+  --scv-panel: var(--workspace-panel, #fff);
+  --scv-soft: var(--theme-soft-surface, #f0f4f8);
+  --scv-ink: var(--edu-ink, #1b2a4a);
+  --scv-muted: var(--edu-muted, #5a6a7e);
+  --scv-accent: var(--theme-hero-start, #0b6e4f);
+
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 92vw);
+  max-height: 90vh;
+  color: var(--scv-ink);
+  background: var(--scv-panel);
+  border-radius: 16px;
+  overflow: hidden;
+
+  .scv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, var(--theme-hero-start, #0b6e4f), var(--theme-hero-mid, #14936b));
+    color: #fff;
+  }
+
+  .scv-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .scv-close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .scv-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 8px 24px 16px;
+  }
+
+  .scv-card {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid var(--scv-border);
+    border-radius: 14px;
+    background: var(--scv-soft);
+  }
+
+  .scv-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .icon-box {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--scv-accent);
+    color: #fff;
+  }
+
+  .title {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: var(--scv-muted);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
+    color: var(--scv-muted);
+  }
+
+  .value {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .ellipsis-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .connection-box {
+    padding: 8px 12px;
+    border: 1px solid var(--scv-border);
+    border-radius: 8px;
+    background: var(--scv-panel);
+  }
+
+  .connection-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .scv-provider {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--scv-border);
+    border-radius: 12px;
+    background: var(--scv-panel);
+  }
+
+  .scv-provider-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .scv-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    border-top: 1px solid var(--scv-border);
+  }
+}

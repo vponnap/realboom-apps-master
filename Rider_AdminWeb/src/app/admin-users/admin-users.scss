@@ -1,0 +1,94 @@
+$primary: var(--rou-primary);
+$accent: #D4A017;
+
+.admin-users-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+
+  // ── Header ──────────────────────────────────────────────────────────────
+  .page-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--theme-highlight-soft);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    i {
+      font-size: 1.25rem;
+      color: var(--rou-link);
+    }
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--edu-ink);
+  }
+
+  .page-subtitle {
+    font-size: 0.85rem;
+    color: var(--edu-muted);
+  }
+
+  // ── Primary button ───────────────────────────────────────────────────────
+  .btn-primary-custom {
+    background: linear-gradient(135deg, var(--rou-primary), var(--rou-primary-dark));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--rou-primary) 25%, transparent);
+    transition: opacity 0.2s, transform 0.15s;
+
+    &:hover {
+      opacity: 0.88;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+  }
+
+  // ── Spinner ──────────────────────────────────────────────────────────────
+  .text-primary-custom {
+    color: var(--rou-link) !important;
+  }
+
+  // ── Status toggle (row action) ───────────────────────────────────────────
+  .status-toggle {
+    font-size: 1.1rem;
+    text-decoration: none;
+    color: var(--edu-muted);
+
+    &.active { color: #059669; }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  // ── Action button ────────────────────────────────────────────────────────
+  .action-btn-danger {
+    color: #ef4444;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: color 0.15s;
+
+    &:hover:not(:disabled) {
+      color: #b91c1c;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .self-label {
+    font-size: 0.75rem;
+    color: var(--edu-muted);
+  }
+}

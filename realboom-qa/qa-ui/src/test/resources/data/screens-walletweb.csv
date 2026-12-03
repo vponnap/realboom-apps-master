@@ -1,0 +1,32 @@
+# Test catalog of realboom-wallet-web (the wallet portal, a federated remote mounted by Rider_Web under /wallet): one line per screen = one test case.
+# These screens run inside the staff portal (Rider_Web), so the tests open them there. screenKey is the screen's key (area.screen, lower case,
+# like system.qa): where the app has its own SCREEN_KEY constant use that value; the others are derived from the route and must be set to the
+# real key when the screen gets one. tcId = ROU_WW_<number>: the stable test case number, never reused or renumbered.
+# Add a new screen at the END with the next free number, then run: node scripts/gen-screen-features.mjs
+# Columns: tcId,screenKey,path,labelKey (sidebar label, only a name in the report),area (the area tag: uam, wallet, matrimony, ...)
+tcId,screenKey,path,labelKey,area,access,idSource
+ROU_WW_001,wallet.home,/wallet/home,nav.items.walletHome,wallet
+ROU_WW_002,agent_wallet.overview,/wallet/agent,nav.items.walletAgent,wallet
+ROU_WW_003,agent_wallet.load,/wallet/agent/load,nav.items.walletLoad,wallet
+ROU_WW_004,agent_wallet.cash,/wallet/agent/cash,nav.items.walletCash,wallet
+ROU_WW_005,agent_wallet.customers,/wallet/agent/customers,nav.items.walletCustomers,wallet
+ROU_WW_006,agent_wallet.team,/wallet/agent/team,nav.items.walletTeam,wallet
+ROU_WW_007,agent_wallet.team_movement,/wallet/agent/team/movement,nav.items.walletTeamMovement,wallet
+ROU_WW_008,agent_wallet.earnings,/wallet/agent/earnings,nav.items.walletEarnings,wallet
+ROU_WW_009,admin.wallet,/wallet/admin,nav.items.walletOverview,wallet
+ROU_WW_010,admin.wallet.journals,/wallet/admin/journals,nav.items.walletJournals,wallet
+ROU_WW_011,admin.wallet.system-accounts,/wallet/admin/system-accounts,nav.items.walletSystemAccounts,wallet
+ROU_WW_015,admin.wallet.reports,/wallet/admin/reports,nav.items.walletReports,wallet
+ROU_WW_016,admin.wallet.period-close,/wallet/admin/period-close,nav.items.walletPeriodClose,wallet
+ROU_WW_017,admin.wallet.disputes,/wallet/admin/disputes,nav.items.walletDisputes,wallet
+ROU_WW_018,admin.wallet.treasury,/wallet/admin/treasury,nav.items.walletTreasury,wallet
+ROU_WW_019,admin.wallet.alerts,/wallet/admin/alerts,nav.items.walletAlerts,wallet
+ROU_WW_020,admin.wallet.department-funding,/wallet/admin/department-funding,nav.items.walletDepartmentFunding,wallet
+ROU_WW_021,admin.wallet.team-movement,/wallet/admin/team-movement,nav.items.walletAdminTeamMovement,wallet
+ROU_WW_022,admin.wallet.reconciliation,/wallet/admin/reconciliation,nav.items.walletReconciliation,wallet
+ROU_WW_023,agent_wallet.transactions,/wallet/agent/transactions,-,wallet
+ROU_WW_024,admin.wallet.users,/wallet/admin/users,-,wallet
+ROU_WW_025,admin.wallet.agents,/wallet/admin/agents,-,wallet
+ROU_WW_026,admin.wallet.user-detail,/wallet/admin/users/{id},nav.items.walletUsers,wallet,member,GET /api/v1/wallet/admin/accounts?page=0&size=1&ownerType=CUSTOMER | $.responseObject.content[0].ownerId
+ROU_WW_027,admin.wallet.agent-detail,/wallet/admin/agents/{id},nav.items.walletAgents,wallet,member,GET /api/v1/wallet/admin/accounts?page=0&size=1&type=AGENT_FLOAT | $.responseObject.content[0].ownerId
+ROU_WW_028,admin.wallet.journal-detail,/wallet/admin/journals/{id},nav.items.walletJournals,wallet,member,GET /api/v1/wallet/admin/journals?page=0&size=1 | $.responseObject.content[0].journalId

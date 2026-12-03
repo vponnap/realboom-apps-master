@@ -1,0 +1,184 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+// RealBoom QA automation: API (Cucumber + REST Assured) and optional browser tests, with the Allure/Cucumber evidence kept as build artifacts.
+// Runs against an ALREADY DEPLOYED environment (env/<ENV>.properties in realboom-qa). Never point it at production data.
+//
+// PRODUCTION SMOKE: with its defaults (TEST_ENV=live, TAGS=@live, RUN_UI=true) this job looks at the real running addresses
+// every morning: the @live scenarios only sign in and look, or check that things are refused. They create, change and
+// delete nothing. Screenshots have personal data blurred (ScreenshotMask) and failure texts are never published.
+pipeline {
+    agent any
+
+    triggers {
+        // Every day around 06:00 server time (the H spreads the start so jobs do not all begin on the hour).
+        cron('H 6 * * *')
+    }
+
+    tools {
+        jdk 'jdk21'
+    }
+
+    options {
+        // Keep the last 30 runs (results and the pass/fail trend) and the evidence files of the last 10, so the disk does not fill up.
+        // Evidence of live runs shows production screens, so it is also dropped after 14 days.
+        buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '10', artifactDaysToKeepStr: '14'))
+    }
+
+    parameters {
+        choice(name: 'TEST_ENV', choices: ['live', 'dev', 'qa', 'local', 'pilot'], description: 'Which env/<name>.properties to use (host names of the deployed services). live = the real running addresses: use it ONLY with TAGS=@live or @readonly')
+        string(name: 'TAGS', defaultValue: '@live', description: 'Cucumber tag filter, e.g. @live (the safe production set), @readonly, @smoke, @regression, "@smoke or @regression", @E4. On live only @live or @readonly are allowed.')
+        string(name: 'SERVICES', defaultValue: 'all', description: 'Which services the endpoint checks (@sweep, @matrix) cover, in priority order: uam,dms,nms,rider-config,rider-audit,rider-workflow,rider-onboarding,admin,matrimony,rider-wallet,rider-customer,bookings,rider-ride,rider-pricing,rider-dispatch,rider-train. all = every one; e.g. uam,dms,nms runs the three most important first.')
+        booleanParam(name: 'UPLOAD_RESULTS', defaultValue: true, description: 'Publish the results to System > QA automation of the staff portal: the scenarios, PDF QA document and test plan for test environments; for live only a pass/fail summary (no failure text, no PDF).')
+        string(name: 'BASE_URL', defaultValue: 'http://localhost:9101', description: 'API gateway the results are published to (reached from this server, so localhost works)')
+        booleanParam(name: 'RUN_UI', defaultValue: true, description: 'Also run the browser (Selenium) tests. Needs Chrome on this agent.')
+        string(name: 'NOTIFY_EMAIL', defaultValue: '', description: 'Who to email when a run is not green (comma separated). Empty = the QA_NOTIFY_EMAIL variable of Jenkins, or nobody.')
+    }
+
+    environment {
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+        // Node runs scripts/qa-publish.mjs in a container (multi-arch image, so it also runs on the ARM Jenkins server)
+        NODE_IMAGE = 'node:24'
+    }
+
+    stages {
+        // The live addresses are for looking only: stop before anything is created there.
+        stage('Check the choice') {
+            steps {
+                script {
+                    // On live only the read-only scenarios may run: @readonly, or the curated @live set (optionally narrowed with "and @ui" etc.).
+                    def liveSet = (params.TAGS.trim() ==~ /^@live( and @(ui|staff|customer|smoke|negative|security))*$/)
+                    if (params.TEST_ENV == 'live' && !params.TAGS.contains('@readonly') && !liveSet) {
+                        error("TEST_ENV=live may only run the read-only scenarios: set TAGS to @live or @readonly (now: ${params.TAGS}).")
+                    }
+                }
+            }
+        }
+
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        sparseCheckoutPaths: [[path: 'realboom-qa'], [path: 'docs']]
+                    ]]
+                ])
+            }
+        }
+
+        stage('API tests') {
+            steps {
+                dir('realboom-qa') {
+                    // Signs in with the UAM bootstrap super admin only (the account UAM seeds at first start, e.g. admin@realboom.com).
+                    // Create ONE Jenkins credential (Username with password) BEFORE the first run: qa_admin_creds, holding that
+                    // bootstrap admin's username and password. A missing credential fails this stage.
+                    // No customer account is configured, so the scenarios that need one are skipped.
+                    withCredentials([
+                        usernamePassword(credentialsId: 'qa_admin_creds', usernameVariable: 'QA_ADMIN_USERNAME', passwordVariable: 'QA_ADMIN_PASSWORD')
+                    ]) {
+                        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                            sh '''
+                                chmod +x ./gradlew
+                                QA_MATRIX_SERVICES="$SERVICES" ./gradlew :qa-api:test --no-daemon -Penv="$TEST_ENV" -Ptags="$TAGS"
+                            '''
+                        }
+                    }
+                }
+            }
+            post {
+                always {
+                    junit testResults: 'realboom-qa/qa-api/build/test-results/test/*.xml', allowEmptyResults: true
+                }
+            }
+        }
+
+        // Selenium Manager cannot download Chrome for an ARM server, so the browser runs in a container (the
+        // selenium/standalone-chromium image has an ARM build) and the tests drive it over the network.
+        stage('Browser for UI tests') {
+            when { expression { params.RUN_UI } }
+            steps {
+                sh '''
+                    if [ -z "$(docker ps -q -f name=^realboom-selenium$)" ]; then
+                        docker rm -f realboom-selenium >/dev/null 2>&1 || true
+                        docker run -d --name realboom-selenium --restart unless-stopped                           -p 127.0.0.1:4444:4444 --shm-size=2g --memory=4g                           selenium/standalone-chromium:latest
+                    fi
+                    for i in $(seq 1 30); do
+                        curl -sf http://127.0.0.1:4444/status | grep -q '"ready": *true' && exit 0
+                        sleep 2
+                    done
+                    echo "The Selenium browser did not become ready" >&2
+                    docker logs --tail 30 realboom-selenium >&2 || true
+                    exit 1
+                '''
+            }
+        }
+
+        stage('UI tests') {
+            when { expression { params.RUN_UI } }
+            environment {
+                QA_SELENIUM_REMOTE_URL = 'http://127.0.0.1:4444'
+            }
+            steps {
+                dir('realboom-qa') {
+                    // The browser tests sign in to the staff portal as the QA admin: they need the same credential as the API tests.
+                    withCredentials([
+                        usernamePassword(credentialsId: 'qa_admin_creds', usernameVariable: 'QA_ADMIN_USERNAME', passwordVariable: 'QA_ADMIN_PASSWORD')
+                    ]) {
+                        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                            sh './gradlew :qa-ui:test --no-daemon -Penv="$TEST_ENV" -Ptags="$TAGS"'
+                        }
+                    }
+                }
+            }
+            post {
+                always {
+                    junit testResults: 'realboom-qa/qa-ui/build/test-results/test/*.xml', allowEmptyResults: true
+                }
+            }
+        }
+
+        // Sends the result of this run to the staff portal (System > QA automation): the scenarios, a PDF "QA document"
+        // (also kept as a build artifact) and the test plan / pilot script. A portal outage turns only this stage
+        // yellow (UNSTABLE) and never hides the test results above. For TEST_ENV=live the script sends a pass/fail summary only.
+        stage('Publish to portal') {
+            when { expression { params.UPLOAD_RESULTS } }
+            steps {
+                withCredentials([
+                    usernamePassword(credentialsId: 'qa_admin_creds', usernameVariable: 'QA_ADMIN_USERNAME', passwordVariable: 'QA_ADMIN_PASSWORD')
+                ]) {
+                    catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                        sh '''
+                            set +x
+                            docker run --rm --network host --user "$(id -u):$(id -g)"                               -e HOME=/tmp -e TEST_ENV -e TAGS -e BASE_URL                               -e JOB_NAME -e BUILD_NUMBER -e BUILD_URL                               -e QA_ADMIN_USERNAME -e QA_ADMIN_PASSWORD                               -v "$PWD":/workspace -w /workspace/realboom-qa "$NODE_IMAGE"                               node scripts/qa-publish.mjs
+                        '''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        unsuccessful {
+            // A run that is not green (failed, unstable or aborted): tell someone, so a broken production screen is not found by a customer.
+            script {
+                def to = params.NOTIFY_EMAIL?.trim() ?: env.QA_NOTIFY_EMAIL
+                if (to) {
+                    emailext(to: to,
+                             subject: "[RealBoom] QA ${params.TEST_ENV} ${currentBuild.currentResult}: #${env.BUILD_NUMBER}",
+                             body: "The QA run on ${params.TEST_ENV} (tags ${params.TAGS}) is ${currentBuild.currentResult}.\nResults: ${env.BUILD_URL}\n(Screenshots are in the build artifacts; personal data in them is blurred.)")
+                }
+            }
+        }
+        always {
+            // Evidence for the client: raw Allure results (open with `allure serve`) and the plain Cucumber pages.
+            // Request/response attachments already have passwords, tokens and OTPs masked.
+            archiveArtifacts artifacts: 'realboom-qa/build/allure-results/**, realboom-qa/*/build/reports/cucumber/**, realboom-qa/build/reports/qa-run-*.pdf', allowEmptyArchive: true
+        }
+    }
+}

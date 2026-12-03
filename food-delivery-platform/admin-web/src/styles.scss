@@ -1,0 +1,9 @@
+// Standalone app only (ng serve): page-level rules. The console's own styles are scoped under .food-admin in
+// src/app/shell/food-shell.component.scss, which is what ships inside Rider_Web; this file is never loaded there.
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  background: #f5f7fa;
+}

@@ -1,0 +1,152 @@
+// Shared spacing scale and sticky form footer for the reports multi-step forms (system configuration now, report
+// configuration later). Include the mixins in the component's own SCSS (styles stay encapsulated):
+//
+//   @use '../../shared/stepper/rpt-form-layout' as form;
+//   :host { @include form.rpt-spacing-tokens; }
+//   @include form.rpt-form-footer;
+//
+// Footer markup the mixin styles (the reason line is optional and may be wrapped in *rouHasPrivilege):
+//
+//   <div class="rpt-form-footer">
+//     <div class="rpt-form-footer__inner">
+//       <button class="btn rpt-form-footer__cancel">Cancel</button>
+//       <p class="rpt-form-footer__reason" [class.is-empty]="!reason" aria-live="polite">
+//         <i class="bi bi-info-circle"></i><span>{{ reason }}</span></p>
+//       <div class="rpt-form-footer__nav"><button class="btn rpt-form-footer__btn">Previous</button>
+//         <button class="btn btn-primary rpt-form-footer__btn">Next</button></div>
+//     </div>
+//   </div>
+//
+// Layout follows the FOOTER's own width (container query), so it works wherever the form is placed:
+//   >= 720px : Cancel | reason (start side, wraps) | Previous Next   (one row)
+//   <  720px : Cancel ... Previous Next, the reason on its own full-width row below
+//   <  480px : Previous | Next (half width each), Cancel full width, reason below; 44px touch targets
+
+/// Spacing scale (4/8/12/16/24/32px). Use these instead of ad-hoc values so every step has the same rhythm.
+@mixin rpt-spacing-tokens {
+  --rpt-space-xs: 4px;
+  --rpt-space-sm: 8px;
+  --rpt-space-md: 12px;
+  --rpt-space-lg: 16px;
+  --rpt-space-xl: 24px;
+  --rpt-space-2xl: 32px;
+}
+
+/// Sticky, opaque footer bar floating 16px inside the card's bottom edge.
+/// $panel: the (possibly translucent) theme panel colour painted over an opaque page-background base.
+@mixin rpt-form-footer($panel: var(--workspace-panel, var(--bs-body-bg, #fff)), $border: var(--workspace-border, var(--bs-border-color, #d0d7de)), $radius: 12px) {
+  .rpt-form-footer {
+    position: sticky;
+    bottom: var(--rpt-space-lg, 16px);
+    z-index: 10;
+    margin: auto var(--rpt-space-lg, 16px) var(--rpt-space-lg, 16px);
+    container-type: inline-size;
+    container-name: rpt-form-footer;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background-color: var(--bs-body-bg, #fff);
+    background-image: linear-gradient($panel, $panel);
+    box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.28), 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+
+  .rpt-form-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rpt-space-sm, 8px) var(--rpt-space-md, 12px);
+    padding: var(--rpt-space-lg, 16px) var(--rpt-space-xl, 24px);
+  }
+
+  .rpt-form-footer__cancel {
+    order: 1;
+  }
+
+  .rpt-form-footer__nav {
+    order: 2;
+    display: flex;
+    gap: var(--rpt-space-md, 12px);
+    margin-inline-start: auto;
+  }
+
+  .rpt-form-footer__btn,
+  .rpt-form-footer__cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  /* the reason: own full-width row below the buttons on narrow footers, start-aligned (end side in RTL) */
+  .rpt-form-footer__reason {
+    order: 3;
+    display: flex;
+    flex: 1 1 100%;
+    align-items: flex-start;
+    gap: 6px;
+    margin: var(--rpt-space-xs, 4px) 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--edu-ink, var(--bs-body-color, #1b2a4a));
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    i {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--rou-primary, var(--bs-primary, #0b6e4f));
+    }
+
+    /* empty: stays in the accessibility tree as a live region but takes no space */
+    &.is-empty {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @container rpt-form-footer (min-width: 720px) {
+    .rpt-form-footer__reason {
+      order: 2;
+      flex: 1 1 0;
+      min-width: 0;
+      margin: 0;
+      padding-inline: var(--rpt-space-md, 12px);
+    }
+
+    .rpt-form-footer__nav {
+      order: 3;
+      margin-inline-start: 0;
+    }
+  }
+
+  @container rpt-form-footer (max-width: 479.98px) {
+    .rpt-form-footer__inner {
+      padding: var(--rpt-space-md, 12px) var(--rpt-space-lg, 16px);
+    }
+
+    .rpt-form-footer__nav {
+      order: 1;
+      flex: 1 1 100%;
+      margin-inline-start: 0;
+
+      .rpt-form-footer__btn {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+
+    .rpt-form-footer__cancel {
+      order: 2;
+      flex: 1 1 100%;
+    }
+
+    .rpt-form-footer__btn,
+    .rpt-form-footer__cancel {
+      min-height: 44px;
+    }
+  }
+}

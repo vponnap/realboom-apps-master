@@ -1,0 +1,126 @@
+<section class="member-page">
+  <rou-page-header
+    [kicker]="'customerApp.nav.items.search' | translate"
+    [title]="member?.fullName || ('customerApp.members.profileTitle' | translate)"
+    [subtitle]="'customerApp.members.profileSubtitle' | translate"
+    [loading]="loading"
+    [showBack]="true"
+    [backLabel]="'customerApp.members.back' | translate">
+  </rou-page-header>
+  <rou-screen-help screen="memberDetail"></rou-screen-help>
+
+  <div class="member-page__state member-page__state--error" *ngIf="failed && !loading" role="alert">
+    <span>{{ 'customerApp.members.errors.profile' | translate }}</span>
+  </div>
+
+  <ng-container *ngIf="member as m">
+    <article class="member-card">
+      <div class="member-gallery">
+        <div class="member-gallery__main">
+          <app-profile-photo [profileId]="m.id" [photoId]="m.photoIds[selectedPhoto] || null" [alt]="m.fullName"></app-profile-photo>
+        </div>
+        <ul class="member-gallery__thumbs" *ngIf="m.photoIds.length > 1">
+          <li *ngFor="let photoId of m.photoIds; let i = index">
+            <button type="button" class="member-gallery__thumb" [class.active]="i === selectedPhoto" (click)="selectedPhoto = i"
+              [attr.aria-label]="('customerApp.members.photoNumber' | translate: { n: i + 1 })">
+              <app-profile-photo [profileId]="m.id" [photoId]="photoId" alt=""></app-profile-photo>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="member-summary">
+        <h2>{{ m.fullName }}, {{ m.age }}</h2>
+        <p class="member-summary__place" *ngIf="place">
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>{{ place }}
+        </p>
+
+        <ul class="member-checks">
+          <li [class.done]="m.emailVerified"><i class="bi" [ngClass]="m.emailVerified ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>{{ 'customerApp.home.checks.email' | translate }}</li>
+          <li [class.done]="m.photoVerified"><i class="bi" [ngClass]="m.photoVerified ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>{{ 'customerApp.home.checks.photo' | translate }}</li>
+        </ul>
+
+        <div class="member-extras">
+          <button type="button" class="member-extras__btn" [class.on]="favorited" [disabled]="acting" (click)="toggleFavorite()" [attr.aria-pressed]="favorited">
+            <i class="bi" [ngClass]="favorited ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+            {{ (favorited ? 'customerApp.members.unfavorite' : 'customerApp.members.favorite') | translate }}
+          </button>
+          <button type="button" class="member-extras__btn member-extras__btn--danger" [disabled]="acting" (click)="report()">
+            <i class="bi bi-flag" aria-hidden="true"></i> {{ 'customerApp.members.report.button' | translate }}
+          </button>
+          <button type="button" class="member-extras__btn member-extras__btn--danger" [disabled]="acting" (click)="block()">
+            <i class="bi bi-slash-circle" aria-hidden="true"></i> {{ 'customerApp.members.block' | translate }}
+          </button>
+        </div>
+
+        <div class="member-interest">
+          <ng-container *ngIf="engagement.agentLed(); else selfService">
+            <ng-container *ngIf="agentRequest as ar; else askAgent">
+              <span class="member-interest__status" [ngClass]="'member-interest__status--' + agentTones[ar.status]" data-testid="agent-status">
+                {{ agentStatusKey(ar.status) | translate }}
+              </span>
+              <span class="member-interest__meeting" *ngIf="ar.status === 'MEETING' && ar.meetingAt" data-testid="agent-meeting">
+                {{ (ar.meetingVenue ? 'customerApp.agent.meeting' : 'customerApp.agent.meetingNoVenue') | translate: { date: (ar.meetingAt | date: 'medium'), venue: ar.meetingVenue } }}
+              </span>
+            </ng-container>
+            <ng-template #askAgent>
+              <button type="button" class="btn-primary" [disabled]="acting" (click)="sendInterest()" data-testid="ask-agent">
+                <i class="bi bi-heart" aria-hidden="true"></i> {{ 'customerApp.agent.ask' | translate }}
+              </button>
+            </ng-template>
+          </ng-container>
+          <ng-template #selfService>
+          <ng-container *ngIf="!interest; else hasInterest">
+            <button type="button" class="btn-primary" [disabled]="acting" (click)="sendInterest()">
+              <i class="bi bi-heart" aria-hidden="true"></i> {{ 'customerApp.members.interest.send' | translate }}
+            </button>
+          </ng-container>
+          <ng-template #hasInterest>
+            <span class="member-interest__status" [ngClass]="'member-interest__status--' + tones[interest!.status]">
+              {{ statusKey(interest!.status) | translate }}
+            </span>
+            <a class="btn-primary" *ngIf="interest!.messagingAllowed && engagement.policy().chatAllowed" [routerLink]="['/messages']" [queryParams]="{ with: m.id }">
+              <i class="bi bi-chat-dots" aria-hidden="true"></i> {{ 'customerApp.members.message' | translate }}
+            </a>
+            <ng-container *ngIf="interest!.status === 'PENDING'">
+              <ng-container *ngIf="receivedFromThem; else mine">
+                <button type="button" class="btn-secondary" [disabled]="acting" (click)="decline()">{{ 'customerApp.interests.actions.decline' | translate }}</button>
+                <button type="button" class="btn-primary" [disabled]="acting" (click)="accept()">{{ 'customerApp.interests.actions.accept' | translate }}</button>
+              </ng-container>
+              <ng-template #mine>
+                <button type="button" class="btn-secondary" [disabled]="acting" (click)="withdraw()">{{ 'customerApp.interests.actions.withdraw' | translate }}</button>
+              </ng-template>
+            </ng-container>
+          </ng-template>
+          </ng-template>
+        </div>
+      </div>
+    </article>
+
+    <article class="member-card member-card--block">
+      <h2 class="member-card__title">{{ 'customerApp.members.details' | translate }}</h2>
+      <p class="member-page__state" *ngIf="!m.fullProfileVisible">
+        <i class="bi bi-lock" aria-hidden="true"></i> {{ 'customerApp.members.private' | translate }}
+      </p>
+      <dl class="member-facts">
+        <div class="member-facts__row" *ngFor="let f of visibleFields()">
+          <dt>{{ f.labelKey | translate }}</dt>
+          <dd>{{ f.value }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="member-card member-card--block" *ngIf="m.aboutMe">
+      <h2 class="member-card__title">{{ 'customerApp.profile.fields.aboutMe' | translate }}</h2>
+      <p class="member-about">{{ m.aboutMe }}</p>
+    </article>
+
+    <article class="member-card member-card--block" *ngIf="m.managingAgent as agent">
+      <h2 class="member-card__title">{{ 'customerApp.members.agentContactTitle' | translate }}</h2>
+      <p class="member-about">{{ 'customerApp.members.agentContactHint' | translate }}</p>
+      <p class="member-contact"><i class="bi bi-person" aria-hidden="true"></i> {{ agent.name || ('customerApp.members.agentContactFallbackName' | translate) }}</p>
+      <p class="member-contact" *ngIf="agent.phoneNumber"><i class="bi bi-telephone" aria-hidden="true"></i> <a [href]="'tel:' + agent.phoneNumber">{{ agent.phoneNumber }}</a></p>
+      <p class="member-contact" *ngIf="agent.email"><i class="bi bi-envelope" aria-hidden="true"></i> <a [href]="'mailto:' + agent.email">{{ agent.email }}</a></p>
+    </article>
+  </ng-container>
+</section>

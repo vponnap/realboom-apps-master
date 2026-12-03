@@ -1,0 +1,15 @@
+<div class="wk-note wk-note--warning" role="alert">
+  <div>
+    <strong>{{ 'adminFranchise.close.title' | translate }}</strong>
+    <p class="mb-2">{{ 'adminFranchise.close.body' | translate }}</p>
+    <label class="form-label" for="fa-close-day">{{ 'adminFranchise.fields.effectiveTo' | translate }} *</label>
+    <input id="fa-close-day" class="form-control form-control-sm w-auto" type="date" [formControl]="day" [min]="minDay" />
+    <div class="invalid-feedback d-block" *ngIf="day.invalid && day.touched">
+      {{ 'adminShared.validation.required' | translate: { field: ('adminFranchise.fields.effectiveTo' | translate) } }}
+    </div>
+  </div>
+  <div class="wk-actions">
+    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy" (click)="cancelled.emit()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+    <button type="button" class="btn btn-sm btn-warning" [disabled]="busy" (click)="confirmed.emit()">{{ 'adminFranchise.close.confirm' | translate }}</button>
+  </div>
+</div>

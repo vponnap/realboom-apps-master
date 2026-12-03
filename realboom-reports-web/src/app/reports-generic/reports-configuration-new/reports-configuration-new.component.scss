@@ -1,0 +1,1087 @@
+@use '../report-config-shared/utilities';
+@use '../../shared/stepper/rpt-stepper-layout' as stepper;
+
+/*
+ * Report configuration wizard (same design as the System configuration screen). Colours come from the host theme
+ * variables (light / dark follow the host); RTL safe (logical properties only). It uses the FULL width the host gives
+ * the remote: no max-width caps. Responsive against CONTAINERS, so Rider_Web's sidebar being expanded or collapsed is
+ * already accounted for, with viewport fallbacks for browsers without container queries:
+ *   - form container >= 860px : step rail (240-280px) + card side by side (see _rpt-stepper-layout.scss)
+ *   - form container <  860px : compact step bar above the card
+ *   - card body (rc-panel)    : fields flow in an auto-fill grid of >= 260px columns (1 column on a phone, 2 on a
+ *                               tablet, 3-4 on a wide screen); lists, choice cards and long inputs span the full row
+ *   - form container <  576px : phone layout (tighter padding, full-width stacked footer buttons, 44px targets)
+ */
+
+:host {
+  display: block;
+  --rc-accent: var(--rou-primary, var(--theme-hero-start, #0b6e4f));
+  --rc-accent-soft: var(--rou-primary-soft, var(--theme-highlight-soft, rgba(11, 110, 79, 0.08)));
+  --rc-border: var(--workspace-border, var(--theme-soft-border, rgba(11, 110, 79, 0.12)));
+  --rc-field-border: var(--field-border, rgba(11, 110, 79, 0.18));
+  --rc-panel: var(--workspace-panel, var(--bs-body-bg, #fff));
+  --rc-page-bg: var(--bs-body-bg, #fff);
+  --rc-soft: var(--theme-soft-surface, #f0f4f8);
+  --rc-ink: var(--edu-ink, #1b2a4a);
+  --rc-muted: var(--edu-muted, #5a6a7e);
+  --rc-danger: var(--danger-text, #b91c1c);
+  --rc-ok: var(--theme-success-pill-text, #15803d);
+  --rc-pad: 24px;
+  --rc-field-min: 260px;
+  /* height of the sticky footer (buttons + reason line); fields scroll clear of it */
+  --rc-footer-h: 96px;
+}
+
+@mixin phone {
+  @container rpt-stepper (max-width: 575.98px) {
+    @content;
+  }
+
+  @supports not (container-type: inline-size) {
+    @media (max-width: 575.98px) {
+      @content;
+    }
+  }
+}
+
+@mixin panel-min($min) {
+  @container rc-panel (min-width: #{$min}) {
+    @content;
+  }
+
+  @supports not (container-type: inline-size) {
+    @media (min-width: 768px) {
+      @content;
+    }
+  }
+}
+
+.rc-page {
+  min-width: 0;
+  padding: 8px 0 24px;
+  color: var(--rc-ink);
+}
+
+.rc-app-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--rc-border);
+  border-radius: 999px;
+  background: var(--rc-accent-soft);
+  color: var(--rc-accent);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rc-form {
+  @include stepper.rpt-stepper-container;
+}
+
+/* ---------- layout: rail + card, full width ---------- */
+.rc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@include stepper.rpt-stepper-wide {
+  .rc-layout {
+    grid-template-columns: clamp(240px, 22%, 280px) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .rc-stepper {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.rc-card {
+  background: var(--rc-panel);
+  border: 1px solid var(--rc-border);
+  border-radius: 16px;
+  box-shadow: var(--theme-soft-shadow, 0 2px 12px rgba(0, 53, 128, 0.07));
+}
+
+.rc-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rc-panel-head {
+  padding: 20px var(--rc-pad) 0;
+}
+
+.rc-step-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--rc-ink);
+}
+
+.rc-step-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--rc-muted);
+}
+
+.rc-panel-body {
+  container-type: inline-size;
+  container-name: rc-panel;
+  min-width: 0;
+  padding: 20px var(--rc-pad) 8px;
+}
+
+.rc-step {
+  min-width: 0;
+}
+
+@include phone {
+  .rc-panel {
+    --rc-pad: 16px;
+  }
+}
+
+/* ---------- fields ---------- */
+.rc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--rc-field-min)), 1fr));
+  column-gap: 20px;
+  align-items: start;
+  min-width: 0;
+}
+
+/* checkbox lists side by side need more room each */
+.rc-grid--lists {
+  --rc-field-min: 320px;
+}
+
+.rc-span-full {
+  grid-column: 1 / -1;
+}
+
+.rc-field,
+.rc-subfield {
+  min-width: 0;
+  margin-bottom: 18px;
+  scroll-margin-bottom: var(--rc-footer-h);
+}
+
+.rc-fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rc-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rc-ink);
+}
+
+.form-check-label.rc-label {
+  display: inline;
+  margin-bottom: 0;
+}
+
+.rc-sub-label {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.rc-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--rc-muted);
+}
+
+.rc-hint-top {
+  margin: -2px 0 10px;
+}
+
+.rc-subheading {
+  margin: 4px 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rc-gap-sm {
+  margin-top: 8px;
+}
+
+/* inputs that only need a medium width even on a wide card (cron, collection picker) */
+.rc-input-medium {
+  max-width: 32rem;
+}
+
+.rc-search {
+  max-width: 24rem;
+  margin-bottom: 8px;
+}
+
+.input-group {
+  flex-wrap: nowrap;
+}
+
+.rc-add-btn {
+  min-width: 44px;
+}
+
+.invalid-feedback {
+  color: var(--rc-danger);
+  font-size: 12px;
+
+  i {
+    margin-inline-end: 4px;
+  }
+}
+
+.rc-switch-row .form-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 0;
+
+  .form-check-input {
+    float: none;
+    flex: 0 0 auto;
+    margin: 0;
+  }
+}
+
+input[readonly] {
+  cursor: not-allowed;
+  background: var(--rc-soft);
+}
+
+/* ---------- buttons ---------- */
+.rc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.rc-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+}
+
+.rc-link-btn {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rc-accent);
+}
+
+/* Next / Save stay focusable while blocked (a click reveals the step's errors); they only look disabled */
+.rc-btn.is-blocked {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* ---------- choice cards (formats, schedule, storage) ---------- */
+.rc-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+
+.report-format-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 16px 14px;
+  text-align: center;
+  cursor: pointer;
+  border: 1.5px solid var(--rc-field-border);
+  border-radius: 14px;
+  background: var(--rc-panel);
+  color: var(--rc-ink);
+  font: inherit;
+
+  &:hover {
+    border-color: var(--rc-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rc-accent);
+    outline-offset: 2px;
+  }
+
+  &.active,
+  &.selected {
+    border-color: var(--rc-accent);
+    background: var(--rc-accent-soft);
+  }
+
+  .rc-card-icon {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--rc-muted);
+  }
+
+  &.active .rc-card-icon,
+  &.selected .rc-card-icon {
+    color: var(--rc-accent);
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .section-subtitle {
+    font-size: 12px;
+    color: var(--rc-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .checkmark-icon {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
+    display: none;
+    font-size: 18px;
+    color: var(--rc-ok);
+  }
+
+  &.active .checkmark-icon,
+  &.selected .checkmark-icon {
+    display: block;
+  }
+}
+
+/* ---------- report scope (one choice, radio cards) ---------- */
+.rc-scope-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.rc-scope-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+  padding: 14px 16px;
+  cursor: pointer;
+  border: 1.5px solid var(--rc-field-border);
+  border-radius: 14px;
+  background: var(--rc-panel);
+
+  &:hover {
+    border-color: var(--rc-accent);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--rc-accent);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    border-color: var(--rc-accent);
+    background: var(--rc-accent-soft);
+  }
+}
+
+.rc-scope-input {
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+}
+
+.rc-scope-icon {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--rc-muted);
+
+  .active & {
+    color: var(--rc-accent);
+  }
+}
+
+.rc-scope-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rc-scope-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rc-ink);
+}
+
+.rc-scope-desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--rc-muted);
+}
+
+.rc-scope-clear {
+  margin-top: 4px;
+}
+
+/* ---------- empty / error state of the report formats ---------- */
+.rc-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed var(--rc-field-border);
+  border-radius: 14px;
+  background: var(--rc-soft);
+}
+
+.rc-empty--error {
+  border-style: solid;
+  border-color: var(--rc-danger);
+}
+
+.rc-empty-icon {
+  flex: 0 0 auto;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--rc-accent);
+
+  .rc-empty--error & {
+    color: var(--rc-danger);
+  }
+}
+
+.rc-empty-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rc-empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rc-ink);
+  overflow-wrap: anywhere;
+}
+
+.rc-empty-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--rc-muted);
+  overflow-wrap: anywhere;
+}
+
+.rc-empty-action,
+.rc-retry {
+  margin-top: 6px;
+}
+
+.rc-formats-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- checkbox lists (multi-selections) ---------- */
+.rc-check-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 2px 16px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--rc-field-border);
+  border-radius: 10px;
+  background: var(--field-bg, var(--rc-panel));
+  scrollbar-width: thin;
+
+  &.is-invalid {
+    border-color: var(--rc-danger);
+  }
+}
+
+.rc-check-list__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0;
+  padding-inline: 0;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+
+  .form-check-input {
+    float: none;
+    flex: 0 0 auto;
+    margin: 0;
+  }
+}
+
+.rc-check-list__group {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rc-muted);
+}
+
+.rc-check-list__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--rc-muted);
+}
+
+/* ---------- chips and ordered columns ---------- */
+.rc-chip-list,
+.selected-columns,
+.selected-providers-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.selected-columns,
+.selected-providers-box {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px dashed var(--rc-field-border);
+  border-radius: 10px;
+  background: var(--rc-soft);
+}
+
+.selected-providers-box__label {
+  margin-inline-end: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rc-muted);
+}
+
+.rc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--rc-border);
+  border-radius: 999px;
+  background: var(--rc-accent-soft);
+  color: var(--rc-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rc-chip__handle {
+  cursor: move;
+  opacity: 0.6;
+}
+
+.rc-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 1;
+  color: var(--rc-danger);
+  cursor: pointer;
+}
+
+.rc-ordered-list {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.rc-ordered-list__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rc-ordered-list__index {
+  min-width: 1.75rem;
+  color: var(--rc-muted);
+}
+
+.rc-ordered-list__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.row-action-btn--danger {
+  color: var(--rc-danger);
+}
+
+.cdk-drag-preview {
+  border-radius: 999px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+/* ---------- joins and filter rows ---------- */
+.collection-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--rc-border);
+  border-radius: 14px;
+  background: var(--rc-soft);
+}
+
+.rc-block-head {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.inner-row,
+.rc-join-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--rc-border);
+  border-radius: 10px;
+  background: var(--rc-panel);
+}
+
+.inner-row {
+  flex-wrap: wrap;
+}
+
+.rc-join-fields,
+.rc-filter-fields {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  column-gap: 16px;
+  min-width: 0;
+
+  .rc-subfield {
+    margin-bottom: 8px;
+  }
+}
+
+/* the value column gets two tracks only once the row has room for at least three (never an implicit extra column) */
+@include panel-min(680px) {
+  .rc-subfield--wide {
+    grid-column: span 2;
+  }
+}
+
+.rc-row-actions {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.rc-date-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .form-control {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+}
+
+/* ---------- schedule ---------- */
+.rc-schedule-preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rc-accent);
+}
+
+.cron-help code,
+.rc-dl code {
+  padding: 1px 6px;
+  border: 1px solid var(--rc-border);
+  border-radius: 6px;
+}
+
+/* ---------- live preview (scrolls on its own, never the page) ---------- */
+.live-preview-card {
+  padding: 16px;
+  border: 1px solid var(--rc-border);
+  border-radius: 14px;
+  background: var(--rc-panel);
+}
+
+.preview-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preview-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-text {
+  font-weight: 600;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--theme-success-pill-bg, #dcfce7);
+  color: var(--theme-success-pill-text, #15803d);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.preview-frame {
+  max-width: 100%;
+  margin-top: 16px;
+  overflow: auto;
+  border: 1px solid var(--rc-border);
+  border-radius: 12px;
+}
+
+.preview-frame__content {
+  display: block;
+  width: 100%;
+  height: min(547px, 70vh);
+  border: 0;
+}
+
+::ng-deep .luckysheet_info_detail,
+::ng-deep .luckysheet-wa-editor {
+  display: none !important;
+}
+
+/* ---------- review summary ---------- */
+.rc-review-card {
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--rc-border);
+  border-radius: 14px;
+  background: var(--rc-panel);
+}
+
+.rc-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.rc-review-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rc-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rc-ink);
+}
+
+.rc-summary-num {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--rc-accent-soft);
+  color: var(--rc-accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rc-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--rc-accent);
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rc-accent);
+    outline-offset: 1px;
+  }
+}
+
+.rc-remove-report {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.rc-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.rc-dl-item {
+  min-width: 0;
+
+  dt {
+    margin-bottom: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--rc-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--rc-ink);
+    overflow-wrap: anywhere;
+  }
+}
+
+.rc-dl-wide {
+  grid-column: 1 / -1;
+}
+
+.rc-count {
+  margin-inline-start: 6px;
+  font-weight: 600;
+  color: var(--rc-accent);
+}
+
+.rc-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--rc-accent-soft);
+  color: var(--rc-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rc-ready {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--rc-ok);
+  border-radius: 14px;
+  background: var(--rc-soft);
+
+  p {
+    margin: 0;
+  }
+}
+
+.rc-ready-icon {
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--rc-ok);
+}
+
+.rc-ready-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rc-ready-info {
+  font-size: 13px;
+  color: var(--rc-muted);
+}
+
+/* ---------- footer: sticky and OPAQUE at the bottom of the card ---------- */
+.rc-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: auto;
+  padding: 12px var(--rc-pad);
+  border-top: 1px solid var(--rc-border);
+  border-end-start-radius: 16px;
+  border-end-end-radius: 16px;
+  /* an opaque base under the (possibly translucent) panel colour, so no content shows through */
+  background-color: var(--rc-page-bg);
+  background-image: linear-gradient(var(--rc-panel), var(--rc-panel));
+  box-shadow: 0 -8px 16px -14px rgba(15, 23, 42, 0.45);
+}
+
+.rc-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.rc-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.rc-next-reason {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--rc-muted);
+  text-align: end;
+  overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
+
+  i,
+  span {
+    margin-top: 8px;
+  }
+
+  i {
+    color: var(--rc-accent);
+  }
+}
+
+@include phone {
+  .rc-footer-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .rc-footer-nav {
+    flex-wrap: nowrap;
+    margin-inline-start: 0;
+
+    .rc-btn {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  .rc-btn-cancel {
+    width: 100%;
+  }
+
+  .rc-next-reason {
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .rc-empty {
+    flex-direction: column;
+  }
+
+  .rc-empty-action {
+    width: 100%;
+  }
+}
+
+:host-context([dir='rtl']) .rc-nav-icon {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .report-format-card,
+  .rc-scope-card {
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .cdk-drag-animating {
+    transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  }
+}

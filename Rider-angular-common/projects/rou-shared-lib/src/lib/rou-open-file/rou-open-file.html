@@ -1,0 +1,15 @@
+<div class="rou-open-file">
+  <div class="rou-open-file__header">
+    <span class="rou-open-file__name">{{ data.fileName }}</span>
+    <button type="button" mat-icon-button aria-label="Close preview" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <div class="rou-open-file__body">
+    @if (isImage) {
+      <img [src]="safeUrl" [alt]="data.fileName" />
+    } @else if (isPdf) {
+      <iframe [src]="safeUrl" [title]="data.fileName"></iframe>
+    }
+  </div>
+</div>

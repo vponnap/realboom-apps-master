@@ -1,0 +1,298 @@
+<rou-page-header
+  [kicker]="'nav.sections.admin' | translate"
+  [title]="'onboardingForms.title' | translate"
+  [subtitle]="'onboardingForms.subtitle' | translate">
+</rou-page-header>
+
+<rou-screen-help screen="onboardingForms"></rou-screen-help>
+
+<!-- New type inline form -->
+<div class="table-surface mb-4" *ngIf="showNewTypeForm">
+  <div class="table-surface__body">
+    <form [formGroup]="newTypeForm" (ngSubmit)="createType()" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="label required-label">{{ 'onboardingForms.newType.code' | translate }}</label>
+        <input type="text" class="input" formControlName="code" [placeholder]="'onboardingForms.newType.codePlaceholder' | translate" />
+      </div>
+      <div class="col-md-5">
+        <label class="label required-label">{{ 'onboardingForms.newType.displayName' | translate }}</label>
+        <input type="text" class="input" formControlName="displayName" [placeholder]="'onboardingForms.newType.displayNamePlaceholder' | translate" />
+      </div>
+      <div class="col-12">
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" id="requiresReview" formControlName="requiresReview" />
+          <label class="form-check-label" for="requiresReview">
+            {{ 'onboardingForms.newType.requiresReview' | translate }}
+            <span class="hint d-block">{{ 'onboardingForms.newType.requiresReviewHint' | translate }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn-accent flex-fill" [disabled]="newTypeForm.invalid || isCreatingType">
+          {{ (isCreatingType ? 'onboardingForms.newType.creating' : 'onboardingForms.newType.create') | translate }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="toggleNewTypeForm()">{{ 'shared.adminCrud.cancel' | translate }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left: types list -->
+  <div class="col-lg-4">
+    <div class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'onboardingForms.types.title' | translate }}</span>
+        </div>
+        <ng-container *rouHasPrivilege="['ONBOARDING_ADMIN_TYPE_CREATE', 'RIDER_ONBOARDING_ADMIN_ACCESS']">
+          <button type="button" class="table-create-btn" (click)="toggleNewTypeForm()">
+            <i class="bi bi-plus-lg"></i> {{ 'onboardingForms.newType.button' | translate }}
+          </button>
+        </ng-container>
+      </div>
+      <div class="table-surface__body">
+        <div *ngIf="isLoadingTypes" class="empty-panel">
+          <div class="spinner-border spinner-border-sm me-2"></div>{{ 'onboardingForms.types.loading' | translate }}
+        </div>
+        <div *ngIf="!isLoadingTypes && types.length === 0" class="empty-panel">
+          <i class="bi bi-diagram-3 display-6 d-block mb-2 opacity-25"></i>
+          {{ 'onboardingForms.types.empty' | translate }}
+        </div>
+        <div
+          *ngFor="let type of types"
+          class="type-row"
+          [class.selected]="selectedType?.code === type.code"
+          (click)="selectType(type)"
+        >
+          <div>
+            <span class="fw-semibold d-block">{{ type.displayName }}</span>
+            <span class="hint font-monospace">{{ type.code }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+            <span
+              [class.clickable]="canToggleRequiresReview"
+              [ngClass]="type.requiresReview ? 'badge-success' : 'badge-warning'"
+              [attr.role]="canToggleRequiresReview ? 'button' : null"
+              (click)="canToggleRequiresReview && toggleRequiresReview(type, $event)"
+              [title]="(type.requiresReview ? 'onboardingForms.types.reviewRequiredTitle' : 'onboardingForms.types.autoApproveTitle') | translate"
+            >
+              {{ (type.requiresReview ? 'onboardingForms.types.reviewRequired' : 'onboardingForms.types.autoApprove') | translate }}
+            </span>
+            <span [ngClass]="type.active ? 'badge-success' : 'badge-gray'">
+              {{ (type.active ? 'onboardingForms.types.active' : 'onboardingForms.types.inactive') | translate }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: schema version history + builder -->
+  <div class="col-lg-8">
+    <div class="table-surface" *ngIf="!selectedType">
+      <div class="empty-panel">
+        <i class="bi bi-hand-index-thumb display-6 d-block mb-2 opacity-25"></i>
+        {{ 'onboardingForms.types.selectPrompt' | translate }}
+      </div>
+    </div>
+
+    <ng-container *ngIf="selectedType">
+      <!-- Version history -->
+      <div class="table-surface mb-4" *ngIf="!builderOpen">
+        <div class="table-surface__header">
+          <div class="table-heading">
+            <span class="panel-title">{{ selectedType.displayName }}</span>
+            <span class="hint font-monospace">{{ selectedType.code }}</span>
+          </div>
+          <ng-container *rouHasPrivilege="['ONBOARDING_ADMIN_SCHEMA_CREATE', 'RIDER_ONBOARDING_ADMIN_ACCESS']">
+            <button type="button" class="table-create-btn" (click)="newDraft()">
+              <i class="bi bi-file-earmark-plus"></i> {{ 'onboardingForms.versions.newDraft' | translate }}
+            </button>
+          </ng-container>
+        </div>
+        <div class="table-surface__body">
+          <div *ngIf="isLoadingVersions" class="empty-panel">
+            <div class="spinner-border spinner-border-sm me-2"></div>{{ 'onboardingForms.versions.loading' | translate }}
+          </div>
+          <div *ngIf="!isLoadingVersions && schemaVersions.length === 0" class="empty-panel">
+            <i class="bi bi-file-earmark-x display-6 d-block mb-2 opacity-25"></i>
+            {{ 'onboardingForms.versions.empty' | translate }}
+          </div>
+          <div class="versions-table-wrap" *ngIf="!isLoadingVersions && schemaVersions.length > 0">
+            <table class="versions-table">
+              <thead>
+                <tr>
+                  <th>{{ 'onboardingForms.versions.columns.version' | translate }}</th>
+                  <th>{{ 'onboardingForms.versions.columns.status' | translate }}</th>
+                  <th>{{ 'onboardingForms.versions.columns.steps' | translate }}</th>
+                  <th>{{ 'onboardingForms.versions.columns.published' | translate }}</th>
+                  <th>{{ 'onboardingForms.versions.columns.created' | translate }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let version of schemaVersions">
+                  <td class="fw-semibold">v{{ version.version }}</td>
+                  <td>
+                    <span [ngClass]="statusBadgeClass[version.status]">{{ 'onboardingForms.statuses.' + version.status | translate }}</span>
+                  </td>
+                  <td class="hint">{{ 'onboardingForms.versions.stepsCount' | translate: { count: version.definition.steps.length } }}</td>
+                  <td class="hint">{{ formatDate(version.publishedAt) }}</td>
+                  <td class="hint">{{ formatDate(version.createdAt) }}</td>
+                  <td class="text-end version-actions">
+                    <button type="button" class="link-btn" (click)="previewVersion(version)" [title]="'onboardingForms.versions.previewTitle' | translate">
+                      <i class="bi bi-phone"></i>{{ 'onboardingForms.versions.preview' | translate }}
+                    </button>
+                    <ng-container *rouHasPrivilege="['ONBOARDING_ADMIN_SCHEMA_UPDATE', 'RIDER_ONBOARDING_ADMIN_ACCESS']">
+                      <button type="button" class="link-btn" *ngIf="version.status === 'DRAFT'" (click)="editDraft(version)">
+                        <i class="bi bi-pencil-square"></i>{{ 'onboardingForms.versions.editDraft' | translate }}
+                      </button>
+                    </ng-container>
+                    <ng-container *rouHasPrivilege="['ONBOARDING_ADMIN_SCHEMA_PUBLISH', 'RIDER_ONBOARDING_ADMIN_ACCESS']">
+                      <button type="button" class="link-btn" *ngIf="version.status === 'DRAFT'" (click)="publish(version)" [disabled]="isPublishing">
+                        <i class="bi bi-cloud-arrow-up"></i>{{ 'onboardingForms.versions.publish' | translate }}
+                      </button>
+                    </ng-container>
+                    <ng-container *rouHasPrivilege="'RIDER_ONBOARDING_ADMIN_ACCESS'">
+                      <button
+                        type="button"
+                        class="link-btn"
+                        *ngIf="version.status === 'ARCHIVED'"
+                        (click)="republish(version)"
+                        [disabled]="isPublishing"
+                        [title]="'onboardingForms.versions.restoreTitle' | translate"
+                      >
+                        <i class="bi bi-arrow-counterclockwise"></i>{{ 'onboardingForms.versions.restore' | translate }}
+                      </button>
+                    </ng-container>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Builder -->
+      <div class="table-surface" *ngIf="builderOpen">
+        <div class="table-surface__header builder-header">
+          <div class="table-heading">
+            <span class="panel-title">
+              {{ editingVersion ? ('onboardingForms.builder.titleEdit' | translate: { version: editingVersion.version }) : ('onboardingForms.builder.titleNew' | translate) }}
+            </span>
+            <span class="hint">{{ 'onboardingForms.builder.summary' | translate: { steps: builderSteps.length, fields: totalFieldCount } }}</span>
+          </div>
+          <div class="builder-actions">
+            <span class="tf-dirty-pill" *ngIf="hasChanges">
+              <i class="bi bi-dot"></i> {{ 'shared.adminCrud.unsavedChanges' | translate }}
+            </span>
+            <select
+              class="input copy-select"
+              *ngIf="copySourceTypes.length > 0"
+              [disabled]="isCopyingFromType"
+              [(ngModel)]="copySourceCode"
+              (ngModelChange)="copyFromType($event)"
+              name="copySourceCode"
+              [title]="'onboardingForms.builder.copyFromTitle' | translate"
+            >
+              <option value="" disabled>{{ (isCopyingFromType ? 'onboardingForms.builder.copying' : 'onboardingForms.builder.copyFrom') | translate }}</option>
+              <option *ngFor="let t of copySourceTypes" [value]="t.code">{{ t.displayName }} ({{ t.code }})</option>
+            </select>
+            <button
+              type="button"
+              class="btn-secondary btn-sm-action"
+              *ngIf="hasDefaultDefinition"
+              (click)="loadDefaults()"
+              [disabled]="isLoadingDefaults"
+              [title]="'onboardingForms.builder.loadDefaultsTitle' | translate"
+            >
+              <i class="bi bi-arrow-clockwise"></i> {{ (isLoadingDefaults ? 'onboardingForms.builder.loadingDefaults' : 'onboardingForms.builder.loadDefaults') | translate }}
+            </button>
+            <button
+              type="button"
+              class="btn-secondary btn-sm-action"
+              (click)="openPreview()"
+              [disabled]="builderSteps.length === 0"
+              [title]="'onboardingForms.builder.previewTitle' | translate"
+            >
+              <i class="bi bi-phone"></i> {{ 'onboardingForms.builder.preview' | translate }}
+            </button>
+            <button type="button" class="btn-secondary btn-sm-action" (click)="closeBuilder()">{{ 'shared.adminCrud.cancel' | translate }}</button>
+            <ng-container *rouHasPrivilege="['ONBOARDING_ADMIN_SCHEMA_CREATE', 'ONBOARDING_ADMIN_SCHEMA_UPDATE', 'RIDER_ONBOARDING_ADMIN_ACCESS']">
+              <button type="button" class="btn-accent btn-sm-action" (click)="saveDraft()" [disabled]="isSavingDraft">
+                <i class="bi bi-save"></i> {{ (isSavingDraft ? 'onboardingForms.builder.saving' : 'onboardingForms.builder.saveDraft') | translate }}
+              </button>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="table-surface__body">
+          <div *ngIf="builderSteps.length === 0" class="empty-panel">
+            <i class="bi bi-layout-text-window display-6 d-block mb-2 opacity-25"></i>
+            {{ 'onboardingForms.builder.emptySteps' | translate }}
+          </div>
+
+          <div cdkDropList class="steps-list" (cdkDropListDropped)="dropStep($event)">
+            <div class="step-card" *ngFor="let step of builderSteps; let stepIndex = index" cdkDrag>
+              <div class="step-header">
+                <span class="drag-handle" cdkDragHandle><i class="bi bi-grip-vertical"></i></span>
+                <div class="step-fields-header flex-fill">
+                  <input
+                    type="text"
+                    class="input step-title-input"
+                    [value]="step.title"
+                    (change)="setStepTitle(stepIndex, inputValue($event))"
+                    [placeholder]="'onboardingForms.builder.stepTitlePlaceholder' | translate"
+                  />
+                  <input
+                    type="text"
+                    class="input step-key-input"
+                    [value]="step.key"
+                    (change)="setStepKey(stepIndex, inputValue($event))"
+                    [placeholder]="'onboardingForms.builder.stepKeyPlaceholder' | translate"
+                  />
+                </div>
+                <button type="button" class="row-action-btn" (click)="addField(stepIndex)" [title]="'onboardingForms.builder.addField' | translate">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
+                <button type="button" class="row-action-btn danger" (click)="removeStep(stepIndex)" [title]="'onboardingForms.builder.removeStep' | translate">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+
+              <div cdkDropList class="fields-list" (cdkDropListDropped)="dropField($event, stepIndex)">
+                <div *ngIf="step.fields.length === 0" class="inline-empty">
+                  <i class="bi bi-cursor"></i>
+                  <span>{{ 'onboardingForms.builder.noFields' | translate }}</span>
+                </div>
+                <div class="field-row" *ngFor="let field of step.fields; let fieldIndex = index" cdkDrag>
+                  <span class="drag-handle" cdkDragHandle><i class="bi bi-grip-vertical"></i></span>
+                  <i class="bi field-type-icon {{ fieldTypeIcon(field.type) }}"></i>
+                  <div class="field-info">
+                    <span class="fw-semibold">{{ field.label }}</span>
+                    <span class="hint font-monospace">{{ field.key }}</span>
+                  </div>
+                  <span class="badge-gray">{{ 'onboardingForms.fieldTypes.' + field.type | translate }}</span>
+                  <span class="badge-danger" *ngIf="field.required">{{ 'onboardingForms.builder.required' | translate }}</span>
+                  <div class="field-actions">
+                    <button type="button" class="row-action-btn" (click)="editField(stepIndex, fieldIndex)" [title]="'onboardingForms.builder.editField' | translate">
+                      <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <button type="button" class="row-action-btn danger" (click)="removeField(stepIndex, fieldIndex)" [title]="'onboardingForms.builder.removeField' | translate">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-secondary add-step-btn" (click)="addStep()">
+            <i class="bi bi-plus-lg"></i> {{ 'onboardingForms.builder.addStep' | translate }}
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

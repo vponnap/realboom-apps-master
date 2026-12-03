@@ -1,0 +1,143 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.disputes.title' | translate"
+    [subtitle]="'adminWallet.disputes.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminDisputes"></app-screen-help>
+
+  <div class="table-surface" *rouHasPrivilege="'WALLET_ADMIN_DISPUTE_CREATE'">
+    <div class="table-surface__header"><div class="table-heading"><h2>{{ 'adminWallet.disputes.raiseTitle' | translate }}</h2></div></div>
+    <div class="table-surface__body">
+      <form class="wk-form-grid" (ngSubmit)="raise()">
+        <div>
+          <label class="form-label" for="d-journal">{{ 'adminWallet.disputes.journalId' | translate }}</label>
+          <input id="d-journal" name="journal" class="form-control wk-mono" [(ngModel)]="journalId" autocomplete="off" [disabled]="raising" />
+          <small class="text-muted">{{ 'adminWallet.disputes.journalHint' | translate }}</small>
+        </div>
+        <div>
+          <label class="form-label" for="d-person">{{ 'adminWallet.disputes.person' | translate }}</label>
+          <input id="d-person" name="person" class="form-control wk-mono" [(ngModel)]="subjectUserId" autocomplete="off" [disabled]="raising" />
+          <small class="text-muted">{{ 'adminWallet.disputes.personHint' | translate }}</small>
+        </div>
+        <div>
+          <label class="form-label" for="d-amount">{{ 'adminWallet.disputes.amount' | translate }}</label>
+          <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="d-amount" name="amount" class="form-control text-end" inputmode="decimal" [(ngModel)]="amount" [disabled]="raising" /></div>
+        </div>
+        <div class="wk-form-grid__wide">
+          <label class="form-label" for="d-reason">{{ 'adminWallet.disputes.reason' | translate }}</label>
+          <textarea id="d-reason" name="reason" class="form-control" rows="2" [attr.maxlength]="textMax" [(ngModel)]="reason" [disabled]="raising"></textarea>
+        </div>
+        <div class="wk-form-grid__wide wk-form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="!canRaiseNow"><i class="bi bi-flag" aria-hidden="true"></i> {{ 'adminWallet.disputes.raise' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-surface">
+    <div class="table-surface__header"><div class="table-heading"><h2>{{ 'adminWallet.disputes.listTitle' | translate }}</h2></div></div>
+    <div class="table-surface__body">
+      <div class="list-filters">
+        <select id="d-status" class="input" [(ngModel)]="status" (change)="load()" [attr.aria-label]="'adminWallet.disputes.show' | translate">
+          <option *ngFor="let s of statusFilters" [value]="s">{{ (s ? 'adminWallet.disputes.statuses.' + s : 'adminWallet.disputes.showAll') | translate }}</option>
+        </select>
+      </div>
+
+      <app-loading-state *ngIf="loading && !disputes.length"></app-loading-state>
+      <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+      <app-empty-state *ngIf="!loading && !errorMessage && !disputes.length" [message]="'adminWallet.disputes.empty' | translate"></app-empty-state>
+
+      <div class="table-frame" *ngIf="disputes.length">
+        <table class="table align-middle common-table mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'adminWallet.disputes.columns.about' | translate }}</th>
+              <th class="wk-num">{{ 'adminWallet.disputes.columns.amount' | translate }}</th>
+              <th>{{ 'adminWallet.disputes.columns.reason' | translate }}</th>
+              <th>{{ 'adminWallet.disputes.columns.raised' | translate }}</th>
+              <th>{{ 'adminWallet.disputes.columns.status' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let d of disputes; trackBy: trackById">
+              <tr>
+                <td>
+                  <span *ngIf="d.subjectUserId">{{ d.subjectUserId | personName }}</span>
+                  <a class="d-block wk-mono small" *ngIf="d.journalId" [routerLink]="['..', 'journals', d.journalId]">{{ 'adminWallet.disputes.viewPosting' | translate }}</a>
+                </td>
+                <td class="wk-num">{{ d.amount ? (d.amount | walletMoney) : '—' }}</td>
+                <td>{{ d.reason }}</td>
+                <td class="wk-nowrap">{{ d.raisedAt | rouDate: 'medium' }}<small class="d-block text-muted">{{ d.raisedBy | personName }}</small></td>
+                <td>
+                  <span class="wk-chip" [ngClass]="d.status === 'OPEN' ? 'wk-chip--warning' : 'wk-chip--success'">{{ 'adminWallet.disputes.statuses.' + d.status | translate }}</span>
+                  <small class="d-block text-muted" *ngIf="d.outcome">{{ 'adminWallet.disputes.outcomes.' + d.outcome | translate }}<ng-container *ngIf="d.outcomeNote"> — {{ d.outcomeNote }}</ng-container></small>
+                </td>
+                <td class="text-end">
+                  <ng-container *rouHasPrivilege="'WALLET_ADMIN_DISPUTE_RESOLUTION_CREATE'">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="d.status === 'OPEN'" (click)="startResolve(d)">{{ 'adminWallet.disputes.resolve' | translate }}</button>
+                  </ng-container>
+                </td>
+              </tr>
+              <tr *ngIf="resolveTarget?.id === d.id" class="wk-detail-row">
+                <td colspan="6">
+                  <form class="wk-form-grid" (ngSubmit)="resolve()">
+                    <div>
+                      <label class="form-label" for="r-outcome">{{ 'adminWallet.disputes.outcome' | translate }}</label>
+                      <rou-searchable-select
+                       
+                        inputId="r-outcome"
+                        name="outcome"
+                        [(ngModel)]="outcome"
+                        [disabled]="resolving"
+                        [allowOther]="false">
+                        <rou-ss-option *ngFor="let o of outcomes" [value]="o" [label]="'adminWallet.disputes.outcomes.' + o | translate"></rou-ss-option>
+                      </rou-searchable-select>
+                      <small class="text-muted">{{ 'adminWallet.disputes.outcomeHints.' + outcome | translate }}</small>
+                    </div>
+                    <ng-container *ngIf="outcome === 'WRITTEN_OFF'">
+                      <div>
+                        <label class="form-label" for="r-app">{{ 'adminWallet.disputes.app' | translate }}</label>
+                        <rou-searchable-select
+                         
+                          inputId="r-app"
+                          name="app"
+                          [(ngModel)]="writeOffApp"
+                          [disabled]="resolving"
+                          [allowOther]="false"
+                          [placeholder]="'adminWallet.disputes.chooseApp' | translate">
+                          <rou-ss-option *ngFor="let a of apps" [value]="a.appCode" [label]="a.displayName"></rou-ss-option>
+                        </rou-searchable-select>
+                      </div>
+                      <div>
+                        <label class="form-label" for="r-amount">{{ 'adminWallet.disputes.writeOffAmount' | translate }}</label>
+                        <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="r-amount" name="amount" class="form-control text-end" inputmode="decimal" [(ngModel)]="writeOffAmount" [disabled]="resolving" /></div>
+                      </div>
+                    </ng-container>
+                    <div class="wk-form-grid__wide">
+                      <label class="form-label" for="r-note">{{ 'adminWallet.disputes.note' | translate }}</label>
+                      <input id="r-note" name="note" class="form-control" [attr.maxlength]="textMax" [(ngModel)]="note" [disabled]="resolving" />
+                    </div>
+                    <div class="wk-form-grid__wide wk-form-actions">
+                      <button type="submit" class="btn btn-primary" [disabled]="!canResolveNow">{{ 'adminWallet.disputes.submitResolution' | translate }}</button>
+                      <button type="button" class="btn btn-outline-secondary" (click)="cancelResolve()" [disabled]="resolving">{{ 'walletAdminShared.buttons.cancel' | translate }}</button>
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

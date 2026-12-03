@@ -1,0 +1,9 @@
+.form {
+  max-width: 820px;
+  display: grid;
+  gap: 10px;
+  margin: 0 auto;
+}
+.form textarea { min-height: 140px; }
+.form > button { min-height: 48px; }
+.form > p { margin: 0; padding: 12px 14px; border-radius: 10px; color: var(--success); background: var(--success-soft); }

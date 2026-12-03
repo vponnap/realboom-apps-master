@@ -1,0 +1,73 @@
+<div class="app-dialog" [class.danger]="data.variant === 'danger'" [class.warning]="data.variant === 'warning'">
+  <div class="dialog-header">
+    <div class="dialog-icon">
+      <i class="bi {{ data.icon || (data.variant === 'danger' ? 'bi-exclamation-triangle' : 'bi-info-circle') }}"></i>
+    </div>
+    <div>
+      <h2>{{ data.title }}</h2>
+      <p *ngIf="data.message">{{ data.message }}</p>
+    </div>
+  </div>
+
+  <div class="dialog-fields" *ngIf="hasFields">
+    <ng-container *ngFor="let field of data.fields">
+      <!-- A checkbox carries its own label, so it is not wrapped in a <label> (nested labels toggle twice). -->
+      <div class="dialog-field dialog-field--checkbox" *ngIf="field.type === 'checkbox'; else labelledField">
+        <mat-checkbox [(ngModel)]="values[field.key]" [disabled]="!!data.loading">{{ field.label }}</mat-checkbox>
+        <small class="field-helper" *ngIf="fieldHint(field)">{{ fieldHint(field) }}</small>
+      </div>
+
+      <ng-template #labelledField>
+        <label class="dialog-field" [class.invalid]="getFieldError(field)">
+          <span>{{ field.label }} <em *ngIf="field.required">*</em></span>
+          <mat-select
+            *ngIf="field.type === 'multiselect'"
+            class="dialog-multiselect"
+            multiple
+            [(ngModel)]="values[field.key]"
+            [placeholder]="field.placeholder || field.placeholderOption || ''"
+            [disabled]="!!data.loading"
+          >
+            <mat-option *ngFor="let option of field.options" [value]="option.value">{{ option.label }}</mat-option>
+          </mat-select>
+          <select
+            *ngIf="field.type === 'select'"
+            [(ngModel)]="values[field.key]"
+            [disabled]="!!data.loading"
+          >
+            <option value="" disabled>{{ field.placeholderOption || '' }}</option>
+            <option *ngFor="let option of field.options" [value]="option.value">{{ option.label }}</option>
+          </select>
+          <textarea
+            *ngIf="field.type === 'textarea'"
+            [(ngModel)]="values[field.key]"
+            [placeholder]="field.placeholder || ''"
+            [disabled]="!!data.loading"
+            rows="4"
+          ></textarea>
+          <input
+            *ngIf="isInputField(field)"
+            [type]="field.type || 'text'"
+            [(ngModel)]="values[field.key]"
+            [placeholder]="field.placeholder || ''"
+            [attr.min]="field.min"
+            [attr.max]="field.max"
+            [disabled]="!!data.loading"
+          />
+          <small class="field-helper" *ngIf="fieldHint(field) && !getFieldError(field)">{{ fieldHint(field) }}</small>
+          <small class="field-error" *ngIf="getFieldError(field)">{{ getFieldError(field) }}</small>
+        </label>
+      </ng-template>
+    </ng-container>
+  </div>
+
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-cancel" [disabled]="!!data.loading" (click)="cancel()">
+      {{ cancelLabel }}
+    </button>
+    <button type="button" class="btn btn-confirm" [disabled]="!canSubmit" (click)="submit()">
+      <span *ngIf="data.loading" class="spinner-border spinner-border-sm" role="status"></span>
+      {{ confirmLabel }}
+    </button>
+  </div>
+</div>

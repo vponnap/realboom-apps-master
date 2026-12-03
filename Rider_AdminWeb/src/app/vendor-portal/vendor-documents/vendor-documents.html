@@ -1,0 +1,114 @@
+<!-- ── Success State ──────────────────────────────────────────────────────── -->
+<div *ngIf="isSuccess" class="vd-page vd-page--center">
+  <div class="vd-success-card">
+    <div class="vd-success-icon">
+      <i class="bi bi-check-circle-fill"></i>
+    </div>
+    <h2 class="vd-success-title">{{ 'adminVendorPortal.documents.success.title' | translate }}</h2>
+    <p class="vd-success-body" [innerHTML]="'adminVendorPortal.documents.success.body' | translate"></p>
+    <p class="vd-success-note">{{ 'adminVendorPortal.documents.success.note' | translate }}</p>
+  </div>
+</div>
+
+<!-- ── Upload Form ────────────────────────────────────────────────────────── -->
+<div *ngIf="!isSuccess" class="vd-page">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+
+        <!-- Header -->
+        <div class="text-center mb-5">
+          <div class="vd-brand-logo mb-3">
+            <i class="bi bi-car-front-fill"></i>
+          </div>
+          <h2 class="vd-page-title">{{ 'adminVendorPortal.documents.title' | translate }}</h2>
+          <p class="vd-page-subtitle">
+            {{ 'adminVendorPortal.documents.subtitle' | translate }}
+          </p>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="vd-progress-card mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="vd-progress-label">{{ 'adminVendorPortal.documents.progressLabel' | translate }}</span>
+            <span class="vd-progress-count">{{ 'adminVendorPortal.documents.progressCount' | translate: { uploaded: uploadedCount, total: docs.length } }}</span>
+          </div>
+          <div class="progress" style="height: 10px; border-radius: 99px;">
+            <div
+              class="progress-bar vd-progress-bar"
+              role="progressbar"
+              [style.width.%]="progressPercent"
+              [attr.aria-valuenow]="progressPercent"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
+          </div>
+          <div *ngIf="attemptedSubmit && missingDocs.length > 0" class="vd-progress-error" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            {{ (missingDocs.length === 1 ? 'adminVendorPortal.documents.missingOne' : 'adminVendorPortal.documents.missingMany') | translate: { count: missingDocs.length } }}
+          </div>
+        </div>
+
+        <!-- Document List -->
+        <div class="vd-doc-list">
+          <div
+            *ngFor="let doc of docs"
+            class="vd-doc-item"
+            [class.uploaded]="hasFile(doc.id)"
+            [class.missing]="isMissing(doc.id)"
+          >
+            <!-- Status Icon -->
+            <div class="vd-doc-icon" [class.uploaded]="hasFile(doc.id)">
+              <i *ngIf="hasFile(doc.id)" class="bi bi-check-circle-fill"></i>
+              <i *ngIf="!hasFile(doc.id)" class="bi bi-file-earmark-text"></i>
+            </div>
+
+            <!-- Info -->
+            <div class="vd-doc-info">
+              <div class="vd-doc-name">{{ doc.labelKey | translate }}</div>
+              <div *ngIf="!hasFile(doc.id)" class="vd-doc-hint">
+                <i class="bi bi-exclamation-circle"></i> {{ 'adminVendorPortal.documents.fileHint' | translate }}
+              </div>
+              <div *ngIf="isMissing(doc.id)" class="vd-doc-error">
+                <i class="bi bi-exclamation-triangle"></i> {{ 'adminVendorPortal.documents.requiredBeforeSubmission' | translate }}
+              </div>
+            </div>
+
+            <!-- Action: uploads to DMS immediately, reloads what was filed before -->
+            <div class="vd-doc-action">
+              <rou-doc-upload
+                *ngIf="vendorId"
+                [inputId]="'file-' + doc.id"
+                [label]="'adminVendorPortal.documents.upload' | translate"
+                [hints]="'adminVendorPortal.documents.uploadHint' | translate"
+                accept=".pdf,.jpg,.jpeg,.png"
+                [maxSizeMB]="5"
+                [category]="categoryFor(doc.id)"
+                [ownerId]="vendorId"
+                [autoLoad]="true"
+                [deleteOnRemove]="true"
+                [isRequired]="true"
+                [ngModel]="uploaded[doc.id]"
+                (ngModelChange)="onChange(doc.id, $event)"
+                (rejected)="onRejected($event)">
+              </rou-doc-upload>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Bar -->
+        <div class="vd-submit-bar mt-5">
+          <button
+            type="button"
+            class="btn vd-btn-submit"
+            [disabled]="!allUploaded"
+            (click)="onSubmit()"
+          >
+            <i class="bi bi-send-fill me-2"></i>{{ 'adminVendorPortal.documents.submit' | translate }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

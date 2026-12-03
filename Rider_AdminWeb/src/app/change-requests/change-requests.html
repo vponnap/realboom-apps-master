@@ -1,0 +1,68 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminChangeRequests.kicker' | translate"
+    [title]="'adminChangeRequests.title' | translate"
+    [subtitle]="'adminChangeRequests.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminChangeRequests"></rou-screen-help>
+
+  <div class="wk-toolbar">
+    <div class="tab-toggle" role="tablist">
+      <button type="button" role="tab" *ngFor="let t of tabs" class="tab-btn" [class.active]="tab === t"
+        [attr.aria-selected]="tab === t" (click)="selectTab(t)">
+        {{ tabKeys[t] | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="wk-filters">
+    <div class="wk-filter-row">
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminChangeRequests.filters.status' | translate }}</span>
+        <rou-searchable-select
+         
+          [(ngModel)]="status"
+          (ngModelChange)="filtersChanged(true)"
+          [allowOther]="false"
+          [placeholder]="'adminChangeRequests.filters.all' | translate">
+          <rou-ss-option *ngFor="let s of statuses" [value]="s" [label]="statusKeys[s] | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminChangeRequests.filters.subjectType' | translate }}</span>
+        <input class="form-control form-control-sm" list="cr-subject-types" [(ngModel)]="subjectType"
+          (ngModelChange)="filtersChanged()" maxlength="100" />
+        <datalist id="cr-subject-types">
+          <option *ngFor="let s of subjectTypes" [value]="s"></option>
+        </datalist>
+      </label>
+      <label class="wk-field wk-field--grow">
+        <span class="wk-field__label">{{ 'adminChangeRequests.filters.subjectId' | translate }}</span>
+        <input class="form-control form-control-sm" [(ngModel)]="subjectId" (ngModelChange)="filtersChanged()" maxlength="200" />
+      </label>
+    </div>
+  </div>
+
+  <div class="table-surface">
+    <div class="table-surface__body">
+      <app-loading-state *ngIf="loading && !rows.length"></app-loading-state>
+      <app-error-state *ngIf="errorMessage" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+      <ng-container *ngIf="!errorMessage">
+        <rou-common-table [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+                          [emptyMessage]="emptyKey() | translate" [showActionsColumn]="false"
+                          [clickableRows]="true" (rowClick)="open($event)"></rou-common-table>
+        <rou-table-footer [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="page * pageSize < total"
+                          [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizeOptions"
+                          (pageChange)="onPage($event + 1)" (sizeChange)="onPageSize($event)"></rou-table-footer>
+      </ng-container>
+    </div>
+  </div>
+</div>

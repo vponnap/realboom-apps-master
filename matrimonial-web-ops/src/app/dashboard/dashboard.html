@@ -1,0 +1,72 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.dashboard.kicker' | translate"
+  [title]="'matrimonyOps.dashboard.title' | translate"
+  [subtitle]="'matrimonyOps.dashboard.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.dashboard.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="dashboard"></app-screen-help>
+
+@if (errorMessage) {
+  <div class="app-state app-state--error card">
+    <i class="bi bi-exclamation-triangle"></i>
+    <p>{{ errorMessage }}</p>
+    <button type="button" class="btn-secondary" (click)="load()">{{ 'matrimonyOps.dashboard.retry' | translate }}</button>
+  </div>
+} @else if (loading && !summary) {
+  <div class="card skeleton-card" style="margin-bottom: 20px">
+    <div class="skeleton-bar" style="width: 40%; height: 14px; margin-bottom: 20px"></div>
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <div class="skeleton-bar" style="width: 100%; height: 12px; margin-bottom: 16px"></div>
+    }
+  </div>
+  <div class="stat-grid">
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <div class="card skeleton-card">
+        <div class="skeleton-bar" style="width: 60%; height: 14px; margin-bottom: 16px"></div>
+        <div class="skeleton-bar" style="width: 40%; height: 28px"></div>
+      </div>
+    }
+  </div>
+} @else if (summary) {
+  <div class="rou-home">
+    <rou-briefing [kicker]="'matrimonyOps.dashboard.title' | translate" [headline]="briefing.headline" [emphasis]="briefing.emphasis" [notes]="briefing.notes"></rou-briefing>
+
+    <div class="rou-home__kpis" [attr.aria-label]="'matrimonyOps.dashboard.home.kpisLabel' | translate">
+      @for (kpi of kpis; track kpi.label) {
+        <rou-kpi-card [label]="kpi.label" [value]="kpi.value" [caption]="kpi.caption" [icon]="kpi.icon" [tone]="kpi.tone"></rou-kpi-card>
+      }
+    </div>
+
+    <div class="rou-home__row rou-home__row--wide">
+      <rou-decision-list [title]="'matrimonyOps.dashboard.home.attentionTitle' | translate"
+        [subtitle]="decisions.length ? ('matrimonyOps.dashboard.home.attentionWaiting' | translate: { count: decisions.length }) : ''"
+        [items]="decisions" [emptyText]="'matrimonyOps.dashboard.home.attentionNone' | translate"></rou-decision-list>
+      @if (totalsChart; as spec) {
+        <rou-chart-card [title]="'matrimonyOps.dashboard.totals' | translate" [subtitle]="'matrimonyOps.dashboard.home.totalsSubtitle' | translate">
+          <rou-chart [spec]="spec" [emptyText]="'matrimonyOps.dashboard.home.noData' | translate" [ariaLabel]="'matrimonyOps.dashboard.totals' | translate"></rou-chart>
+        </rou-chart-card>
+      }
+    </div>
+
+    @for (row of donutRows; track $index) {
+      <div class="rou-home__row">
+        @for (card of row; track card.title) {
+          <rou-chart-card [title]="card.title" [subtitle]="'matrimonyOps.dashboard.home.groupSubtitle' | translate">
+            @if (card.spec; as spec) {
+              <rou-chart [spec]="spec" [emptyText]="'matrimonyOps.dashboard.home.noData' | translate" [ariaLabel]="card.title"></rou-chart>
+            } @else {
+              <p class="rou-home__empty">{{ 'matrimonyOps.dashboard.home.noData' | translate }}</p>
+            }
+          </rou-chart-card>
+        }
+      </div>
+    }
+  </div>
+}

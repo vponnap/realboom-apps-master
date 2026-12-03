@@ -1,0 +1,94 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.agents.title' | translate"
+    [subtitle]="'adminWallet.agents.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'walletAdminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate: 'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminAgents"></app-screen-help>
+
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading"><h2>{{ 'adminWallet.agents.tableTitle' | translate }}</h2></div>
+      <span class="wk-chip wk-chip--neutral">{{ total | number }}</span>
+    </div>
+    <div class="table-surface__body">
+      <div class="list-filters">
+        <input type="search" class="input input--wide wk-mono" [(ngModel)]="ownerId" (ngModelChange)="onSearchInput($event)"
+               [maxlength]="userIdMax" [placeholder]="'adminWallet.agents.searchPlaceholder' | translate"
+               [attr.aria-label]="'adminWallet.fields.agentId' | translate" />
+        <rou-searchable-select
+          [(ngModel)]="status"
+          (ngModelChange)="onFilter()"
+          [ariaLabel]="'walletAdminShared.fields.status' | translate"
+          [allowOther]="false"
+          [placeholder]="('walletAdminShared.fields.status' | translate) + ': ' + ('walletAdminShared.fields.all' | translate)">
+          <rou-ss-option *ngFor="let s of statuses" [value]="s" [label]="s | walletLabel: 'accountStatus' | translate"></rou-ss-option>
+        </rou-searchable-select>
+        <button type="button" class="btn-secondary" (click)="reset()">{{ 'walletAdminShared.buttons.reset' | translate }}</button>
+      </div>
+
+      <app-loading-state *ngIf="loading && !rows.length"></app-loading-state>
+      <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+      <app-empty-state *ngIf="!loading && !errorMessage && !rows.length" [message]="'adminWallet.agents.empty' | translate"></app-empty-state>
+
+      <div class="table-frame" *ngIf="rows.length">
+        <table class="table table-hover align-middle common-table mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'adminWallet.fields.agent' | translate }}</th>
+              <th>{{ 'adminWallet.fields.accountNo' | translate }}</th>
+              <th class="wk-num">{{ 'adminWallet.fields.floatBalance' | translate }}</th>
+              <th class="wk-num">{{ 'adminWallet.fields.creditLimit' | translate }}</th>
+              <th>{{ 'walletAdminShared.fields.status' | translate }}</th>
+              <th>{{ 'adminWallet.fields.updatedAt' | translate }}</th>
+              <th>{{ 'walletAdminShared.table.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of rows; trackBy: trackById" [class.wk-row-link]="canOpenWallet" [attr.tabindex]="canOpenWallet ? 0 : null"
+                (click)="open(a)" (keydown.enter)="open(a)">
+              <td class="wk-mono"><strong>{{ a.ownerId | personName }}</strong></td>
+              <td class="wk-mono">{{ a.accountNo }}</td>
+              <td class="wk-num">{{ a.balance | walletMoney }}</td>
+              <td class="wk-num">{{ a.creditLimit | walletMoney }}</td>
+              <td><app-status-badge [tone]="a.status | walletTone: statusTones" [label]="a.status | walletLabel: 'accountStatus' | translate"></app-status-badge></td>
+              <td class="wk-nowrap">{{ a.updatedAt | rouDate: 'medium' }}</td>
+              <td (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+                <div class="wk-actions wk-nowrap">
+                  <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="canOpenWallet" (click)="open(a)">
+                    {{ 'adminWallet.agents.openWallet' | translate }}
+                  </button>
+                  <ng-container *rouHasPrivilege="actionTexts.topup.privilege">
+                    <button type="button" class="btn btn-primary btn-sm" (click)="openAction(a, 'topup')">{{ 'adminWallet.actions.topup.title' | translate }}</button>
+                  </ng-container>
+                  <ng-container *rouHasPrivilege="actionTexts.creditLimit.privilege">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="openAction(a, 'creditLimit')">{{ 'adminWallet.actions.creditLimit.title' | translate }}</button>
+                  </ng-container>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <app-data-pager *ngIf="total > 0" [page]="page" [pageSize]="pageSize" [total]="total" [pageSizeOptions]="pageSizeOptions"
+                      [disabled]="loading" (pageChange)="onPage($event)" (pageSizeChange)="onPageSize($event)"></app-data-pager>
+    </div>
+  </div>
+
+  <app-side-drawer [open]="!!activeAction && !!actionTarget" [title]="activeAction ? (actionTexts[activeAction].titleKey | translate) : ''"
+                   [subtitle]="actionTarget?.ownerId || ''" (closed)="closeAction()">
+    <app-wallet-value-form *ngIf="activeAction && actionTarget as t" [action]="activeAction" [userId]="t.ownerId" [apps]="apps"
+                           [currentCreditLimit]="t.creditLimit" (completed)="onActionDone()" (cancelled)="closeAction()"></app-wallet-value-form>
+  </app-side-drawer>
+</div>

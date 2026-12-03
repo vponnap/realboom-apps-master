@@ -1,0 +1,133 @@
+<div class="te-page">
+  <div class="te-header">
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="te-back-btn" (click)="back()" [title]="'nmsTemplates.events.backToTemplates' | translate">
+        <i class="bi bi-arrow-left-short"></i>
+      </button>
+      <div>
+        <h1 class="te-title">{{ 'nmsTemplates.events.title' | translate }}</h1>
+        <nav class="te-breadcrumb">
+          <span class="te-bc-link" (click)="back()">{{ 'pageMeta.nmsTemplates.title' | translate }}</span>
+          <i class="bi bi-chevron-right te-bc-sep"></i>
+          <span class="te-bc-active">{{ 'nmsTemplates.events.breadcrumb' | translate }}</span>
+        </nav>
+      </div>
+    </div>
+    <div class="te-actions" *ngIf="!loading">
+      <span class="te-dirty-pill" *ngIf="hasChanges">
+        <i class="bi bi-dot"></i> {{ 'shared.adminCrud.unsavedChanges' | translate }}
+      </span>
+      <ng-container *rouHasPrivilege="['NMS_EVENT_RESET_DEFAULTS', 'NMS_MANAGE']">
+        <button type="button" class="btn btn-outline-danger btn-sm" (click)="restoreDefaults()" [title]="'nmsTemplates.events.restoreDefaultsHint' | translate">
+          <i class="bi bi-arrow-counterclockwise me-1"></i> {{ 'nmsTemplates.events.restoreDefaults' | translate }}
+        </button>
+      </ng-container>
+      <ng-container *rouHasPrivilege="['NMS_EVENT_CREATE', 'NMS_EVENT_UPDATE', 'NMS_EVENT_DELETE', 'NMS_MANAGE']">
+        <button type="button" class="btn btn-primary btn-sm" (click)="save()" [disabled]="saving || !hasChanges || hasDuplicate">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-2"></span>
+          <i *ngIf="!saving" class="bi bi-check-lg me-1"></i> {{ 'shared.adminCrud.save' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="te-loading">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div *ngIf="!loading && events.length === 0" class="te-empty-state">
+    <i class="bi bi-calendar-event"></i>
+    <p>{{ 'nmsTemplates.events.noneConfigured' | translate }}</p>
+    <ng-container *rouHasPrivilege="['NMS_EVENT_CREATE', 'NMS_MANAGE']">
+      <button type="button" class="btn btn-primary btn-sm" (click)="addEvent()">
+        <i class="bi bi-plus-lg me-1"></i> {{ 'nmsTemplates.events.addEvent' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <div *ngIf="!loading && events.length > 0" class="te-layout">
+    <section class="te-list card">
+      <div class="te-list-header">
+        <div>
+          <h2>{{ 'nmsTemplates.events.breadcrumb' | translate }}</h2>
+          <span>{{ 'nmsTemplates.events.configuredCount' | translate: { count: events.length } }}</span>
+        </div>
+        <ng-container *rouHasPrivilege="['NMS_EVENT_CREATE', 'NMS_MANAGE']">
+          <button type="button" class="btn btn-outline-primary btn-sm te-add-btn" (click)="addEvent()" [title]="'nmsTemplates.events.addEvent' | translate">
+            <i class="bi bi-plus-lg me-1"></i> {{ 'nmsTemplates.events.addEvent' | translate }}
+          </button>
+        </ng-container>
+      </div>
+
+      <div class="te-event-list">
+        <button
+          *ngFor="let event of events; let i = index"
+          type="button"
+          class="te-event-row"
+          [class.active]="i === selectedIndex"
+          [class.te-event-row--duplicate]="isDuplicate(event)"
+          (click)="selectEvent(i)"
+        >
+          <span class="te-event-label">{{ event.label }}</span>
+          <span class="te-event-value">{{ event.value }}</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="te-editor card" *ngIf="selected as event">
+      <div class="te-editor-header">
+        <div>
+          <h2>{{ 'nmsTemplates.events.eventDetails' | translate }}</h2>
+          <span>{{ 'nmsTemplates.events.eventDetailsDesc' | translate }}</span>
+        </div>
+        <ng-container *rouHasPrivilege="['NMS_EVENT_DELETE', 'NMS_MANAGE']">
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="deleteSelected()">
+            <i class="bi bi-trash3 me-1"></i> {{ 'shared.listPage.rowActions.delete' | translate }}
+          </button>
+        </ng-container>
+      </div>
+
+      <div class="te-form-grid">
+        <div>
+          <label class="te-label">{{ 'nmsTemplates.events.eventLabel' | translate }}</label>
+          <input class="form-control te-input" [ngModel]="event.label" (ngModelChange)="updateLabel($event)" [placeholder]="'nmsTemplates.events.eventLabelPlaceholder' | translate">
+        </div>
+        <div>
+          <label class="te-label">{{ 'nmsTemplates.events.eventValue' | translate }}</label>
+          <input class="form-control te-input" [class.is-invalid]="isDuplicate(event)" [ngModel]="event.value" (ngModelChange)="updateValue($event)" placeholder="PASSWORD_RESET">
+          <div class="invalid-feedback d-block" role="alert" *ngIf="isDuplicate(event)">
+            {{ 'nmsTemplates.events.messages.duplicateValue' | translate: { value: event.value } }}
+          </div>
+        </div>
+      </div>
+
+      <div class="te-attributes">
+        <label class="te-label">{{ 'nmsTemplates.events.attributes' | translate }}</label>
+        <div class="te-attr-entry">
+          <input
+            class="form-control te-input"
+            [(ngModel)]="attrDraft"
+            (keyup.enter)="addAttribute()"
+            [placeholder]="'passengerName or {{passengerName}}'"
+          >
+          <button type="button" class="btn btn-outline-primary" (click)="addAttribute()">
+            <i class="bi bi-plus-lg me-1"></i> {{ 'nmsTemplates.events.add' | translate }}
+          </button>
+        </div>
+
+        <div class="te-chip-wrap" *ngIf="event.attributes.length; else noAttrs">
+          <span class="te-chip" *ngFor="let attr of event.attributes">
+            {{ attr }}
+            <button type="button" (click)="removeAttribute(attr)" [title]="('nmsTemplates.events.removeAttr' | translate: { attr: attr })">
+              <i class="bi bi-x"></i>
+            </button>
+          </span>
+        </div>
+
+        <ng-template #noAttrs>
+          <p class="te-empty">{{ 'nmsTemplates.events.noAttributes' | translate }}</p>
+        </ng-template>
+      </div>
+    </section>
+  </div>
+</div>

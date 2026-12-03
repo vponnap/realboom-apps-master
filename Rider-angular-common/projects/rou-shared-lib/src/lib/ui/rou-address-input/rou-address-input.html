@@ -1,0 +1,83 @@
+<div class="address-input" [class.is-disabled]="disabled" [class.is-compact]="variant === 'compact'">
+  <label class="address-input__label">
+    {{ displayLabel }}
+    <span *ngIf="isRequired" class="address-input__required">*</span>
+  </label>
+
+  <div class="address-input__grid">
+    <div class="address-input__field address-input__field--full">
+      <span class="address-input__field-label">{{ texts.linesLabel() }}</span>
+      <input
+        type="text"
+        class="address-input__control"
+        [placeholder]="texts.linesPlaceholder()"
+        [disabled]="disabled"
+        [value]="value.lines"
+        (input)="updateField('lines', $any($event.target).value)"
+        (blur)="onBlur()"
+      />
+      <div class="address-input__error" *ngIf="fieldError('lines')">{{ fieldError('lines') }}</div>
+    </div>
+
+    <div class="address-input__field" *ngIf="showLandmark">
+      <span class="address-input__field-label">{{ texts.landmarkLabel() }}</span>
+      <input
+        type="text"
+        class="address-input__control"
+        [placeholder]="texts.landmarkPlaceholder()"
+        [disabled]="disabled"
+        [value]="value.landmark"
+        (input)="updateField('landmark', $any($event.target).value)"
+        (blur)="onBlur()"
+      />
+    </div>
+
+    <div class="address-input__field">
+      <span class="address-input__field-label">{{ texts.cityLabel() }}</span>
+      <input
+        type="text"
+        class="address-input__control"
+        [placeholder]="texts.cityPlaceholder()"
+        [disabled]="disabled"
+        [value]="value.city"
+        (input)="updateField('city', $any($event.target).value)"
+        (blur)="onBlur()"
+      />
+      <div class="address-input__error" *ngIf="fieldError('city')">{{ fieldError('city') }}</div>
+    </div>
+
+    <div class="address-input__field">
+      <span class="address-input__field-label">{{ texts.stateLabel() }}</span>
+      <input
+        type="text"
+        class="address-input__control"
+        [placeholder]="texts.statePlaceholder()"
+        [disabled]="disabled"
+        [value]="value.state"
+        (input)="updateField('state', $any($event.target).value)"
+        (blur)="onBlur()"
+      />
+      <div class="address-input__error" *ngIf="fieldError('state')">{{ fieldError('state') }}</div>
+    </div>
+
+    <div class="address-input__field">
+      <span class="address-input__field-label">{{ texts.pincodeLabel() }}</span>
+      <input
+        type="text"
+        inputmode="numeric"
+        class="address-input__control"
+        [placeholder]="texts.pincodePlaceholder()"
+        [disabled]="disabled"
+        [value]="value.pincode"
+        (input)="updateField('pincode', $any($event.target).value)"
+        (blur)="onBlur()"
+      />
+      <div class="address-input__error" *ngIf="fieldError('pincode')">{{ fieldError('pincode') }}</div>
+    </div>
+
+    <div class="address-input__field">
+      <span class="address-input__field-label">{{ texts.countryLabel() }}</span>
+      <input type="text" class="address-input__control" [value]="country" disabled />
+    </div>
+  </div>
+</div>

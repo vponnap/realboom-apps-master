@@ -1,0 +1,98 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.periodClose.title' | translate"
+    [subtitle]="'adminWallet.periodClose.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminPeriodClose"></app-screen-help>
+
+  <div class="table-surface" *rouHasPrivilege="'WALLET_ADMIN_PERIOD_CLOSE_CREATE'">
+    <div class="table-surface__header"><div class="table-heading"><h2>{{ 'adminWallet.periodClose.formTitle' | translate }}</h2></div></div>
+    <div class="table-surface__body">
+      <form class="wk-form-grid wk-form-grid--end" (ngSubmit)="submit()">
+        <div>
+          <label class="form-label" for="pc-day">{{ 'adminWallet.periodClose.day' | translate }}</label>
+          <input id="pc-day" name="day" type="date" class="form-control" [max]="maxDay" [(ngModel)]="periodEnd" [disabled]="closing" />
+        </div>
+        <div>
+          <label class="form-label" for="pc-note">{{ 'adminWallet.periodClose.note' | translate }}</label>
+          <input id="pc-note" name="note" class="form-control" [attr.maxlength]="noteMax" [(ngModel)]="note" [disabled]="closing"
+                 [placeholder]="'adminWallet.periodClose.notePlaceholder' | translate" />
+        </div>
+        <div class="wk-form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="!canSubmit"><i class="bi bi-lock" aria-hidden="true"></i> {{ 'adminWallet.periodClose.submit' | translate }}</button>
+        </div>
+      </form>
+      <p class="wk-hint">{{ 'adminWallet.periodClose.formHint' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="table-surface">
+    <div class="table-surface__header"><div class="table-heading"><h2>{{ 'adminWallet.periodClose.listTitle' | translate }}</h2></div></div>
+    <div class="table-surface__body">
+      <app-loading-state *ngIf="loading && !closes.length"></app-loading-state>
+      <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+      <app-empty-state *ngIf="!loading && !errorMessage && !closes.length" [message]="'adminWallet.periodClose.empty' | translate"></app-empty-state>
+
+      <div class="table-frame" *ngIf="closes.length">
+        <table class="table align-middle common-table mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'adminWallet.periodClose.columns.closedThrough' | translate }}</th>
+              <th>{{ 'adminWallet.periodClose.columns.closedBy' | translate }}</th>
+              <th>{{ 'adminWallet.periodClose.columns.closedAt' | translate }}</th>
+              <th>{{ 'adminWallet.periodClose.columns.note' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let c of closes; trackBy: trackById">
+              <tr>
+                <td class="wk-nowrap"><strong>{{ c.periodEnd | rouDate: 'mediumDate' }}</strong></td>
+                <td>{{ c.closedBy | personName }}</td>
+                <td class="wk-nowrap">{{ c.closedAt | rouDate: 'medium' }}</td>
+                <td>{{ c.note || '—' }}</td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggle(c)" [attr.aria-expanded]="expanded.has(c.id)">
+                    {{ (expanded.has(c.id) ? 'adminWallet.periodClose.hideSummary' : 'adminWallet.periodClose.showSummary') | translate }}
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="expanded.has(c.id)" class="wk-detail-row">
+                <td colspan="5">
+                  <p class="wk-hint" *ngIf="!c.summary.length">{{ 'adminWallet.periodClose.noPostings' | translate }}</p>
+                  <table class="table table-sm mb-0" *ngIf="c.summary.length">
+                    <thead>
+                      <tr>
+                        <th>{{ 'adminWallet.periodClose.columns.app' | translate }}</th>
+                        <th>{{ 'adminWallet.periodClose.columns.type' | translate }}</th>
+                        <th class="wk-num">{{ 'adminWallet.periodClose.columns.count' | translate }}</th>
+                        <th class="wk-num">{{ 'adminWallet.periodClose.columns.total' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let r of c.summary">
+                        <td class="wk-mono">{{ r.appCode }}</td>
+                        <td>{{ r.journalType | walletLabel: 'journalType' | translate }}</td>
+                        <td class="wk-num">{{ r.count | number }}</td>
+                        <td class="wk-num">{{ r.total | walletMoney }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

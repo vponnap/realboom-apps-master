@@ -1,0 +1,8 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+@include wk.list;
+
+.rc-tabs { margin-bottom: 1rem; }
+.rc-toggle { margin-inline-start: auto; }
+.rc-note { border-top: 0; padding-bottom: 0; }

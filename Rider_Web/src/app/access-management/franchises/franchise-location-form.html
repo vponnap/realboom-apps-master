@@ -1,0 +1,115 @@
+<div class="ffp">
+  <div class="ffp__header">
+    <button type="button" class="ffp__back" [title]="'shared.adminCrud.backToList' | translate" (click)="cancel()">
+      <i class="bi bi-arrow-left-short"></i>
+    </button>
+    <div class="ffp__heading">
+      <h1>{{ titleKey | translate }}</h1>
+      <nav class="ffp__crumbs">
+        <span>{{ 'nav.sections.accessManagement' | translate }}</span>
+        <i class="bi bi-chevron-right"></i>
+        <a (click)="cancel()">{{ 'nav.items.franchiseLocations' | translate }}</a>
+        <i class="bi bi-chevron-right"></i>
+        <span class="ffp__crumbs-current">{{ titleKey | translate }}</span>
+      </nav>
+    </div>
+    <span class="ffp__dirty" *ngIf="hasPendingChanges()">{{ 'shared.adminCrud.unsavedChanges' | translate }}</span>
+  </div>
+
+  <section class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'shared.adminCrud.details' | translate: { entity: ('accessManagement.franchiseLocations.entity' | translate) } }}</span>
+      </div>
+    </div>
+
+    <div class="table-surface__body">
+      <p class="ffp__muted" *ngIf="isLoading">{{ 'accessManagement.franchises.loading' | translate }}</p>
+      <p class="ffp__error" *ngIf="loadFailed" role="alert">{{ 'accessManagement.franchiseLocations.errorMessage' | translate }}</p>
+
+      <!-- The display order is not shown: a new place gets 0 and a changed place keeps the order it has. -->
+      <form class="ffp__grid lf" *ngIf="!isLoading && !loadFailed" (ngSubmit)="save()" autocomplete="off">
+        <div class="ffp__field">
+          <label for="loc-country">{{ 'accessManagement.franchiseLocations.country' | translate }}<em class="ffp__req">*</em></label>
+          <rou-searchable-select
+            [(ngModel)]="form.countryCode"
+            (ngModelChange)="onCountryChange()"
+            [disabled]="!!editing"
+            name="locCountry"
+            inputId="loc-country"
+            [allowOther]="false">
+            <rou-ss-option *ngFor="let country of countries" [value]="country.code" [label]="country.name + ' (' + country.code + ')'"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+
+        <div class="ffp__field">
+          <label for="loc-type">{{ 'accessManagement.franchiseLocations.type' | translate }}<em class="ffp__req">*</em></label>
+          <rou-searchable-select
+            [(ngModel)]="form.type"
+            (ngModelChange)="onTypeChange()"
+            [disabled]="!!editing"
+            name="locType"
+            inputId="loc-type"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchiseLocations.chooseType' | translate">
+            <rou-ss-option *ngFor="let type of types" [value]="type" [label]="typeLabel(type)"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+
+        <p class="lf__note ffp__field--wide" *ngIf="!editing">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          <span>{{ 'accessManagement.franchiseLocations.fixedHint' | translate }}</span>
+        </p>
+
+        <div class="ffp__field">
+          <label for="loc-code">{{ 'accessManagement.franchiseLocations.code' | translate }}<em class="ffp__req">*</em></label>
+          <input id="loc-code" class="input" type="text" maxlength="40" [(ngModel)]="form.code" name="locCode" />
+        </div>
+
+        <div class="ffp__field">
+          <label for="loc-name">{{ 'accessManagement.franchiseLocations.name' | translate }}<em class="ffp__req">*</em></label>
+          <input id="loc-name" class="input" type="text" maxlength="200" [(ngModel)]="form.name" name="locName" />
+        </div>
+
+        <div class="ffp__field">
+          <label for="loc-active">{{ 'accessManagement.franchiseLocations.status' | translate }}</label>
+          <label class="lf__status" [class.lf__status--on]="form.active">
+            <input id="loc-active" type="checkbox" [(ngModel)]="form.active" name="locActive" />
+            {{ 'accessManagement.franchiseLocations.active' | translate }}
+          </label>
+        </div>
+
+        <ng-container *ngIf="form.type !== 'STATE'">
+          <div class="lf__section ffp__field--wide">
+            <h2>{{ 'accessManagement.franchiseLocations.parent' | translate }}</h2>
+            <div class="lf__allowed" *ngIf="form.type">
+              <span>{{ 'accessManagement.franchiseLocations.parentHint' | translate }}</span>
+              <span class="lf__chip" *ngFor="let allowed of allowedParentTypes(form.type)">{{ typeLabel(allowed) }}</span>
+            </div>
+          </div>
+
+          <p class="ffp__hint ffp__field--wide" *ngIf="!form.type">{{ 'accessManagement.franchiseLocations.chooseTypeFirst' | translate }}</p>
+
+          <div class="lf__current ffp__field--wide" *ngIf="editing && !changingParent">
+            <span>{{ editing.parent ? editing.parent.name + ' (' + typeLabel(editing.parent.type) + ')' : ('accessManagement.franchiseLocations.noParent' | translate) }}</span>
+            <ng-container *rouHasPrivilege="[privileges.children, privileges.list]">
+              <button type="button" class="btn-secondary" (click)="changingParent = true">{{ 'accessManagement.franchiseLocations.changeParent' | translate }}</button>
+            </ng-container>
+          </div>
+
+          <div class="lf__picker ffp__field--wide" *ngIf="(!editing || changingParent) && form.type">
+            <ng-container *rouHasPrivilege="privileges.children">
+              <app-location-picker [countryCode]="form.countryCode" [selectableTypes]="allowedParentTypes(form.type)"
+                                   (selected)="onParentPicked($event)"></app-location-picker>
+            </ng-container>
+          </div>
+        </ng-container>
+
+        <div class="ffp__actions lf__actions">
+          <button type="button" class="btn-secondary" [disabled]="saving" (click)="cancel()">{{ 'accessManagement.franchises.cancel' | translate }}</button>
+          <button type="submit" class="btn-accent" [disabled]="saving">{{ 'accessManagement.franchises.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,15 @@
+@use '../../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// The host element carries the page gap (wk.page), so the panel inside adds none of its own.
+.entries { margin: 0; }
+.entries__head { padding: wk.$space-4 wk.$card-pad-block 0; margin-block-end: 0; }
+.entries__body { padding: wk.$space-3 wk.$card-pad-block wk.$card-pad-block; }
+.entries__toolbar,
+.entries__totals { margin-block-end: wk.$space-4; }
+
+@include wk.phone {
+  .entries__head { padding: wk.$card-pad-phone wk.$card-pad-phone 0; }
+  .entries__body { padding: wk.$space-3 wk.$card-pad-phone wk.$card-pad-phone; }
+}

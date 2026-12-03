@@ -1,0 +1,82 @@
+.rou-lookup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  max-height: 85vh;
+  overflow: auto;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  &__selection {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__modes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__muted {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  &__search,
+  &__condition {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__op {
+    width: 130px;
+  }
+
+  &__table {
+    max-height: 45vh;
+    overflow: auto;
+
+    table {
+      width: 100%;
+    }
+  }
+
+  &__action {
+    text-align: right;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__error {
+    color: #dc2626;
+  }
+}

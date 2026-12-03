@@ -1,0 +1,192 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+// The KYC review dialog: who and where the review stands, what was submitted, then the decision. Theme tokens only, so dark
+// mode and RTL follow the theme (AdminWeb's global styles are not loaded when Rider_Web hosts it, hence the kit here).
+@include wk.host;
+@include wk.notes;
+@include wk.chips;
+
+.drv-review {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  color: wk.$ink;
+  background: wk.$panel;
+}
+
+.drv-review__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border-block-end: 1px solid wk.$border;
+}
+
+.drv-review__who {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.drv-review__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 14px;
+  background: wk.$highlight;
+  color: wk.$brand;
+  font-weight: 800;
+}
+
+.drv-review__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.drv-review__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin-block-start: 0.3rem;
+  font-size: 0.8rem;
+  color: wk.$muted;
+}
+
+.drv-review__close {
+  border: 0;
+  background: transparent;
+  color: wk.$muted;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.drv-review__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.1rem 1.4rem;
+  overflow-y: auto;
+}
+
+.drv-review__state {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 0;
+  justify-content: center;
+  color: wk.$muted;
+}
+
+.drv-review__section {
+  h3 {
+    margin: 0 0 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: wk.$brand;
+  }
+}
+
+// Label and value side by side, two pairs to a row on a wide dialog, one on a phone.
+.drv-review__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+  gap: 0.45rem 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+
+  dt { font-weight: 600; color: wk.$muted; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+
+  @media (max-width: 640px) {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+.drv-review__docs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid wk.$border;
+    border-radius: 10px;
+
+    > i { color: wk.$brand; font-size: 1.1rem; }
+  }
+}
+
+.drv-review__doc-name {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+
+  small { color: wk.$muted; }
+}
+
+.drv-review__muted { margin: 0; font-size: 0.85rem; color: wk.$muted; }
+.drv-review__error { margin: 0.5rem 0 0; font-size: 0.85rem; color: wk.$danger; }
+
+.drv-review__decide {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid wk.$border;
+}
+
+.drv-review__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.6rem;
+  margin-block-end: 0.9rem;
+}
+
+.drv-review__choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border: 1.5px solid wk.$border;
+  border-radius: 12px;
+  background: wk.$panel;
+  color: wk.$ink;
+  text-align: start;
+  cursor: pointer;
+
+  small { font-size: 0.75rem; color: wk.$muted; }
+
+  &--on.drv-review__choice--APPROVED { border-color: wk.$brand; background: wk.$highlight; }
+  &--on.drv-review__choice--RETURNED { border-color: wk.$accent; background: color-mix(in srgb, #{wk.$accent} 10%, #{wk.$panel}); }
+  &--on.drv-review__choice--REJECTED { border-color: wk.$danger; background: wk.$danger-soft; }
+}
+
+.drv-review__note-label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  margin-block-end: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.drv-review__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.85rem 1.4rem;
+  border-block-start: 1px solid wk.$border;
+}

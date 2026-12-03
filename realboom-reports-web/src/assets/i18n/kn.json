@@ -1,0 +1,1407 @@
+{
+  "reports": {
+    "common": {
+      "datetimepicker": {
+        "dialog": "ದಿನಾಂಕ ಮತ್ತು ಸಮಯ ಆಯ್ಕೆ",
+        "toggleDate": "ಕ್ಯಾಲೆಂಡರ್ ತೆರೆಯಿರಿ",
+        "toggleTime": "ಸಮಯ ಆಯ್ಕೆಯನ್ನು ತೆರೆಯಿರಿ",
+        "toggleDateTime": "ದಿನಾಂಕ ಮತ್ತು ಸಮಯ ಆಯ್ಕೆಯನ್ನು ತೆರೆಯಿರಿ",
+        "toggleMonth": "ತಿಂಗಳ ಆಯ್ಕೆಯನ್ನು ತೆರೆಯಿರಿ",
+        "selectDate": "ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "selectHour": "ಗಂಟೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "selectMinute": "ನಿಮಿಷವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "hours": "ಗಂಟೆಗಳು",
+        "minutes": "ನಿಮಿಷಗಳು",
+        "hourOption": "{{value}} ಗಂಟೆ",
+        "minuteOption": "{{value}} ನಿಮಿಷ",
+        "am": "ಪೂರ್ವಾಹ್ನ",
+        "pm": "ಅಪರಾಹ್ನ",
+        "period": "ಪೂರ್ವಾಹ್ನ ಅಥವಾ ಅಪರಾಹ್ನ"
+      },
+      "columns": {
+        "productName": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು",
+        "product": "ಅಪ್ಲಿಕೇಶನ್",
+        "description": "ವಿವರಣೆ",
+        "database": "ಡೇಟಾಬೇಸ್",
+        "fileStorage": "ಫೈಲ್ ಸಂಗ್ರಹಣೆ",
+        "version": "ಆವೃತ್ತಿ",
+        "active": "ಸಕ್ರಿಯ",
+        "actions": "ಕ್ರಿಯೆಗಳು",
+        "sourceCollections": "ಮೂಲ ಸಂಗ್ರಹಗಳು",
+        "fileName": "ಫೈಲ್ ಹೆಸರು",
+        "reportFormat": "ವರದಿ ಸ್ವರೂಪ",
+        "frequency": "ಆವರ್ತನ",
+        "scheduledTime": "ನಿಗದಿತ ಸಮಯ",
+        "type": "ಪ್ರಕಾರ",
+        "status": "ಸ್ಥಿತಿ",
+        "storage": "ಸಂಗ್ರಹಣೆ",
+        "totalRecords": "ಒಟ್ಟು ದಾಖಲೆಗಳು",
+        "genDate": "ರಚಿಸಿದ ದಿನಾಂಕ",
+        "genTime": "ರಚಿಸಿದ ಸಮಯ",
+        "merchantId": "ವ್ಯಾಪಾರಿ ಐಡಿ",
+        "dateTime": "ದಿನಾಂಕ ಮತ್ತು ಸಮಯ",
+        "url": "URL",
+        "requestedBy": "ವಿನಂತಿಸಿದವರು",
+        "success": "ಯಶಸ್ವಿ",
+        "templateName": "ಟೆಂಪ್ಲೇಟ್ ಹೆಸರು",
+        "templateKind": "ಪ್ರಕಾರ"
+      },
+      "toasts": {
+        "retrieve": "ಪಡೆಯಲಾಗಿದೆ",
+        "apiFailed": "API ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "delete": "ಅಳಿಸು",
+        "recordDeleted": "ದಾಖಲೆ ಅಳಿಸಲಾಗಿದೆ",
+        "deleteFailed": "ಅಳಿಸಲು ವಿಫಲವಾಗಿದೆ",
+        "sync": "ಸಿಂಕ್",
+        "syncTriggered": "ಸಂಗ್ರಹಕ್ಕಾಗಿ ಸಿಂಕ್ ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ: {{collection}}",
+        "error": "ದೋಷ",
+        "invalidDownloadUrl": "ಅಮಾನ್ಯ ಡೌನ್‌ಲೋಡ್ URL",
+        "downloadFailed": "ಡೌನ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ",
+        "retryFailed": "ತಕ್ಷಣದ ವರದಿ ರಚನೆ ವಿಫಲವಾಗಿದೆ",
+        "jobAccepted": "ವರದಿ ಕೆಲಸ ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+        "warning": "ಎಚ್ಚರಿಕೆ",
+        "unexpectedJobStatus": "ಅನಿರೀಕ್ಷಿತ ಕೆಲಸದ ಸ್ಥಿತಿ"
+      },
+      "table": {
+        "filter": "ಫಿಲ್ಟರ್",
+        "clear": "ತೆರವುಗೊಳಿಸಿ",
+        "create": "ರಚಿಸಿ",
+        "view": "ವೀಕ್ಷಿಸಿ",
+        "edit": "ಸಂಪಾದಿಸಿ",
+        "preview": "ಪೂರ್ವವೀಕ್ಷಣೆ",
+        "delete": "ಅಳಿಸು",
+        "download": "ಡೌನ್‌ಲೋಡ್",
+        "retry": "ಮರುಪ್ರಯತ್ನಿಸಿ",
+        "askAi": "ಈ ಸಾಲಿನ ಬಗ್ಗೆ AI ಅನ್ನು ಕೇಳಿ",
+        "noData": "ಯಾವುದೇ ಡೇಟಾ ಕಂಡುಬಂದಿಲ್ಲ",
+        "showing": "{{total}} ನಮೂದುಗಳಲ್ಲಿ {{start}} ರಿಂದ {{end}} ರವರೆಗೆ ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+        "firstPage": "ಮೊದಲ ಪುಟ",
+        "previousPage": "ಹಿಂದಿನ ಪುಟ",
+        "nextPage": "ಮುಂದಿನ ಪುಟ",
+        "lastPage": "ಕೊನೆಯ ಪುಟ",
+        "pageSize": "ಪ್ರತಿ ಪುಟಕ್ಕೆ ನಮೂದುಗಳು"
+      },
+      "search": {
+        "filterBy": "ಇದರ ಮೂಲಕ ಫಿಲ್ಟರ್ ಮಾಡಿ",
+        "close": "ಮುಚ್ಚಿ",
+        "productName": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು",
+        "selectProduct": "ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "databaseProvider": "ಡೇಟಾಬೇಸ್ ಒದಗಿಸುವವರು",
+        "fileStorageProvider": "ಫೈಲ್ ಸಂಗ್ರಹಣೆ ಒದಗಿಸುವವರು",
+        "mailProvider": "ಮೇಲ್ ಒದಗಿಸುವವರು",
+        "reportFormat": "ವರದಿ ಸ್ವರೂಪ",
+        "fileName": "ಫೈಲ್ ಹೆಸರು",
+        "filePath": "ಫೈಲ್ ಪಾತ್",
+        "fileStatus": "ಫೈಲ್ ಸ್ಥಿತಿ",
+        "fileGeneratedDate": "ಫೈಲ್ ರಚಿಸಿದ ದಿನಾಂಕ",
+        "chooseDate": "ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "communicationChannel": "ಸಂವಹನ ಚಾನಲ್",
+        "deliveryStatus": "ವಿತರಣೆ ಸ್ಥಿತಿ",
+        "merchantId": "ವ್ಯಾಪಾರಿ ಐಡಿ",
+        "templateName": "ಟೆಂಪ್ಲೇಟ್ ಹೆಸರು",
+        "description": "ವಿವರಣೆ",
+        "reportType": "ವರದಿ ಪ್ರಕಾರ",
+        "clear": "ತೆರವುಗೊಳಿಸಿ",
+        "apply": "ಅನ್ವಯಿಸಿ",
+        "any": "ಯಾವುದಾದರೂ"
+      },
+      "confirmDelete": {
+        "title": "ಅಳಿಸುವಿಕೆಯನ್ನು ದೃಢೀಕರಿಸಿ",
+        "message": "ನೀವು ಖಚಿತವಾಗಿ ಈ ದಾಖಲೆಯನ್ನು ಅಳಿಸಲು ಬಯಸುವಿರಾ?",
+        "cancel": "ರದ್ದುಮಾಡಿ",
+        "delete": "ಅಳಿಸು"
+      },
+      "chat": {
+        "explainRow": "ಈ ಸಾಲನ್ನು ಸರಳ ಪದಗಳಲ್ಲಿ ವಿವರಿಸಿ ಮತ್ತು ಅಸಂಗತತೆಗಳನ್ನು ಎತ್ತಿ ತೋರಿಸಿ:",
+        "assistantTitle": "ವರದಿ ಸಹಾಯಕ",
+        "online": "ಆನ್‌ಲೈನ್",
+        "close": "ಮುಚ್ಚಿ",
+        "edit": "ಸಂಪಾದಿಸಿ",
+        "save": "ಉಳಿಸಿ",
+        "cancel": "ರದ್ದುಮಾಡಿ",
+        "edited": "(ಸಂಪಾದಿಸಲಾಗಿದೆ)",
+        "typing": "ಸಹಾಯಕ ಟೈಪ್ ಮಾಡುತ್ತಿದ್ದಾರೆ",
+        "placeholder": "ಏನಾದರೂ ಕೇಳಿ",
+        "send": "ಕಳುಹಿಸಿ",
+        "analyzeFile": "ಫೈಲ್ ವಿಶ್ಲೇಷಿಸಿ"
+      },
+      "docUpload": {
+        "attachFile": "ಫೈಲ್ ಲಗತ್ತಿಸಿ",
+        "removeFile": "ಫೈಲ್ ತೆಗೆದುಹಾಕಿ",
+        "invalidType": "ಅಮಾನ್ಯ ಫೈಲ್ ಪ್ರಕಾರ. ಅನುಮತಿಸಲಾದವು: {{accept}}",
+        "tooLarge": "ಫೈಲ್ ಗಾತ್ರ {{max}} MB ಮೀರಿದೆ",
+        "uploadFailed": "ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ"
+      },
+      "page": {
+        "kicker": "ವರದಿಗಳು",
+        "total": "ಒಟ್ಟು: {{count}}",
+        "dashboard": {
+          "title": "ವರದಿಗಳ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+          "subtitle": "ವರದಿ ರಚನೆ ಮತ್ತು ವಿತರಣೆಯ ಒಂದು ನೋಟ."
+        },
+        "reports": {
+          "title": "ರಚಿಸಲಾದ ವರದಿಗಳು",
+          "subtitle": "ಶೆಡ್ಯೂಲರ್ ರಚಿಸಿದ ವರದಿಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ, ಮುನ್ನೋಟ ನೋಡಿ ಅಥವಾ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+        },
+        "reportConfig": {
+          "title": "ವರದಿ ಕಾನ್ಫಿಗರೇಶನ್‌ಗಳು",
+          "subtitle": "ಪ್ರತಿ ವರದಿ ಸಂಗ್ರಹಿಸುವ ಡೇಟಾ, ಅದರ ಸ್ವರೂಪ, ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ವಿತರಣೆಯನ್ನು ಹೊಂದಿಸಿ."
+        },
+        "templates": {
+          "title": "ವರದಿ ಟೆಂಪ್ಲೇಟ್‌ಗಳು",
+          "subtitle": "ವರದಿಗಳನ್ನು ರಚಿಸಲು ಬಳಸುವ ವಿನ್ಯಾಸ ಟೆಂಪ್ಲೇಟ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ."
+        },
+        "customFields": {
+          "title": "ಕಸ್ಟಮ್ ಫೀಲ್ಡ್‌ಗಳು",
+          "subtitle": "ಪ್ರತಿ ಅಪ್ಲಿಕೇಶನ್ ವರದಿ ಮಾಡುವ ಸಂಗ್ರಹಗಳಿಗೆ ಕಸ್ಟಮ್ ಮೆಟಾಡೇಟಾ ಫೀಲ್ಡ್‌ಗಳನ್ನು ಜೋಡಿಸಿ."
+        },
+        "systemConfig": {
+          "title": "ಸಿಸ್ಟಮ್ ಕಾನ್ಫಿಗರೇಶನ್",
+          "subtitle": "ಪ್ರತಿ ಅಪ್ಲಿಕೇಶನ್‌ನ ಡೇಟಾ ಮೂಲ, ಫೈಲ್ ಸಂಗ್ರಹಣೆ ಮತ್ತು ಮೇಲ್ ಪೂರೈಕೆದಾರರನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ."
+        },
+        "auditLog": {
+          "title": "ಟ್ರೇಸ್ ಲಾಗ್‌ಗಳು",
+          "subtitle": "ವರದಿ ಸೇವೆಯ API ಕರೆಗಳನ್ನು ಅವುಗಳ ವಿನಂತಿ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ."
+        },
+        "fallback": {
+          "title": "ವರದಿಗಳು",
+          "subtitle": "ಈ ಪಟ್ಟಿಯ ದಾಖಲೆಗಳನ್ನು ನೋಡಿ."
+        }
+      },
+      "upload": {
+        "dropOne": "ಫೈಲ್ ಅನ್ನು ಇಲ್ಲಿ ಬಿಡಿ, ಅಥವಾ",
+        "dropMany": "ಫೈಲ್‌ಗಳನ್ನು ಇಲ್ಲಿ ಬಿಡಿ, ಅಥವಾ",
+        "release": "ಸೇರಿಸಲು ಬಿಡಿ",
+        "chooseOne": "ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ",
+        "chooseMany": "ಫೈಲ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "uploading": "ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+        "limits": "{{hints}} · ಗರಿಷ್ಠ {{max}} MB",
+        "limitsEach": "{{hints}} · ಪ್ರತಿಯೊಂದೂ ಗರಿಷ್ಠ {{max}} MB",
+        "maxFiles": "ಗರಿಷ್ಠ {{max}} ಫೈಲ್‌ಗಳು",
+        "maxSize": "ಗರಿಷ್ಠ {{max}} MB",
+        "noDocument": "ದಾಖಲೆ ಇಲ್ಲ",
+        "noDocuments": "ದಾಖಲೆಗಳಿಲ್ಲ",
+        "change": "ಬದಲಿಸಿ",
+        "upload": "ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+        "remove": "ತೆಗೆದುಹಾಕಿ",
+        "removeDocument": "ದಾಖಲೆಯನ್ನು ತೆಗೆದುಹಾಕಿ",
+        "removeNamed": "{{name}} ತೆಗೆದುಹಾಕಿ",
+        "editImage": "ಚಿತ್ರವನ್ನು ಸಂಪಾದಿಸಿ",
+        "fileName": "ಫೈಲ್ ಹೆಸರು (ಐಚ್ಛಿಕ)",
+        "fileNameInvalid": "ಅಕ್ಷರಗಳು, ಅಂಕಿಗಳು, - ಮತ್ತು _ ಮಾತ್ರ",
+        "replaceConfirm": "ಈಗಿರುವ ದಾಖಲೆಯನ್ನು ಬದಲಿಸಲು ಬಯಸುವಿರಾ?",
+        "deleteConfirm": "ಈ ದಾಖಲೆಯನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೇ?",
+        "deleteNamedConfirm": "{{name}} ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೇ?",
+        "invalidType": "ದಯವಿಟ್ಟು {{hints}} ಫೈಲ್‌ಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+        "invalidTypeNamed": "{{name}}: ದಯವಿಟ್ಟು {{hints}} ಫೈಲ್‌ಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+        "invalidImage": "ದಯವಿಟ್ಟು JPEG, PNG ಅಥವಾ WebP ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+        "tooSmall": "ಫೈಲ್ ತುಂಬಾ ಚಿಕ್ಕದಾಗಿದೆ (ಕನಿಷ್ಠ 50 ಬೈಟ್‌ಗಳು).",
+        "tooSmallNamed": "{{name}} ತುಂಬಾ ಚಿಕ್ಕದಾಗಿದೆ (ಕನಿಷ್ಠ 50 ಬೈಟ್‌ಗಳು).",
+        "tooLarge": "ಫೈಲ್ {{max}} MB ಮಿತಿಯನ್ನು ಮೀರಿದೆ.",
+        "tooLargeNamed": "{{name}} {{max}} MB ಮಿತಿಯನ್ನು ಮೀರಿದೆ.",
+        "alreadyAttached": "{{name}} ಈಗಾಗಲೇ ಲಗತ್ತಿಸಲಾಗಿದೆ.",
+        "tooMany": "ಗರಿಷ್ಠ {{max}} ದಾಖಲೆಗಳನ್ನು ಲಗತ್ತಿಸಬಹುದು.",
+        "noOwner": "ಈ ದಾಖಲೆಗೆ ಮಾಲೀಕರು ಲಭ್ಯವಿಲ್ಲ.",
+        "noOwnerMany": "ಈ ದಾಖಲೆಗಳಿಗೆ ಮಾಲೀಕರು ಲಭ್ಯವಿಲ್ಲ.",
+        "uploadFailed": "ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ.",
+        "uploadFailedNamed": "{{name}} ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ.",
+        "openFailed": "ದಾಖಲೆಯನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+        "deleteFailed": "ದಾಖಲೆಯನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+      }
+    },
+    "systemConfig": {
+      "steps": {
+        "systemConfig": {
+          "title": "ಸಿಸ್ಟಮ್ ಕಾನ್ಫಿಗರೇಶನ್",
+          "subtitle": "ಮೂಲ ಪ್ರಾಜೆಕ್ಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
+        },
+        "dataSource": {
+          "title": "ಡೇಟಾ ಮೂಲ ಮತ್ತು ಕಲೆಕ್ಷನ್",
+          "subtitle": "ಫೈಲ್ ಲಗತ್ತಿನೊಂದಿಗೆ PEM"
+        },
+        "storage": {
+          "title": "ಸಂಗ್ರಹಣೆ ಕಾನ್ಫಿಗರೇಶನ್",
+          "subtitle": "ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ"
+        },
+        "reportFormat": {
+          "title": "ವರದಿ ಸ್ವರೂಪ",
+          "subtitle": "ವರದಿ ಸ್ವರೂಪ"
+        },
+        "review": {
+          "title": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಉಳಿಸಿ",
+          "subtitle": "ಕಾನ್ಫಿಗರೇಶನ್ ಪರಿಶೀಲಿಸಿ"
+        }
+      },
+      "autosave": {
+        "title": "ಸ್ವಯಂ-ಉಳಿಸುವಿಕೆ ಸಕ್ರಿಯಗೊಂಡಿದೆ",
+        "subtitle": "ನೀವು ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದಂತೆ ನಿಮ್ಮ ಪ್ರಗತಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ"
+      },
+      "fields": {
+        "productName": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು",
+        "aesKey": "AES ಕೀ",
+        "description": "ವಿವರಣೆ",
+        "databaseProvider": "ಡೇಟಾಬೇಸ್ ಪೂರೈಕೆದಾರ",
+        "keyStorePassword": "ಕೀ ಸ್ಟೋರ್ ಪಾಸ್‌ವರ್ಡ್",
+        "databaseUri": "ಡೇಟಾಬೇಸ್ URI",
+        "pemCertificate": "PEM ಪ್ರಮಾಣಪತ್ರ",
+        "databaseKeystore": "ಡೇಟಾಬೇಸ್ ಕೀಸ್ಟೋರ್",
+        "dremioDatabaseUri": "Dremio ಡೇಟಾಬೇಸ್ URI",
+        "username": "ಬಳಕೆದಾರ ಹೆಸರು",
+        "password": "ಪಾಸ್‌ವರ್ಡ್",
+        "source": "ಮೂಲ",
+        "catalog": "ಕ್ಯಾಟಲಾಗ್",
+        "collectionFieldMetadata": "ಕಲೆಕ್ಷನ್ ಫೀಲ್ಡ್ ಮೆಟಾಡೇಟಾ",
+        "accessKey": "ಪ್ರವೇಶ ಕೀ",
+        "secretKey": "ಸೀಕ್ರೆಟ್ ಕೀ",
+        "region": "ಪ್ರದೇಶ",
+        "bucketName": "ಬಕೆಟ್ ಹೆಸರು",
+        "bucketPath": "ಬಕೆಟ್ ಪಾಥ್",
+        "baseDirectory": "ಮೂಲ ಡೈರೆಕ್ಟರಿ",
+        "host": "ಹೋಸ್ಟ್",
+        "port": "ಪೋರ್ಟ್",
+        "remoteDirectory": "ರಿಮೋಟ್ ಡೈರೆಕ್ಟರಿ",
+        "headerCount": "ಹೆಡರ್ ಎಣಿಕೆ",
+        "rowCount": "ಸಾಲುಗಳ ಎಣಿಕೆ",
+        "reportScope": "ವರದಿ ವ್ಯಾಪ್ತಿ",
+        "merchantEndpoint": "ಮರ್ಚೆಂಟ್ ವಿವರಗಳ API ಎಂಡ್‌ಪಾಯಿಂಟ್"
+      },
+      "labels": {
+        "keyStorePassword": "ಕೀ ಸ್ಟೋರ್ ಪಾಸ್‌ವರ್ಡ್",
+        "mongoDatabaseUri": "Mongo ಡೇಟಾಬೇಸ್ URI",
+        "storageProviders": "ಸಂಗ್ರಹಣೆ ಪೂರೈಕೆದಾರರು",
+        "bucketPathPrefix": "ಬಕೆಟ್ ಪಾಥ್ (ಪೂರ್ವಪ್ರತ್ಯಯ)",
+        "xlsxHeaderCount": "ಅನುಮತಿಸಲಾದ ಹೆಡರ್‌ಗಳ ಎಣಿಕೆ (XLSX)",
+        "xlsxRowCount": "ಅನುಮತಿಸಲಾದ ಸಾಲುಗಳ ಎಣಿಕೆ (XLSX)",
+        "pdfHeaderCount": "ಅನುಮತಿಸಲಾದ ಹೆಡರ್‌ಗಳ ಎಣಿಕೆ (PDF)",
+        "pdfRowCount": "ಅನುಮತಿಸಲಾದ ಸಾಲುಗಳ ಎಣಿಕೆ (PDF)",
+        "reportScope": "ವರದಿ ವ್ಯಾಪ್ತಿ",
+        "merchantEndpoint": "ಮರ್ಚೆಂಟ್ ವಿವರಗಳ API ಎಂಡ್‌ಪಾಯಿಂಟ್",
+        "merchantEndpointToken": "ಮರ್ಚೆಂಟ್ ವಿವರಗಳ API ಎಂಡ್‌ಪಾಯಿಂಟ್ ಟೋಕನ್"
+      },
+      "placeholders": {
+        "dremioDatabaseUri": "Dremio ಡೇಟಾಬೇಸ್ URI",
+        "description": "ಅಪ್ಲಿಕೇಶನ್ ಮತ್ತು ಅದರ ವರದಿಗಳನ್ನು ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸಿ",
+        "aesKey": "ಅಪ್ಲಿಕೇಶನ್‌ನ AES ಕೀಯನ್ನು ಅಂಟಿಸಿ",
+        "password": "ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ",
+        "keyStorePassword": "ಕೀ ಸ್ಟೋರ್ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ"
+      },
+      "uploads": {
+        "pemCertificate": "PEM ಪ್ರಮಾಣಪತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+        "databaseKeystore": "ಡೇಟಾಬೇಸ್ ಕೀಸ್ಟೋರ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ"
+      },
+      "errors": {
+        "required": "{{field}} ಅಗತ್ಯವಿದೆ",
+        "invalid": "ಮಾನ್ಯವಾದ {{field}} ನಮೂದಿಸಿ",
+        "productNameRequired": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "productNameInvalid": "ಮಾನ್ಯವಾದ ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+        "mongoUriPrefix": "mongodb:// ಅಥವಾ mongodb+srv:// ನಿಂದ ಪ್ರಾರಂಭವಾಗಬೇಕು",
+        "testDatabaseFirst": "ಮುಂದುವರಿಯಲು ಡೇಟಾಬೇಸ್ ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "testCloudFirst": "ಮುಂದುವರಿಯಲು ಕ್ಲೌಡ್ ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "testSftpFirst": "ಮುಂದುವರಿಯಲು SFTP ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "selectStorageProvider": "ಮುಂದುವರಿಯುವ ಮೊದಲು ದಯವಿಟ್ಟು ಸಂಗ್ರಹಣೆ ಪೂರೈಕೆದಾರರನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        "selectReportFormat": "ಮುಂದುವರಿಯುವ ಮೊದಲು ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು ಫೈಲ್ ಸ್ವರೂಪವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        "hostFormat": "ಅಮಾನ್ಯ ಹೋಸ್ಟ್ ಸ್ವರೂಪ",
+        "portRange": "ಪೋರ್ಟ್ 1 ಮತ್ತು 65535 ರ ನಡುವೆ ಇರಬೇಕು",
+        "portInvalid": "ಮಾನ್ಯವಾದ ಪೋರ್ಟ್ ನಮೂದಿಸಿ",
+        "minAllowed": "ಕನಿಷ್ಠ {{min}} ಅನುಮತಿಸಲಾಗಿದೆ",
+        "maxAllowed": "ಗರಿಷ್ಠ {{max}} ಅನುಮತಿಸಲಾಗಿದೆ",
+        "maxAllowedPdf": "PDF ಗೆ ಗರಿಷ್ಠ {{max}} ಅನುಮತಿಸಲಾಗಿದೆ"
+      },
+      "buttons": {
+        "testDatabaseConnection": "ಡೇಟಾಬೇಸ್ ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "reloadCollectionMetadata": "ಕಲೆಕ್ಷನ್ ಫೀಲ್ಡ್ ಮೆಟಾಡೇಟಾವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ",
+        "testCloudConnection": "ಕ್ಲೌಡ್ ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "testSftpConnection": "SFTP ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "fetchMerchantDetails": "ಮರ್ಚೆಂಟ್ ವಿವರಗಳನ್ನು ಪಡೆಯಿರಿ",
+        "cancel": "ರದ್ದುಮಾಡಿ",
+        "previous": "ಹಿಂದಿನದು",
+        "nextStep": "ಮುಂದಿನ ಹಂತ",
+        "reviewAndSubmit": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಸಲ್ಲಿಸಿ",
+        "edit": "ಸಂಪಾದಿಸಿ",
+        "close": "ಮುಚ್ಚಿ"
+      },
+      "table": {
+        "collection": "ಕಲೆಕ್ಷನ್",
+        "field": "ಫೀಲ್ಡ್",
+        "failureReason": "ವೈಫಲ್ಯದ ಕಾರಣ",
+        "noFailures": "ಯಾವುದೇ ವೈಫಲ್ಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ 🎉"
+      },
+      "storage": {
+        "selectedProviders": "ಆಯ್ದ ಸಂಗ್ರಹಣೆ ಪೂರೈಕೆದಾರರು:",
+        "providers": {
+          "CLOUD": {
+            "title": "ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ",
+            "subtitle": "AWS S3 ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ"
+          }
+        },
+        "awsTitle": "AWS S3 ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ",
+        "awsSubtitle": "ನಿಮ್ಮ AWS S3 ಬಕೆಟ್ ರುಜುವಾತುಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
+        "localTitle": "ಸ್ಥಳೀಯ ಸಂಗ್ರಹಣೆ (ಆನ್-ಪ್ರೆಮಿಸ್)",
+        "localSubtitle": "ಸ್ಥಳೀಯ ಅಥವಾ ನೆಟ್‌ವರ್ಕ್-ಮೌಂಟೆಡ್ ಡೈರೆಕ್ಟರಿಯನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
+        "sftpTitle": "SFTP ಸರ್ವರ್ ಸಂಗ್ರಹಣೆ",
+        "sftpSubtitle": "ರಿಮೋಟ್ SFTP ಸರ್ವರ್ ರುಜುವಾತುಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ"
+      },
+      "reportScopes": {
+        "PRODUCT": "ಅಪ್ಲಿಕೇಶನ್",
+        "MERCHANT": "ಮರ್ಚೆಂಟ್",
+        "BOTH": "ಎರಡೂ"
+      },
+      "reportFormats": {
+        "XLSX": "ಎಕ್ಸೆಲ್ ಸ್ಪ್ರೆಡ್‌ಶೀಟ್",
+        "CSV": "ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಲಾಗಿದೆ",
+        "PDF": "PDF ದಾಖಲೆಗಳು"
+      },
+      "reportTypes": {
+        "GENERAL": {
+          "title": "ಸಾಮಾನ್ಯ",
+          "subtitle": "ಸಾಮಾನ್ಯ ವರದಿ ಪ್ರಕಾರ"
+        },
+        "SUMMARY": {
+          "title": "ಸಾರಾಂಶ",
+          "subtitle": "ಸ್ವಿಚ್ ಅಪ್ಲಿಕೇಶನ್‌ನ ಕಸ್ಟಮೈಸ್ ಮಾಡಿದ ವರದಿ"
+        },
+        "DETAILED_SUMMARY": {
+          "title": "ವಿವರವಾದ ಸಾರಾಂಶ",
+          "subtitle": "ಸ್ವಿಚ್ ಅಪ್ಲಿಕೇಶನ್‌ನ ಕಸ್ಟಮೈಸ್ ಮಾಡಿದ ವರದಿ"
+        }
+      },
+      "review": {
+        "title": "ಕಾನ್ಫಿಗರೇಶನ್ ಪರಿಶೀಲನೆ",
+        "subtitle": "ಉಳಿಸುವ ಮೊದಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಕಾನ್ಫಿಗರೇಶನ್ ಪರಿಶೀಲಿಸಿ. ಸಂಪಾದಿಸಲು ಯಾವುದೇ ವಿಭಾಗದ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ.",
+        "keystorePassword": "ಕೀಸ್ಟೋರ್ ಪಾಸ್‌ವರ್ಡ್",
+        "connectionUri": "ಸಂಪರ್ಕ URI",
+        "providersConfigured": "{{count}} ಪೂರೈಕೆದಾರರನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿದೆ",
+        "accessKeyId": "ಪ್ರವೇಶ ಕೀ ID",
+        "localStorage": "ಸ್ಥಳೀಯ ಸಂಗ್ರಹಣೆ",
+        "user": "ಬಳಕೆದಾರ",
+        "readyTitle": "ಉಳಿಸಲು ಸಿದ್ಧ",
+        "readyText": "ನಿಮ್ಮ ಕಾನ್ಫಿಗರೇಶನ್ ಪೂರ್ಣಗೊಂಡಿದೆ ಮತ್ತು ಉಳಿಸಲು ಸಿದ್ಧವಾಗಿದೆ. ಉಳಿಸಿದ ನಂತರ, ಈ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಎಲ್ಲಾ ಸಿಸ್ಟಮ್ ಕಾರ್ಯಾಚರಣೆಗಳಿಗೆ ಬಳಸಲಾಗುತ್ತದೆ.",
+        "readyInfo": "ನೀವು ಈ ಕಾನ್ಫಿಗರೇಶನ್ ಅನ್ನು ನಂತರ ಸಿಸ್ಟಮ್ ಕಾನ್ಫಿಗರೇಶನ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಿಂದ ಸಂಪಾದಿಸಬಹುದು",
+        "editSection": "{{section}} ಸಂಪಾದಿಸಿ",
+        "connection": "ಸಂಪರ್ಕ",
+        "connectionTested": "ಸಂಪರ್ಕ ಪರೀಕ್ಷಿಸಲಾಗಿದೆ",
+        "connectionNotTested": "ಇನ್ನೂ ಪರೀಕ್ಷಿಸಿಲ್ಲ",
+        "formats": "ಸ್ವರೂಪಗಳು"
+      },
+      "view": {
+        "title": "ಸಿಸ್ಟಮ್ ಕಾನ್ಫಿಗರೇಶನ್ ವಿವರಗಳು",
+        "emailTitle": "ಇಮೇಲ್ ಕಾನ್ಫಿಗರೇಶನ್",
+        "using": "{{provider}} ಬಳಸಲಾಗುತ್ತಿದೆ",
+        "smtpHost": "SMTP ಹೋಸ್ಟ್",
+        "url": "URL",
+        "fromEmail": "ಕಳುಹಿಸುವವರ ಇಮೇಲ್",
+        "userName": "ಬಳಕೆದಾರ ಹೆಸರು"
+      },
+      "toasts": {
+        "retrieve": "ಪಡೆಯಿರಿ",
+        "retrieveSuccessful": "ಯಶಸ್ವಿಯಾಗಿ ಪಡೆಯಲಾಗಿದೆ",
+        "apiOperationFailed": "API ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "reloadCollectionsData": "ಕಲೆಕ್ಷನ್ ಡೇಟಾವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ",
+        "connectivityCollectionsData": "ಸಂಪರ್ಕ ಕಲೆಕ್ಷನ್ ಡೇಟಾ",
+        "connectivityVerification": "ಸಂಪರ್ಕ ಪರಿಶೀಲನೆ",
+        "rejected": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+        "securityError": "ಭದ್ರತಾ ದೋಷ",
+        "encryptionKeyUnavailable": "ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಕೀ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮರುಪ್ರಯತ್ನಿಸಿ.",
+        "unableToFetch": "ಕಾನ್ಫಿಗರೇಶನ್ ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+        "unexpectedError": "ಅನಿರೀಕ್ಷಿತ ದೋಷ ಸಂಭವಿಸಿದೆ",
+        "saveFailed": "ಉಳಿಸುವಿಕೆ ವಿಫಲವಾಗಿದೆ",
+        "operationFailed": "ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "savedSuccessfully": "ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ",
+        "draftSaved": "ಕರಡು ಉಳಿಸಲಾಗಿದೆ",
+        "apiError": "API ದೋಷ",
+        "unableToSave": "ಕಾನ್ಫಿಗರೇಶನ್ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
+      },
+      "page": {
+        "title": "ಸಿಸ್ಟಮ್ ಕಾನ್ಫಿಗರೇಶನ್",
+        "subtitle": "ಅಪ್ಲಿಕೇಶನ್, ಅದರ ಡೇಟಾ ಮೂಲ, ಫೈಲ್ ಸಂಗ್ರಹಣೆ ಮತ್ತು ವರದಿ ಸ್ವರೂಪಗಳನ್ನು ಹಂತ ಹಂತವಾಗಿ ಹೊಂದಿಸಿ.",
+        "back": "ಹಿಂದೆ",
+        "toggleVisibility": "ಮೌಲ್ಯವನ್ನು ತೋರಿಸಿ ಅಥವಾ ಮರೆಮಾಡಿ"
+      },
+      "stepNav": {
+        "application": {
+          "title": "ಅಪ್ಲಿಕೇಶನ್",
+          "summary": "ಹೆಸರು, ವಿವರಣೆ ಮತ್ತು AES ಕೀ",
+          "description": "ಈ ವರದಿಗಳು ಸೇರಿರುವ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಹೆಸರು ನೀಡಿ ಮತ್ತು ಅದರ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಡೇಟಾದ ಕೀಯನ್ನು ಸೇರಿಸಿ."
+        },
+        "dataSource": {
+          "title": "ಡೇಟಾ ಮೂಲ",
+          "summary": "ಡೇಟಾಬೇಸ್ ಸಂಪರ್ಕ ಮತ್ತು ಫೀಲ್ಡ್ ಮೆಟಾಡೇಟಾ",
+          "description": "ವರದಿ ಡೇಟಾ ಇರುವ ಡೇಟಾಬೇಸ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ, ನಂತರ ಅದರ ಕಲೆಕ್ಷನ್ ಫೀಲ್ಡ್ ಮೆಟಾಡೇಟಾವನ್ನು ಲೋಡ್ ಮಾಡಿ."
+        },
+        "storage": {
+          "title": "ಫೈಲ್ ಸಂಗ್ರಹಣೆ",
+          "summary": "ರಚಿಸಿದ ವರದಿಗಳನ್ನು ಇಡುವ ಸ್ಥಳ",
+          "description": "ರಚಿಸಿದ ವರದಿ ಫೈಲ್‌ಗಳನ್ನು ಎಲ್ಲಿ ಸಂಗ್ರಹಿಸಬೇಕು ಎಂದು ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ."
+        },
+        "reportFormat": {
+          "title": "ವರದಿ ಸ್ವರೂಪಗಳು",
+          "summary": "ಸ್ವರೂಪಗಳು, ಗಾತ್ರದ ಮಿತಿಗಳು ಮತ್ತು ವ್ಯಾಪ್ತಿ",
+          "description": "ಬಳಕೆದಾರರು ರಚಿಸಬಹುದಾದ ಫೈಲ್ ಸ್ವರೂಪಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ಅವುಗಳ ಗಾತ್ರದ ಮಿತಿಗಳನ್ನು ಹೊಂದಿಸಿ."
+        },
+        "review": {
+          "title": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಉಳಿಸಿ",
+          "summary": "ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಉಳಿಸಿ",
+          "description": "ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ರಹಸ್ಯ ಮೌಲ್ಯಗಳು ಮರೆಯಾಗಿರುತ್ತವೆ. ಯಾವುದೇ ವಿಭಾಗವನ್ನು ಬದಲಾಯಿಸಲು ಅದರ ಸಂಪಾದಿಸು ಬಟನ್ ಬಳಸಿ."
+        },
+        "savedAt": "ಡ್ರಾಫ್ಟ್ ಅನ್ನು {{time}} ಕ್ಕೆ ಉಳಿಸಲಾಗಿದೆ"
+      },
+      "hints": {
+        "aesKey": "ವರದಿಗಳನ್ನು ರಚಿಸುವಾಗ ಈ ಅಪ್ಲಿಕೇಶನ್‌ನ ಡೇಟಾದಲ್ಲಿರುವ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಫೀಲ್ಡ್‌ಗಳನ್ನು (ಉದಾ. ಕಾರ್ಡ್ ಸಂಖ್ಯೆಗಳು) ಓದಲು ಇದನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. ಅಪ್ಲಿಕೇಶನ್ ಬಳಸುವ ಅದೇ ಕೀಯನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ಅದನ್ನು ರಹಸ್ಯವಾಗಿಡಿ; ಇದನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ ಉಳಿಸಲಾಗುತ್ತದೆ.",
+        "keyStorePassword": "8 ರಿಂದ 20 ಅಕ್ಷರಗಳು; ಕನಿಷ್ಠ ಒಂದು ದೊಡ್ಡ ಅಕ್ಷರ, ಒಂದು ಸಣ್ಣ ಅಕ್ಷರ ಮತ್ತು ಒಂದು ಅಂಕೆ ಇರಬೇಕು.",
+        "mongoUri": "mongodb:// ಅಥವಾ mongodb+srv:// ನಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ. ಇದನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ ಉಳಿಸಲಾಗುತ್ತದೆ.",
+        "collectionFieldMetadata": "ವರದಿಗಳು ಬಳಸಬಹುದಾದ ಕಲೆಕ್ಷನ್‌ಗಳು ಮತ್ತು ಫೀಲ್ಡ್‌ಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡುವ .xlsx ಫೈಲ್. ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ನಂತರ ಮೆಟಾಡೇಟಾವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ.",
+        "cloudCredentials": "ಈ ಬಕೆಟ್ ಅನ್ನು ಓದಲು ಮತ್ತು ಬರೆಯಲು ಸಾಧ್ಯವಿರುವ AWS ಪ್ರವೇಶ ಕೀಯನ್ನು ಬಳಸಿ. ಎರಡೂ ಕೀಗಳನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ ಉಳಿಸಲಾಗುತ್ತದೆ."
+      },
+      "nextBlocked": {
+        "fillIn": "ಭರ್ತಿ ಮಾಡಿ: {{fields}}",
+        "fix": "ಇವುಗಳ ಸ್ವರೂಪವನ್ನು ಪರಿಶೀಲಿಸಿ: {{fields}}",
+        "listSeparator": ", ",
+        "testDatabase": "ಡೇಟಾಬೇಸ್ ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "uploadMetadata": "ಕಲೆಕ್ಷನ್ ಫೀಲ್ಡ್ ಮೆಟಾಡೇಟಾವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+        "reloadMetadata": "ಕಲೆಕ್ಷನ್ ಫೀಲ್ಡ್ ಮೆಟಾಡೇಟಾವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ",
+        "selectStorage": "ಒಂದು ಸಂಗ್ರಹಣಾ ಪೂರೈಕೆದಾರರನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "testStorage": "ಸಂಗ್ರಹಣಾ ಸಂಪರ್ಕವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+        "selectFormat": "ಕನಿಷ್ಠ ಒಂದು ವರದಿ ಸ್ವರೂಪವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "generic": "ಅಗತ್ಯವಿರುವ ಫೀಲ್ಡ್‌ಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ"
+      },
+      "application": {
+        "placeholder": "ಒಂದು ಅಪ್ಲಿಕೇಶನ್ ಆಯ್ಕೆಮಾಡಿ",
+        "loading": "ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "error": "ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+        "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+        "emptyBefore": "ಲಭ್ಯವಿರುವ ಅಪ್ಲಿಕೇಶನ್‌ಗಳಿಲ್ಲ. ಒಂದನ್ನು ಸೇರಿಸಿ: ",
+        "emptyLink": "ಪ್ರವೇಶ ನಿರ್ವಹಣೆ > ಅಪ್ಲಿಕೇಶನ್‌ಗಳು",
+        "emptyAfter": ".",
+        "legacyWarning": "ಈ ಹೆಸರು ಯಾವುದೇ UAM ಅಪ್ಲಿಕೇಶನ್ ಕೋಡ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ, ಆದ್ದರಿಂದ ಸಿದ್ಧತೆ ಪರಿಶೀಲನೆಗೆ ಈ ಕಾನ್ಫಿಗರೇಶನ್ ಕಾಣಿಸುವುದಿಲ್ಲ.",
+        "hint": "ನಿಮ್ಮ ಸಂಸ್ಥೆ ಬಳಸುವ ಅಪ್ಲಿಕೇಶನ್‌ಗಳು. ಅಪ್ಲಿಕೇಶನ್ ಕೋಡ್ ಅನ್ನು ಕಾನ್ಫಿಗರೇಶನ್ ಕೀಲಿಯಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ.",
+        "required": "ಒಂದು ಅಪ್ಲಿಕೇಶನ್ ಆಯ್ಕೆಮಾಡಿ"
+      }
+    },
+    "templates": {
+      "buttons": {
+        "save": "ಕಾನ್ಫಿಗರೇಶನ್ ಉಳಿಸಿ",
+        "cancel": "ರದ್ದುಗೊಳಿಸಿ",
+        "reset": "ಮರುಹೊಂದಿಸಿ",
+        "resetTemplate": "ಟೆಂಪ್ಲೇಟ್ ಮರುಹೊಂದಿಸಿ",
+        "edit": "ಸಂಪಾದಿಸಿ"
+      },
+      "labels": {
+        "productName": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು",
+        "selectedProduct": "ಆಯ್ಕೆ ಮಾಡಿದ ಅಪ್ಲಿಕೇಶನ್",
+        "templateName": "ಟೆಂಪ್ಲೇಟ್ ಹೆಸರು",
+        "description": "ವಿವರಣೆ",
+        "pdfSpecifications": "📄 PDF ವಿಶೇಷಣಗಳು",
+        "excelSpecifications": "📄 Excel ವಿಶೇಷಣಗಳು",
+        "pdfOptions": "18 ಆಯ್ಕೆಗಳು",
+        "excelOptions": "13 ಆಯ್ಕೆಗಳು",
+        "pageSettings": "ಪುಟ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+        "pageSettingsHint": "ಕಾಗದದ ಗಾತ್ರ ಮತ್ತು ದಿಕ್ಕನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
+        "paperSize": "ಕಾಗದದ ಗಾತ್ರ",
+        "orientation": "ದಿಕ್ಕು",
+        "headerBranding": "ಹೆಡರ್ ಮತ್ತು ಬ್ರ್ಯಾಂಡಿಂಗ್",
+        "headerBrandingHint": "ಲೋಗೊ ಮತ್ತು ಹೆಡರ್ ಪಠ್ಯವನ್ನು ಸೇರಿಸಿ",
+        "uploadLogo": "ಲೋಗೊ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+        "headerText": "ಹೆಡರ್ ಪಠ್ಯ",
+        "watermarkText": "ವಾಟರ್‌ಮಾರ್ಕ್ ಪಠ್ಯ",
+        "footerText": "ಫೂಟರ್ ಪಠ್ಯ",
+        "typography": "ಟೈಪೋಗ್ರಫಿ",
+        "typographyHint": "ಫಾಂಟ್ ಕುಟುಂಬ ಮತ್ತು ಗಾತ್ರವನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
+        "fontFamily": "ಫಾಂಟ್ ಕುಟುಂಬ",
+        "titleFontSize": "ಶೀರ್ಷಿಕೆ ಫಾಂಟ್ ಗಾತ್ರ",
+        "headerFontSize": "ಹೆಡರ್ ಫಾಂಟ್ ಗಾತ್ರ",
+        "bodyFontSize": "ಮುಖ್ಯ ಭಾಗದ ಫಾಂಟ್ ಗಾತ್ರ",
+        "displayOptions": "ಪ್ರದರ್ಶನ ಆಯ್ಕೆಗಳು",
+        "displayOptionsHint": "ವರದಿಯ ಅಂಶಗಳನ್ನು ಆನ್/ಆಫ್ ಮಾಡಿ",
+        "generatedDate": "ರಚಿಸಿದ ದಿನಾಂಕ",
+        "showHideOption": "ತೋರಿಸು/ಮರೆಮಾಡು ಆಯ್ಕೆ",
+        "showPageNumbers": "ಪುಟ ಸಂಖ್ಯೆಗಳನ್ನು ತೋರಿಸಿ",
+        "showPageNumbersHint": "ಫೂಟರ್ ವಿಭಾಗದಲ್ಲಿ ಪುಟ ಸಂಖ್ಯೆಗಳನ್ನು ಸೇರಿಸಿ",
+        "rowStrip": "ಸಾಲು ಪಟ್ಟಿ",
+        "rowStripHint": "ಕೋಷ್ಟಕಕ್ಕೆ ಸಾಲು ಪಟ್ಟಿಯನ್ನು ಸೇರಿಸಿ",
+        "showSummary": "ಸಾರಾಂಶ ತೋರಿಸಿ",
+        "showSummaryHint": "ಕೋಷ್ಟಕದ ಸಾರಾಂಶ ತೋರಿಸುವುದನ್ನು ಸೇರಿಸಿ",
+        "livePreview": "ಲೈವ್ ಪೂರ್ವವೀಕ್ಷಣೆ",
+        "live": "ಲೈವ್",
+        "reportContent": "ವರದಿಯ ವಿಷಯ",
+        "fontSample": "Verdana - 10pt",
+        "paper": "ಕಾಗದ",
+        "font": "ಫಾಂಟ್",
+        "styleSettings": "ಶೈಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+        "styleSettingsHint": "ಬಣ್ಣಗಳು ಮತ್ತು ಗಡಿಗಳನ್ನು ಕಸ್ಟಮೈಸ್ ಮಾಡಿ",
+        "headerColor": "ಹೆಡರ್ ಬಣ್ಣ",
+        "rowStripColor": "ಸಾಲು ಪಟ್ಟಿಯ ಬಣ್ಣ",
+        "borderColor": "ಗಡಿ ಬಣ್ಣ",
+        "borderStyle": "ಗಡಿ ಶೈಲಿ",
+        "sheetSettings": "ಶೀಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+        "sheetSettingsHint": "ವರ್ಕ್‌ಶೀಟ್ ಗುಣಲಕ್ಷಣಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
+        "sheetName": "ಶೀಟ್ ಹೆಸರು",
+        "advancedOptions": "ಸುಧಾರಿತ ಆಯ್ಕೆಗಳು",
+        "advancedOptionsHint": "ಹೆಚ್ಚುವರಿ Excel ವೈಶಿಷ್ಟ್ಯಗಳು",
+        "freezeHeaderRow": "ಹೆಡರ್ ಸಾಲನ್ನು ಫ್ರೀಜ್ ಮಾಡಿ",
+        "autoFitColumns": "ಕಾಲಮ್‌ಗಳನ್ನು ಸ್ವಯಂ ಹೊಂದಿಸಿ",
+        "wrapText": "ಪಠ್ಯವನ್ನು ರ‍್ಯಾಪ್ ಮಾಡಿ",
+        "cellBorder": "ಸೆಲ್ ಗಡಿ",
+        "headerBold": "ಹೆಡರ್ ಬೋಲ್ಡ್",
+        "fontPropertiesHint": "ಫಾಂಟ್ ಗುಣಲಕ್ಷಣಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
+        "headerFontFamily": "ಹೆಡರ್ ಫಾಂಟ್ ಕುಟುಂಬ",
+        "bodyFontFamily": "ಮುಖ್ಯ ಭಾಗದ ಫಾಂಟ್ ಕುಟುಂಬ"
+      },
+      "placeholders": {
+        "selectProduct": "ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "productExample": "ಉದಾ., syscfg-006",
+        "templateNameExample": "ಉದಾ., Reconciliation Report Template",
+        "descriptionExample": "ಉದಾ., A detailed PDF layout optimized for reconciling daily transaction data",
+        "headerTextExample": "ಉದಾ., Confidential Business Report",
+        "internalUseExample": "ಉದಾ., FOR INTERNAL USE ONLY",
+        "colorExample": "#1f2937",
+        "sheetNameExample": "ಉದಾ., Payout Summary"
+      },
+      "errors": {
+        "productRequired": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "templateNameRequired": "ಟೆಂಪ್ಲೇಟ್ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "templateNameInvalid": "ಟೆಂಪ್ಲೇಟ್ ಹೆಸರು",
+        "descriptionRequired": "ವಿವರಣೆ ಅಗತ್ಯವಿದೆ",
+        "descriptionInvalid": "ಮಾನ್ಯ ವಿವರಣೆಯನ್ನು ನಮೂದಿಸಿ",
+        "paperSizeRequired": "ಕಾಗದದ ಗಾತ್ರ ಅಗತ್ಯವಿದೆ",
+        "orientationRequired": "ದಿಕ್ಕು ಅಗತ್ಯವಿದೆ",
+        "logoRequired": "ಲೋಗೊ ಅಗತ್ಯವಿದೆ",
+        "headerTextRequired": "ಹೆಡರ್ ಪಠ್ಯ ಅಗತ್ಯವಿದೆ",
+        "headerTextInvalid": "ಮಾನ್ಯ ಹೆಡರ್ ಪಠ್ಯವನ್ನು ನಮೂದಿಸಿ",
+        "watermarkRequired": "ವಾಟರ್‌ಮಾರ್ಕ್ ಪಠ್ಯ ಅಗತ್ಯವಿದೆ",
+        "watermarkInvalid": "ಮಾನ್ಯ ವಾಟರ್‌ಮಾರ್ಕ್ ಪಠ್ಯವನ್ನು ನಮೂದಿಸಿ",
+        "footerRequired": "ಫೂಟರ್ ಪಠ್ಯ ಅಗತ್ಯವಿದೆ",
+        "footerInvalid": "ಮಾನ್ಯ ಫೂಟರ್ ಪಠ್ಯವನ್ನು ನಮೂದಿಸಿ",
+        "fontFamilyRequired": "ಫಾಂಟ್ ಕುಟುಂಬ ಅಗತ್ಯವಿದೆ",
+        "titleFontSizeRequired": "ಶೀರ್ಷಿಕೆ ಫಾಂಟ್ ಗಾತ್ರ ಅಗತ್ಯವಿದೆ",
+        "headerFontSizeRequired": "ಹೆಡರ್ ಫಾಂಟ್ ಗಾತ್ರ ಅಗತ್ಯವಿದೆ",
+        "bodyFontSizeRequired": "ಮುಖ್ಯ ಭಾಗದ ಫಾಂಟ್ ಗಾತ್ರ ಅಗತ್ಯವಿದೆ",
+        "headerColorRequired": "ಹೆಡರ್ ಬಣ್ಣ ಅಗತ್ಯವಿದೆ",
+        "hexInvalid": "#0ea5e9 ನಂತಹ HEX ಕೋಡ್ ಬಳಸಿ",
+        "rowStripColorRequired": "ಸಾಲು ಪಟ್ಟಿಯ ಬಣ್ಣ ಅಗತ್ಯವಿದೆ",
+        "borderColorRequired": "ಗಡಿ ಬಣ್ಣ ಅಗತ್ಯವಿದೆ",
+        "borderStyleRequired": "ಗಡಿ ಶೈಲಿ ಅಗತ್ಯವಿದೆ",
+        "sheetNameRequired": "ಶೀಟ್ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "sheetNameInvalid": "ಮಾನ್ಯ ಶೀಟ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ"
+      },
+      "toasts": {
+        "apiFailed": "API ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "retrieve": "ಪಡೆಯಿರಿ",
+        "update": "ನವೀಕರಿಸಿ",
+        "productNamesFailed": "ಅಪ್ಲಿಕೇಶನ್ ಹೆಸರುಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ",
+        "unexpectedError": "ಅನಿರೀಕ್ಷಿತ ದೋಷ ಸಂಭವಿಸಿದೆ",
+        "sheetReadFailed": "ಶೀಟ್ ಓದಲು ವಿಫಲವಾಗಿದೆ!"
+      },
+      "borderStyles": {
+        "none": "ಗಡಿ ಇಲ್ಲ",
+        "solid": "ಘನ ರೇಖೆ"
+      },
+      "view": {
+        "active": "ಸಕ್ರಿಯ",
+        "inactive": "ನಿಷ್ಕ್ರಿಯ",
+        "version": "ಆವೃತ್ತಿ {{version}}.0",
+        "pageSettingsHint": "ಕಾಗದದ ಆಯಾಮಗಳು ಮತ್ತು ದಿಕ್ಕು",
+        "typographyHint": "ಫಾಂಟ್ ಕುಟುಂಬ ಮತ್ತು ಗಾತ್ರದ ಕಾನ್ಫಿಗರೇಶನ್",
+        "fontSize": "ಫಾಂಟ್ ಗಾತ್ರ",
+        "headerBrandingHint": "ಲೋಗೊ ಮತ್ತು ಹೆಡರ್ ಪಠ್ಯದ ಕಾನ್ಫಿಗರೇಶನ್",
+        "displayOptionsHint": "ಪುಟದ ಅಂಶಗಳು ಮತ್ತು ಮೆಟಾಡೇಟಾ",
+        "showGeneratedDate": "ರಚಿಸಿದ ದಿನಾಂಕ ತೋರಿಸಿ",
+        "enabled": "ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
+        "sheetConfiguration": "ಶೀಟ್ ಕಾನ್ಫಿಗರೇಶನ್",
+        "sheetConfigurationHint": "ವರ್ಕ್‌ಬುಕ್ ಮತ್ತು ಶೀಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+        "cellFontHint": "ಸೆಲ್‌ಗಳಿಗಾಗಿ ಫಾಂಟ್ ಕಾನ್ಫಿಗರೇಶನ್",
+        "headerStyling": "ಹೆಡರ್ ಶೈಲಿ",
+        "headerStylingHint": "ಬಣ್ಣಗಳು ಮತ್ತು ದೃಶ್ಯ ಶೈಲಿ",
+        "headerBackgroundColor": "ಹೆಡರ್ ಹಿನ್ನೆಲೆ ಬಣ್ಣ",
+        "rgbColorCode": "RGB ಬಣ್ಣದ ಕೋಡ್",
+        "contentSettings": "ವಿಷಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+        "contentSettingsHint": "ಶೀರ್ಷಿಕೆ ಮತ್ತು ಉಪಶೀರ್ಷಿಕೆ ಕಾನ್ಫಿಗರೇಶನ್",
+        "reportTitle": "ವರದಿಯ ಶೀರ್ಷಿಕೆ",
+        "reportSubtitle": "ವರದಿಯ ಉಪಶೀರ್ಷಿಕೆ",
+        "close": "ಮುಚ್ಚಿ"
+      },
+      "page": {
+        "kicker": "ವರದಿ ಟೆಂಪ್ಲೇಟ್‌ಗಳು",
+        "createTitle": "ವರದಿ ಟೆಂಪ್ಲೇಟ್ ರಚಿಸಿ",
+        "editTitle": "ವರದಿ ಟೆಂಪ್ಲೇಟ್ ಸಂಪಾದಿಸಿ",
+        "subtitle": "PDF ಮತ್ತು Excel ವರದಿಗಳನ್ನು ರಚಿಸಲು ಬಳಸುವ ಪುಟ ವಿನ್ಯಾಸ, ಬ್ರ್ಯಾಂಡಿಂಗ್ ಮತ್ತು ಶೈಲಿಯನ್ನು ಹೊಂದಿಸಿ.",
+        "backToList": "ಟೆಂಪ್ಲೇಟ್‌ಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+        "details": "ಟೆಂಪ್ಲೇಟ್ ವಿವರಗಳು",
+        "detailsHint": "ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ಟೆಂಪ್ಲೇಟ್‌ಗೆ ಹೆಸರು ನೀಡಿ",
+        "formatTabs": "ವರದಿ ಸ್ವರೂಪ",
+        "pickColor": "{{label}} ಗಾಗಿ ಬಣ್ಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+      },
+      "kind": {
+        "label": "ಟೆಂಪ್ಲೇಟ್ ಪ್ರಕಾರ",
+        "hint": "ಈ ಟೆಂಪ್ಲೇಟ್ ಅನ್ನು ಹೇಗೆ ರಚಿಸಬೇಕು ಎಂಬುದನ್ನು ಆಯ್ಕೆಮಾಡಿ. ನಂತರ ಪ್ರಕಾರವನ್ನು ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ.",
+        "locked": "ಟೆಂಪ್ಲೇಟ್ ರಚಿಸಿದ ನಂತರ ಅದರ ಪ್ರಕಾರವನ್ನು ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ.",
+        "style": "ಸ್ಟೈಲ್ ಟೆಂಪ್ಲೇಟ್",
+        "styleHint": "ಅಂತರ್ನಿರ್ಮಿತ PDF ಮತ್ತು Excel ವಿನ್ಯಾಸಗಳಿಗೆ ಫಾಂಟ್‌ಗಳು, ಬಣ್ಣಗಳು ಮತ್ತು ಪುಟ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        "html": "HTML ಟೆಂಪ್ಲೇಟ್",
+        "htmlHint": "HTML ಮತ್ತು CSS ನಲ್ಲಿ ನಿಮ್ಮದೇ ಪುಟವನ್ನು ಬರೆಯಿರಿ. PDF ವರದಿಗಳಿಗೆ ಮಾತ್ರ.",
+        "shortStyle": "ಸ್ಟೈಲ್",
+        "shortHtml": "HTML"
+      },
+      "html": {
+        "editor": {
+          "title": "ಟೆಂಪ್ಲೇಟ್ ಕೋಡ್",
+          "hint": "{{example}} ನಂತಹ ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್‌ಗಳಿರುವ HTML ಮತ್ತು CSS; ವರದಿ ರನ್ ಆದಾಗ ಇವುಗಳಲ್ಲಿ ಮೌಲ್ಯಗಳು ತುಂಬುತ್ತವೆ.",
+          "timeZone": "ಸಮಯ ವಲಯ",
+          "timeZoneDefault": "ವರದಿಯ ಸಮಯ ವಲಯ (ಡೀಫಾಲ್ಟ್)",
+          "noGuide": "ಸ್ಟಾರ್ಟರ್ ಟೆಂಪ್ಲೇಟ್ ಮತ್ತು ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ ಪಟ್ಟಿಗೆ ಟೆಂಪ್ಲೇಟ್ ಮಾರ್ಗದರ್ಶಿ ಅನುಮತಿ ಬೇಕು.",
+          "size": "{{max}} ರಲ್ಲಿ {{size}}",
+          "ariaLabel": "HTML ಟೆಂಪ್ಲೇಟ್ ಕೋಡ್",
+          "keyboardHint": "Tab ಒತ್ತಿದರೆ ಎರಡು ಸ್ಪೇಸ್‌ಗಳು ಸೇರುತ್ತವೆ. ಎಡಿಟರ್‌ನಿಂದ ಹೊರಬರಲು Esc, ನಂತರ Tab ಒತ್ತಿ.",
+          "tooLarge": "ಟೆಂಪ್ಲೇಟ್ {{max}} ಮಿತಿಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ. ಉಳಿಸಲು ಅದನ್ನು ಚಿಕ್ಕದಾಗಿಸಿ."
+        },
+        "buttons": {
+          "insertStarter": "ಸ್ಟಾರ್ಟರ್ ಟೆಂಪ್ಲೇಟ್ ಸೇರಿಸಿ",
+          "placeholders": "ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್‌ಗಳು",
+          "insert": "ಸೇರಿಸಿ",
+          "copy": "ನಕಲಿಸಿ",
+          "preview": "ಪೂರ್ವವೀಕ್ಷಣೆ",
+          "cancelPreview": "ರದ್ದುಮಾಡಿ",
+          "openNewTab": "ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ",
+          "download": "ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+        },
+        "placeholders": {
+          "hint": "'ಸೇರಿಸಿ' ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ ಅನ್ನು ಕರ್ಸರ್ ಇರುವಲ್ಲಿ ಸೇರಿಸುತ್ತದೆ; 'ನಕಲಿಸಿ' ಅದನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸುತ್ತದೆ. ವಿವರಣೆಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿವೆ.",
+          "empty": "ಯಾವುದೇ ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ.",
+          "anywhere": "ಎಲ್ಲಿಯಾದರೂ",
+          "inside": "{{section}} ಒಳಗೆ",
+          "insertAria": "{{name}} ಸೇರಿಸಿ",
+          "copyAria": "{{name}} ನಕಲಿಸಿ",
+          "copied": "ನಕಲಿಸಲಾಗಿದೆ",
+          "copyFailed": "ನಕಲಿಸಲು ಆಗಲಿಲ್ಲ; ಅದನ್ನು ಆಯ್ಕೆಮಾಡಿ ನೀವೇ ನಕಲಿಸಿ",
+          "types": {
+            "text": "ಪಠ್ಯ",
+            "number": "ಸಂಖ್ಯೆ",
+            "flag": "ಹೌದು/ಇಲ್ಲ",
+            "list": "ಪಟ್ಟಿ",
+            "map": "ಹೆಸರಿನ ಪ್ರಕಾರ ಮೌಲ್ಯಗಳು"
+          }
+        },
+        "orientations": {
+          "portrait": "ಪೋರ್ಟ್ರೇಟ್ (ಲಂಬ)",
+          "landscape": "ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್ (ಅಡ್ಡ)"
+        },
+        "preview": {
+          "title": "ಪೂರ್ವವೀಕ್ಷಣೆ",
+          "hint": "ಮಾದರಿ ಡೇಟಾದೊಂದಿಗೆ ರಚಿಸಲಾಗಿದೆ. ಯಾವುದನ್ನೂ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.",
+          "noPrivilege": "ನೀವು HTML ಟೆಂಪ್ಲೇಟ್‌ಗಳ ಪೂರ್ವವೀಕ್ಷಣೆ ನೋಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ಪೂರ್ವವೀಕ್ಷಣೆ ಅನುಮತಿಗಾಗಿ ನಿರ್ವಾಹಕರನ್ನು ಕೇಳಿ.",
+          "auto": "ಟೈಪ್ ಮಾಡುವಾಗಲೇ ಪೂರ್ವವೀಕ್ಷಣೆ",
+          "pending": "ನೀವು ಟೈಪ್ ಮಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಿದ ಕೂಡಲೇ ಪೂರ್ವವೀಕ್ಷಣೆ ಆರಂಭವಾಗುತ್ತದೆ…",
+          "loading": "PDF ರಚಿಸಲಾಗುತ್ತಿದೆ…",
+          "meta": "ಪುಟಗಳು: {{pages}} · {{size}}",
+          "frameTitle": "ಟೆಂಪ್ಲೇಟ್‌ನ PDF ಪೂರ್ವವೀಕ್ಷಣೆ",
+          "empty": "ಟೆಂಪ್ಲೇಟ್ ಬರೆಯಿರಿ ಅಥವಾ ಸ್ಟಾರ್ಟರ್ ಟೆಂಪ್ಲೇಟ್ ಸೇರಿಸಿ, ನಂತರ ಪೂರ್ವವೀಕ್ಷಣೆ ನೋಡಿ."
+        },
+        "warnings": {
+          "title": "ಪರಿಶೀಲನೆಗಳು",
+          "unknownPlaceholders": "ಅಪರಿಚಿತ ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್‌ಗಳು (ಇವು ಏನನ್ನೂ ಮುದ್ರಿಸುವುದಿಲ್ಲ): {{names}}",
+          "listSeparator": ", ",
+          "none": "ಯಾವುದೇ ಸಮಸ್ಯೆ ಕಂಡುಬಂದಿಲ್ಲ.",
+          "removedTag": "ತೆಗೆದುಹಾಕಲಾಗಿದೆ, ಉಳಿಸಲಾಗುವುದಿಲ್ಲ",
+          "hintTag": "ಸಲಹೆ",
+          "codes": {
+            "removedElement": "ಅನುಮತಿ ಇಲ್ಲದ ಒಂದು ಎಲಿಮೆಂಟ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+            "unwrappedElement": "ಅಪರಿಚಿತ ಎಲಿಮೆಂಟ್ ಬದಲಿಗೆ ಅದರ ಪಠ್ಯವನ್ನು ಇರಿಸಲಾಗಿದೆ",
+            "removedAttribute": "ಅನುಮತಿ ಇಲ್ಲದ ಒಂದು ಅಟ್ರಿಬ್ಯೂಟ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+            "removedUrl": "ಟೆಂಪ್ಲೇಟ್‌ನ ಹೊರಗಿನ ಒಂದು ಲಿಂಕ್ ಅಥವಾ ವಿಳಾಸ ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+            "removedDataUri": "ಎಂಬೆಡ್ ಮಾಡಿದ ಒಂದು ಚಿತ್ರ ತೆಗೆದುಹಾಕಲಾಗಿದೆ (ಮಿತಿಯೊಳಗಿನ PNG, JPEG ಅಥವಾ GIF ಮಾತ್ರ ಅನುಮತಿ)",
+            "removedCssImport": "ಒಂದು CSS @import ನಿಯಮ ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+            "removedFontFace": "ಒಂದು CSS @font-face ನಿಯಮ ತೆಗೆದುಹಾಕಲಾಗಿದೆ (ಅಂತರ್ನಿರ್ಮಿತ ಫಾಂಟ್‌ಗಳಲ್ಲಿ ಒಂದನ್ನು ಬಳಸಿ)",
+            "removedCssUrl": "ಒಂದು CSS url(...) ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+            "removedCssExpression": "ಒಂದು CSS ಎಕ್ಸ್‌ಪ್ರೆಶನ್ ಅಥವಾ ಸ್ಕ್ರಿಪ್ಟ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+            "removedObfuscatedCss": "ಎಸ್ಕೇಪ್ ಅಕ್ಷರಗಳ ಹಿಂದೆ ಅಡಗಿಸಿದ CSS ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+            "htmlParseIssue": "HTML ನಲ್ಲಿ ತಪ್ಪು ಇತ್ತು, ಅದನ್ನು ಸರಿಪಡಿಸಲಾಗಿದೆ",
+            "unknownPlaceholder": "ಅಪರಿಚಿತ ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್, ಇದು ಏನನ್ನೂ ಮುದ್ರಿಸುವುದಿಲ್ಲ",
+            "unknownField": "ಅಪರಿಚಿತ ಫೀಲ್ಡ್, ಇದು ಏನನ್ನೂ ಮುದ್ರಿಸುವುದಿಲ್ಲ",
+            "unescapedPlaceholder": "ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ HTML ಎಸ್ಕೇಪಿಂಗ್ ಇಲ್ಲದೆ ಮುದ್ರಿತವಾಗುತ್ತದೆ; ಎರಡು ಬ್ರಾಕೆಟ್‌ಗಳನ್ನು ಬಳಸಿ"
+          }
+        },
+        "fields": {
+          "htmlBody": "ಟೆಂಪ್ಲೇಟ್ ಕೋಡ್",
+          "paperSize": "ಕಾಗದದ ಗಾತ್ರ",
+          "orientation": "ದಿಕ್ಕು",
+          "reportFormat": "ವರದಿ ಸ್ವರೂಪ",
+          "templateKind": "ಟೆಂಪ್ಲೇಟ್ ಪ್ರಕಾರ",
+          "sampleRows": "ಮಾದರಿ ಸಾಲುಗಳು"
+        },
+        "errors": {
+          "invalid": "ಈ ಟೆಂಪ್ಲೇಟ್ ಅನ್ನು ಸ್ವೀಕರಿಸಲಾಗುವುದಿಲ್ಲ. ಪೂರ್ವವೀಕ್ಷಣೆಯ ಕೆಳಗಿನ ಸಮಸ್ಯೆಗಳನ್ನು ಸರಿಪಡಿಸಿ.",
+          "limitGeneric": "ಟೆಂಪ್ಲೇಟ್ ಒಂದು ರೆಂಡರಿಂಗ್ ಮಿತಿಯನ್ನು ತಲುಪಿದೆ.",
+          "limitPages": "PDF ನಲ್ಲಿ {{allowed}} ಕ್ಕಿಂತ ಹೆಚ್ಚು ಪುಟಗಳಾಗುತ್ತವೆ.",
+          "limitRenderTime": "ರೆಂಡರಿಂಗ್‌ಗೆ {{allowed}} ಸೆಕೆಂಡುಗಳಿಗಿಂತ ಹೆಚ್ಚು ಸಮಯ ಹಿಡಿದಿದ್ದರಿಂದ ಅದನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+          "limitRows": "{{allowed}} ಕ್ಕಿಂತ ಹೆಚ್ಚು ಸಾಲುಗಳಿವೆ.",
+          "busy": "PDF ರೆಂಡರರ್ ಈಗ ಕಾರ್ಯನಿರತವಾಗಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+          "renderFailed": "PDF ರಚಿಸಲು ಆಗಲಿಲ್ಲ. ಟೆಂಪ್ಲೇಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+          "kindMismatch": "ಈ ಟೆಂಪ್ಲೇಟ್ ಬೇರೆ ಪ್ರಕಾರದ್ದು; ಇದನ್ನು ಇಲ್ಲಿ ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ.",
+          "duplicate": "ಈ ಅಪ್ಲಿಕೇಶನ್ ಮತ್ತು ಹೆಸರಿನ ಟೆಂಪ್ಲೇಟ್ ಈಗಾಗಲೇ ಇದೆ.",
+          "notFound": "ಈ ಟೆಂಪ್ಲೇಟ್ ಈಗ ಅಸ್ತಿತ್ವದಲ್ಲಿಲ್ಲ.",
+          "invalidRequest": "ವಿನಂತಿಯನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿಲ್ಲ. ಫೀಲ್ಡ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+          "network": "ಸರ್ವರ್ ತಲುಪಲು ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+          "forbidden": "ಇದನ್ನು ಮಾಡಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.",
+          "generic": "ಏನೋ ತಪ್ಪಾಗಿದೆ."
+        },
+        "save": {
+          "fixOne": "ಉಳಿಸುವ ಮೊದಲು 1 ಸಮಸ್ಯೆಯನ್ನು ಸರಿಪಡಿಸಿ",
+          "fixMany": "ಉಳಿಸುವ ಮೊದಲು {{count}} ಸಮಸ್ಯೆಗಳನ್ನು ಸರಿಪಡಿಸಿ",
+          "emptyBody": "ಉಳಿಸುವ ಮೊದಲು ಟೆಂಪ್ಲೇಟ್ ಬರೆಯಿರಿ"
+        },
+        "starterConfirm": {
+          "title": "ಈಗಿನ ಟೆಂಪ್ಲೇಟ್ ಬದಲಾಯಿಸಬೇಕೇ?",
+          "message": "ಎಡಿಟರ್‌ನಲ್ಲಿರುವ ಎಲ್ಲವನ್ನೂ ಸ್ಟಾರ್ಟರ್ ಟೆಂಪ್ಲೇಟ್ ಬದಲಾಯಿಸುತ್ತದೆ.",
+          "confirm": "ಬದಲಾಯಿಸಿ",
+          "cancel": "ನನ್ನದನ್ನೇ ಇರಿಸಿ"
+        },
+        "unsaved": {
+          "title": "ಉಳಿಸದೆ ಹೊರಹೋಗಬೇಕೇ?",
+          "message": "ಈ HTML ಟೆಂಪ್ಲೇಟ್‌ನಲ್ಲಿ ನೀವು ಮಾಡಿದ ಬದಲಾವಣೆಗಳು ಕಳೆದುಹೋಗುತ್ತವೆ.",
+          "leave": "ಹೊರಹೋಗಿ",
+          "stay": "ಇಲ್ಲೇ ಇರಿ"
+        },
+        "toasts": {
+          "saved": "HTML ಟೆಂಪ್ಲೇಟ್ ಉಳಿಸಲಾಗಿದೆ"
+        },
+        "view": {
+          "size": "ಗಾತ್ರ",
+          "hash": "SHA-256"
+        }
+      }
+    },
+    "customFields": {
+      "title": "ವರದಿ ಕಸ್ಟಮ್ ಫೀಲ್ಡ್‌ಗಳ ಕಾನ್ಫಿಗರೇಶನ್",
+      "subtitle": "ಉತ್ತಮ ವರದಿ ಸಾಮರ್ಥ್ಯಗಳಿಗಾಗಿ ವರದಿ ಮೆಟಾಡೇಟಾ ಫೀಲ್ಡ್‌ಗಳನ್ನು ಕಸ್ಟಮ್ ಮೌಲ್ಯಗಳೊಂದಿಗೆ ಕಾನ್ಫಿಗರ್ ಮಾಡಿ",
+      "labels": {
+        "productName": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು",
+        "selectedProduct": "ಆಯ್ಕೆ ಮಾಡಿದ ಅಪ್ಲಿಕೇಶನ್",
+        "mappings": "ಕಸ್ಟಮ್ ಫೀಲ್ಡ್ ಮ್ಯಾಪಿಂಗ್‌ಗಳು",
+        "collectionsConfigured": "{{count}} ಸಂಗ್ರಹಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿದೆ",
+        "collection": "ಸಂಗ್ರಹ",
+        "fieldName": "ಫೀಲ್ಡ್ ಹೆಸರು",
+        "headerName": "ಹೆಡರ್ ಹೆಸರು",
+        "dataType": "ಡೇಟಾ ಪ್ರಕಾರ",
+        "sensitive": "ಸೂಕ್ಷ್ಮ",
+        "amountGroup": "ಮೊತ್ತ ಗುಂಪು",
+        "dateGroup": "ದಿನಾಂಕ ಗುಂಪು",
+        "actions": "ಕ್ರಿಯೆಗಳು",
+        "readyToSave": "ಉಳಿಸಲು ಸಿದ್ಧವೇ?",
+        "willBeSavedFor": "{{count}} ಸಂಗ್ರಹಗಳನ್ನು ಇದಕ್ಕಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ:",
+        "emptyTitle": "ಯಾವುದೇ ಕಸ್ಟಮ್ ಫೀಲ್ಡ್‌ಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿಲ್ಲ",
+        "emptyHint": "ನಿಮ್ಮ ಮೊದಲ ಕಸ್ಟಮ್ ಫೀಲ್ಡ್ ಮ್ಯಾಪಿಂಗ್ ರಚಿಸಲು \"ಹೊಸ ಫೀಲ್ಡ್ ಸೇರಿಸಿ\" ಕ್ಲಿಕ್ ಮಾಡಿ",
+        "productNameLine": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು: {{name}}"
+      },
+      "viewTitle": "ವರದಿ ಕಸ್ಟಮ್ ಫೀಲ್ಡ್ ಕಾನ್ಫಿಗರೇಶನ್ ವಿವರಗಳು",
+      "buttons": {
+        "reset": "ಮರುಹೊಂದಿಸಿ",
+        "save": "ಉಳಿಸಿ",
+        "cancel": "ರದ್ದುಗೊಳಿಸಿ",
+        "saveConfiguration": "ಕಾನ್ಫಿಗರೇಶನ್ ಉಳಿಸಿ",
+        "edit": "ಸಂಪಾದಿಸಿ",
+        "back": "ಹಿಂದೆ",
+        "delete": "ಅಳಿಸಿ"
+      },
+      "placeholders": {
+        "selectProduct": "ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "productExample": "ಉದಾ., syscfg-006",
+        "selectCollection": "ಸಂಗ್ರಹವನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+      },
+      "errors": {
+        "productRequired": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "duplicateCollections": "ನಕಲು ಸಂಗ್ರಹಗಳು ಕಂಡುಬಂದಿವೆ",
+        "invalidCollection": "ಅಮಾನ್ಯ ಸಂಗ್ರಹ ಹೆಸರು",
+        "collectionRequired": "ಸಂಗ್ರಹದ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "duplicateFieldNames": "ನಕಲು ಫೀಲ್ಡ್ ಹೆಸರುಗಳು ಕಂಡುಬಂದಿವೆ",
+        "valueRequired": "ಮೌಲ್ಯ ಅಗತ್ಯವಿದೆ",
+        "invalidKey": "ಅಮಾನ್ಯ ಕೀ ಹೆಸರು"
+      },
+      "toasts": {
+        "apiFailed": "API ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "retrieve": "ಪಡೆಯಿರಿ",
+        "updateSuccessful": "ನವೀಕರಣ ಯಶಸ್ವಿಯಾಗಿದೆ",
+        "savedSuccessfully": "ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ",
+        "productNamesFailed": "ಅಪ್ಲಿಕೇಶನ್ ಹೆಸರುಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ",
+        "collectionsFailed": "ಸಂಗ್ರಹಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ",
+        "fieldsFailed": "ಫೀಲ್ಡ್‌ಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ",
+        "fieldsRetrieved": "ಫೀಲ್ಡ್‌ಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಪಡೆಯಲಾಗಿದೆ",
+        "unexpectedError": "ಅನಿರೀಕ್ಷಿತ ದೋಷ ಸಂಭವಿಸಿದೆ"
+      }
+    },
+    "jobLogs": {
+      "title": "ವರದಿ ಕಾರ್ಯಗತಗೊಳಿಸುವಿಕೆ",
+      "codeVersion": "{{code}} • ಆವೃತ್ತಿ {{version}}",
+      "labels": {
+        "fileName": "ಫೈಲ್ ಹೆಸರು",
+        "recordsProcessed": "ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಿದ ದಾಖಲೆಗಳು",
+        "executionTime": "ಕಾರ್ಯಗತಗೊಳಿಸುವ ಸಮಯ",
+        "throughput": "ಥ್ರೂಪುಟ್",
+        "milliseconds": "{{value}} ಮಿ.ಸೆ",
+        "tps": "{{value}} TPS",
+        "bytes": "{{value}} ಬೈಟ್‌ಗಳು",
+        "metadata": "ವರದಿ ಮೆಟಾಡೇಟಾ",
+        "product": "ಅಪ್ಲಿಕೇಶನ್",
+        "triggeredBy": "ಪ್ರಚೋದಿಸಿದವರು",
+        "deliveryChannel": "ವಿತರಣಾ ಚಾನಲ್",
+        "storageChannel": "ಸಂಗ್ರಹಣಾ ಚಾನಲ್",
+        "deliveryStatus": "ವಿತರಣಾ ಸ್ಥಿತಿ",
+        "attempts": "ಪ್ರಯತ್ನಗಳು",
+        "timeline": "ಕಾರ್ಯಗತಗೊಳಿಸುವ ಕಾಲಾನುಕ್ರಮ",
+        "stage": "ಹಂತ",
+        "status": "ಸ್ಥಿತಿ",
+        "duration": "ಅವಧಿ",
+        "thread": "ಥ್ರೆಡ್",
+        "details": "ವಿವರಗಳು",
+        "fileInformation": "ಫೈಲ್ ಮಾಹಿತಿ",
+        "fileSize": "ಫೈಲ್ ಗಾತ್ರ"
+      },
+      "buttons": {
+        "downloadFile": "ಫೈಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+      },
+      "toasts": {
+        "apiFailed": "API ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "retrieve": "ಪಡೆಯಿರಿ"
+      }
+    },
+    "auditLog": {
+      "title": "ಟ್ರೇಸ್ ಲಾಗ್‌ಗಳು",
+      "labels": {
+        "url": "URL",
+        "requestHeaders": "ವಿನಂತಿ ಹೆಡರ್‌ಗಳು",
+        "requestBody": "ವಿನಂತಿ ಬಾಡಿ",
+        "responseHeaders": "ಪ್ರತಿಕ್ರಿಯೆ ಹೆಡರ್‌ಗಳು",
+        "responseBody": "ಪ್ರತಿಕ್ರಿಯೆ ಬಾಡಿ",
+        "dateTime": "ದಿನಾಂಕ ಮತ್ತು ಸಮಯ",
+        "principal": "ಪ್ರಿನ್ಸಿಪಲ್",
+        "method": "ವಿಧಾನ",
+        "status": "ಸ್ಥಿತಿ",
+        "timeTaken": "ತೆಗೆದುಕೊಂಡ ಸಮಯ",
+        "ipAddress": "IP ವಿಳಾಸ",
+        "milliseconds": "{{value}} ಮಿ.ಸೆ"
+      },
+      "toasts": {
+        "apiFailed": "API ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "retrieve": "ಪಡೆಯಿರಿ"
+      }
+    },
+    "preview": {
+      "defaultTitle": "ವರದಿ ಪೂರ್ವವೀಕ್ಷಣೆ",
+      "kickerFallback": "ವರದಿ",
+      "closePreview": "ಪೂರ್ವವೀಕ್ಷಣೆ ಮುಚ್ಚಿ",
+      "loading": "ಪೂರ್ವವೀಕ್ಷಣೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+      "notAvailable": "ಪೂರ್ವವೀಕ್ಷಣೆ ಲಭ್ಯವಿಲ್ಲ.",
+      "toasts": {
+        "previewFailed": "ಪೂರ್ವವೀಕ್ಷಣೆ ವಿಫಲವಾಗಿದೆ",
+        "detailsMissing": "ವರದಿ ವಿವರಗಳು ಇಲ್ಲ",
+        "noFile": "ಪೂರ್ವವೀಕ್ಷಣೆಗಾಗಿ ಯಾವುದೇ ಫೈಲ್ ಸ್ವೀಕರಿಸಿಲ್ಲ",
+        "retrieve": "ಪಡೆಯಿರಿ",
+        "loaded": "ವರದಿ ಪೂರ್ವವೀಕ್ಷಣೆ ಲೋಡ್ ಆಗಿದೆ",
+        "apiFailed": "API ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "loadFailed": "ವರದಿ ಪೂರ್ವವೀಕ್ಷಣೆಯನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ",
+        "unexpectedResponse": "ಅನಿರೀಕ್ಷಿತ ಪ್ರತಿಕ್ರಿಯೆ ಬಂದಿದೆ",
+        "fetchFileFailed": "ವರದಿ ಫೈಲ್ ಪಡೆಯಲಾಗಲಿಲ್ಲ",
+        "excelReadFailed": "Excel ಶೀಟ್ ಓದಲು ವಿಫಲವಾಗಿದೆ",
+        "csvEmpty": "CSV ಫೈಲ್ ಖಾಲಿಯಾಗಿದೆ"
+      },
+      "sheetNames": {
+        "csv": "CSV ಪೂರ್ವವೀಕ್ಷಣೆ",
+        "excel": "Excel ಪೂರ್ವವೀಕ್ಷಣೆ"
+      }
+    },
+    "dashboard": {
+      "filters": {
+        "currentDay": "ಪ್ರಸ್ತುತ ದಿನ",
+        "last7Days": "ಕಳೆದ 7 ದಿನಗಳು",
+        "currentMonth": "ಪ್ರಸ್ತುತ ತಿಂಗಳು",
+        "last30Days": "ಕಳೆದ 30 ದಿನಗಳು",
+        "currentYear": "ಪ್ರಸ್ತುತ ವರ್ಷ"
+      },
+      "period": "ಅವಧಿ",
+      "reportFormat": "ವರದಿ ಸ್ವರೂಪ",
+      "cards": {
+        "totalReports": "ರಚಿಸಲಾದ ಒಟ್ಟು ವರದಿಗಳು",
+        "totalCount": "ಒಟ್ಟು ಸಂಖ್ಯೆ:",
+        "successCount": "ಯಶಸ್ವಿ ಸಂಖ್ಯೆ:",
+        "failureCount": "ವಿಫಲ ಸಂಖ್ಯೆ:",
+        "csvReports": "CSV ವರದಿಗಳು",
+        "xlsxReports": "XLSX ವರದಿಗಳು",
+        "pdfReports": "PDF ವರದಿಗಳು"
+      },
+      "activeProducts": {
+        "title": "ಸಕ್ರಿಯ ಅಪ್ಲಿಕೇಶನ್‌ಗಳು",
+        "reportsCount": "{{count}} ವರದಿಗಳು"
+      },
+      "activity": {
+        "title": "ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆ",
+        "line": "{{fileName}} {{deliveryStatus}} {{channel}} ಮೂಲಕ {{status}}",
+        "successfully": "ಯಶಸ್ವಿಯಾಗಿ",
+        "failed": "ವಿಫಲವಾಗಿದೆ"
+      },
+      "timeAgo": {
+        "invalidDate": "ಅಮಾನ್ಯ ದಿನಾಂಕ",
+        "justNow": "ಇದೀಗ",
+        "minuteAgo": "{{count}} ನಿಮಿಷದ ಹಿಂದೆ",
+        "minutesAgo": "{{count}} ನಿಮಿಷಗಳ ಹಿಂದೆ",
+        "hourAgo": "{{count}} ಗಂಟೆಯ ಹಿಂದೆ",
+        "hoursAgo": "{{count}} ಗಂಟೆಗಳ ಹಿಂದೆ",
+        "dayAgo": "{{count}} ದಿನದ ಹಿಂದೆ",
+        "daysAgo": "{{count}} ದಿನಗಳ ಹಿಂದೆ",
+        "monthAgo": "{{count}} ತಿಂಗಳ ಹಿಂದೆ",
+        "monthsAgo": "{{count}} ತಿಂಗಳುಗಳ ಹಿಂದೆ",
+        "yearAgo": "{{count}} ವರ್ಷದ ಹಿಂದೆ",
+        "yearsAgo": "{{count}} ವರ್ಷಗಳ ಹಿಂದೆ"
+      },
+      "graphs": {
+        "reportsEngine": "ವರದಿ ಎಂಜಿನ್ ಕಾರ್ಯಕ್ಷಮತೆ",
+        "reportTypeDistribution": "ವರದಿ ಪ್ರಕಾರ ವಿತರಣೆ",
+        "deliveryChannelPerformance": "ವಿತರಣಾ ಚಾನಲ್ ಕಾರ್ಯಕ್ಷಮತೆ"
+      },
+      "home": {
+        "kpisLabel": "ವರದಿಗಳ ಸಂಖ್ಯೆ ಒಂದು ನೋಟದಲ್ಲಿ",
+        "kpiCaption": "{{ok}} ತಲುಪಿಸಲಾಗಿದೆ, {{failed}} ವಿಫಲ",
+        "formatTitle": "ಸ್ವರೂಪದ ಪ್ರಕಾರ ವರದಿಗಳು",
+        "formatSubtitle": "ರಚಿಸಿದ ವರದಿಗಳು CSV, XLSX ಮತ್ತು PDF ನಡುವೆ ಹೇಗೆ ಹಂಚಿಕೆಯಾಗಿವೆ",
+        "outcomeTitle": "ತಲುಪಿಸಿದ ಮತ್ತು ವಿಫಲವಾದವು",
+        "outcomeSubtitle": "ಪ್ರತಿ ಸ್ವರೂಪದಲ್ಲಿ ರಚಿಸಿದ ವರದಿಗಳ ಫಲಿತಾಂಶ",
+        "noData": "ಇನ್ನೂ ತೋರಿಸಲು ಏನೂ ಇಲ್ಲ",
+        "ok": "ತಲುಪಿಸಲಾಗಿದೆ",
+        "failed": "ವಿಫಲ",
+        "formats": {
+          "csv": "CSV",
+          "xlsx": "XLSX",
+          "pdf": "PDF"
+        }
+      }
+    },
+    "reportConfig": {
+      "toasts": {
+        "retrieve": "ಪಡೆಯಿರಿ",
+        "retrieveSuccessful": "ಪಡೆಯುವಿಕೆ ಯಶಸ್ವಿಯಾಗಿದೆ",
+        "success": "ಯಶಸ್ವಿ",
+        "apiFailed": "API ಕಾರ್ಯಾಚರಣೆ ವಿಫಲವಾಗಿದೆ",
+        "error": "ದೋಷ",
+        "dismiss": "ಮುಚ್ಚಿ",
+        "productNamesLoaded": "ಅಪ್ಲಿಕೇಶನ್ ಹೆಸರುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಿದೆ",
+        "productNamesFetchFailed": "ಅಪ್ಲಿಕೇಶನ್ ಹೆಸರುಗಳನ್ನು ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+        "productNamesUnable": "ಅಪ್ಲಿಕೇಶನ್ ಹೆಸರುಗಳನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+        "invalidResponse": "ಅಮಾನ್ಯ ಪ್ರತಿಕ್ರಿಯೆ",
+        "reportFormatsLoaded": "ವರದಿ ಸ್ವರೂಪಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಿದೆ",
+        "reportFormatsFailed": "ವರದಿ ಸ್ವರೂಪಗಳನ್ನು ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+        "noTemplates": "ಯಾವುದೇ ಟೆಂಪ್ಲೇಟ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
+        "templatesFailed": "ವರದಿ ಟೆಂಪ್ಲೇಟ್‌ಗಳನ್ನು ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+        "collectionsFailed": "ಸಂಗ್ರಹಗಳನ್ನು ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+        "fieldsFailed": "ಕ್ಷೇತ್ರಗಳನ್ನು ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+        "fieldsLoaded": "ಕ್ಷೇತ್ರಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಲೋಡ್ ಮಾಡಲಾಗಿದೆ",
+        "connectionFailed": "ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ",
+        "saveFailed": "ಉಳಿಸುವಿಕೆ ವಿಫಲವಾಗಿದೆ",
+        "failed": "ವಿಫಲವಾಗಿದೆ",
+        "configFetchFailed": "ವರದಿ ಕಾನ್ಫಿಗರೇಶನ್ ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+        "customFieldsLoaded": "ಕಸ್ಟಮ್ ಕ್ಷೇತ್ರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಿದೆ",
+        "customFieldsFailed": "ಕಸ್ಟಮ್ ಕ್ಷೇತ್ರಗಳನ್ನು ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+        "noDataToGenerate": "ವರದಿ ರಚಿಸಲು ಯಾವುದೇ ಡೇಟಾ ಲಭ್ಯವಿಲ್ಲ",
+        "previewGenerated": "ಪೂರ್ವವೀಕ್ಷಣೆ ವರದಿ ರಚಿಸಲಾಗಿದೆ!",
+        "reportGenerationFailed": "ವರದಿ ರಚನೆ ವಿಫಲವಾಗಿದೆ",
+        "unexpectedResponse": "ಅನಿರೀಕ್ಷಿತ ಪ್ರತಿಕ್ರಿಯೆ ಬಂದಿದೆ",
+        "sheetReadFailed": "ಶೀಟ್ ಓದಲು ವಿಫಲವಾಗಿದೆ!",
+        "noData": "ಯಾವುದೇ ಡೇಟಾ ಲಭ್ಯವಿಲ್ಲ",
+        "instantGenerated": "ತ್ವರಿತ ವರದಿ ರಚಿಸಲಾಗಿದೆ",
+        "previewFailed": "ವರದಿ ಪೂರ್ವವೀಕ್ಷಣೆಯನ್ನು ರಚಿಸಲು ವಿಫಲವಾಗಿದೆ",
+        "instantFailed": "ತ್ವರಿತ ವರದಿ ರಚನೆ ವಿಫಲವಾಗಿದೆ",
+        "deliveryChannelsLoaded": "ವಿತರಣಾ ಚಾನಲ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಿದೆ",
+        "deliveryChannelsFailed": "ವಿತರಣಾ ಚಾನಲ್‌ಗಳನ್ನು ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+        "deliveryChannelsUnable": "ವಿತರಣಾ ಚಾನಲ್‌ಗಳನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+        "duplicateCcEmail": "ಡೂಪ್ಲಿಕೇಟ್ ccEmail",
+        "duplicateToEmail": "ಡೂಪ್ಲಿಕೇಟ್ toEmail",
+        "previewUnavailable": "ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ ಪೂರ್ವವೀಕ್ಷಣೆ ಘಟಕ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "preview": {
+        "excelTitle": "ಎಕ್ಸೆಲ್ ಪೂರ್ವವೀಕ್ಷಣೆ",
+        "csvSheetName": "CSV ಪೂರ್ವವೀಕ್ಷಣೆ",
+        "title": "ಲೈವ್ ಪೂರ್ವವೀಕ್ಷಣೆ",
+        "live": "ಲೈವ್"
+      },
+      "formats": {
+        "XLSX": "ಎಕ್ಸೆಲ್ ಸ್ಪ್ರೆಡ್‌ಶೀಟ್",
+        "CSV": "ಅಲ್ಪವಿರಾಮದಿಂದ ಪ್ರತ್ಯೇಕಿಸಲಾಗಿದೆ",
+        "PDF": "PDF ದಾಖಲೆಗಳು"
+      },
+      "storage": {
+        "SFTP": "ಫೈಲ್ ವರ್ಗಾವಣೆ",
+        "MOUNT": "ಸ್ಥಳೀಯ ಡೈರೆಕ್ಟರಿ",
+        "CLOUD": "ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ"
+      },
+      "schedule": {
+        "SCHEDULE_BUILDER": {
+          "title": "ವೇಳಾಪಟ್ಟಿ ನಿರ್ಮಾಪಕ",
+          "subtitle": "ಕೆಲಸದ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಬಳಸಿಕೊಂಡು ಪೈಪ್‌ಲೈನ್ ಅನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಚಲಾಯಿಸಿ."
+        },
+        "MANUAL": {
+          "title": "ಹಸ್ತಚಾಲಿತ",
+          "subtitle": "ನೀವು ಪ್ರಾರಂಭಿಸಿದಾಗ ಪೈಪ್‌ಲೈನ್ ಚಲಿಸುತ್ತದೆ."
+        }
+      },
+      "types": {
+        "GENERAL": {
+          "title": "ಸಾಮಾನ್ಯ",
+          "subtitle": "ಸಾಮಾನ್ಯ ವರದಿ ಪ್ರಕಾರ"
+        },
+        "SUMMARY": {
+          "title": "ಸಾರಾಂಶ",
+          "subtitle": "ಸ್ವಿಚ್ ಅಪ್ಲಿಕೇಶನ್‌ನ ಕಸ್ಟಮೈಸ್ ಮಾಡಿದ ವರದಿ"
+        },
+        "DETAILED_SUMMARY": {
+          "title": "ವಿವರವಾದ ಸಾರಾಂಶ",
+          "subtitle": "ಸ್ವಿಚ್ ಅಪ್ಲಿಕೇಶನ್‌ನ ಕಸ್ಟಮೈಸ್ ಮಾಡಿದ ವರದಿ"
+        }
+      },
+      "frequency": {
+        "DAILY": "ದೈನಂದಿನ",
+        "WEEKLY": "ಸಾಪ್ತಾಹಿಕ",
+        "MONTHLY": "ಮಾಸಿಕ"
+      },
+      "operators": {
+        "equals": "ಸಮ",
+        "notEquals": "ಸಮವಲ್ಲ",
+        "contains": "ಒಳಗೊಂಡಿದೆ",
+        "startsWith": "ಇದರಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ",
+        "endsWith": "ಇದರಿಂದ ಕೊನೆಗೊಳ್ಳುತ್ತದೆ",
+        "in": "ಇದರಲ್ಲಿ",
+        "notIn": "ಇದರಲ್ಲಿ ಇಲ್ಲ",
+        "isNull": "ಶೂನ್ಯವಾಗಿದೆ",
+        "isNotNull": "ಶೂನ್ಯವಲ್ಲ",
+        "greaterThan": "ಇದಕ್ಕಿಂತ ಹೆಚ್ಚು",
+        "greaterThanOrEqual": "ಇದಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಥವಾ ಸಮ",
+        "lessThan": "ಇದಕ್ಕಿಂತ ಕಡಿಮೆ",
+        "lessThanOrEqual": "ಇದಕ್ಕಿಂತ ಕಡಿಮೆ ಅಥವಾ ಸಮ",
+        "between": "ನಡುವೆ",
+        "after": "ನಂತರ",
+        "before": "ಮೊದಲು"
+      },
+      "steps": {
+        "format": {
+          "subtitle": "ವರದಿ ಸ್ವರೂಪ ಮತ್ತು ಫೈಲ್ ಹೆಸರು"
+        },
+        "collections": {
+          "title": "ಸಂಗ್ರಹಗಳು ಮತ್ತು ಕಾಲಮ್‌ಗಳು"
+        },
+        "schedule": {
+          "title": "ನಿಗದಿತ",
+          "subtitle": "ವರದಿಯನ್ನು ನಿಗದಿಪಡಿಸಿ"
+        },
+        "generation": {
+          "title": "ರಚನೆ",
+          "subtitle": "ಆವರ್ತನ ಮತ್ತು ಚಾನಲ್"
+        },
+        "review": {
+          "title": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಉಳಿಸಿ",
+          "subtitle": "ಕಾನ್ಫಿಗರೇಶನ್ ಪರಿಶೀಲಿಸಿ"
+        }
+      },
+      "autosave": {
+        "title": "ಸ್ವಯಂ-ಉಳಿಕೆ ಸಕ್ರಿಯಗೊಂಡಿದೆ",
+        "subtitle": "ನೀವು ಕೆಲಸ ಮಾಡುವಾಗ ನಿಮ್ಮ ಪ್ರಗತಿಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ"
+      },
+      "labels": {
+        "reportFormat": "ವರದಿ ಸ್ವರೂಪ",
+        "fileName": "ಫೈಲ್ ಹೆಸರು",
+        "productSpecific": "ಅಪ್ಲಿಕೇಶನ್ ನಿರ್ದಿಷ್ಟ",
+        "merchantSpecific": "ವ್ಯಾಪಾರಿ ನಿರ್ದಿಷ್ಟ",
+        "merchantSelectionType": "ವ್ಯಾಪಾರಿ ಆಯ್ಕೆ ಪ್ರಕಾರ",
+        "merchantNames": "ವ್ಯಾಪಾರಿ ಹೆಸರುಗಳು",
+        "multiSourceReport": "ಬಹು-ಮೂಲ (ಲಿಂಕ್ ಮಾಡಿದ) ವರದಿ",
+        "collectionNames": "ಸಂಗ್ರಹ ಹೆಸರುಗಳು",
+        "headerColumns": "ಹೆಡರ್ ಕಾಲಮ್‌ಗಳು",
+        "customizedHeaderColumns": "ಕಸ್ಟಮೈಸ್ ಮಾಡಿದ ಹೆಡರ್ ಕಾಲಮ್‌ಗಳು",
+        "sensitiveColumns": "ಸೂಕ್ಷ್ಮ ಕಾಲಮ್‌ಗಳು",
+        "amountField": "ಮೊತ್ತ ಕ್ಷೇತ್ರ",
+        "dateField": "ದಿನಾಂಕ ಕ್ಷೇತ್ರ",
+        "collectionAmountField": "{{collection}} ಮೊತ್ತ ಕ್ಷೇತ್ರ",
+        "collectionDateField": "{{collection}} ದಿನಾಂಕ ಕ್ಷೇತ್ರ",
+        "select": "ಆಯ್ಕೆಮಾಡಿ",
+        "viewName": "ವ್ಯೂ ಹೆಸರು",
+        "paymentNetworks": "ಪಾವತಿ ನೆಟ್‌ವರ್ಕ್‌ಗಳು",
+        "transactionTypes": "ವಹಿವಾಟು ಪ್ರಕಾರಗಳು",
+        "networks": "ನೆಟ್‌ವರ್ಕ್‌ಗಳು",
+        "deviceChannels": "ಸಾಧನ ಚಾನಲ್‌ಗಳು",
+        "acquiringTypes": "ಅಕ್ವೈರಿಂಗ್ ಪ್ರಕಾರಗಳು",
+        "settlementTypes": "ಇತ್ಯರ್ಥ ಪ್ರಕಾರಗಳು",
+        "baseCollectionName": "ಮೂಲ ಸಂಗ್ರಹದ ಹೆಸರು",
+        "baseDateField": "ಮೂಲ ದಿನಾಂಕ ಕ್ಷೇತ್ರ",
+        "fromCollectionName": "ಮೂಲ ಸಂಗ್ರಹದ ಹೆಸರು",
+        "baseCollectionUniqueField": "ಮೂಲ ಸಂಗ್ರಹದ ಅನನ್ಯ ಕ್ಷೇತ್ರ",
+        "fromCollectionForeignField": "ಮೂಲ ಸಂಗ್ರಹದ ವಿದೇಶಿ ಕ್ಷೇತ್ರ",
+        "scheduleOptions": "ವೇಳಾಪಟ್ಟಿ ಆಯ್ಕೆಗಳು",
+        "runPipelineEvery": "ಪೈಪ್‌ಲೈನ್ ಅನ್ನು ಪ್ರತಿ ಬಾರಿ ಚಲಾಯಿಸಿ",
+        "on": "ರಂದು",
+        "at": "ಸಮಯ",
+        "cronExpression": "ಕ್ರಾನ್ ಅಭಿವ್ಯಕ್ತಿ",
+        "frequency": "ಆವರ್ತನ",
+        "condition": "ಷರತ್ತು",
+        "fieldName": "ಕ್ಷೇತ್ರದ ಹೆಸರು",
+        "operator": "ಆಪರೇಟರ್",
+        "fieldValue": "ಕ್ಷೇತ್ರದ ಮೌಲ್ಯ",
+        "value": "ಮೌಲ್ಯ",
+        "fileStorageChannel": "ಫೈಲ್ ಸಂಗ್ರಹಣಾ ಚಾನಲ್",
+        "emailSubject": "ಇಮೇಲ್ ವಿಷಯ",
+        "toEmails": "ಸ್ವೀಕರಿಸುವವರ ಇಮೇಲ್‌ಗಳು",
+        "ccEmails": "CC ಇಮೇಲ್‌ಗಳು",
+        "selectedEmailRecipients": "ಆಯ್ದ ಇಮೇಲ್ ಸ್ವೀಕರಿಸುವವರ ಪಟ್ಟಿ:",
+        "selectedEmailccRecipients": "ಆಯ್ದ Emailcc ಸ್ವೀಕರಿಸುವವರ ಪಟ್ಟಿ:",
+        "reportsCount": "{{count}} ವರದಿಗಳು",
+        "reportConfiguration": "ವರದಿ ಕಾನ್ಫಿಗರೇಶನ್",
+        "productName": "ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರು",
+        "reportFrequency": "ವರದಿ ಆವರ್ತನ",
+        "reportColumns": "ವರದಿ ಕಾಲಮ್‌ಗಳು",
+        "columnsSelected": "{{count}} ಕಾಲಮ್‌ಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ",
+        "selectedHeaderColumns": "ಆಯ್ದ ಹೆಡರ್ ಕಾಲಮ್‌ಗಳ ಪಟ್ಟಿ:",
+        "selectedCustomizedHeaderColumns": "ಆಯ್ದ ಕಸ್ಟಮೈಸ್ ಮಾಡಿದ ಹೆಡರ್ ಕಾಲಮ್‌ಗಳ ಪಟ್ಟಿ:",
+        "recipientToEmails": "ಸ್ವೀಕರಿಸುವವರ ಇಮೇಲ್‌ಗಳು (To)",
+        "recipientCcEmails": "ಸ್ವೀಕರಿಸುವವರ CC ಇಮೇಲ್‌ಗಳು",
+        "selectedEmailCcRecipients": "ಆಯ್ದ ಇಮೇಲ್ CC ಸ್ವೀಕರಿಸುವವರ ಪಟ್ಟಿ:",
+        "dayOfWeek": "ವಾರದ ದಿನ",
+        "dayOfMonth": "ತಿಂಗಳ ದಿನ",
+        "time": "ಸಮಯ"
+      },
+      "headings": {
+        "detailedSummary": "ವಿವರವಾದ ಸಾರಾಂಶದ ಡೇಟಾ ಪಡೆಯಲು ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ!",
+        "schedule": "ವರದಿ ವೇಳಾಪಟ್ಟಿ ಕಾನ್ಫಿಗರೇಶನ್",
+        "generationStorage": "ರಚನೆ ಮತ್ತು ಸಂಗ್ರಹಣೆ",
+        "reviewAll": "ಎಲ್ಲಾ ವರದಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಉಳಿಸಿ"
+      },
+      "hints": {
+        "reorderColumns": "ವರದಿ ಹೆಡರ್‌ಗಳ ಪ್ರದರ್ಶನ ಕ್ರಮವನ್ನು ನಿರ್ಧರಿಸಲು ಆಯ್ದ ಕಾಲಮ್‌ಗಳನ್ನು ಎಳೆದು ಬಿಡಿ.",
+        "maxColumns": "ಸೂಚನೆ: {{format}} ವರದಿಗಳಿಗೆ ಗರಿಷ್ಠ {{max}} ಕಾಲಮ್‌ಗಳನ್ನು ಅನುಮತಿಸಲಾಗಿದೆ",
+        "reviewAll": "ಅಂತಿಮಗೊಳಿಸುವ ಮೊದಲು ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ ಎಲ್ಲಾ ವರದಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಸಂಪಾದಿಸಿ. ಸಂಪಾದಿಸಲು ಯಾವುದೇ ಕ್ಷೇತ್ರವನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.",
+        "noOptions": "ಯಾವುದೇ ಆಯ್ಕೆಗಳು ಲಭ್ಯವಿಲ್ಲ",
+        "fileName": "ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು, ಸ್ಪೇಸ್‌ಗಳು, ಹೈಫನ್‌ಗಳು ಮತ್ತು ಅಂಡರ್‌ಸ್ಕೋರ್‌ಗಳು."
+      },
+      "tooltips": {
+        "multiSource": "ರಿಲೇಶನಲ್ ಜಾಯಿನ್‌ಗಳನ್ನು (ಲುಕಪ್ ಪೈಪ್‌ಲೈನ್) ಬಳಸಿಕೊಂಡು ಬಹು ಸಂಗ್ರಹಗಳಿಂದ ಡೇಟಾ ಪಡೆದು ಸಂಯೋಜಿಸಿ"
+      },
+      "placeholders": {
+        "fileName": "ಉದಾ., Daily_Transaction_Report",
+        "selectCollection": "ಸಂಗ್ರಹವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "searchColumns": "ಕಾಲಮ್‌ಗಳನ್ನು ಹುಡುಕಿ...",
+        "noMatchingColumns": "ಹೊಂದಿಕೆಯಾಗುವ ಕಾಲಮ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
+        "selectAmountField": "ಮೊತ್ತ ಕ್ಷೇತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "selectDateField": "ದಿನಾಂಕ ಕ್ಷೇತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "viewName": "ದಯವಿಟ್ಟು ವ್ಯೂ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+        "time": "ಉದಾ., 10:30",
+        "cron": "ಉದಾ. 0 0 19 * * *",
+        "chooseDate": "ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "startDate": "ಪ್ರಾರಂಭ ದಿನಾಂಕ",
+        "endDate": "ಕೊನೆಯ ದಿನಾಂಕ",
+        "subject": "ಉದಾ., ವಿಷಯ",
+        "email": "ಇಮೇಲ್ ಟೈಪ್ ಮಾಡಿ (ಉದಾ., johndoe@gmail.com) ಮತ್ತು ಸೇರಿಸಲು Enter ಒತ್ತಿರಿ.",
+        "productName": "ಉದಾ., syscfg-006",
+        "emailShort": "ಉದಾ., name@example.com"
+      },
+      "aria": {
+        "selectedCollections": "ಆಯ್ದ ಸಂಗ್ರಹಗಳು",
+        "remove": "{{name}} ತೆಗೆದುಹಾಕಿ"
+      },
+      "titles": {
+        "remove": "ತೆಗೆದುಹಾಕಿ",
+        "moveUp": "ಮೇಲಕ್ಕೆ ಸರಿಸಿ",
+        "moveDown": "ಕೆಳಕ್ಕೆ ಸರಿಸಿ",
+        "dragToReorder": "ಕ್ರಮ ಬದಲಿಸಲು ಎಳೆಯಿರಿ"
+      },
+      "buttons": {
+        "addJoin": "ಜಾಯಿನ್ ಸೇರಿಸಿ",
+        "manualReport": "ಹಸ್ತಚಾಲಿತ ವರದಿ",
+        "previewReport": "ವರದಿ ಪೂರ್ವವೀಕ್ಷಣೆ",
+        "customizedFilteredReport": "ಕಸ್ಟಮೈಸ್ ಮಾಡಿದ ಫಿಲ್ಟರ್ ವರದಿ",
+        "addFilters": "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಸೇರಿಸಿ",
+        "add": "ಸೇರಿಸಿ",
+        "cancel": "ರದ್ದುಮಾಡಿ",
+        "previous": "ಹಿಂದಿನ",
+        "nextStep": "ಮುಂದಿನ ಹಂತ",
+        "reviewSubmit": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಸಲ್ಲಿಸಿ",
+        "back": "ಹಿಂದೆ",
+        "saveConfiguration": "ಸಂರಚನೆ ಉಳಿಸಿ"
+      },
+      "cron": {
+        "formatLabel": "ಸ್ವರೂಪ (ಸೆಕೆಂಡುಗಳೊಂದಿಗೆ):",
+        "exampleLabel": "ಉದಾಹರಣೆ:",
+        "exampleNote": "(ಪ್ರತಿದಿನ ಸಂಜೆ 7 ಗಂಟೆಗೆ)",
+        "invalid": "ಅಮಾನ್ಯ ಕ್ರಾನ್ ಅಭಿವ್ಯಕ್ತಿ. ಸ್ಪೇಸ್‌ನಿಂದ ಬೇರ್ಪಡಿಸಿದ 6 ಕ್ಷೇತ್ರಗಳನ್ನು ಬಳಸಿ (ಉದಾಹರಣೆ: {{example}})."
+      },
+      "errors": {
+        "fileNameRequired": "ಫೈಲ್ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "fileNameInvalid": "ಮಾನ್ಯವಾದ ಫೈಲ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+        "selectFileFormat": "ದಯವಿಟ್ಟು ಫೈಲ್ ಸ್ವರೂಪವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        "merchantSelectionTypeRequired": "ವ್ಯಾಪಾರಿ ಆಯ್ಕೆ ಪ್ರಕಾರ ಅಗತ್ಯವಿದೆ",
+        "merchantNameRequired": "ವ್ಯಾಪಾರಿ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "collectionRequired": "ಸಂಗ್ರಹದ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "collectionInvalid": "ಅಮಾನ್ಯ ಸಂಗ್ರಹದ ಹೆಸರು",
+        "selectAtLeastOneColumn": "ಕನಿಷ್ಠ ಒಂದು ಕಾಲಮ್ ಆಯ್ಕೆಮಾಡಿ",
+        "selectAtLeastOneSensitiveColumn": "ಕನಿಷ್ಠ ಒಂದು ಸೂಕ್ಷ್ಮ ಕಾಲಮ್ ಆಯ್ಕೆಮಾಡಿ",
+        "amountFieldInvalid": "ಅಮಾನ್ಯ ಮೊತ್ತ ಕ್ಷೇತ್ರ",
+        "amountFieldRequired": "ಮೊತ್ತ ಕ್ಷೇತ್ರ ಅಗತ್ಯವಿದೆ",
+        "dateFieldRequired": "ದಿನಾಂಕ ಕ್ಷೇತ್ರ ಅಗತ್ಯವಿದೆ",
+        "dateFieldInvalid": "ಅಮಾನ್ಯ ದಿನಾಂಕ ಕ್ಷೇತ್ರ",
+        "viewNameRequired": "ವ್ಯೂ ಹೆಸರು ಅಗತ್ಯವಿದೆ",
+        "paymentNetworksRequired": "ಪಾವತಿ ನೆಟ್‌ವರ್ಕ್‌ಗಳು ಅಗತ್ಯವಿದೆ",
+        "transactionTypesRequired": "ವಹಿವಾಟು ಪ್ರಕಾರಗಳು ಅಗತ್ಯವಿದೆ",
+        "networksRequired": "ನೆಟ್‌ವರ್ಕ್‌ಗಳು ಅಗತ್ಯವಿದೆ",
+        "acquiringTypesRequired": "ಅಕ್ವೈರಿಂಗ್ ಪ್ರಕಾರಗಳು ಅಗತ್ಯವಿದೆ",
+        "settlementTypesRequired": "ಇತ್ಯರ್ಥ ಪ್ರಕಾರಗಳು ಅಗತ್ಯವಿದೆ",
+        "selectCronSchedule": "ದಯವಿಟ್ಟು ಕ್ರಾನ್ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "frequencyRequired": "ಆವರ್ತನ ಅಗತ್ಯವಿದೆ",
+        "frequencyRequiredShort": "ಆವರ್ತನ ಅಗತ್ಯವಿದೆ",
+        "dayOfWeekRequired": "ವಾರದ ದಿನ ಅಗತ್ಯವಿದೆ",
+        "dayOfMonthRequired": "ತಿಂಗಳ ದಿನ ಅಗತ್ಯವಿದೆ",
+        "timeRequiredScheduled": "ನಿಗದಿತಕ್ಕೆ ಸಮಯ ಅಗತ್ಯವಿದೆ",
+        "cronRequired": "ನಿಗದಿತಕ್ಕೆ ಕ್ರಾನ್ ಅಗತ್ಯವಿದೆ",
+        "fieldAlreadySelected": "ಕ್ಷೇತ್ರವನ್ನು ಈಗಾಗಲೇ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ",
+        "valueRequired": "ಮೌಲ್ಯ ಅಗತ್ಯವಿದೆ",
+        "fieldSelectionInvalid": "ಅಮಾನ್ಯ ಕ್ಷೇತ್ರ ಆಯ್ಕೆ",
+        "integerRequired": "ಪೂರ್ಣಾಂಕ ಅಗತ್ಯವಿದೆ",
+        "decimalRequired": "ದಶಮಾಂಶ ಅಗತ್ಯವಿದೆ",
+        "enterValidValue": "ಮಾನ್ಯವಾದ ಮೌಲ್ಯವನ್ನು ನಮೂದಿಸಿ",
+        "dateRequiredLower": "ದಿನಾಂಕ ಅಗತ್ಯವಿದೆ",
+        "dateRequired": "ದಿನಾಂಕ ಅಗತ್ಯವಿದೆ",
+        "dateTimeRequired": "ದಿನಾಂಕ ಮತ್ತು ಸಮಯ ಅಗತ್ಯವಿದೆ",
+        "timeRequired": "ಸಮಯ ಅಗತ್ಯವಿದೆ",
+        "storageChannelRequired": "ದಯವಿಟ್ಟು ಸಂಗ್ರಹಣಾ ಚಾನಲ್ ಆಯ್ಕೆಮಾಡಿ",
+        "subjectRequired": "ವಿಷಯ ಅಗತ್ಯವಿದೆ",
+        "emailInvalid": "ಮಾನ್ಯವಾದ ಇಮೇಲ್ ನಮೂದಿಸಿ",
+        "reportFormatRequired": "ವರದಿ ಸ್ವರೂಪ ಅಗತ್ಯವಿದೆ"
+      },
+      "view": {
+        "title": "ವರದಿ ಕಾನ್ಫಿಗರೇಶನ್ ವಿವರಗಳು",
+        "status": "ಸ್ಥಿತಿ",
+        "active": "ಸಕ್ರಿಯ",
+        "format": "ಸ್ವರೂಪ",
+        "basicInformation": "ಮೂಲ ಮಾಹಿತಿ",
+        "reportName": "ವರದಿಯ ಹೆಸರು",
+        "product": "ಅಪ್ಲಿಕೇಶನ್",
+        "fileFormat": "ಫೈಲ್ ಸ್ವರೂಪ",
+        "collectionDataSource": "ಸಂಗ್ರಹ ಮತ್ತು ಡೇಟಾ ಮೂಲ",
+        "collectionName": "ಸಂಗ್ರಹದ ಹೆಸರು",
+        "totalColumns": "ಒಟ್ಟು ಕಾಲಮ್‌ಗಳು",
+        "selectedColumns": "ಆಯ್ದ ಕಾಲಮ್‌ಗಳು",
+        "generationDelivery": "ರಚನೆ ಮತ್ತು ವಿತರಣೆ",
+        "deliveryChannel": "ವಿತರಣಾ ಚಾನಲ್",
+        "emailRecipients": "ಇಮೇಲ್ ಸ್ವೀಕರಿಸುವವರು",
+        "emailCcRecipients": "ಇಮೇಲ್ CC ಸ್ವೀಕರಿಸುವವರು",
+        "executionHistory": "ಕಾರ್ಯಗತಗೊಳಿಸುವಿಕೆ ಇತಿಹಾಸ",
+        "lastExecution": "ಕೊನೆಯ ಕಾರ್ಯಗತಗೊಳಿಸುವಿಕೆ",
+        "nextScheduledRun": "ಮುಂದಿನ ನಿಗದಿತ ರನ್",
+        "notScheduled": "ನಿಗದಿಪಡಿಸಲಾಗಿಲ್ಲ",
+        "totalRuns": "ಒಟ್ಟು ರನ್‌ಗಳು",
+        "executionsCount": "{{count}} ಕಾರ್ಯಗತಗೊಳಿಸುವಿಕೆಗಳು",
+        "successRate": "ಯಶಸ್ಸಿನ ಪ್ರಮಾಣ",
+        "edit": "ಸಂಪಾದಿಸಿ"
+      },
+      "select": {
+        "title": "ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "subtitle": "ಹೊಸ ವರದಿ ಕಾನ್ಫಿಗರೇಶನ್ ರಚಿಸಲು ಒಂದು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "link": "ಆಯ್ಕೆಮಾಡಿ",
+        "noProductsBefore": "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಅಗತ್ಯ ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಇಲ್ಲಿ ಕಾನ್ಫಿಗರ್ ಮಾಡಿ:",
+        "systemConfiguration": "ಸಿಸ್ಟಮ್ ಕಾನ್ಫಿಗರೇಶನ್",
+        "noProductsAfter": "ಮುಂದುವರಿಸಲು.",
+        "footerHint": "ವರದಿ ಕಾನ್ಫಿಗರೇಶನ್ ಮುಂದುವರಿಸಲು ಒಂದು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+      },
+      "page": {
+        "subtitle": "ವರದಿಯಲ್ಲಿ ಏನಿರಬೇಕು, ಅದು ಯಾವಾಗ ಚಲಿಸಬೇಕು ಮತ್ತು ಯಾರು ಪಡೆಯಬೇಕು ಎಂಬುದನ್ನು ಹೊಂದಿಸಿ.",
+        "applicationBadge": "ಅಪ್ಲಿಕೇಶನ್: {{name}}"
+      },
+      "stepNav": {
+        "format": {
+          "title": "ವರದಿ ಸ್ವರೂಪ",
+          "summary": "ಫೈಲ್ ಹೆಸರು, ಸ್ವರೂಪ ಮತ್ತು ವ್ಯಾಪ್ತಿ",
+          "description": "ಔಟ್‌ಪುಟ್ ಫೈಲ್‌ಗೆ ಹೆಸರಿಡಿ, ಅದರ ಸ್ವರೂಪ ಆರಿಸಿ ಮತ್ತು ವರದಿ ಯಾರಿಗಾಗಿ ಎಂದು ಆಯ್ಕೆಮಾಡಿ."
+        },
+        "collections": {
+          "title": "ಸಂಗ್ರಹಗಳು & ಕಾಲಮ್‌ಗಳು",
+          "summary": "ಡೇಟಾ ಮೂಲ ಮತ್ತು ಕಾಲಮ್‌ಗಳು",
+          "description": "ವರದಿ ಓದುವ ಸಂಗ್ರಹಗಳನ್ನು ಮತ್ತು ಅದು ತೋರಿಸುವ ಕಾಲಮ್‌ಗಳನ್ನು ಆರಿಸಿ."
+        },
+        "schedule": {
+          "title": "ವೇಳಾಪಟ್ಟಿ",
+          "summary": "ವರದಿ ಯಾವಾಗ ಚಲಿಸುತ್ತದೆ",
+          "description": "ವರದಿಯನ್ನು ವೇಳಾಪಟ್ಟಿಯಂತೆ ಅಥವಾ ಯಾರಾದರೂ ಪ್ರಾರಂಭಿಸಿದಾಗ ಮಾತ್ರ ಚಲಾಯಿಸಿ."
+        },
+        "generation": {
+          "title": "ರಚನೆ & ವಿತರಣೆ",
+          "summary": "ಸಂಗ್ರಹಣೆ ಮತ್ತು ಇಮೇಲ್ ಸ್ವೀಕರಿಸುವವರು",
+          "description": "ರಚಿಸಿದ ಫೈಲ್‌ಗಳನ್ನು ಎಲ್ಲಿ ಇಡಬೇಕು ಮತ್ತು ಇಮೇಲ್ ಮೂಲಕ ಯಾರು ಪಡೆಯಬೇಕು ಎಂದು ಆರಿಸಿ."
+        },
+        "review": {
+          "title": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಉಳಿಸಿ",
+          "summary": "ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಉಳಿಸಿ",
+          "description": "ಕೆಳಗಿನ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ಒಂದು ವಿಭಾಗವನ್ನು ಬದಲಾಯಿಸಲು ಸಂಪಾದಿಸಿ ಬಳಸಿ."
+        },
+        "savedAt": "ಕರಡು {{time}}ಕ್ಕೆ ಉಳಿಸಲಾಗಿದೆ",
+        "autosaveHint": "ಪ್ರತಿ ಬಾರಿ ಮುಂದಿನ ಹಂತಕ್ಕೆ ಹೋದಾಗ ಕರಡು ಉಳಿಸಲಾಗುತ್ತದೆ"
+      },
+      "nextBlocked": {
+        "fillIn": "ಭರ್ತಿ ಮಾಡಿ: {{fields}}",
+        "fix": "ಸರಿಪಡಿಸಿ: {{fields}}",
+        "generic": "ಮುಂದುವರಿಯಲು ಅಗತ್ಯವಿರುವ ಕ್ಷೇತ್ರಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+        "listSeparator": ", ",
+        "selectFormat": "ಒಂದು ವರದಿ ಸ್ವರೂಪವನ್ನು ಆರಿಸಿ.",
+        "noFormats": "ಮೊದಲು ಸಿಸ್ಟಮ್ ಸಂರಚನೆಯಲ್ಲಿ ಈ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ವರದಿ ಸ್ವರೂಪಗಳನ್ನು ಹೊಂದಿಸಿ.",
+        "selectSchedule": "ಒಂದು ವೇಳಾಪಟ್ಟಿ ಆಯ್ಕೆಯನ್ನು ಆರಿಸಿ.",
+        "addRecipient": "ಕನಿಷ್ಠ ಒಬ್ಬ ಇಮೇಲ್ ಸ್ವೀಕರಿಸುವವರನ್ನು ಸೇರಿಸಿ.",
+        "selectStorage": "ಒಂದು ಫೈಲ್ ಸಂಗ್ರಹಣಾ ಚಾನೆಲ್ ಆರಿಸಿ."
+      },
+      "formatsState": {
+        "loading": "ವರದಿ ಸ್ವರೂಪಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+        "emptyTitle": "{{app}}ಗೆ ಯಾವುದೇ ವರದಿ ಸ್ವರೂಪಗಳಿಲ್ಲ",
+        "emptyBody": "{{app}}ಗೆ ಯಾವುದೇ ವರದಿ ಸ್ವರೂಪಗಳನ್ನು ಸಂರಚಿಸಲಾಗಿಲ್ಲ. ಮೊದಲು ಅವುಗಳನ್ನು ಸಿಸ್ಟಮ್ ಸಂರಚನೆಯಲ್ಲಿ ಹೊಂದಿಸಿ.",
+        "emptyAction": "ಸಿಸ್ಟಮ್ ಸಂರಚನೆ ತೆರೆಯಿರಿ",
+        "emptyNoAccess": "ಸಿಸ್ಟಮ್ ಸಂರಚನೆಯನ್ನು ತೆರೆಯಬಲ್ಲ ನಿರ್ವಾಹಕರಿಗೆ ಇವುಗಳನ್ನು ಹೊಂದಿಸಲು ಕೇಳಿ.",
+        "errorBody": "{{app}}ಗೆ ವರದಿ ಸ್ವರೂಪಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+        "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
+      },
+      "scope": {
+        "legend": "ವರದಿಯ ವ್ಯಾಪ್ತಿ",
+        "hint": "ಐಚ್ಛಿಕ. ಒಂದನ್ನು ಆರಿಸಿ, ಅಥವಾ ವರದಿ ಯಾವುದಕ್ಕೂ ಸೀಮಿತವಾಗಿಲ್ಲದಿದ್ದರೆ ಎರಡನ್ನೂ ಆಯ್ಕೆ ಮಾಡದೆ ಬಿಡಿ.",
+        "clear": "ಆಯ್ಕೆ ತೆರವುಗೊಳಿಸಿ",
+        "none": "ಸೀಮಿತವಾಗಿಲ್ಲ",
+        "APPLICATION": "ಇಡೀ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಒಂದೇ ವರದಿ.",
+        "MERCHANT": "ಎಲ್ಲಾ ವ್ಯಾಪಾರಿಗಳಿಗೆ ಅಥವಾ ನೀವು ಆಯ್ಕೆಮಾಡುವ ವ್ಯಾಪಾರಿಗಳಿಗೆ ಸೀಮಿತ."
+      },
+      "merchantSelection": {
+        "ALL": "ಎಲ್ಲಾ ವ್ಯಾಪಾರಿಗಳು",
+        "SPECIFIC": "ಆಯ್ದ ವ್ಯಾಪಾರಿಗಳು"
+      },
+      "scheduleSummary": {
+        "DAILY": "ಪ್ರತಿದಿನ {{time}}ಕ್ಕೆ",
+        "WEEKLY": "ಪ್ರತಿ ವಾರ {{day}} ರಂದು {{time}}ಕ್ಕೆ",
+        "MONTHLY": "ಪ್ರತಿ ತಿಂಗಳು {{day}}ನೇ ದಿನ {{time}}ಕ್ಕೆ",
+        "MANUAL": "ಹಸ್ತಚಾಲಿತವಾಗಿ ಚಲಾಯಿಸಿ ({{frequency}} ಡೇಟಾ)"
+      },
+      "review": {
+        "edit": "ಸಂಪಾದಿಸಿ",
+        "editSection": "{{section}} ಸಂಪಾದಿಸಿ",
+        "reportType": "ವರದಿ ಪ್ರಕಾರ",
+        "scope": "ವ್ಯಾಪ್ತಿ",
+        "multiSource": "ಬಹು-ಮೂಲ (ಲಿಂಕ್ ಮಾಡಿದ) ವರದಿ",
+        "yes": "ಹೌದು",
+        "no": "ಇಲ್ಲ",
+        "scheduleOption": "ವೇಳಾಪಟ್ಟಿ ಆಯ್ಕೆ",
+        "schedule": "ಚಲಿಸುವುದು",
+        "merchants": "ವ್ಯಾಪಾರಿಗಳು",
+        "readyTitle": "ಉಳಿಸಲು ಸಿದ್ಧ",
+        "readyInfo": "ಅಗತ್ಯವಿರುವುದೆಲ್ಲವನ್ನೂ ಭರ್ತಿ ಮಾಡಲಾಗಿದೆ. ಮುಗಿಸಲು ಸಂರಚನೆಯನ್ನು ಉಳಿಸಿ.",
+        "removeReport": "ಈ ವರದಿಯನ್ನು ತೆಗೆದುಹಾಕಿ"
+      }
+    },
+    "stepper": {
+      "navLabel": "ಕಾನ್ಫಿಗರೇಶನ್ ಹಂತಗಳು",
+      "stepOf": "{{total}} ರಲ್ಲಿ ಹಂತ {{current}}",
+      "itemLabel": "ಹಂತ {{number}}: {{title}}, {{state}}",
+      "lockedHint": "ಮೊದಲು ಹಿಂದಿನ ಹಂತಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ",
+      "jumpTo": "ಹಂತಕ್ಕೆ ಹೋಗಿ",
+      "progress": "{{percent}}% ಪೂರ್ಣಗೊಂಡಿದೆ",
+      "states": {
+        "done": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+        "current": "ಪ್ರಸ್ತುತ ಹಂತ",
+        "upcoming": "ಪ್ರಾರಂಭವಾಗಿಲ್ಲ",
+        "locked": "ಲಾಕ್ ಆಗಿದೆ, ಮೊದಲು ಹಿಂದಿನ ಹಂತಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ"
+      }
+    }
+  }
+}

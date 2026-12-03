@@ -1,0 +1,564 @@
+// Settings: a main column of cards (account, phone, notifications, appearance) with a side column (shortcuts, account
+// actions) on wide screens. Colours come from the theme variables, so every theme and dark mode restyle it.
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.settings__state--error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--danger-soft, rgba(220, 38, 38, 0.1));
+  color: var(--danger-text, #b91c1c);
+}
+
+.settings__link {
+  padding: 0.2rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings__main,
+.settings__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.settings__side {
+  @media (min-width: 992px) {
+    position: sticky;
+    inset-block-start: 1rem;
+  }
+}
+
+// ── Cards ──────────────────────────────────────────────────────────────────────────────────────────
+.settings-card {
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.25rem;
+  background: var(--workspace-panel);
+  box-shadow: var(--theme-soft-shadow, 0 8px 32px rgba(11, 110, 79, 0.05));
+}
+
+.settings-card--danger {
+  border-color: color-mix(in srgb, var(--danger-text, #b91c1c) 22%, var(--workspace-border));
+}
+
+.sc-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 1.1rem;
+
+  h3 {
+    margin: 0;
+    color: var(--edu-ink);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    color: var(--edu-muted);
+    font-size: 0.88rem;
+  }
+}
+
+.sc-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: var(--theme-highlight-soft);
+  color: var(--theme-hero-start);
+  font-size: 1.15rem;
+
+  &--danger {
+    background: var(--danger-soft, rgba(220, 38, 38, 0.12));
+    color: var(--danger-text, #b91c1c);
+  }
+}
+
+// ── Account + verification ─────────────────────────────────────────────────────────────────────────
+.acct {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background: var(--theme-soft-surface, rgba(0, 0, 0, 0.03));
+}
+
+.acct__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sidebar-bg-start), var(--sidebar-bg-end));
+  color: var(--sidebar-text, #fff);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.acct__facts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+
+  div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--edu-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: 0;
+    overflow: hidden;
+    color: var(--edu-ink);
+    font-weight: 600;
+    text-align: end;
+    text-overflow: ellipsis;
+  }
+}
+
+.progress-track {
+  height: 0.5rem;
+  margin-bottom: 0.9rem;
+  border-radius: 999px;
+  background: var(--workspace-border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--button-accent-start), var(--button-accent-end));
+  transition: width 0.4s ease;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.8rem;
+  color: var(--edu-muted);
+
+  > .bi {
+    font-size: 1.15rem;
+  }
+
+  &--done > .bi {
+    color: var(--bs-success, #198754);
+  }
+}
+
+.check__label {
+  flex: 1;
+  color: var(--edu-ink);
+  font-weight: 600;
+}
+
+.chip {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: var(--workspace-border);
+  color: var(--edu-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &--ok {
+    background: color-mix(in srgb, var(--bs-success, #198754) 14%, transparent);
+    color: var(--bs-success, #198754);
+  }
+}
+
+// ── Forms ──────────────────────────────────────────────────────────────────────────────────────────
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    color: var(--edu-ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+}
+
+.field-error {
+  margin: 0;
+  color: var(--bs-danger, #dc3545);
+  font-size: 0.8rem;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.st-input,
+.st-select {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.85rem;
+  border: 1.5px solid var(--field-border, var(--workspace-border));
+  border-radius: 0.8rem;
+  background: var(--field-bg, var(--workspace-panel));
+  color: var(--field-text, var(--edu-ink));
+  font: inherit;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:focus {
+    border-color: var(--button-accent-start);
+    box-shadow: 0 0 0 3px var(--field-focus-ring, rgba(11, 110, 79, 0.15));
+  }
+}
+
+.st-input--code {
+  max-width: 12rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+// A real dropdown arrow (the browser's own is hidden by appearance: none so every theme styles it).
+.st-select {
+  appearance: none;
+  padding-inline-end: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a96a3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 0.85rem center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+:host-context([dir='rtl']) .st-select {
+  background-position: left 0.85rem center;
+}
+
+// The card shows its own phone error under the field (it also fires when a code is requested with the field
+// untouched), so the field's built-in message is hidden.
+.st-phone ::ng-deep .phone-number-input__error {
+  display: none;
+}
+
+// ── Notification preferences ───────────────────────────────────────────────────────────────────────
+.prefs {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pref {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--workspace-border);
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .st-select {
+    flex: none;
+    width: 11.5rem;
+
+    @media (max-width: 575.98px) {
+      width: 9.5rem;
+    }
+  }
+}
+
+.pref__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--theme-highlight-soft);
+  color: var(--theme-hero-start);
+}
+
+.pref__label {
+  flex: 1;
+  min-width: 0;
+  color: var(--edu-ink);
+  font-weight: 600;
+}
+
+// ── Shortcuts ──────────────────────────────────────────────────────────────────────────────────────
+.tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 0.95rem;
+  color: var(--edu-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--button-accent-start);
+    background: var(--theme-highlight-soft);
+    outline: none;
+  }
+
+  &:hover .tile__go {
+    transform: translateX(2px);
+  }
+}
+
+.tile__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.65rem;
+  background: var(--theme-highlight-soft);
+  color: var(--theme-hero-start);
+}
+
+.tile__text {
+  flex: 1;
+}
+
+.tile__go {
+  color: var(--edu-muted);
+  font-size: 0.8rem;
+  transition: transform 0.15s;
+}
+
+:host-context([dir='rtl']) .flip-rtl {
+  transform: scaleX(-1);
+}
+
+// ── Account actions ────────────────────────────────────────────────────────────────────────────────
+.settings-danger {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--workspace-border);
+
+  &:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  strong {
+    color: var(--edu-ink);
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    color: var(--edu-muted);
+    font-size: 0.85rem;
+  }
+}
+
+.settings-delete {
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--bs-danger, #dc3545);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bs-danger, #dc3545);
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    color: #fff;
+    background: var(--bs-danger, #dc3545);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+// ── Appearance ─────────────────────────────────────────────────────────────────────────────────────
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.9rem;
+}
+
+.theme-swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem;
+  border: 2px solid var(--workspace-border);
+  border-radius: 1rem;
+  background: var(--workspace-panel);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--button-accent-start);
+    outline-offset: 2px;
+  }
+
+  &--on {
+    border-color: var(--button-accent-start);
+  }
+
+  small {
+    opacity: 0.7;
+  }
+}
+
+.theme-swatch__preview {
+  position: relative;
+  display: block;
+  height: 4.2rem;
+  border-radius: 0.7rem;
+  overflow: hidden;
+}
+
+.theme-swatch__side {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 28%;
+}
+
+.theme-swatch__bar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 28% 0;
+  height: 22%;
+}
+
+.theme-swatch__card {
+  position: absolute;
+  inset-block-start: 34%;
+  inset-inline: 36% 8%;
+  height: 40%;
+  border: 1px solid;
+  border-radius: 0.35rem;
+}
+
+.theme-swatch__accent {
+  position: absolute;
+  inset-block-end: 10%;
+  inset-inline-end: 10%;
+  width: 22%;
+  height: 12%;
+  border-radius: 999px;
+}
+
+.theme-swatch__name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.theme-swatch__tick {
+  position: absolute;
+  inset-block-start: 0.9rem;
+  inset-inline-end: 0.9rem;
+  border-radius: 50%;
+  background: var(--workspace-panel);
+  color: var(--button-accent-start);
+  font-size: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill,
+  .tile,
+  .tile__go,
+  .theme-swatch {
+    transition: none;
+  }
+}

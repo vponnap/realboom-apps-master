@@ -1,0 +1,143 @@
+<app-qa-header [title]="'qaDashboard.testCases.titles.' + kind | translate" [subtitle]="'qaDashboard.testCases.subtitles.' + kind | translate"
+               [workspace]="workspace" [loading]="isLoading" [exportPrivilege]="exportPrivilege"
+               (workspaceChange)="setWorkspace($event)" (refresh)="reload()" (exported)="export()">
+</app-qa-header>
+
+<ng-container *rouHasPrivilege="privileges.testCaseList">
+  <app-qa-filter-bar [facets]="facets" [filters]="filters" [showSearch]="true" [showModule]="true" [showStatus]="true"
+                     [showSuite]="config.showSuiteFilter" (filtersChange)="onFiltersChange($event)"></app-qa-filter-bar>
+
+  <div class="qa-totals" *ngIf="result">
+    <span>{{ 'qaDashboard.testCases.totalFound' | translate }} <strong class="qa-totals__total">{{ result.totals.total }}</strong></span>
+    <span class="qa-totals__pass">{{ 'qaDashboard.status.PASSED' | translate }}: <strong>{{ result.totals.passed }}</strong></span>
+    <span class="qa-totals__fail">{{ 'qaDashboard.status.FAILED' | translate }}: <strong>{{ result.totals.failed }}</strong></span>
+    <span class="qa-totals__skip">{{ 'qaDashboard.status.SKIPPED' | translate }}: <strong>{{ result.totals.skipped }}</strong></span>
+  </div>
+
+  <p class="qa-state qa-state--error" role="alert" *ngIf="hasError">{{ 'qaDashboard.loadFailed' | translate }}</p>
+  <p class="qa-state" *ngIf="isLoading && !result && !hasError">{{ 'qaDashboard.loading' | translate }}</p>
+  <p class="qa-state qa-empty" *ngIf="!isLoading && !hasError && result && result.items.length === 0">
+    {{ (isFiltered ? 'qaDashboard.testCases.emptyFiltered' : 'qaDashboard.testCases.empty') | translate }}
+  </p>
+
+  <div class="table-surface" *ngIf="result && result.items.length > 0">
+    <div class="table-surface__body">
+      <div class="qa-table-wrap">
+        <table class="common-table qa-table">
+          <thead>
+            <tr>
+              <th *ngFor="let c of config.columns" [class.qa-num]="c === 'iteration' || c === 'passCount' || c === 'failCount' || c === 'skipCount'">{{ columnKeys[c] | translate }}</th>
+              <th class="qa-no-print">{{ 'qaDashboard.columns.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of result.items; trackBy: trackByRow" class="qa-row">
+              <td *ngFor="let c of config.columns" [ngSwitch]="c" [class.qa-num]="c === 'iteration' || c === 'passCount' || c === 'failCount' || c === 'skipCount'">
+                <span *ngSwitchCase="'tcId'" class="qa-mono">{{ row.tcId || '—' }}</span>
+                <span *ngSwitchCase="'name'"><span class="qa-name">{{ row.name }}</span><br /><span class="qa-mono qa-muted">{{ row.testKey }}</span></span>
+                <span *ngSwitchCase="'module'">{{ row.module }}</span>
+                <span *ngSwitchCase="'subModule'" class="qa-mono">{{ row.subModule }}</span>
+                <span *ngSwitchCase="'iteration'">{{ row.iteration }}</span>
+                <span *ngSwitchCase="'passCount'">{{ row.passCount }}</span>
+                <span *ngSwitchCase="'failCount'">{{ row.failCount }}</span>
+                <span *ngSwitchCase="'skipCount'">{{ row.skipCount }}</span>
+                <span *ngSwitchCase="'environment'" class="qa-env">{{ environmentLabel(row.environment) }}</span>
+                <span *ngSwitchCase="'status'" class="qa-pill" [ngClass]="'qa-pill--' + statusTone(row.status)">{{ statusLabel(row.status) }}</span>
+                <span *ngSwitchCase="'duration'">{{ durationText(row.durationMs) }}</span>
+                <span *ngSwitchCase="'date'">{{ row.lastRunAt ? (row.lastRunAt | rouDate:'medium') : '—' }}</span>
+                <span *ngSwitchCase="'release'" class="qa-mono">{{ row.release || '—' }}</span>
+                <span *ngSwitchCase="'category'">{{ row.failureCategory ? categoryLabel(row.failureCategory) : '—' }}</span>
+              </td>
+              <td class="qa-no-print">
+                <span class="qa-actions">
+                  <a *ngIf="reportLink(row.reportUrl) as link" class="btn-secondary qa-report" [href]="link" target="_blank" [attr.rel]="linkRel"
+                     [attr.title]="'qaDashboard.openReport' | translate">
+                    <i class="bi bi-box-arrow-up-right"></i> {{ 'qaDashboard.openReport' | translate }}
+                  </a>
+                  <ng-container *rouHasPrivilege="privileges.testCaseRead">
+                    <button type="button" class="btn-secondary qa-details" (click)="openDetails(row)" [disabled]="isLoadingDetail"
+                            [attr.aria-label]="'qaDashboard.testCases.details' | translate">
+                      <i class="bi bi-info-circle"></i>
+                    </button>
+                  </ng-container>
+                  <ng-container *ngIf="config.allowDelete">
+                    <ng-container *rouHasPrivilege="privileges.testCaseDelete">
+                      <button type="button" class="btn-secondary qa-delete" (click)="confirmDelete(row)" [disabled]="busyId !== null"
+                              [attr.aria-label]="'qaDashboard.testCases.delete' | translate">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </ng-container>
+                  </ng-container>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="qa-pager qa-no-print" *ngIf="result.totalPages > 1">
+        <button type="button" class="btn-secondary qa-prev" (click)="previousPage()" [disabled]="page === 0 || isLoading">
+          <i class="bi bi-chevron-left"></i> {{ 'qaDashboard.previous' | translate }}
+        </button>
+        <span>{{ 'shared.listPage.pageOf' | translate: { page: page + 1, total: result.totalPages } }}</span>
+        <button type="button" class="btn-secondary qa-next" (click)="nextPage()" [disabled]="page + 1 >= result.totalPages || isLoading">
+          {{ 'qaDashboard.next' | translate }} <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <section class="qa-card qa-detail" *ngIf="selected || isLoadingDetail || detailError">
+    <p class="qa-state" *ngIf="isLoadingDetail">{{ 'qaDashboard.loading' | translate }}</p>
+    <p class="qa-state qa-state--error" role="alert" *ngIf="detailError">{{ 'qaDashboard.testCases.detailFailed' | translate }}</p>
+    <ng-container *ngIf="selected as detail">
+      <div class="qa-detail__head">
+        <h3>{{ detail.testCase.name }}</h3>
+        <button type="button" class="btn-secondary qa-detail__close" (click)="closeDetails()">{{ 'qaDashboard.testCases.close' | translate }}</button>
+      </div>
+      <p class="qa-card__sub qa-mono">{{ detail.testCase.tcId || '' }} {{ detail.testCase.testKey }}</p>
+      <p class="qa-failure" *ngIf="detail.testCase.failureMessage">
+        <strong>{{ categoryLabel(detail.testCase.failureCategory) }}</strong> {{ detail.testCase.failureMessage }}
+      </p>
+      <p class="qa-state" *ngIf="detail.history.length === 0">{{ 'qaDashboard.testCases.noHistory' | translate }}</p>
+      <table class="common-table qa-table qa-table--history" *ngIf="detail.history.length > 0">
+        <thead>
+          <tr>
+            <th>{{ 'qaDashboard.columns.release' | translate }}</th>
+            <th>{{ 'qaDashboard.columns.status' | translate }}</th>
+            <th>{{ 'qaDashboard.columns.duration' | translate }}</th>
+            <th>{{ 'qaDashboard.columns.date' | translate }}</th>
+            <th>{{ 'qaDashboard.columns.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of detail.history">
+            <td class="qa-mono">{{ r.release || '—' }}</td>
+            <td><span class="qa-pill" [ngClass]="'qa-pill--' + statusTone(r.status)">{{ statusLabel(r.status) }}</span></td>
+            <td>{{ durationText(r.durationMs) }}</td>
+            <td>{{ r.startedAt | rouDate:'medium' }}</td>
+            <td>
+              <a *ngIf="reportLink(r.reportUrl) as link" class="btn-secondary qa-report-history" [href]="link" target="_blank" [attr.rel]="linkRel">
+                <i class="bi bi-box-arrow-up-right"></i> {{ 'qaDashboard.openReport' | translate }}
+              </a>
+              <ng-container *rouHasPrivilege="dms.dmsMetadataRead">
+                <ng-container *rouHasPrivilege="dms.dmsDownloadUrl">
+                  <ng-container *ngFor="let e of evidenceOf(r)">
+                    <app-qa-evidence-thumbnail *ngIf="isPreview(e); else evidenceLink" [documentId]="e.documentId" [kind]="e.kind"
+                                               [disabled]="openingEvidence !== null" (opened)="openEvidence(e)"></app-qa-evidence-thumbnail>
+                    <ng-template #evidenceLink>
+                      <button type="button" class="btn-secondary qa-evidence-link" (click)="openEvidence(e)"
+                              [disabled]="openingEvidence !== null" [attr.data-kind]="e.kind">
+                        <i class="bi bi-image"></i> {{ evidenceLabel(e) | translate }}
+                      </button>
+                    </ng-template>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <a class="qa-link" *rouHasPrivilege="privileges.runList" [routerLink]="routes.runs">{{ 'qaDashboard.testCases.openRuns' | translate }}</a>
+    </ng-container>
+  </section>
+</ng-container>

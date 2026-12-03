@@ -1,0 +1,134 @@
+<div class="rou-onb" [attr.data-uid]="uid" [formGroup]="form">
+  @for (step of steps; track trackStep($index, step)) {
+    <section class="rou-onb__step">
+      @if (!hideStepTitles && step.title) {
+        <h4 class="rou-onb__step-title">{{ step.title }}</h4>
+      }
+      <div class="rou-onb__grid">
+        @for (field of step.fields; track trackField($index, field)) {
+          @if (!hiddenFields.includes(field.key)) {
+          @switch (kind(field)) {
+            @case ('document') {}
+            @case ('checkbox') {
+              <div class="rou-onb__field rou-onb__field--full">
+                <label class="rou-onb__check" [for]="id(field)">
+                  <input type="checkbox" [id]="id(field)" [formControlName]="field.key" />
+                  <span>{{ field.label }}@if (field.required) {<span class="rou-onb__required">*</span>}</span>
+                </label>
+                @if (errorOf(field); as message) {
+                  <div class="rou-onb__error">{{ message }}</div>
+                }
+              </div>
+            }
+            @case ('phone') {
+              <div class="rou-onb__field">
+                <rou-phone-number-input
+                  [formControlName]="field.key"
+                  [label]="field.label"
+                  [isRequired]="!!field.required"
+                  [defaultCountry]="phoneCountry"
+                ></rou-phone-number-input>
+              </div>
+            }
+            @default {
+              <div class="rou-onb__field">
+                <label class="rou-onb__label" [for]="id(field)">
+                  {{ field.label }}@if (field.required) {<span class="rou-onb__required">*</span>}
+                </label>
+                @switch (kind(field)) {
+                  @case ('select') {
+                    <select class="rou-onb__control" [id]="id(field)" [formControlName]="field.key" [class.has-error]="!!errorOf(field)">
+                      <option [ngValue]="null">{{ selectPlaceholder }}</option>
+                      @for (value of choices(field); track value) {
+                        <option [ngValue]="value">{{ choiceText(field, value) }}</option>
+                      }
+                    </select>
+                  }
+                  @case ('number') {
+                    <input
+                      class="rou-onb__control"
+                      type="number"
+                      inputmode="decimal"
+                      [id]="id(field)"
+                      [formControlName]="field.key"
+                      [attr.min]="field.minValue ?? null"
+                      [attr.max]="field.maxValue ?? null"
+                      [class.has-error]="!!errorOf(field)"
+                    />
+                  }
+                  @case ('date') {
+                    <input
+                      class="rou-onb__control"
+                      type="date"
+                      [id]="id(field)"
+                      [formControlName]="field.key"
+                      [attr.min]="dateLimits[field.key]?.min ?? null"
+                      [attr.max]="dateLimits[field.key]?.max ?? null"
+                      [class.has-error]="!!errorOf(field)"
+                    />
+                  }
+                  @case ('text') {
+                    @if (isSearchable(field)) {
+                      <rou-searchable-select
+                        [formControlName]="field.key"
+                        [inputId]="id(field)"
+                        [options]="optionsOf(field)"
+                        [blockedHint]="blockedHintOf(field)"
+                        [showUnavailableNotice]="!hasParent(field)"
+                        [loading]="loadingFields.includes(field.key)"
+                        [loadFailed]="failedFields.includes(field.key)"
+                        [hasError]="!!errorOf(field)"
+                        (retry)="retryField.emit(field.key)"
+                      ></rou-searchable-select>
+                    } @else {
+                      <input
+                        class="rou-onb__control"
+                        type="text"
+                        [id]="id(field)"
+                        [formControlName]="field.key"
+                        [attr.maxlength]="field.maxLength ?? null"
+                        [attr.list]="suggestionsOf(field).length ? listId(field) : null"
+                        [attr.autocomplete]="suggestionsOf(field).length ? 'off' : null"
+                        [class.has-error]="!!errorOf(field)"
+                      />
+                      @if (suggestionsOf(field).length) {
+                        <datalist [id]="listId(field)">
+                          @for (value of suggestionsOf(field); track value) {
+                            <option [value]="value"></option>
+                          }
+                        </datalist>
+                      }
+                    }
+                  }
+                  @default {
+                    <input
+                      class="rou-onb__control"
+                      [type]="kind(field) === 'email' ? 'email' : 'text'"
+                      [id]="id(field)"
+                      [formControlName]="field.key"
+                      [attr.maxlength]="field.maxLength ?? null"
+                      [attr.list]="suggestionsOf(field).length ? listId(field) : null"
+                      [attr.autocomplete]="suggestionsOf(field).length ? 'off' : null"
+                      [class.has-error]="!!errorOf(field)"
+                    />
+                    @if (suggestionsOf(field).length) {
+                      <datalist [id]="listId(field)">
+                        @for (value of suggestionsOf(field); track value) {
+                          <option [value]="value"></option>
+                        }
+                      </datalist>
+                    }
+                  }
+                }
+                @if (errorOf(field); as message) {
+                  <div class="rou-onb__error">{{ message }}</div>
+                }
+              </div>
+            }
+          }
+          }
+        }
+      </div>
+    </section>
+  }
+</div>

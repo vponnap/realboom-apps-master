@@ -1,0 +1,202 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminTrainReports.kicker' | translate"
+  [title]="'adminTrainReports.title' | translate"
+  [subtitle]="'adminTrainReports.subtitle' | translate"></rou-page-header>
+<rou-screen-help screen="adminTrainReports"></rou-screen-help>
+
+<form class="wk-filters" [formGroup]="form" (ngSubmit)="generate()" novalidate>
+  <div class="wk-filter-row">
+  <div class="wk-field">
+    <label class="wk-field__label" for="rp-from">{{ 'adminShared.fields.from' | translate }}</label>
+    <input id="rp-from" type="date" class="form-control form-control-sm" formControlName="from" />
+  </div>
+  <div class="wk-field">
+    <label class="wk-field__label" for="rp-to">{{ 'adminShared.fields.to' | translate }}</label>
+    <input id="rp-to" type="date" class="form-control form-control-sm" formControlName="to" />
+  </div>
+  <div class="wk-field">
+    <label class="wk-field__label" for="rp-group">{{ 'adminTrainReports.groupingLabel' | translate }}</label>
+    <rou-searchable-select inputId="rp-group" formControlName="grouping" [allowOther]="false">
+      <rou-ss-option *ngFor="let g of groupings" [value]="g" [label]="groupingLabel(g) | translate"></rou-ss-option>
+    </rou-searchable-select>
+  </div>
+  <button type="submit" class="btn btn-primary btn-sm">{{ 'adminTrainReports.generate' | translate }}</button>
+  </div>
+  <div class="wk-field__error mt-2" *ngIf="rangeInvalid" role="alert">{{ 'adminShared.validation.dateOrder' | translate }}</div>
+</form>
+
+<!-- Class distribution -->
+<section class="wk-panel">
+  <header class="wk-panel__head"><h3 class="wk-panel__title">{{ 'adminTrainReports.classes.title' | translate }}</h3></header>
+  <app-loading-state *ngIf="classDistribution.loading" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+  <app-error-state *ngIf="classDistribution.error" [message]="classDistribution.error" (retry)="generate()"></app-error-state>
+  <ng-container *ngIf="classDistribution.data as cd">
+    <app-empty-state *ngIf="!cd.rows.length" [message]="'adminTrainReports.empty' | translate"></app-empty-state>
+    <div class="table-frame" *ngIf="cd.rows.length"><table class="table table-hover align-middle common-table mb-0">
+      <thead>
+        <tr>
+          <th>{{ 'adminTrainReports.classes.class' | translate }}</th>
+          <th class="bar-col">{{ 'adminTrainReports.classes.bookings' | translate }}</th>
+          <th class="bar-col">{{ 'adminTrainReports.classes.revenue' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of cd.rows">
+          <td><strong>{{ r.class_code }}</strong> <span class="wk-hint d-inline ms-1">{{ r.name }}</span></td>
+          <td>
+            <div class="bar"><span class="bar__fill" [style.width.%]="pct(r.bookings, classMaxBookings)"></span></div>
+            <span class="bar__value">{{ r.bookings | number }}</span>
+          </td>
+          <td>
+            <div class="bar"><span class="bar__fill bar__fill--alt" [style.width.%]="pct(r.revenue, classMaxRevenue)"></span></div>
+            <span class="bar__value">{{ r.revenue | rouMoney }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table></div>
+  </ng-container>
+</section>
+
+<!-- Performance -->
+<section class="wk-panel">
+  <header class="wk-panel__head">
+    <h3 class="wk-panel__title">{{ 'adminTrainReports.performance.title' | translate }}</h3>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="download('performance')"
+      [disabled]="downloading !== null || !performance.data">
+      <i class="bi bi-download me-1" aria-hidden="true"></i> {{ 'adminTrainReports.csv.download' | translate }}
+    </button>
+  </header>
+  <app-loading-state *ngIf="performance.loading" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+  <app-error-state *ngIf="performance.error" [message]="performance.error" (retry)="generate()"></app-error-state>
+  <ng-container *ngIf="performance.data as pf">
+    <div class="wk-stats">
+      <div class="wk-stat">
+        <div class="wk-stat__icon wk-stat__icon--blue"><i class="bi bi-journal-check" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ 'adminTrainReports.performance.totalBookings' | translate }}</p>
+          <p class="wk-stat__value">{{ pf.summary.total_bookings | number }}</p>
+        </div>
+      </div>
+      <div class="wk-stat">
+        <div class="wk-stat__icon wk-stat__icon--green"><i class="bi bi-check2-circle" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ 'adminTrainReports.performance.autoConfirm' | translate }}</p>
+          <p class="wk-stat__value">{{ pf.summary.auto_confirm_rate | number: '1.0-1' }}%</p>
+        </div>
+      </div>
+      <div class="wk-stat">
+        <div class="wk-stat__icon wk-stat__icon--red"><i class="bi bi-x-octagon" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ 'adminTrainReports.performance.cancellation' | translate }}</p>
+          <p class="wk-stat__value">{{ pf.summary.cancellation_rate | number: '1.0-1' }}%</p>
+        </div>
+      </div>
+      <div class="wk-stat">
+        <div class="wk-stat__icon wk-stat__icon--orange"><i class="bi bi-cash-coin" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ 'adminTrainReports.performance.refundCompletion' | translate }}</p>
+          <p class="wk-stat__value">{{ pf.summary.refund_completion_rate | number: '1.0-1' }}%</p>
+        </div>
+      </div>
+    </div>
+    <app-empty-state *ngIf="!pf.timeSeries.length" [message]="'adminTrainReports.empty' | translate"></app-empty-state>
+    <div class="table-frame" *ngIf="pf.timeSeries.length"><table class="table table-hover align-middle common-table mb-0">
+      <thead>
+        <tr>
+          <th>{{ 'adminTrainReports.period' | translate }}</th>
+          <th class="bar-col">{{ 'adminTrainReports.performance.autoConfirmSla' | translate }}</th>
+          <th class="bar-col">{{ 'adminTrainReports.performance.refundSla' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of pf.timeSeries; trackBy: trackByIndex">
+          <td>{{ r.period }}</td>
+          <td><div class="bar"><span class="bar__fill" [style.width.%]="pct(r.auto_confirm_sla, 100)"></span></div><span class="bar__value">{{ r.auto_confirm_sla | number: '1.0-1' }}%</span></td>
+          <td><div class="bar"><span class="bar__fill bar__fill--alt" [style.width.%]="pct(r.refund_sla, 100)"></span></div><span class="bar__value">{{ r.refund_sla | number: '1.0-1' }}%</span></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </ng-container>
+</section>
+
+<!-- TDR -->
+<section class="wk-panel">
+  <header class="wk-panel__head">
+    <h3 class="wk-panel__title">{{ 'adminTrainReports.tdr.title' | translate }}</h3>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="download('tdr')"
+      [disabled]="downloading !== null || !tdr.data">
+      <i class="bi bi-download me-1" aria-hidden="true"></i> {{ 'adminTrainReports.csv.download' | translate }}
+    </button>
+  </header>
+  <app-loading-state *ngIf="tdr.loading" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+  <app-error-state *ngIf="tdr.error" [message]="tdr.error" (retry)="generate()"></app-error-state>
+  <ng-container *ngIf="tdr.data as td">
+    <div class="wk-stats">
+      <div class="wk-stat">
+        <div class="wk-stat__icon wk-stat__icon--red"><i class="bi bi-x-circle" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ 'adminTrainReports.tdr.totalCancelled' | translate }}</p>
+          <p class="wk-stat__value">{{ td.summary.total_cancelled | number }}</p>
+        </div>
+      </div>
+      <div class="wk-stat">
+        <div class="wk-stat__icon wk-stat__icon--green"><i class="bi bi-check2-circle" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ 'adminTrainReports.tdr.refundProcessed' | translate }}</p>
+          <p class="wk-stat__value">{{ td.summary.refund_processed | number }}</p>
+        </div>
+      </div>
+      <div class="wk-stat">
+        <div class="wk-stat__icon wk-stat__icon--orange"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ 'adminTrainReports.tdr.pendingRefund' | translate }}</p>
+          <p class="wk-stat__value">{{ td.summary.pending_refund | number }}</p>
+        </div>
+      </div>
+      <div class="wk-stat">
+        <div class="wk-stat__icon wk-stat__icon--teal"><i class="bi bi-cash-stack" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ 'adminTrainReports.tdr.totalRefundValue' | translate }}</p>
+          <p class="wk-stat__value">{{ td.summary.total_refund_value | rouMoney }}</p>
+        </div>
+      </div>
+    </div>
+    <app-empty-state *ngIf="!td.timeSeries.length" [message]="'adminTrainReports.empty' | translate"></app-empty-state>
+    <div class="table-frame" *ngIf="td.timeSeries.length"><table class="table table-hover align-middle common-table mb-0">
+      <thead>
+        <tr>
+          <th>{{ 'adminTrainReports.period' | translate }}</th>
+          <th class="bar-col">{{ 'adminTrainReports.tdr.cancelled' | translate }}</th>
+          <th class="bar-col">{{ 'adminTrainReports.tdr.refunded' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of td.timeSeries; trackBy: trackByIndex">
+          <td>{{ r.period }}</td>
+          <td><div class="bar"><span class="bar__fill bar__fill--warn" [style.width.%]="pct(r.cancelled, tdrMax)"></span></div><span class="bar__value">{{ r.cancelled | number }}</span></td>
+          <td><div class="bar"><span class="bar__fill" [style.width.%]="pct(r.refunded, tdrMax)"></span></div><span class="bar__value">{{ r.refunded | number }}</span></td>
+        </tr>
+      </tbody>
+    </table></div>
+    <h4 class="wk-section__title mt-4">{{ 'adminTrainReports.tdr.byClass' | translate }}</h4>
+    <app-empty-state *ngIf="!td.byClass.length" [message]="'adminTrainReports.empty' | translate"></app-empty-state>
+    <div class="table-frame" *ngIf="td.byClass.length"><table class="table table-hover align-middle common-table mb-0">
+      <thead>
+        <tr>
+          <th>{{ 'adminTrainReports.classes.class' | translate }}</th>
+          <th class="wk-num">{{ 'adminTrainReports.tdr.cancelled' | translate }}</th>
+          <th class="wk-num">{{ 'adminTrainReports.tdr.refundValue' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of td.byClass">
+          <td>{{ r.travel_class }}</td>
+          <td class="wk-num">{{ r.cancelled_count | number }}</td>
+          <td class="wk-num">{{ r.refund_value | rouMoney }}</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </ng-container>
+</section>
+</div>

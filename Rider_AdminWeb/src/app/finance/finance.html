@@ -1,0 +1,827 @@
+<div class="finance-page container-fluid py-4">
+
+  <rou-page-header
+    [kicker]="'adminFinance.page.kicker' | translate"
+    [title]="'adminFinance.page.title' | translate"
+    [subtitle]="'adminFinance.page.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }">
+  </rou-page-header>
+  <rou-screen-help screen="adminFinance"></rou-screen-help>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar mb-4">
+    <button
+      *ngFor="let t of tabs"
+      class="tab-btn"
+      [class.active]="activeTab === t.value"
+      (click)="setTab(t.value)">
+      {{ t.labelKey | translate }}
+    </button>
+  </div>
+
+  <!-- ===== OVERVIEW TAB ===== -->
+  <ng-container *ngIf="activeTab === 'overview'">
+    <div class="fn-section-header">
+      <div>
+        <h2 class="fn-section-title">{{ 'adminFinance.overview.title' | translate }}</h2>
+        <p class="fn-section-sub" *ngIf="lastUpdated">{{ 'adminFinance.overview.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') } }}</p>
+        <p class="fn-section-sub" *ngIf="!lastUpdated">{{ 'adminFinance.overview.subtitle' | translate }}</p>
+      </div>
+      <div class="fn-field" style="width:180px">
+        <label class="fn-label">{{ 'adminFinance.common.reportMonth' | translate }}</label>
+        <input type="month" class="fn-input" [value]="selectedOverviewMonth"
+          (change)="onOverviewMonthChange($any($event.target).value)">
+      </div>
+    </div>
+
+    <div *ngIf="overviewLoading" class="table-skeleton mb-4">
+      <div class="skeleton-row" *ngFor="let row of [1,2,3,4]"></div>
+    </div>
+
+    <div *ngIf="!overviewLoading && overviewError" class="app-state app-state--error">
+      <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+      <h3>{{ 'adminFinance.overview.errorTitle' | translate }}</h3>
+      <p>{{ 'adminFinance.overview.errorBody' | translate }}</p>
+      <button class="fn-primary-btn" (click)="loadOverview()">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'adminFinance.common.retry' | translate }}
+      </button>
+    </div>
+
+    <div *ngIf="!overviewLoading && !overviewError && overviewStatCards.length === 0" class="empty-state">
+      <div class="empty-state__icon"><i class="bi bi-wallet2"></i></div>
+      <h3>{{ 'adminFinance.overview.emptyTitle' | translate }}</h3>
+      <p>{{ 'adminFinance.overview.emptyBody' | translate: { month: selectedOverviewMonth } }}</p>
+    </div>
+
+    <div class="mb-4" *ngIf="!overviewLoading && !overviewError && overviewStatCards.length > 0">
+      <rou-stat-cards [stats]="overviewStatCards"></rou-stat-cards>
+    </div>
+
+    <!-- Weekly Revenue Chart -->
+    <div class="fn-action-card" *ngIf="!overviewLoading && !overviewError && overviewStatCards.length > 0">
+      <div class="fn-action-card__head">
+        <div class="fn-action-card__icon fn-action-card__icon--blue"><i class="bi bi-bar-chart-fill"></i></div>
+        <div>
+          <p class="fn-action-card__title">{{ 'adminFinance.overview.weeklyTitle' | translate }}</p>
+          <p class="fn-action-card__sub">{{ 'adminFinance.overview.weeklySub' | translate: { month: selectedOverviewMonth } }}</p>
+        </div>
+        <div class="d-flex align-items-center gap-4 ms-auto">
+          <span class="fn-chart-legend-item"><span class="fn-legend-dot fn-legend-dot--blue"></span>{{ 'adminFinance.common.gross' | translate }}</span>
+          <span class="fn-chart-legend-item"><span class="fn-legend-dot fn-legend-dot--green"></span>{{ 'adminFinance.common.net' | translate }}</span>
+        </div>
+      </div>
+      <div class="fn-action-card__body">
+        <div class="fn-bar-chart">
+          <div class="fn-bar-grid">
+            <div class="fn-bar-group" *ngFor="let d of weeklyData">
+              <div class="fn-bars">
+                <div class="fn-bar fn-bar--gross"
+                  [style.height.px]="weeklyBarHeight(d.gross)"
+                  [title]="('adminFinance.common.gross' | translate) + ': ' + formatCurrency(d.gross)"></div>
+                <div class="fn-bar fn-bar--net"
+                  [style.height.px]="weeklyBarHeight(d.net)"
+                  [title]="('adminFinance.common.net' | translate) + ': ' + formatCurrency(d.net)"></div>
+              </div>
+              <div class="fn-bar-label">{{ d.week }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="fn-week-cards">
+          <div class="fn-week-card" *ngFor="let d of weeklyData">
+            <p class="fn-week-label">{{ d.week }}</p>
+            <p class="fn-week-gross">{{ formatCurrency(d.gross) }}</p>
+            <p class="fn-week-net">{{ formatCurrency(d.net) }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ===== GST REPORTS TAB ===== -->
+  <ng-container *ngIf="activeTab === 'gst'">
+    <div class="fn-section-header">
+      <div>
+        <h2 class="fn-section-title">{{ 'adminFinance.gst.title' | translate }}</h2>
+        <p class="fn-section-sub">{{ 'adminFinance.gst.subtitle' | translate }}</p>
+      </div>
+      <div class="d-flex align-items-end gap-3 flex-wrap">
+        <div class="fn-field" style="width:170px">
+          <label class="fn-label">{{ 'adminFinance.common.reportMonth' | translate }}</label>
+          <input type="month" class="fn-input" [value]="selectedMonth"
+            (change)="onMonthChange($any($event.target).value)">
+        </div>
+        <button class="fn-secondary-btn" (click)="exportGstr1()" [disabled]="!gstReport">
+          <i class="bi bi-download"></i> {{ 'adminFinance.gst.export' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="gstLoading" class="table-skeleton mb-4">
+      <div class="skeleton-row" *ngFor="let row of [1,2,3]"></div>
+    </div>
+
+    <div *ngIf="!gstLoading && gstError" class="app-state app-state--error">
+      <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+      <h3>{{ 'adminFinance.gst.errorTitle' | translate }}</h3>
+      <p>{{ 'adminFinance.gst.errorBody' | translate: { month: selectedMonth } }}</p>
+      <button class="fn-primary-btn" (click)="loadGstReport()">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'adminFinance.common.retry' | translate }}
+      </button>
+    </div>
+
+    <div *ngIf="!gstLoading && !gstError && !gstReport" class="empty-state">
+      <div class="empty-state__icon"><i class="bi bi-file-earmark-x"></i></div>
+      <h3>{{ 'adminFinance.gst.emptyTitle' | translate: { month: selectedMonth } }}</h3>
+      <p>{{ 'adminFinance.gst.emptyBody' | translate }}</p>
+    </div>
+
+    <div class="gst-metrics-grid" *ngIf="!gstLoading && !gstError && gstReport">
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--blue"><i class="bi bi-cash-stack"></i></div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.gst.turnover' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.gst.turnoverSub' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <p class="gst-kpi-label">{{ 'adminFinance.gst.taxableAmount' | translate }}</p>
+          <p class="gst-kpi-value">{{ formatCompactCurrency(gstReport.total_taxable_turnover) }}</p>
+        </div>
+      </div>
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--orange"><i class="bi bi-percent"></i></div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.gst.outputGst' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.gst.outputGstSub' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <p class="gst-kpi-label">{{ 'adminFinance.gst.outputTax' | translate }}</p>
+          <p class="gst-kpi-value">{{ formatCompactCurrency(gstReport.output_gst_18pct) }}</p>
+        </div>
+      </div>
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--teal"><i class="bi bi-arrow-left-right"></i></div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.gst.itc' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.gst.itcSub' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <p class="gst-kpi-label">{{ 'adminFinance.gst.availableItc' | translate }}</p>
+          <p class="gst-kpi-value">{{ formatCompactCurrency(gstReport.input_tax_credit) }}</p>
+        </div>
+      </div>
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--rose"><i class="bi bi-bank"></i></div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.gst.netPayable' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.gst.netPayableSub' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <p class="gst-kpi-label">{{ 'adminFinance.gst.netLiability' | translate }}</p>
+          <p class="gst-kpi-value gst-kpi-value--highlight">{{ formatCompactCurrency(gstReport.net_gst_payable) }}</p>
+        </div>
+      </div>
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--purple"><i class="bi bi-building"></i></div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.gst.gstin' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.gst.gstinSub' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <p class="gst-kpi-label">{{ 'adminFinance.gst.gstNumber' | translate }}</p>
+          <p class="gst-kpi-value" style="font-size:1.15rem;letter-spacing:.04em">{{ gstReport.gstin || '—' }}</p>
+        </div>
+      </div>
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon"
+            [style.background]="gstReport.export_ready ? 'linear-gradient(135deg,#22c55e,#16a34a)' : 'linear-gradient(135deg,#f59e0b,#d97706)'">
+            <i class="bi" [ngClass]="gstReport.export_ready ? 'bi-check-circle-fill' : 'bi-hourglass-split'"></i>
+          </div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.gst.readiness' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.gst.readinessSub' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <p class="gst-kpi-label">{{ 'adminFinance.common.status' | translate }}</p>
+          <p class="gst-kpi-value" style="font-size:1.2rem"
+            [style.color]="gstReport.export_ready ? '#16a34a' : '#d97706'">
+            {{ (gstReport.export_ready ? 'adminFinance.gst.ready' : 'adminFinance.gst.pendingData') | translate }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ===== PAYOUTS TAB ===== -->
+  <ng-container *ngIf="activeTab === 'payouts'">
+
+    <div class="fn-payout-stats">
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--orange"><i class="bi bi-clock-history"></i></div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.payouts.pending' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.payouts.awaitingDisbursement' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <p class="gst-kpi-label">{{ 'adminFinance.payouts.amountDue' | translate }}</p>
+          <p class="gst-kpi-value">{{ pendingPayoutsAmount }}</p>
+          <p class="gst-kpi-sub">{{ pendingBeneficiariesLabel }}</p>
+        </div>
+      </div>
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--blue"><i class="bi bi-calendar3"></i></div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.payouts.periodTitle' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.payouts.periodSub' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <p class="gst-kpi-label">{{ 'adminFinance.common.period' | translate }}</p>
+          <p class="gst-kpi-value" style="font-size:1.1rem">{{ payoutPeriodLabel }}</p>
+          <p class="gst-kpi-sub">{{ 'adminFinance.payouts.processedVia' | translate }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Config Card -->
+    <div class="fn-action-card mb-4">
+      <div class="fn-action-card__head">
+        <div class="fn-action-card__icon fn-action-card__icon--blue"><i class="bi bi-send-fill"></i></div>
+        <div>
+          <p class="fn-action-card__title">{{ 'adminFinance.payouts.configTitle' | translate }}</p>
+          <p class="fn-action-card__sub">{{ 'adminFinance.payouts.configSub' | translate }}</p>
+        </div>
+      </div>
+      <div class="fn-action-card__body">
+        <form [formGroup]="payoutForm">
+          <div class="fn-form-grid-3 mb-4">
+            <div class="fn-field">
+              <label class="fn-label">{{ 'adminFinance.payouts.payoutType' | translate }}</label>
+              <rou-searchable-select formControlName="payout_type" [allowOther]="false">
+                <rou-ss-option value="driver" [label]="'adminFinance.common.driver' | translate"></rou-ss-option>
+                <rou-ss-option value="vendor" [label]="'adminFinance.common.vendor' | translate"></rou-ss-option>
+              </rou-searchable-select>
+            </div>
+            <div class="fn-field">
+              <label class="fn-label">{{ 'adminFinance.common.periodFrom' | translate }}</label>
+              <input type="date" formControlName="period_from" class="fn-input">
+            </div>
+            <div class="fn-field">
+              <label class="fn-label">{{ 'adminFinance.common.periodTo' | translate }}</label>
+              <input type="date" formControlName="period_to" class="fn-input">
+            </div>
+          </div>
+          <div class="fn-notice fn-notice--warn mb-4">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ 'adminFinance.payouts.warning' | translate }}</span>
+          </div>
+          <button *rouHasPrivilege="'ADMIN_PAYOUT_INITIATE'" type="button" class="fn-primary-btn" (click)="initiatePayouts()" [disabled]="payoutLoading">
+            <span *ngIf="payoutLoading" class="spinner-border spinner-border-sm" role="status"></span>
+            <i *ngIf="!payoutLoading" class="bi bi-send"></i>
+            {{ (payoutLoading ? 'adminFinance.payouts.processing' : 'adminFinance.payouts.process') | translate }}
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Payout Batches -->
+    <div class="fn-section-header mb-3">
+      <div>
+        <h3 class="fn-section-title" style="font-size:1rem">{{ 'adminFinance.payouts.batches' | translate }}</h3>
+        <p class="fn-section-sub">{{ 'adminFinance.payouts.batchesSub' | translate }}</p>
+      </div>
+    </div>
+    <div class="table-surface">
+      <div class="table-surface__body">
+        <rou-common-table
+          [columns]="payoutColumns"
+          [rows]="payouts"
+          [isLoading]="false"
+          [hasError]="false"
+          [emptyMessage]="'adminFinance.payouts.emptyTitle' | translate"
+          [showActionsColumn]="true">
+          <ng-template #rowActions let-row>
+            <button class="row-action-btn" (click)="viewPayout(row.id)" [title]="'adminFinance.common.viewDetails' | translate">
+              <i class="bi bi-eye"></i>
+            </button>
+          </ng-template>
+        </rou-common-table>
+
+        <!-- Selected batch detail (opened from the row's view action) -->
+        <div class="fn-inline-expand" *ngIf="payoutDetail">
+          <div class="fn-inline-expand__header">
+            <span>{{ 'adminFinance.payouts.detailTitle' | translate: { ref: payoutDetail.batchReference || payoutDetail.id } }}</span>
+            <button class="row-action-btn" (click)="dismissPayoutDetail()" [title]="'adminFinance.common.close' | translate"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="fn-inline-expand__body">
+            <div class="fn-detail-grid">
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.payouts.batchRef' | translate }}</p><p class="fn-detail-val">{{ payoutDetail.batchReference || payoutDetail.id }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.payouts.payoutType' | translate }}</p><p class="fn-detail-val">{{ enumLabel(payoutDetail.payoutType) }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.status' | translate }}</p><p class="fn-detail-val"><span class="status-pill" [ngClass]="statusClass(payoutDetail.status || '')">{{ statusLabel(payoutDetail.status) }}</span></p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.totalAmount' | translate }}</p><p class="fn-detail-val rp-amount">{{ formatCurrency(payoutDetail.totalAmount) }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.periodFrom' | translate }}</p><p class="fn-detail-val">{{ formatDate(payoutDetail.periodFrom) }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.periodTo' | translate }}</p><p class="fn-detail-val">{{ formatDate(payoutDetail.periodTo) }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.payouts.beneficiaries' | translate }}</p><p class="fn-detail-val">{{ payoutDetail.beneficiaryCount || '—' }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.mode' | translate }}</p><p class="fn-detail-val">{{ payoutDetail.mode || '—' }}</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ===== INVOICE GENERATION TAB ===== -->
+  <ng-container *ngIf="activeTab === 'invoices'">
+    <div class="fn-section-header">
+      <div>
+        <h2 class="fn-section-title">{{ 'adminFinance.invoices.title' | translate }}</h2>
+        <p class="fn-section-sub">{{ 'adminFinance.invoices.subtitle' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="fn-invoice-layout mb-4">
+      <!-- Form card -->
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--purple"><i class="bi bi-file-earmark-plus-fill"></i></div>
+          <div>
+            <p class="fn-action-card__title">{{ 'adminFinance.invoices.formTitle' | translate }}</p>
+            <p class="fn-action-card__sub">{{ 'adminFinance.invoices.formSub' | translate }}</p>
+          </div>
+        </div>
+        <div class="fn-action-card__body">
+          <form [formGroup]="invoiceForm" (ngSubmit)="generateInvoice()" novalidate>
+            <div class="fn-form-grid-2 mb-3">
+              <div class="fn-field">
+                <label class="fn-label">{{ 'adminFinance.common.entityType' | translate }}</label>
+                <rou-searchable-select formControlName="entity_type" [allowOther]="false">
+                  <rou-ss-option value="driver" [label]="'adminFinance.common.driver' | translate"></rou-ss-option>
+                  <rou-ss-option value="vendor" [label]="'adminFinance.common.vendor' | translate"></rou-ss-option>
+                </rou-searchable-select>
+              </div>
+              <div class="fn-field">
+                <label class="fn-label">{{ 'adminFinance.invoices.weekStartDate' | translate }}</label>
+                <input type="date" formControlName="week_start_date" class="fn-input">
+              </div>
+            </div>
+            <div class="fn-field mb-4">
+              <label class="fn-label">{{ 'adminFinance.common.entityIdUuid' | translate }}</label>
+              <input type="text" formControlName="entity_id" class="fn-input"
+                [placeholder]="'adminFinance.common.uuidPlaceholder' | translate">
+            </div>
+            <button *rouHasPrivilege="'ADMIN_INVOICE_GENERATE'" type="submit" class="fn-primary-btn w-100" [disabled]="invoiceLoading">
+              <span *ngIf="invoiceLoading" class="spinner-border spinner-border-sm" role="status"></span>
+              <i *ngIf="!invoiceLoading" class="bi bi-file-earmark-pdf"></i>
+              {{ (invoiceLoading ? 'adminFinance.invoices.generating' : 'adminFinance.invoices.generate') | translate }}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- How it works card -->
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--teal"><i class="bi bi-info-circle-fill"></i></div>
+          <div><p class="fn-action-card__title">{{ 'adminFinance.invoices.howTitle' | translate }}</p><p class="fn-action-card__sub">{{ 'adminFinance.invoices.howSub' | translate }}</p></div>
+        </div>
+        <div class="fn-action-card__body">
+          <div class="fn-help-steps">
+            <div class="fn-help-step">
+              <div class="fn-help-step__num">1</div>
+              <div>
+                <p class="fn-help-step__title">{{ 'adminFinance.invoices.step1Title' | translate }}</p>
+                <p class="fn-help-step__desc">{{ 'adminFinance.invoices.step1Desc' | translate }}</p>
+              </div>
+            </div>
+            <div class="fn-help-step">
+              <div class="fn-help-step__num">2</div>
+              <div>
+                <p class="fn-help-step__title">{{ 'adminFinance.invoices.step2Title' | translate }}</p>
+                <p class="fn-help-step__desc">{{ 'adminFinance.invoices.step2Desc' | translate }}</p>
+              </div>
+            </div>
+            <div class="fn-help-step">
+              <div class="fn-help-step__num">3</div>
+              <div>
+                <p class="fn-help-step__title">{{ 'adminFinance.invoices.step3Title' | translate }}</p>
+                <p class="fn-help-step__desc">{{ 'adminFinance.invoices.step3Desc' | translate }}</p>
+              </div>
+            </div>
+            <div class="fn-help-step">
+              <div class="fn-help-step__num">4</div>
+              <div>
+                <p class="fn-help-step__title">{{ 'adminFinance.invoices.step4Title' | translate }}</p>
+                <p class="fn-help-step__desc">{{ 'adminFinance.invoices.step4Desc' | translate }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Invoices -->
+    <div class="fn-section-header mb-3">
+      <div>
+        <h3 class="fn-section-title" style="font-size:1rem">{{ 'adminFinance.invoices.recent' | translate }}</h3>
+        <p class="fn-section-sub">{{ 'adminFinance.invoices.recentSub' | translate }}</p>
+      </div>
+      <button class="fn-secondary-btn" (click)="loadInvoices()"><i class="bi bi-arrow-clockwise"></i> {{ 'adminFinance.common.refresh' | translate }}</button>
+    </div>
+    <div class="table-surface">
+      <div class="table-surface__body">
+        <rou-common-table
+          [columns]="invoiceColumns"
+          [rows]="invoices"
+          [isLoading]="false"
+          [hasError]="false"
+          [emptyMessage]="'adminFinance.invoices.emptyTitle' | translate"
+          [showActionsColumn]="true">
+          <ng-template #rowActions let-row>
+            <button class="row-action-btn" [title]="'adminFinance.common.viewDetails' | translate" (click)="viewInvoice(row.id)"><i class="bi bi-eye"></i></button>
+            <button *rouHasPrivilege="'ADMIN_INVOICE_PDF_READ'" class="row-action-btn" [title]="'adminFinance.common.downloadPdf' | translate" (click)="downloadInvoicePdf(row.id)"><i class="bi bi-download"></i></button>
+          </ng-template>
+        </rou-common-table>
+
+        <!-- Selected invoice detail (opened from the row's view action) -->
+        <div class="fn-inline-expand" *ngIf="invoiceDetail">
+          <div class="fn-inline-expand__header">
+            <span>{{ 'adminFinance.invoices.detailTitle' | translate: { ref: invoiceDetail.invoiceNumber || invoiceDetail.id } }}</span>
+            <button class="row-action-btn" (click)="dismissInvoiceDetail()" [title]="'adminFinance.common.close' | translate"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="fn-inline-expand__body">
+            <div class="fn-detail-grid">
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.invoices.invoiceNo' | translate }}</p><p class="fn-detail-val">{{ invoiceDetail.invoiceNumber || invoiceDetail.id }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.entityType' | translate }}</p><p class="fn-detail-val">{{ enumLabel(invoiceDetail.entityType) }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.entityIdShort' | translate }}</p><p class="fn-detail-val" style="font-size:.75rem;word-break:break-all">{{ invoiceDetail.entityId || '—' }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.status' | translate }}</p><p class="fn-detail-val"><span class="status-pill" [ngClass]="statusClass(invoiceDetail.status || '')">{{ statusLabel(invoiceDetail.status) }}</span></p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.invoices.weekStart' | translate }}</p><p class="fn-detail-val">{{ formatDate(invoiceDetail.weekStartDate || invoiceDetail.weekStart) }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.invoices.weekEnd' | translate }}</p><p class="fn-detail-val">{{ formatDate(invoiceDetail.weekEndDate || invoiceDetail.weekEnd) }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.invoices.grossAmount' | translate }}</p><p class="fn-detail-val">{{ formatCurrency(invoiceDetail.grossAmount) }}</p></div>
+              <div class="fn-detail-item"><p class="fn-detail-label">{{ 'adminFinance.common.totalAmount' | translate }}</p><p class="fn-detail-val rp-amount">{{ formatCurrency(invoiceDetail.totalAmount) }}</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ===== EARNINGS TAB ===== -->
+  <ng-container *ngIf="activeTab === 'earnings'">
+    <div class="fn-section-header">
+      <div>
+        <h2 class="fn-section-title">{{ 'adminFinance.earnings.title' | translate }}</h2>
+        <p class="fn-section-sub">{{ 'adminFinance.earnings.subtitle' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="fn-action-card mb-4">
+      <div class="fn-action-card__head">
+        <div class="fn-action-card__icon fn-action-card__icon--green"><i class="bi bi-search"></i></div>
+        <div>
+          <p class="fn-action-card__title">{{ 'adminFinance.earnings.searchTitle' | translate }}</p>
+          <p class="fn-action-card__sub">{{ 'adminFinance.earnings.searchSub' | translate }}</p>
+        </div>
+      </div>
+      <div class="fn-action-card__body">
+        <form [formGroup]="earningsForm" (ngSubmit)="loadEarnings()" novalidate>
+          <div class="fn-form-grid-3 mb-4">
+            <div class="fn-field">
+              <label class="fn-label">{{ 'adminFinance.common.entityType' | translate }}</label>
+              <rou-searchable-select formControlName="entity_type" [allowOther]="false">
+                <rou-ss-option value="driver" [label]="'adminFinance.common.driver' | translate"></rou-ss-option>
+                <rou-ss-option value="vendor" [label]="'adminFinance.common.vendor' | translate"></rou-ss-option>
+              </rou-searchable-select>
+            </div>
+            <div class="fn-field" style="grid-column: span 2">
+              <label class="fn-label">{{ 'adminFinance.common.entityIdUuid' | translate }}</label>
+              <input type="text" formControlName="entity_id" class="fn-input"
+                [placeholder]="'adminFinance.common.uuidPlaceholder' | translate">
+            </div>
+          </div>
+          <button type="submit" class="fn-primary-btn" [disabled]="earningsLoading || earningsForm.invalid">
+            <span *ngIf="earningsLoading" class="spinner-border spinner-border-sm" role="status"></span>
+            <i *ngIf="!earningsLoading" class="bi bi-search"></i>
+            {{ (earningsLoading ? 'adminFinance.earnings.loading' : 'adminFinance.earnings.load') | translate }}
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="mt-4" *ngIf="earnings.length > 0">
+      <rou-stat-cards [stats]="earningsStatCards"></rou-stat-cards>
+    </div>
+
+    <div class="table-surface mt-4" *ngIf="earnings.length > 0">
+      <div class="table-surface__body">
+        <rou-common-table
+          [columns]="earningColumns"
+          [rows]="earnings"
+          [isLoading]="earningsLoading"
+          [hasError]="false"
+          [emptyMessage]="'adminFinance.earnings.emptyTitle' | translate"
+          [showActionsColumn]="false">
+        </rou-common-table>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!earningsLoading && earnings.length === 0">
+      <div class="empty-state__icon"><i class="bi bi-wallet2"></i></div>
+      <h3>{{ 'adminFinance.earnings.emptyTitle' | translate }}</h3>
+      <p>{{ 'adminFinance.earnings.emptyBody' | translate }}</p>
+    </div>
+  </ng-container>
+
+  <!-- ===== DISPUTES TAB ===== -->
+  <ng-container *ngIf="activeTab === 'disputes'">
+    <div class="fn-section-header">
+      <div>
+        <h2 class="fn-section-title">{{ 'adminFinance.disputes.title' | translate }}</h2>
+        <p class="fn-section-sub" *ngIf="overviewSummary">
+          {{ (overviewSummary.open_disputes === 1 ? 'adminFinance.disputes.openOne' : 'adminFinance.disputes.openOther') | translate: { count: overviewSummary.open_disputes } }}
+        </p>
+        <p class="fn-section-sub" *ngIf="!overviewSummary">{{ 'adminFinance.disputes.subtitle' | translate }}</p>
+      </div>
+      <button class="fn-secondary-btn" (click)="loadDisputes()" [disabled]="disputesLoading">
+        <span *ngIf="disputesLoading" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!disputesLoading" class="bi bi-arrow-clockwise"></i>
+        {{ 'adminFinance.common.refresh' | translate }}
+      </button>
+    </div>
+
+    <div *ngIf="disputesLoading" class="table-skeleton mb-4">
+      <div class="skeleton-row" *ngFor="let row of [1,2,3,4]"></div>
+    </div>
+
+    <div *ngIf="!disputesLoading && disputesError" class="app-state app-state--error">
+      <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+      <h3>{{ 'adminFinance.disputes.errorTitle' | translate }}</h3>
+      <p>{{ 'adminFinance.disputes.errorBody' | translate }}</p>
+      <button class="fn-primary-btn" (click)="loadDisputes()">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'adminFinance.common.retry' | translate }}
+      </button>
+    </div>
+
+    <div class="table-surface" *ngIf="!disputesLoading && !disputesError">
+      <div class="table-surface__body">
+        <rou-common-table
+          [columns]="disputeColumns"
+          [rows]="disputes"
+          [isLoading]="disputesLoading"
+          [hasError]="false"
+          [emptyMessage]="'adminFinance.disputes.emptyTitle' | translate"
+          [showActionsColumn]="true">
+          <ng-template #rowActions let-row>
+            <ng-container *rouHasPrivilege="'ADMIN_DISPUTE_RESOLVE'">
+              <button class="row-action-btn" style="color:#d97706;border-color:#fed7aa"
+                *ngIf="canResolveDispute(row) && !isResolving(row)"
+                (click)="startResolve(row)" [title]="'adminFinance.disputes.resolveTitle' | translate">
+                <i class="bi bi-check2-circle"></i>
+              </button>
+            </ng-container>
+            <button class="row-action-btn" style="color:#dc2626;border-color:#fca5a5"
+              *ngIf="isResolving(row)"
+              (click)="cancelResolve()" [title]="'adminFinance.common.cancel' | translate">
+              <i class="bi bi-x"></i>
+            </button>
+          </ng-template>
+        </rou-common-table>
+
+        <!-- Resolve form for the dispute picked in the table -->
+        <div class="fn-inline-expand" *ngIf="resolvingDispute as d">
+          <div class="fn-inline-expand__header">
+            <span>{{ 'adminFinance.disputes.resolveTitle' | translate }}</span>
+            <button class="row-action-btn" (click)="cancelResolve()" [title]="'adminFinance.common.cancel' | translate"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div class="fn-inline-expand__body">
+            <div class="fn-detail-grid mb-3" style="grid-template-columns:repeat(3,1fr)">
+              <div class="fn-detail-item">
+                <span class="fn-detail-label">{{ 'adminFinance.common.beneficiary' | translate }}</span>
+                <span class="fn-detail-val">{{ enumLabel(d.beneficiaryType) }} · {{ d.beneficiaryId }}</span>
+              </div>
+              <div class="fn-detail-item">
+                <span class="fn-detail-label">{{ 'adminFinance.common.rideId' | translate }}</span>
+                <span class="fn-detail-val">{{ d.rideId || '—' }}</span>
+              </div>
+              <div class="fn-detail-item">
+                <span class="fn-detail-label">{{ 'adminFinance.disputes.claimedAmount' | translate }}</span>
+                <span class="fn-detail-val" style="color:#16a34a;font-weight:700">{{ formatCurrency(d.claimedAmount) }}</span>
+              </div>
+            </div>
+            <form [formGroup]="resolveForm" (ngSubmit)="submitResolve(d)" class="d-flex gap-3 align-items-start flex-wrap">
+              <div class="fn-field flex-grow-1">
+                <label class="fn-label">{{ 'adminFinance.disputes.resolutionNotes' | translate }}</label>
+                <textarea formControlName="notes" class="fn-input" rows="2"
+                  [placeholder]="'adminFinance.disputes.notesPlaceholder' | translate"></textarea>
+                <span class="fn-field-error" *ngIf="resolveForm.get('notes')?.invalid && resolveForm.get('notes')?.touched">
+                  {{ (resolveForm.get('notes')?.hasError('required') ? 'adminFinance.disputes.notesRequired' : 'adminFinance.disputes.notesMin') | translate }}
+                </span>
+              </div>
+              <button type="submit" class="fn-primary-btn" style="align-self:flex-end" [disabled]="resolveForm.invalid">
+                <i class="bi bi-check2"></i> {{ 'adminFinance.common.confirm' | translate }}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ===== AUDIT EXPORT TAB ===== -->
+  <ng-container *ngIf="activeTab === 'audit'">
+    <div class="fn-section-header">
+      <div>
+        <h2 class="fn-section-title">{{ 'adminFinance.audit.title' | translate }}</h2>
+        <p class="fn-section-sub">{{ 'adminFinance.audit.subtitle' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="fn-audit-layout">
+      <!-- Left: export config form -->
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--blue"><i class="bi bi-download"></i></div>
+          <div>
+            <p class="fn-action-card__title">{{ 'adminFinance.audit.configTitle' | translate }}</p>
+            <p class="fn-action-card__sub">{{ 'adminFinance.audit.configSub' | translate }}</p>
+          </div>
+        </div>
+        <div class="fn-action-card__body">
+          <form [formGroup]="auditForm" (ngSubmit)="exportAudit()" novalidate>
+            <div class="fn-form-grid-2 mb-4">
+              <div class="fn-field">
+                <label class="fn-label">{{ 'adminFinance.audit.fromDate' | translate }} <span style="font-weight:400;opacity:.6">{{ 'adminFinance.audit.optional' | translate }}</span></label>
+                <input type="date" formControlName="from_date" class="fn-input">
+              </div>
+              <div class="fn-field">
+                <label class="fn-label">{{ 'adminFinance.audit.toDate' | translate }} <span style="font-weight:400;opacity:.6">{{ 'adminFinance.audit.optional' | translate }}</span></label>
+                <input type="date" formControlName="to_date" class="fn-input">
+              </div>
+            </div>
+
+            <div class="fn-field mb-4">
+              <label class="fn-label">{{ 'adminFinance.audit.format' | translate }}</label>
+              <div class="fn-format-cards">
+                <label class="fn-format-card" [class.fn-format-card--active]="auditForm.get('export_format')?.value === 'csv'">
+                  <input type="radio" formControlName="export_format" value="csv" style="display:none">
+                  <div class="fn-format-card__icon"><i class="bi bi-filetype-csv"></i></div>
+                  <div>
+                    <p class="fn-format-card__name">{{ 'adminFinance.audit.csvName' | translate }}</p>
+                    <p class="fn-format-card__ext">{{ 'adminFinance.audit.csvExt' | translate }}</p>
+                  </div>
+                </label>
+                <label class="fn-format-card" [class.fn-format-card--active]="auditForm.get('export_format')?.value === 'excel'">
+                  <input type="radio" formControlName="export_format" value="excel" style="display:none">
+                  <div class="fn-format-card__icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+                  <div>
+                    <p class="fn-format-card__name">{{ 'adminFinance.audit.xlsName' | translate }}</p>
+                    <p class="fn-format-card__ext">{{ 'adminFinance.audit.xlsExt' | translate }}</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="fn-notice fn-notice--info mb-4">
+              <i class="bi bi-info-circle-fill"></i>
+              <span *ngIf="auditForm.get('export_format')?.value === 'csv'">{{ 'adminFinance.audit.csvNote' | translate }}</span>
+              <span *ngIf="auditForm.get('export_format')?.value === 'excel'">{{ 'adminFinance.audit.xlsNote' | translate }}</span>
+              <span *ngIf="!auditForm.get('export_format')?.value">{{ 'adminFinance.audit.noFormatNote' | translate }}</span>
+            </div>
+
+            <button *rouHasPrivilege="'AUDIT_LOG_EXPORT'" type="submit" class="fn-primary-btn" [disabled]="auditLoading">
+              <span *ngIf="auditLoading" class="spinner-border spinner-border-sm" role="status"></span>
+              <i *ngIf="!auditLoading" class="bi bi-download"></i>
+              {{ auditLoading ? ('adminFinance.audit.preparing' | translate) : ('adminFinance.audit.exportAs' | translate: { format: ((auditForm.get('export_format')?.value || 'CSV') | uppercase) }) }}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right: what's included info card -->
+      <div class="fn-action-card">
+        <div class="fn-action-card__head">
+          <div class="fn-action-card__icon fn-action-card__icon--purple"><i class="bi bi-shield-check"></i></div>
+          <div>
+            <p class="fn-action-card__title">{{ 'adminFinance.audit.includedTitle' | translate }}</p>
+            <p class="fn-action-card__sub">{{ 'adminFinance.audit.includedSub' | translate }}</p>
+          </div>
+        </div>
+        <div class="fn-action-card__body">
+          <div class="fn-help-steps">
+            <div class="fn-help-step">
+              <div class="fn-help-step__num">1</div>
+              <div>
+                <p style="font-weight:600;font-size:.875rem;color:var(--edu-ink);margin:0">{{ 'adminFinance.audit.inc1Title' | translate }}</p>
+                <p style="font-size:.8rem;color:var(--edu-muted);margin:.2rem 0 0">{{ 'adminFinance.audit.inc1Desc' | translate }}</p>
+              </div>
+            </div>
+            <div class="fn-help-step">
+              <div class="fn-help-step__num">2</div>
+              <div>
+                <p style="font-weight:600;font-size:.875rem;color:var(--edu-ink);margin:0">{{ 'adminFinance.audit.inc2Title' | translate }}</p>
+                <p style="font-size:.8rem;color:var(--edu-muted);margin:.2rem 0 0">{{ 'adminFinance.audit.inc2Desc' | translate }}</p>
+              </div>
+            </div>
+            <div class="fn-help-step">
+              <div class="fn-help-step__num">3</div>
+              <div>
+                <p style="font-weight:600;font-size:.875rem;color:var(--edu-ink);margin:0">{{ 'adminFinance.audit.inc3Title' | translate }}</p>
+                <p style="font-size:.8rem;color:var(--edu-muted);margin:.2rem 0 0">{{ 'adminFinance.audit.inc3Desc' | translate }}</p>
+              </div>
+            </div>
+            <div class="fn-help-step">
+              <div class="fn-help-step__num">4</div>
+              <div>
+                <p style="font-weight:600;font-size:.875rem;color:var(--edu-ink);margin:0">{{ 'adminFinance.audit.inc4Title' | translate }}</p>
+                <p style="font-size:.8rem;color:var(--edu-muted);margin:.2rem 0 0">{{ 'adminFinance.audit.inc4Desc' | translate }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="fn-notice fn-notice--green mt-3">
+            <i class="bi bi-lock-fill"></i>
+            {{ 'adminFinance.audit.restricted' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ===== RAZORPAY TRANSACTIONS TAB ===== -->
+  <ng-container *ngIf="activeTab === 'payments'">
+
+    <!-- ── Metrics Cards ──────────────────────────────────────────────────── -->
+    <div *ngIf="paymentSummaryLoading" class="table-skeleton mb-4">
+      <div class="skeleton-row" *ngFor="let r of [1,2]"></div>
+    </div>
+    <div class="mb-4" *ngIf="paymentSummary">
+      <rou-stat-cards [stats]="paymentStatCards"></rou-stat-cards>
+    </div>
+
+    <!-- ── Transaction Table ──────────────────────────────────────────────── -->
+    <div class="table-surface">
+      <div class="table-surface__body">
+
+        <!-- Filters row -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div class="filter-tabs">
+            <button
+              *ngFor="let s of paymentStatusFilters"
+              class="filter-tab-btn"
+              [class.active]="paymentStatusFilter === s.v"
+              (click)="onPaymentStatusFilter(s.v)">
+              {{ s.labelKey | translate }}
+            </button>
+          </div>
+          <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" (click)="loadPayments()" [disabled]="paymentsLoading">
+            <i class="bi bi-arrow-clockwise"></i> {{ 'adminFinance.common.refresh' | translate }}
+          </button>
+        </div>
+
+        <!-- Loading skeleton -->
+        <div *ngIf="paymentsLoading" class="table-skeleton" [aria-label]="'adminFinance.payments.loadingAria' | translate">
+          <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5,6,7,8]"></div>
+        </div>
+
+        <!-- Error state -->
+        <div *ngIf="!paymentsLoading && paymentsError" class="app-state app-state--error">
+          <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+          <h3>{{ 'adminFinance.payments.errorTitle' | translate }}</h3>
+          <p>{{ 'adminFinance.payments.errorBody' | translate }}</p>
+          <button class="btn btn-outline-primary btn-sm" (click)="loadPayments()">
+            <i class="bi bi-arrow-clockwise me-1"></i>{{ 'adminFinance.common.retry' | translate }}
+          </button>
+        </div>
+
+        <!-- Table + footer -->
+        <ng-container *ngIf="!paymentsLoading && !paymentsError">
+          <rou-common-table
+            [columns]="paymentColumns"
+            [rows]="payments"
+            [isLoading]="paymentsLoading"
+            [hasError]="false"
+            [emptyMessage]="'adminFinance.payments.emptyTitle' | translate"
+            [showActionsColumn]="true">
+            <ng-template #rowActions let-row>
+              <button class="row-action-btn" [title]="'adminFinance.common.viewDetails' | translate" (click)="openTransaction(row)">
+                <i class="bi bi-eye"></i>
+              </button>
+              <ng-container *rouHasPrivilege="'ADMIN_PAYMENT_REFUND'">
+                <button
+                  *ngIf="canRefundPayment(row)"
+                  class="row-action-btn"
+                  [title]="'adminFinance.payments.refundTitle' | translate"
+                  (click)="openTransaction(row, 'refund')">
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+              </ng-container>
+            </ng-template>
+          </rou-common-table>
+          <rou-table-footer
+            [page]="paymentsPage"
+            [size]="paymentsPageSize"
+            [itemCount]="payments.length"
+            [hasMore]="paymentsPage < paymentsTotalPages - 1"
+            [totalItems]="paymentsTotalElements"
+            [loading]="paymentsLoading"
+            [sizeOptions]="paymentsPageSizeOptions"
+            (pageChange)="paymentsGoToPage($event)"
+            (sizeChange)="paymentsOnPageSizeChange($event)">
+          </rou-table-footer>
+        </ng-container>
+
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>

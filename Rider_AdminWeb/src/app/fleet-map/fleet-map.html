@@ -1,0 +1,74 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminFleetMap.kicker' | translate"
+  [title]="'adminFleetMap.title' | translate"
+  [subtitle]="'adminFleetMap.subtitle' | translate"
+  [lastUpdated]="lastUpdated"
+  [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+  [loading]="loading"
+  [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  <div actions class="wk-actions">
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+<rou-screen-help screen="adminFleetMap"></rou-screen-help>
+
+<div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+  <rou-searchable-select
+    class="w-auto"
+    [(ngModel)]="activeWithin"
+    (ngModelChange)="onFilter()"
+    [ariaLabel]="'adminFleetMap.filters.window' | translate"
+    [allowOther]="false">
+    <rou-ss-option *ngFor="let w of windows" [value]="w" [label]="windowKey(w) | translate"></rou-ss-option>
+  </rou-searchable-select>
+  <span class="wk-chip wk-chip--brand">{{ 'adminFleetMap.count' | translate: { count: total } }}</span>
+  <span class="wk-hint" *ngIf="total > drivers.length || page > 1">
+    {{ 'adminFleetMap.partial' | translate: { shown: drivers.length, total: total } }}
+  </span>
+</div>
+
+<app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+<div class="fleet-map-frame mb-3">
+  <div #mapHost class="fleet-map-canvas" role="application" [attr.aria-label]="'adminFleetMap.mapLabel' | translate"></div>
+  <div class="fleet-map-overlay" *ngIf="loading && !drivers.length">
+    <app-loading-state [label]="'adminShared.states.loading' | translate"></app-loading-state>
+  </div>
+  <div class="fleet-map-overlay fleet-map-overlay--passive" *ngIf="!loading && !errorMessage && !drivers.length">
+    <app-empty-state [message]="'adminFleetMap.empty' | translate"></app-empty-state>
+  </div>
+</div>
+
+<div class="table-surface" *ngIf="drivers.length">
+  <div class="table-surface__body">
+    <rou-common-table
+      [columns]="columns"
+      [rows]="drivers"
+      [isLoading]="loading"
+      [hasError]="false"
+      [emptyMessage]="'adminFleetMap.empty' | translate"
+    >
+      <ng-template #rowActions let-row>
+        <button type="button" class="btn btn-sm btn-outline-primary" (click)="focus(row)">
+          {{ 'adminFleetMap.actions.locate' | translate }}
+        </button>
+      </ng-template>
+    </rou-common-table>
+  </div>
+  <rou-table-footer
+    *ngIf="total > 0"
+    [page]="page - 1"
+    [size]="pageSize"
+    [itemCount]="drivers.length"
+    [hasMore]="page * pageSize < total"
+    [totalItems]="total"
+    [loading]="loading"
+    [sizeOptions]="pageSizeOptions"
+    (pageChange)="onPage($event + 1)"
+    (sizeChange)="onPageSize($event)"
+  ></rou-table-footer>
+</div>
+</div>

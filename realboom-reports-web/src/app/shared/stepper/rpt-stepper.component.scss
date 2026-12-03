@@ -1,0 +1,300 @@
+/*
+ * Step navigation. Colours come from the host theme (Rider_Web / rou-shared-lib variables, with Bootstrap fallbacks), so
+ * light and dark themes follow the host. Logical properties only (RTL safe). Layout switch: see _rpt-stepper-layout.scss.
+ */
+@use './rpt-stepper-layout' as layout;
+
+:host {
+  display: block;
+  min-width: 0;
+  --rpt-accent: var(--rou-primary, var(--bs-primary, #0b6e4f));
+  --rpt-on-accent: var(--rou-on-primary, #fff);
+  --rpt-accent-soft: var(--rou-primary-soft, rgba(11, 110, 79, 0.1));
+  --rpt-done: var(--bs-success, #198754);
+  --rpt-on-done: #fff;
+  --rpt-ink: var(--edu-ink, var(--bs-body-color, #1b2a4a));
+  --rpt-muted: var(--edu-muted, var(--bs-secondary-color, #5a6a7e));
+  --rpt-line: var(--field-border, var(--bs-border-color, #d0d7de));
+  --rpt-panel: var(--workspace-panel, var(--bs-body-bg, #fff));
+  --rpt-track: var(--theme-soft-surface, var(--bs-tertiary-bg, #eef2f6));
+  --rpt-border: var(--workspace-border, var(--bs-border-color, #d0d7de));
+  --rpt-marker: 28px;
+}
+
+.rpt-stepper {
+  padding: 14px 12px;
+  border: 1px solid var(--rpt-border);
+  border-radius: 16px;
+  /* opaque base under the (often translucent) theme panel colour, as the rail is sticky */
+  background-color: var(--bs-body-bg, #fff);
+  background-image: linear-gradient(var(--rpt-panel), var(--rpt-panel));
+  box-shadow: var(--theme-soft-shadow, 0 2px 12px rgba(0, 53, 128, 0.07));
+  color: var(--rpt-ink);
+}
+
+/* ---------- header: "Step X of N" + progress ---------- */
+.rpt-head {
+  padding-inline: 4px;
+}
+
+.rpt-count {
+  display: block;
+  margin-block-end: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rpt-muted);
+}
+
+.rpt-progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--rpt-track);
+}
+
+.rpt-progress-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rpt-accent);
+}
+
+/* ---------- compact bar (default / narrow) ---------- */
+.rpt-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block-start: 10px;
+}
+
+.rpt-compact-title {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.rpt-compact-icon {
+  flex-shrink: 0;
+  color: var(--rpt-accent);
+}
+
+.rpt-jump {
+  flex: 1 1 12rem;
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--field-text, var(--rpt-ink));
+  background-color: var(--field-bg, var(--rpt-panel));
+  border-color: var(--field-border, var(--rpt-border));
+}
+
+/* ---------- vertical rail ---------- */
+.rpt-list {
+  display: none;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rpt-item {
+  position: relative;
+
+  /* connector to the next step; filled once this step is done */
+  &:not(.is-last)::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(8px + var(--rpt-marker) + 3px);
+    inset-block-end: -5px;
+    inset-inline-start: calc(10px + var(--rpt-marker) / 2 - 1px);
+    width: 2px;
+    border-radius: 2px;
+    background: var(--rpt-line);
+  }
+
+  &.is-done:not(.is-last)::before {
+    background: var(--rpt-done);
+  }
+}
+
+.rpt-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--rpt-accent);
+    outline-offset: 1px;
+  }
+}
+
+.rpt-marker {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--rpt-marker);
+  height: var(--rpt-marker);
+  border: 1.5px solid var(--rpt-muted);
+  border-radius: 50%;
+  background: var(--rpt-panel);
+  color: var(--rpt-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rpt-lock {
+  font-size: 11px;
+}
+
+.rpt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-block-start: 3px;
+}
+
+.rpt-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.rpt-summary {
+  display: -webkit-box;
+  margin-block-start: 2px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--rpt-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* states */
+.is-done {
+  .rpt-marker {
+    border-color: var(--rpt-done);
+    background: var(--rpt-done);
+    color: var(--rpt-on-done);
+  }
+}
+
+.is-current {
+  .rpt-step {
+    background: var(--rpt-accent-soft);
+    cursor: default;
+  }
+
+  .rpt-marker {
+    border-color: var(--rpt-accent);
+    background: var(--rpt-accent);
+    color: var(--rpt-on-accent);
+    box-shadow: 0 0 0 3px var(--rpt-accent-soft);
+  }
+
+  .rpt-title {
+    font-weight: 800;
+  }
+}
+
+.is-upcoming .rpt-title {
+  color: var(--rpt-ink);
+}
+
+.is-locked {
+  .rpt-step {
+    cursor: not-allowed;
+  }
+
+  .rpt-marker,
+  .rpt-text {
+    opacity: 0.6;
+  }
+}
+
+.is-done .rpt-step:hover,
+.is-upcoming .rpt-step:hover {
+  background: var(--rpt-track);
+}
+
+/* save status */
+.rpt-status {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 4px 0;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--rpt-border);
+  font-size: 12px;
+  color: var(--rpt-muted);
+
+  i {
+    color: var(--rpt-done);
+  }
+}
+
+/* ---------- layout switch ---------- */
+@mixin vertical-layout {
+  .rpt-list {
+    display: block;
+  }
+
+  .rpt-status {
+    display: flex;
+  }
+
+  .rpt-compact {
+    display: none;
+  }
+}
+
+:host(:not(.rpt-layout-compact)) {
+  @include layout.rpt-stepper-wide {
+    @include vertical-layout;
+  }
+}
+
+:host(.rpt-layout-vertical) {
+  @include vertical-layout;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rpt-progress-bar {
+    transition: width 0.3s ease;
+  }
+
+  .rpt-step,
+  .rpt-marker {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .rpt-item::before {
+    transition: background-color 0.3s ease;
+  }
+}

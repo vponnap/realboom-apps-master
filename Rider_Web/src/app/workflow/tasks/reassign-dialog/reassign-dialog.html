@@ -1,0 +1,18 @@
+<div class="ra-dialog">
+  <h2 class="ra-title">{{ 'workflow.reassign.title' | translate }}</h2>
+  <p class="ra-sub">{{ data.task.taskName || data.task.processKey }}</p>
+
+  <input class="input" type="text" [(ngModel)]="filter" [placeholder]="'workflow.reassign.search' | translate" />
+  <p class="ra-error" *ngIf="loadFailed">{{ 'workflow.reassign.loadFailed' | translate }}</p>
+
+  <select class="input ra-list" size="8" [(ngModel)]="selected" [attr.aria-label]="'workflow.reassign.label' | translate">
+    <option *ngFor="let u of visible" [value]="u.id">{{ u.label }}</option>
+  </select>
+
+  <div class="ra-actions">
+    <button type="button" class="btn-secondary" (click)="cancel()">{{ 'shared.adminCrud.discard.cancel' | translate }}</button>
+    <button type="button" class="btn-accent" (click)="submit()" [disabled]="!selected">
+      <i class="bi bi-person-up"></i> {{ 'workflow.reassign.submit' | translate }}
+    </button>
+  </div>
+</div>

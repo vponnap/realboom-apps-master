@@ -1,0 +1,100 @@
+.discover {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.discover-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--theme-highlight-soft);
+}
+
+.discover-tab {
+  padding: 0.45rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--button-accent-start), var(--button-accent-end));
+  }
+}
+
+.discover__error {
+  margin: 0;
+  color: var(--bs-danger, #dc3545);
+  font-size: 0.85rem;
+}
+
+.discover-filters {
+  box-shadow: var(--theme-soft-shadow, 0 8px 32px rgba(11, 110, 79, 0.05));
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.25rem;
+  background: var(--workspace-panel);
+}
+
+.discover-filters__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.9rem 1rem;
+}
+
+.discover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+}
+
+.discover-field--wide {
+  grid-column: span 2;
+
+  @media (max-width: 575.98px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.discover-filters__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.discover-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: 1.1rem;
+}
+
+// The shared searchable drop-down takes the look of the Bootstrap controls beside it.
+.discover-select {
+  display: block;
+  width: 100%;
+  --rou-ss-min-height: calc(1.5em + 0.75rem + 2px);
+  --rou-ss-border-width: 1px;
+  --rou-ss-border: var(--bs-border-color, #dee2e6);
+  --rou-ss-radius: var(--bs-border-radius, 0.375rem);
+  --rou-ss-bg: var(--bs-body-bg, #fff);
+  --rou-ss-color: var(--bs-body-color, #212529);
+  --rou-ss-font-size: 1rem;
+  --rou-ss-padding: 0.375rem 0.75rem;
+}

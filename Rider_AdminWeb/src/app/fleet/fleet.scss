@@ -1,0 +1,182 @@
+// Fleet Page Styles
+// Primary: var(--rou-primary) | Accent: #D4A017 | Font: Outfit, Poppins
+
+// Stat cards, table and pagination come from rou-shared-lib (rou-stat-cards, rou-common-table, rou-table-footer).
+
+.fleet-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+// ─── Maintenance Banner ────────────────────────────────────────────────────────
+
+.maintenance-banner {
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+
+  .banner-icon {
+    color: #ea580c;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .banner-title {
+    color: #7c2d12;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .banner-text {
+    color: #9a3412;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+}
+
+// ─── Filter Tabs ──────────────────────────────────────────────────────────────
+
+.filter-tabs {
+  background-color: var(--theme-soft-surface);
+  border: 1px solid var(--theme-soft-border);
+  border-radius: 12px;
+  padding: 4px;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.filter-tab-btn {
+  padding: 6px 16px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--edu-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--edu-ink);
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  &.active {
+    background: var(--workspace-panel);
+    color: var(--rou-link);
+    box-shadow: 0 1px 6px color-mix(in srgb, var(--rou-primary) 14%, transparent);
+    font-weight: 700;
+  }
+}
+
+// ─── Search Bar ───────────────────────────────────────────────────────────────
+
+.search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--edu-muted);
+    font-size: 0.8rem;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .search-input {
+    padding-left: 30px;
+    width: 260px;
+    font-size: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--field-border);
+    background: var(--field-bg);
+    color: var(--field-text);
+    font-family: 'Outfit', 'Poppins', sans-serif;
+
+    &::placeholder { color: var(--field-placeholder); }
+    &:focus {
+      border-color: color-mix(in srgb, var(--rou-primary) 55%, transparent);
+      box-shadow: 0 0 0 3px var(--field-focus-ring);
+    }
+  }
+
+  .search-btn {
+    background: linear-gradient(135deg, var(--rou-primary), var(--rou-primary-dark));
+    border-color: transparent;
+    color: #fff;
+    font-size: 0.8rem;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-weight: 600;
+    transition: opacity 0.2s, transform 0.15s;
+
+    &:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// ─── Action Buttons ───────────────────────────────────────────────────────────
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  font-size: 0.9rem;
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--field-focus-ring);
+  }
+}
+
+.action-btn-view {
+  background: transparent;
+  color: var(--rou-link);
+
+  &:hover {
+    background-color: #eff6ff;
+    color: #1e40af;
+  }
+}
+
+.action-btn-activate {
+  background: transparent;
+  color: #16a34a;
+
+  &:hover {
+    background-color: #dcfce7;
+    color: #15803d;
+  }
+}
+
+.action-btn-deactivate {
+  background: transparent;
+  color: #dc2626;
+
+  &:hover {
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+}
+
+// ─── Fleet-specific action button overrides ───────────────────────────────────
+.action-btn-view     { color: var(--rou-link); }
+.action-btn-activate { color: #15803d; }

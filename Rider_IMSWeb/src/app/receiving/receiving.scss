@@ -1,0 +1,36 @@
+// Goods Receipt & Putaway Page Styles
+// Primary: #003580 | Accent: #FF6600 | Font: Outfit, Poppins
+
+.receiving-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.receiving-section-title {
+  font-weight: 700;
+  color: var(--edu-ink);
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.receiving-session-note {
+  font-size: 0.8rem;
+  color: var(--edu-muted);
+  margin: 0.4rem 0 0.75rem;
+}
+
+.new-receipt-panel {
+  animation: receiving-panel-in 0.15s ease;
+}
+
+@keyframes receiving-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.font-mono {
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+}
+
+.receipt-row {
+  cursor: pointer;
+}

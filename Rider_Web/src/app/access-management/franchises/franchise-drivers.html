@@ -1,0 +1,45 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="(franchiseCode ? 'accessManagement.franchiseDrivers.titleWithCode' : 'accessManagement.franchiseDrivers.title') | translate: { code: franchiseCode }"
+  [subtitle]="'accessManagement.franchiseDrivers.subtitle' | translate">
+</rou-page-header>
+
+<div class="table-surface">
+  <div class="table-surface__body">
+    <div class="franchise-actions">
+      <button *rouHasPrivilege="privileges.onboardDriver" type="button" class="btn-accent" data-testid="onboard-driver"
+              (click)="onboardDriver()">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> {{ 'accessManagement.franchiseDrivers.onboard' | translate }}
+      </button>
+      <a class="btn-secondary" routerLink="/access-management/my-franchises">{{ 'accessManagement.franchiseDrivers.backToMyFranchises' | translate }}</a>
+    </div>
+
+    <p class="franchise-state" *ngIf="isLoading">{{ 'accessManagement.franchiseDrivers.loading' | translate }}</p>
+    <p class="franchise-state franchise-state--error" *ngIf="errorMessage" role="alert" data-testid="drivers-error">{{ errorMessage }}</p>
+
+    <ng-container *rouHasPrivilege="privileges.listDrivers">
+      <section class="franchise-form" *ngIf="!errorMessage">
+        <rou-common-table
+          [columns]="columns"
+          [rows]="drivers"
+          [isLoading]="isLoading"
+          [emptyMessage]="'accessManagement.franchiseDrivers.noDrivers' | translate">
+          <ng-template rouCell="phone" let-driver>{{ driver.phone || '—' }}</ng-template>
+          <ng-template rouCell="email" let-driver>{{ driver.email || '—' }}</ng-template>
+          <ng-template rouCell="onboardedAt" let-driver>{{ day(driver.onboardedAt) }}</ng-template>
+        </rou-common-table>
+        <rou-table-footer
+          [page]="page"
+          [size]="pageSize"
+          [itemCount]="drivers.length"
+          [hasMore]="!isLast"
+          [totalItems]="total"
+          [loading]="isLoading"
+          [sizeOptions]="pageSizeOptions"
+          (pageChange)="goToPage($event)"
+          (sizeChange)="onPageSizeChange($event)">
+        </rou-table-footer>
+      </section>
+    </ng-container>
+  </div>
+</div>

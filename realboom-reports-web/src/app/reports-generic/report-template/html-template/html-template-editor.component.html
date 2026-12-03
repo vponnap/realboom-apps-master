@@ -1,0 +1,249 @@
+<div class="hte-workspace">
+    <div class="hte-grid">
+        <!-- ================= Code editor ================= -->
+        <section class="hte-card hte-card--editor" [attr.aria-label]="'reports.templates.html.editor.title' | translate">
+            <div class="hte-card__head">
+                <span class="hte-icon" aria-hidden="true"><i class="bi bi-code-slash"></i></span>
+                <div class="hte-card__titles">
+                    <h3 class="hte-card__title">{{ 'reports.templates.html.editor.title' | translate }}</h3>
+                    <p class="hte-card__hint">{{ 'reports.templates.html.editor.hint' | translate: { example: examples.placeholder } }}</p>
+                </div>
+            </div>
+
+            <div class="row g-2 hte-settings">
+                <div class="col-12 col-sm-4">
+                    <label class="form-label" [for]="ids.paper">{{ 'reports.templates.labels.paperSize' | translate }}</label>
+                    <select class="form-select form-select-sm hte-paper" [id]="ids.paper" (change)="onPaperSizeChange($event)"
+                        [class.is-invalid]="paperErrors().length > 0" [attr.aria-invalid]="paperErrors().length > 0">
+                        @for (size of paperSizes(); track size) {
+                        <option [value]="size" [selected]="size === paperSize()">{{ size }}</option>
+                        }
+                    </select>
+                    @for (e of paperErrors(); track $index) {
+                    <div class="invalid-feedback d-block">{{ e.message }}</div>
+                    }
+                </div>
+                <div class="col-12 col-sm-4">
+                    <label class="form-label" [for]="ids.orientation">{{ 'reports.templates.labels.orientation' | translate }}</label>
+                    <select class="form-select form-select-sm hte-orientation" [id]="ids.orientation" (change)="onOrientationChange($event)"
+                        [class.is-invalid]="orientationErrors().length > 0" [attr.aria-invalid]="orientationErrors().length > 0">
+                        @for (o of orientations(); track o) {
+                        <option [value]="o" [selected]="o === orientation()">{{ (orientationKeys[o] ?? o) | translate }}</option>
+                        }
+                    </select>
+                    @for (e of orientationErrors(); track $index) {
+                    <div class="invalid-feedback d-block">{{ e.message }}</div>
+                    }
+                </div>
+                <div class="col-12 col-sm-4">
+                    <label class="form-label" [for]="ids.zone">{{ 'reports.templates.html.editor.timeZone' | translate }}</label>
+                    <select class="form-select form-select-sm hte-zone" [id]="ids.zone" (change)="onTimeZoneChange($event)">
+                        <option value="" [selected]="!timeZone()">{{ 'reports.templates.html.editor.timeZoneDefault' | translate }}</option>
+                        @for (zone of zones(); track zone) {
+                        <option [value]="zone" [selected]="zone === timeZone()">{{ zone }}</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="hte-toolbar">
+                @if (canUseGuide) {
+                <div class="hte-toolbar__actions">
+                    <button type="button" class="btn btn-outline-secondary btn-sm hte-starter-btn" (click)="insertStarter()"
+                        [disabled]="guideLoading()" *rouHasPrivilege="privileges.htmlTemplateGuideRead">
+                        <i class="bi bi-file-earmark-code me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.insertStarter' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm hte-vars-toggle" (click)="togglePlaceholders()"
+                        [attr.aria-expanded]="showPlaceholders()" [attr.aria-controls]="ids.vars"
+                        *rouHasPrivilege="privileges.htmlTemplateGuideRead">
+                        <i class="bi me-1" [class.bi-chevron-down]="!showPlaceholders()" [class.bi-chevron-up]="showPlaceholders()" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.placeholders' | translate }}
+                    </button>
+                </div>
+                } @else {
+                <p class="hte-notice hte-notice--guide">{{ 'reports.templates.html.editor.noGuide' | translate }}</p>
+                }
+                <span class="hte-size" [class.hte-size--warn]="sizeState() === 'warn'" [class.hte-size--over]="sizeState() === 'over'">
+                    @if (maxText()) {
+                    {{ 'reports.templates.html.editor.size' | translate: { size: sizeText(), max: maxText() } }}
+                    } @else {
+                    {{ sizeText() }}
+                    }
+                </span>
+            </div>
+
+            @if (canUseGuide && showPlaceholders()) {
+            <div class="hte-vars" [id]="ids.vars">
+                <p class="hte-vars__hint">{{ 'reports.templates.html.placeholders.hint' | translate }}</p>
+                @if (variables().length === 0) {
+                <p class="hte-vars__empty">{{ 'reports.templates.html.placeholders.empty' | translate }}</p>
+                }
+                <ul class="hte-vars__list">
+                    @for (v of variables(); track v.availableIn + v.name) {
+                    <li class="hte-var">
+                        <div class="hte-var__head">
+                            <code class="hte-var__name" dir="ltr">{{ label(v) }}</code>
+                            <span class="hte-chip">{{ (typeKeys[v.type] ?? v.type) | translate }}</span>
+                            <span class="hte-chip hte-chip--muted">
+                                @if (v.availableIn === anywhere) {
+                                {{ 'reports.templates.html.placeholders.anywhere' | translate }}
+                                } @else {
+                                {{ 'reports.templates.html.placeholders.inside' | translate: { section: section(v.availableIn) } }}
+                                }
+                            </span>
+                        </div>
+                        <p class="hte-var__desc" dir="ltr" lang="en">{{ v.description }}</p>
+                        <div class="hte-var__actions">
+                            <button type="button" class="btn btn-link btn-sm hte-var-insert" (click)="insertPlaceholder(v)"
+                                [attr.aria-label]="'reports.templates.html.placeholders.insertAria' | translate: { name: label(v) }">
+                                <i class="bi bi-plus-square me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.insert' | translate }}
+                            </button>
+                            <button type="button" class="btn btn-link btn-sm hte-var-copy" (click)="copyPlaceholder(v)"
+                                [attr.aria-label]="'reports.templates.html.placeholders.copyAria' | translate: { name: label(v) }">
+                                <i class="bi bi-clipboard me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.copy' | translate }}
+                            </button>
+                        </div>
+                    </li>
+                    }
+                </ul>
+            </div>
+            }
+
+            <label class="visually-hidden" [for]="ids.code">{{ 'reports.templates.html.editor.ariaLabel' | translate }}</label>
+            <div class="hte-code" dir="ltr" [class.is-invalid]="bodyErrors().length > 0 || sizeState() === 'over'">
+                <pre #gutter class="hte-gutter" aria-hidden="true">{{ lineNumbers() }}</pre>
+                <textarea #codeArea class="hte-textarea" [id]="ids.code" [value]="body()" (input)="onCodeInput($event)"
+                    (keydown)="onCodeKeydown($event)" (scroll)="onCodeScroll()" wrap="off" spellcheck="false"
+                    autocomplete="off" autocapitalize="off" autocorrect="off" [attr.aria-describedby]="ids.hint"
+                    [attr.aria-invalid]="bodyErrors().length > 0 || sizeState() === 'over'"></textarea>
+            </div>
+            <p class="hte-keyhint" [id]="ids.hint">{{ 'reports.templates.html.editor.keyboardHint' | translate }}</p>
+            @for (e of bodyErrors(); track $index) {
+            <div class="invalid-feedback d-block hte-body-error">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ e.message }}
+            </div>
+            }
+            @if (sizeState() === 'over') {
+            <div class="invalid-feedback d-block hte-too-large">{{ tooLargeKey | translate: { max: maxText() } }}</div>
+            }
+        </section>
+
+        <!-- ================= Preview ================= -->
+        <section class="hte-card hte-card--preview" [attr.aria-label]="'reports.templates.html.preview.title' | translate"
+            [attr.aria-busy]="preview.busy()">
+            <div class="hte-card__head hte-card__head--wrap">
+                <span class="hte-icon" aria-hidden="true"><i class="bi bi-file-earmark-pdf"></i></span>
+                <div class="hte-card__titles">
+                    <h3 class="hte-card__title">{{ 'reports.templates.html.preview.title' | translate }}</h3>
+                    <p class="hte-card__hint">{{ 'reports.templates.html.preview.hint' | translate }}</p>
+                </div>
+            </div>
+
+            @if (!canPreview) {
+            <p class="hte-notice hte-notice--preview">{{ 'reports.templates.html.preview.noPrivilege' | translate }}</p>
+            } @else {
+            <div class="hte-preview-bar">
+                <div class="form-check form-switch m-0 hte-auto">
+                    <input class="form-check-input" type="checkbox" role="switch" [id]="ids.auto" [checked]="autoPreview()"
+                        (change)="onAutoPreviewChange($event)" />
+                    <label class="form-check-label" [for]="ids.auto">{{ 'reports.templates.html.preview.auto' | translate }}</label>
+                </div>
+                <div class="hte-preview-bar__actions">
+                    <button type="button" class="btn btn-accent btn-sm hte-preview-btn" (click)="previewNow()" [disabled]="bodyBlank()"
+                        *rouHasPrivilege="privileges.htmlTemplatePreviewCreate">
+                        <i class="bi bi-play-fill me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.preview' | translate }}
+                    </button>
+                    @if (preview.busy()) {
+                    <button type="button" class="btn btn-outline-secondary btn-sm hte-cancel-btn" (click)="preview.cancel()">
+                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.cancelPreview' | translate }}
+                    </button>
+                    }
+                    <button type="button" class="btn btn-outline-secondary btn-sm hte-open-btn" (click)="preview.openInNewTab()"
+                        [disabled]="!preview.objectUrl()" *rouHasPrivilege="privileges.htmlTemplatePreviewCreate"
+                        [title]="'reports.templates.html.buttons.openNewTab' | translate">
+                        <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.openNewTab' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm hte-download-btn" (click)="preview.download()"
+                        [disabled]="!preview.objectUrl()" *rouHasPrivilege="privileges.htmlTemplatePreviewCreate">
+                        <i class="bi bi-download me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.download' | translate }}
+                    </button>
+                </div>
+            </div>
+
+            <p class="hte-status" role="status" aria-live="polite">
+                @switch (preview.status()) {
+                @case ('pending') { {{ 'reports.templates.html.preview.pending' | translate }} }
+                @case ('loading') { {{ 'reports.templates.html.preview.loading' | translate }} }
+                @case ('ready') {
+                @if (preview.result(); as r) {
+                {{ 'reports.templates.html.preview.meta' | translate: { pages: r.pageCount, size: bytesText(r.sizeBytes) } }}
+                }
+                }
+                }
+            </p>
+
+            @if (preview.error(); as err) {
+            <div class="alert alert-danger hte-error" role="alert">
+                <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ err.messageKey | translate: err.params }}
+                @if (err.messageKey === fallbackErrorKey && err.serverMessage) {
+                <div class="hte-error__server" dir="auto">{{ err.serverMessage }}</div>
+                }
+            </div>
+            }
+
+            <div class="hte-frame">
+                @if (preview.frameUrl(); as url) {
+                <iframe class="hte-pdf" [src]="url" [title]="'reports.templates.html.preview.frameTitle' | translate"></iframe>
+                } @else if (preview.status() === 'loading') {
+                <div class="hte-frame__empty">
+                    <span class="spinner-border text-secondary" aria-hidden="true"></span>
+                </div>
+                } @else {
+                <div class="hte-frame__empty">
+                    <i class="bi bi-file-earmark-pdf hte-frame__icon" aria-hidden="true"></i>
+                    <p>{{ 'reports.templates.html.preview.empty' | translate }}</p>
+                </div>
+                }
+                @if (preview.status() === 'loading' && preview.frameUrl()) {
+                <div class="hte-frame__overlay"><span class="spinner-border text-light" aria-hidden="true"></span></div>
+                }
+            </div>
+
+            <div class="hte-checks">
+                <h4 class="hte-checks__title">{{ 'reports.templates.html.warnings.title' | translate }}</h4>
+                @if (preview.issues().unknownPlaceholders.length > 0) {
+                <p class="hte-unknown">
+                    {{ 'reports.templates.html.warnings.unknownPlaceholders' | translate: { names: joinNames(preview.issues().unknownPlaceholders, ('reports.templates.html.warnings.listSeparator' | translate)) } }}
+                </p>
+                }
+                @if (!hasChecks() && preview.result() && !preview.error()) {
+                <p class="hte-ok"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>{{ 'reports.templates.html.warnings.none' | translate }}</p>
+                }
+                @if (hasChecks()) {
+                <ul class="hte-check-list">
+                    @for (w of preview.issues().removals; track $index) {
+                    <li class="hte-check hte-check--removal">
+                        <span class="hte-tag hte-tag--removal">{{ 'reports.templates.html.warnings.removedTag' | translate }}</span>
+                        <span class="hte-check__text">{{ (warningKeys[w.code] ?? w.message) | translate }}</span>
+                        @if (w.detail) {<code class="hte-check__detail" dir="ltr">{{ w.detail }}</code>}
+                    </li>
+                    }
+                    @for (e of otherErrors(); track $index) {
+                    <li class="hte-check hte-check--removal">
+                        <span class="hte-tag hte-tag--removal">{{ (fieldKeys[e.field] ?? e.field) | translate }}</span>
+                        <span class="hte-check__text" dir="auto">{{ e.message }}</span>
+                    </li>
+                    }
+                    @for (w of preview.issues().hints; track $index) {
+                    <li class="hte-check hte-check--hint">
+                        <span class="hte-tag hte-tag--hint">{{ 'reports.templates.html.warnings.hintTag' | translate }}</span>
+                        <span class="hte-check__text">{{ (warningKeys[w.code] ?? w.message) | translate }}</span>
+                        @if (w.detail) {<code class="hte-check__detail" dir="ltr">{{ w.detail }}</code>}
+                    </li>
+                    }
+                </ul>
+                }
+            </div>
+            }
+        </section>
+    </div>
+</div>

@@ -1,0 +1,127 @@
+.field-dialog {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  display: flex;
+  flex-direction: column;
+  max-height: 82vh;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--workspace-border);
+
+  .dialog-icon {
+    color: var(--rou-link);
+    font-size: 1.15rem;
+  }
+
+  .dialog-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--edu-ink);
+  }
+
+  .close-btn {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--edu-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--edu-ink);
+    }
+  }
+}
+
+.dialog-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+  overflow-y: auto;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--edu-ink);
+}
+
+.required-label::after {
+  content: ' *';
+  color: #b91c1c;
+}
+
+.input.is-invalid {
+  border-color: #b91c1c;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 0.78rem;
+  margin-top: 0.3rem;
+}
+
+.field-helper {
+  color: var(--edu-muted);
+  font-size: 0.76rem;
+  margin-top: 0.3rem;
+}
+
+.options-list {
+  display: grid;
+  gap: 8px;
+}
+
+.option-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-option-btn {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--workspace-border);
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--workspace-panel);
+  color: var(--edu-muted);
+  cursor: pointer;
+
+  &.danger:hover {
+    color: #b91c1c;
+    background: #fee2e2;
+  }
+}
+
+// Mirrors nms-templates/template-form .tf-dirty-pill (shared "Unsaved changes" badge).
+.tf-dirty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  i {
+    font-size: 20px;
+    line-height: 1;
+  }
+}

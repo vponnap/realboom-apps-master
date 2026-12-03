@@ -1,0 +1,196 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    tools {
+        gradle 'gradle-9'
+        jdk 'jdk21'
+    }
+
+    environment {
+        SPRING_PROFILES_ACTIVE = 'prod'
+        IMAGE_NAME = 'realboom-prod-driverearnings-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-prod-driverearnings-container'
+        HOST_PORT = '9109'
+        CONTAINER_PORT = '9017'
+        DOCKER_NETWORK = 'realboom-prod-network'
+        // Per-service resource limits
+        MEM_LIMIT = '640m'
+        CPU_LIMIT = '0.5'
+        // JVM flags (heap %, metaspace/code-cache/direct-memory caps, SerialGC, ExitOnOutOfMemoryError)
+        // live in the service's Dockerfile. Don't pass -e JAVA_TOOL_OPTIONS here: it would replace
+        // the image's value entirely and silently drop those caps.
+        // Keep Gradle from eating host memory during builds
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+
+        POSTGRES_CONTAINER_NAME = 'realboom-prod-postgres-container'
+        // Shared Postgres superuser: same 'realboom_postgres_creds' that UAM used to create the container.
+        POSTGRES_CREDS = credentials('realboom_prod_postgres_creds')
+        POSTGRES_USER = "${POSTGRES_CREDS_USR}"
+        POSTGRES_PASSWORD = "${POSTGRES_CREDS_PSW}"
+        POSTGRES_DB_NAME = 'realboom_prod_driver_earnings'
+        EUREKA_CREDS = credentials('realboom_prod_eureka_creds') 
+        // shared backend service token for Rider_WalletService's internal API (wallet payouts); same credential as the other services
+        RIDER_INTERNAL_SERVICE_TOKEN = credentials('realboom_prod_internal_service_token')
+        JWT_SECRET = credentials('realboom_prod_jwt_secret')
+    }
+
+    stages {
+        // Percent-encode the credential before it goes into a URL's userinfo segment -- a raw
+        // '@' (or ':', '/', '#', '%') in the password would otherwise collide with the URL's own
+        // delimiters and get mis-parsed into the wrong username/password, causing a 401 that has
+        // nothing to do with the credential actually being wrong.
+        stage('Prepare Eureka Credentials') {
+            steps {
+                script {
+                    env.EUREKA_USER_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_USR, 'UTF-8')
+                    env.EUREKA_PASS_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_PSW, 'UTF-8')
+                }
+            }
+        }
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        // Gradle composite build: settings.gradle has includeBuild('../Rider_ResilientClient').
+                        sparseCheckoutPaths: [
+                            [path: 'Rider_DriverEarningsService'],
+                            [path: 'Rider_ResilientClient']
+                        ]
+                    ]]
+                ])
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('Rider_DriverEarningsService') {
+                    sh '''
+                        chmod +x ./gradlew
+                        ./gradlew clean build -x test --no-daemon \
+                          -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m" \
+                          -Dkotlin.compiler.execution.strategy=in-process
+                    '''
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('Rider_DriverEarningsService') {
+                    sh """
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        stage('Ensure Postgres') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    # A stopped container (crash, daemon restart) still "exists", so start it rather than skip creation
+                    docker start ${POSTGRES_CONTAINER_NAME} >/dev/null || true
+
+                    if [ -z "\$(docker ps -aq -f name=^${POSTGRES_CONTAINER_NAME}\$)" ]; then
+                        docker run -d \
+                            --name ${POSTGRES_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p 5433:5432 \
+                            --restart unless-stopped \
+                            -v realboom_prod_pgdata:/var/lib/postgresql/data \
+                            -e POSTGRES_USER=${POSTGRES_USER} \
+                            -e POSTGRES_PASSWORD=${POSTGRES_PASSWORD} \
+                            -e POSTGRES_DB=${POSTGRES_USER} \
+                            postgres:16
+                        sleep 10
+                    fi
+
+                    # Wait for Postgres; fail with its logs instead of carrying on against a dead container
+                    for i in \$(seq 1 30); do
+                        docker exec ${POSTGRES_CONTAINER_NAME} pg_isready >/dev/null 2>&1 && break
+                        sleep 2
+                    done
+                    if ! docker exec ${POSTGRES_CONTAINER_NAME} pg_isready; then
+                        echo "Postgres is not ready after 60s" >&2
+                        docker logs --tail 50 ${POSTGRES_CONTAINER_NAME} >&2 || true
+                        exit 1
+                    fi
+
+                    docker exec ${POSTGRES_CONTAINER_NAME} \
+                        psql -U ${POSTGRES_USER} -tc "SELECT 1 FROM pg_database WHERE datname = '${POSTGRES_DB_NAME}'" | grep -q 1 \
+                        || docker exec ${POSTGRES_CONTAINER_NAME} psql -U ${POSTGRES_USER} -c "CREATE DATABASE ${POSTGRES_DB_NAME}"
+                """
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    # The command line below carries the registry password (URL-encoded, so Jenkins cannot mask it): keep it out of the console log.
+                    set +x
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        -e SERVER_PORT=${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE} \
+                        -e DATASOURCE_URL="jdbc:postgresql://${POSTGRES_CONTAINER_NAME}:5432/${POSTGRES_DB_NAME}" \
+                        -e DATASOURCE_USERNAME=${POSTGRES_USER} \
+                        -e DATASOURCE_PASSWORD=${POSTGRES_PASSWORD} \
+                        -e LOGGING_FILE_NAME= \
+                        -e EUREKA_URL="http://${EUREKA_USER_ENC}:${EUREKA_PASS_ENC}@realboom-prod-registry-container:8761/eureka/" \
+                        -e JWT_SECRET="\$JWT_SECRET" \
+                        -e RIDE_SERVICE_URL=http://realboom-prod-ride-container:9013 \
+                        -e WALLET_SERVICE_URL=http://realboom-prod-wallet-container:9121 \
+                        -e RIDER_INTERNAL_SERVICE_TOKEN="\${RIDER_INTERNAL_SERVICE_TOKEN}" \
+                        -e CUSTOMER_SERVICE_URL=http://realboom-prod-customer-container:9016 \
+                        -e DISPATCH_SERVICE_URL=http://realboom-prod-dispatch-container:9012 \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

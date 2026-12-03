@@ -1,0 +1,160 @@
+<section class="wk-panel bd" *ngIf="booking as b" aria-labelledby="bd-title">
+  <div class="wk-panel__head bd__head">
+    <div class="bd__heading">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="close()">
+        <i class="bi bi-arrow-left wk-dir-icon me-1" aria-hidden="true"></i>{{ 'adminShared.buttons.backToList' | translate }}
+      </button>
+      <div>
+        <h3 id="bd-title" #heading tabindex="-1" class="wk-panel__title">{{ title }}</h3>
+        <span class="wk-hint wk-mono">{{ b.id }}</span>
+      </div>
+    </div>
+    <div class="wk-actions" *ngIf="anyAction">
+      <ng-container *rouHasPrivilege="'TRAIN_ADMIN_TICKET_PDF_READ'">
+        <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="actions.ticket" [disabled]="busy !== ''" (click)="downloadTicket()">
+          <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>{{ 'adminTrainBookings.actions.ticket' | translate }}
+        </button>
+      </ng-container>
+      <ng-container *ngIf="canManage">
+        <ng-container *rouHasPrivilege="'TRAIN_ADMIN_RECONCILIATION_RETRY_CREATE'">
+          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="actions.reconcile" [disabled]="busy !== ''" (click)="reconcileNow()">
+            {{ (busy === 'reconcile' ? 'adminTrainBookings.actions.reconciling' : 'adminTrainBookings.actions.reconcile') | translate }}
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'TRAIN_ADMIN_REFUND_BOOKING_SYNC_CREATE'">
+          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="actions.syncRefund" [disabled]="busy !== ''" (click)="syncRefund()">
+            {{ (busy === 'sync' ? 'adminTrainBookings.actions.syncing' : 'adminTrainBookings.actions.syncRefund') | translate }}
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'TRAIN_ADMIN_REFUND_CANCELLATION_CREATE'">
+          <button type="button" class="btn btn-primary btn-sm" *ngIf="actions.refundCancelled" [disabled]="busy !== ''" (click)="refundCancelled()">
+            {{ 'adminTrainBookings.actions.refundCancelled' | translate }}
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'TRAIN_ADMIN_REFUND_CREATE'">
+          <button type="button" class="btn btn-primary btn-sm" *ngIf="actions.refundPayment" [disabled]="busy !== ''" (click)="refundPayment()">
+            {{ 'adminTrainBookings.actions.refundPayment' | translate }}
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'TRAIN_ADMIN_BOOKING_CANCEL_CREATE'">
+          <button type="button" class="btn btn-danger btn-sm" *ngIf="actions.cancel" [disabled]="busy !== ''" (click)="toggleCancelPanel()">
+            {{ 'adminTrainBookings.actions.cancelBooking' | translate }}
+          </button>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Inline confirmation for refunds -->
+  <app-inline-confirm *ngIf="pendingRefund as r" variant="danger"
+    [title]="translate.instant('adminTrainBookings.confirm.refund.' + r + '.title')"
+    [message]="translate.instant('adminTrainBookings.confirm.refund.' + r + '.message', refundParams(b))"
+    [confirmLabel]="translate.instant('adminTrainBookings.actions.refundConfirm')" [busy]="busy !== ''"
+    (confirmed)="runRefund(r)" (cancelled)="pendingRefund = null"></app-inline-confirm>
+
+  <!-- Cancel flow: passenger selection, charges preview, mandatory reason -->
+  <section class="wk-section" *ngIf="cancelOpen && actions.cancel && canManage">
+    <h4 class="wk-section__title">{{ 'adminTrainBookings.sections.cancel' | translate }}</h4>
+    <p class="wk-hint">{{ 'adminTrainBookings.cancelNote' | translate }}</p>
+    <ul class="pick">
+      <li *ngFor="let p of passengers; let i = index; trackBy: trackByIndex">
+        <label>
+          <input type="checkbox" class="form-check-input mt-0" [disabled]="isPassengerCancelled(p) || busy !== ''" [checked]="selectedPassengers[i]"
+            (change)="togglePassenger(i, $any($event.target).checked)" />
+          {{ p.name }} <span class="wk-hint">({{ p.seat }})</span>
+        </label>
+      </li>
+    </ul>
+    <div class="wk-actions" *ngIf="!confirmingCancel">
+      <ng-container *rouHasPrivilege="'TRAIN_ADMIN_BOOKING_CANCEL_CHARGES_CREATE'">
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="!hasSelection || busy !== ''" (click)="previewCharges()">
+          {{ (busy === 'charges' ? 'adminTrainBookings.actions.previewing' : 'adminTrainBookings.actions.previewCharges') | translate }}
+        </button>
+      </ng-container>
+      <button type="button" class="btn btn-danger btn-sm" [disabled]="!hasSelection || busy !== ''" (click)="cancelBooking()">
+        {{ (busy === 'cancel' ? 'adminTrainBookings.actions.cancelling' : 'adminTrainBookings.actions.cancelSelected') | translate }}
+      </button>
+    </div>
+    <app-inline-confirm *ngIf="confirmingCancel" variant="danger" [withReason]="true" [maxLength]="reasonMax"
+      [title]="translate.instant('adminTrainBookings.confirm.cancel.title')"
+      [message]="translate.instant('adminTrainBookings.confirm.cancel.message', { pnr: b.pnr ?? b.id, user: b.userName ?? '' })"
+      [reasonLabel]="translate.instant('adminShared.fields.reason')"
+      [confirmLabel]="translate.instant('adminTrainBookings.actions.cancelConfirm')" [busy]="busy !== ''"
+      (confirmed)="runCancel($event)" (cancelled)="confirmingCancel = false"></app-inline-confirm>
+    <div *ngIf="charges" class="charges">
+      <h5>{{ 'adminTrainBookings.charges.title' | translate }}</h5>
+      <p class="wk-hint" *ngIf="!charges.length">{{ 'adminTrainBookings.charges.empty' | translate }}</p>
+      <dl *ngIf="charges.length">
+        <div *ngFor="let c of charges"><dt>{{ c.key }}</dt><dd>{{ c.value }}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="hero">
+    <div class="hero__pnr">{{ b.pnr || ('adminShared.fields.none' | translate) }}</div>
+    <div class="hero__badges">
+      <app-status-badge [tone]="statusTone" [label]="statusLabel"></app-status-badge>
+      <app-status-badge [tone]="paymentTone" [label]="paymentLabel"></app-status-badge>
+    </div>
+    <app-key-value-list [items]="heroRows"></app-key-value-list>
+  </div>
+
+  <p class="wk-error mb-3" *ngIf="detailError" role="alert">{{ detailError }}</p>
+  <div class="wk-note wk-note--danger" *ngIf="b.failureReason" role="alert">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    <strong>{{ 'adminTrainBookings.fields.failureReason' | translate }}</strong>
+    <span>{{ b.failureReason }}</span>
+  </div>
+
+<div class="wk-cards">
+  <section class="wk-card">
+    <h4 class="wk-section__title"><i class="bi bi-person" aria-hidden="true"></i>{{ 'adminTrainBookings.sections.customer' | translate }}</h4>
+    <app-key-value-list [items]="customerRows"></app-key-value-list>
+  </section>
+
+  <section class="wk-card">
+    <h4 class="wk-section__title"><i class="bi bi-train-front" aria-hidden="true"></i>{{ 'adminTrainBookings.sections.journey' | translate }}</h4>
+    <app-key-value-list [items]="journeyRows"></app-key-value-list>
+  </section>
+
+  <section class="wk-card wk-card--wide">
+    <h4 class="wk-section__title"><i class="bi bi-people" aria-hidden="true"></i>{{ 'adminTrainBookings.sections.passengers' | translate: { count: passengers.length } }}</h4>
+    <rou-common-table [columns]="passengerColumns" [rows]="passengers" [showActionsColumn]="false"
+      [emptyMessage]="'adminTrainBookings.noPassengers' | translate"></rou-common-table>
+  </section>
+
+  <section class="wk-card">
+    <h4 class="wk-section__title"><i class="bi bi-credit-card" aria-hidden="true"></i>{{ 'adminTrainBookings.sections.payment' | translate }}</h4>
+    <app-key-value-list [items]="paymentRows"></app-key-value-list>
+  </section>
+
+  <section class="wk-card" *ngIf="fare.length">
+    <h4 class="wk-section__title"><i class="bi bi-receipt" aria-hidden="true"></i>{{ 'adminTrainBookings.sections.fare' | translate }}</h4>
+    <table class="fare">
+      <tr *ngFor="let line of fare" [class.fare__sub]="line.subItem">
+        <td>{{ line.label }}</td>
+        <td class="num">{{ line.price | rouMoney }}</td>
+      </tr>
+      <tr class="fare__total">
+        <td>{{ 'adminTrainBookings.fields.totalPaid' | translate }}</td>
+        <td class="num">{{ b.amount | rouMoney }}</td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="wk-card">
+    <h4 class="wk-section__title"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{{ 'adminTrainBookings.sections.refund' | translate }}</h4>
+    <app-key-value-list [items]="refundRows"></app-key-value-list>
+  </section>
+
+  <section class="wk-card" *ngIf="timeline.length">
+    <h4 class="wk-section__title"><i class="bi bi-clock-history" aria-hidden="true"></i>{{ 'adminTrainBookings.sections.timeline' | translate }}</h4>
+    <ol class="timeline">
+      <li *ngFor="let e of timeline">
+        <span class="timeline__label">{{ e.labelKey | translate }}</span>
+        <span class="wk-hint">{{ e.at | rouDate: 'medium' }}</span>
+      </li>
+    </ol>
+  </section>
+</div>
+</section>

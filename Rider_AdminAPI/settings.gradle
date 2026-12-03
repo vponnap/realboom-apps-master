@@ -1,0 +1,4 @@
+rootProject.name = 'realboom-admin-api'
+
+includeBuild('../Rider_ResilientClient')
+

@@ -1,0 +1,95 @@
+<div class="qa-filters qa-no-print">
+  <label class="qa-filter qa-filter--search" *ngIf="showSearch">
+    <span class="qa-visually-hidden">{{ 'qaDashboard.filters.search' | translate }}</span>
+    <input type="search" class="input qa-search" [ngModel]="searchText" (ngModelChange)="onSearchInput($event)"
+           [placeholder]="'qaDashboard.filters.search' | translate" [attr.aria-label]="'qaDashboard.filters.search' | translate" />
+  </label>
+
+  <label class="qa-filter" *ngIf="showModule">
+    <span class="qa-filter__label">{{ 'qaDashboard.filters.module' | translate }}</span>
+    <rou-searchable-select
+      class="qa-module"
+      [ngModel]="filters.module"
+      (ngModelChange)="onModuleChange($event)"
+      [allowOther]="false"
+      [placeholder]="'qaDashboard.filters.all' | translate">
+      <rou-ss-option *ngFor="let m of facets?.modules ?? []" [value]="m.module" [label]="m.module"></rou-ss-option>
+    </rou-searchable-select>
+  </label>
+
+  <label class="qa-filter" *ngIf="showModule">
+    <span class="qa-filter__label">{{ 'qaDashboard.filters.subModule' | translate }}</span>
+    <rou-searchable-select
+      class="qa-sub-module"
+      [ngModel]="filters.subModule"
+      (ngModelChange)="update({ subModule: $event })"
+      [disabled]="!filters.module"
+      [allowOther]="false"
+      [placeholder]="'qaDashboard.filters.all' | translate">
+      <rou-ss-option *ngFor="let s of subModules" [value]="s" [label]="s"></rou-ss-option>
+    </rou-searchable-select>
+  </label>
+
+  <label class="qa-filter" *ngIf="showStatus">
+    <span class="qa-filter__label">{{ 'qaDashboard.filters.status' | translate }}</span>
+    <rou-searchable-select
+      class="qa-status"
+      [ngModel]="filters.status"
+      (ngModelChange)="update({ status: $event })"
+      [allowOther]="false"
+      [placeholder]="'qaDashboard.filters.all' | translate">
+      <rou-ss-option *ngFor="let s of statuses" [value]="s" [label]="statusLabel(s)"></rou-ss-option>
+    </rou-searchable-select>
+  </label>
+
+  <label class="qa-filter" *ngIf="showSuite">
+    <span class="qa-filter__label">{{ 'qaDashboard.filters.suite' | translate }}</span>
+    <rou-searchable-select
+      class="qa-suite"
+      [ngModel]="filters.suite"
+      (ngModelChange)="update({ suite: $event })"
+      [allowOther]="false"
+      [placeholder]="'qaDashboard.filters.all' | translate">
+      <rou-ss-option *ngFor="let s of suites" [value]="s" [label]="suiteLabel(s)"></rou-ss-option>
+    </rou-searchable-select>
+  </label>
+
+  <label class="qa-filter" *ngIf="showEnvironment">
+    <span class="qa-filter__label">{{ 'qaDashboard.filters.environment' | translate }}</span>
+    <rou-searchable-select
+      class="qa-environment"
+      [ngModel]="filters.environment"
+      (ngModelChange)="update({ environment: $event })"
+      [allowOther]="false"
+      [placeholder]="'qaDashboard.filters.all' | translate">
+      <rou-ss-option *ngFor="let e of facets?.environments ?? []" [value]="e" [label]="environmentLabel(e)"></rou-ss-option>
+    </rou-searchable-select>
+  </label>
+
+  <label class="qa-filter" *ngIf="showRelease">
+    <span class="qa-filter__label">{{ 'qaDashboard.filters.release' | translate }}</span>
+    <rou-searchable-select
+      class="qa-release"
+      [ngModel]="filters.release"
+      (ngModelChange)="update({ release: $event })"
+      [allowOther]="false"
+      [placeholder]="'qaDashboard.filters.all' | translate">
+      <rou-ss-option *ngFor="let r of facets?.releases ?? []" [value]="r" [label]="r"></rou-ss-option>
+    </rou-searchable-select>
+  </label>
+
+  <ng-container *ngIf="showRange">
+    <label class="qa-filter">
+      <span class="qa-filter__label">{{ 'qaDashboard.filters.from' | translate }}</span>
+      <input type="date" class="input qa-from" [ngModel]="filters.from" (ngModelChange)="update({ from: $event })" />
+    </label>
+    <label class="qa-filter">
+      <span class="qa-filter__label">{{ 'qaDashboard.filters.to' | translate }}</span>
+      <input type="date" class="input qa-to" [ngModel]="filters.to" (ngModelChange)="update({ to: $event })" />
+    </label>
+  </ng-container>
+
+  <button type="button" class="btn-secondary qa-clear" *ngIf="isFiltered" (click)="clear()">
+    {{ 'qaDashboard.filters.clear' | translate }}
+  </button>
+</div>

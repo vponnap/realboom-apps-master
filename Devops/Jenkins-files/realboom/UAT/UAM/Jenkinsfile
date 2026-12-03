@@ -1,0 +1,658 @@
+// ENVIRONMENT: UAT (branch uat; containers realboom-uat-*, network realboom-uat-network, databases realboom_uat_*,
+//               credentials realboom_uat_* -- see UAT/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    // ============================================================
+    // TOOLS
+    // ============================================================
+    // JDK 21 + Gradle 9 are used for the host-side Gradle build.
+    // Docker only packages the resulting JAR.
+    tools {
+        gradle 'gradle-9'
+        jdk 'jdk21'
+    }
+
+    // ============================================================
+    // ENVIRONMENT
+    // ============================================================
+    environment {
+        // --------------------------------------------------------
+        // Docker image
+        // --------------------------------------------------------
+        IMAGE_NAME = 'realboom-uat-uam-image'
+        RUN_TESTS = 'false'   // 'true' = run unit tests + JaCoCo coverage report (stage "Test and Coverage")
+        IMAGE_TAG = "${BUILD_NUMBER}"
+
+        // --------------------------------------------------------
+        // Container
+        // --------------------------------------------------------
+        CONTAINER_NAME = 'realboom-uat-uam-container'
+        HOST_PORT = '9103'
+        CONTAINER_PORT = '9003'
+
+        // --------------------------------------------------------
+        // Docker network
+        // --------------------------------------------------------
+        DOCKER_NETWORK = 'realboom-uat-network'
+
+        // --------------------------------------------------------
+        // Jaeger / OpenTelemetry
+        // --------------------------------------------------------
+        JAEGER_CONTAINER_NAME = 'realboom-uat-jaeger-container'
+
+        OTLP_TRACING_ENDPOINT = \
+            'http://realboom-uat-jaeger-container:4318/v1/traces'
+
+        TRACING_SAMPLING_PROBABILITY = '0.1'
+
+        // --------------------------------------------------------
+        // Firebase
+        // --------------------------------------------------------
+        FIREBASE_KEY_HOST_PATH = \
+            '/opt/rider/secrets/firebase-service-account.json'
+
+        // --------------------------------------------------------
+        // Container resources
+        // --------------------------------------------------------
+        MEM_LIMIT = '1g'
+        CPU_LIMIT = '0.5'
+
+        // --------------------------------------------------------
+        // Application secrets / internal communication
+        // --------------------------------------------------------
+        JWT_SECRET = \
+            credentials('realboom_uat_jwt_secret')
+
+        GATEWAY_FORWARD_KEY = \
+            credentials('realboom_uat_gateway_forward_key')
+
+        NMS_INTERNAL_API_KEY = \
+            credentials('realboom_uat_nms_internal_api_key')
+
+        // --------------------------------------------------------
+        // Eureka credentials
+        // --------------------------------------------------------
+        UAM_BOOTSTRAP_ADMIN_PASSWORD = credentials('realboom_uat_uam_bootstrap_admin_password')
+        EUREKA_CREDS = credentials('realboom_uat_eureka_creds')
+
+        // --------------------------------------------------------
+        // Redis
+        // --------------------------------------------------------
+        SEARCH_REDIS_HOST = 'realboom-uat-search-redis-container'
+        SEARCH_REDIS_PORT = '6379'
+
+        // --------------------------------------------------------
+        // PostgreSQL
+        // --------------------------------------------------------
+        POSTGRES_CONTAINER_NAME = \
+            'realboom-uat-postgres-container'
+
+        POSTGRES_CREDS = credentials('realboom_uat_postgres_creds')
+
+        POSTGRES_DB_NAME = 'realboom_uat_uam'
+
+        // --------------------------------------------------------
+        // Service-to-service token
+        // --------------------------------------------------------
+        // UAM's internal endpoints (account provisioning for Onboarding and Matrimony, ...) accept a call only when its
+        // X-Rider-Service-Token equals this. It is the same credential 'realboom_internal_service_token' the callers use
+        // (OnboardingService, MatrimonyAPIService, ConfigService); without it here UAM's token is empty and answers 401.
+        RIDER_INTERNAL_SERVICE_TOKEN = credentials('realboom_uat_internal_service_token')
+
+        // --------------------------------------------------------
+        // Gradle memory
+        // --------------------------------------------------------
+        GRADLE_OPTS = \
+            '-Xmx768m -Dorg.gradle.daemon=false'
+    }
+
+    // ============================================================
+    // STAGES
+    // ============================================================
+    stages {
+
+        // ========================================================
+        // Prepare Eureka credentials
+        // ========================================================
+        stage('Prepare Eureka Credentials') {
+            steps {
+                script {
+                    env.EUREKA_USER_ENC =
+                        java.net.URLEncoder.encode(
+                            env.EUREKA_CREDS_USR,
+                            'UTF-8'
+                        )
+
+                    env.EUREKA_PASS_ENC =
+                        java.net.URLEncoder.encode(
+                            env.EUREKA_CREDS_PSW,
+                            'UTF-8'
+                        )
+                }
+            }
+        }
+
+        // ========================================================
+        // Checkout source
+        // ========================================================
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+
+                checkout([
+                    $class: 'GitSCM',
+
+                    branches: [[
+                        name: 'uat'
+                    ]],
+
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+
+                        sparseCheckoutPaths: [
+                            [path: 'Rider_UAM'],
+                            [path: 'Rider_ResilientClient']
+                        ]
+                    ]]
+                ])
+            }
+        }
+
+        // ========================================================
+        // Build application
+        // ========================================================
+        stage('Build') {
+            steps {
+                dir('Rider_UAM') {
+                    sh '''
+                        set -e
+
+                        echo "========================================"
+                        echo "Building Rider_UAM"
+                        echo "========================================"
+
+                        echo "Java version:"
+                        java -version
+
+                        # gradlew is committed without the executable bit (Windows checkout), so make it
+                        # executable BEFORE the first call, including --version below.
+                        chmod +x ./gradlew
+
+                        echo "Gradle version:"
+                        ./gradlew --version
+
+                        ./gradlew clean build -x test --no-daemon \
+                          -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m" \
+                          -Dkotlin.compiler.execution.strategy=in-process
+
+                        echo ""
+                        echo "========================================"
+                        echo "Generated JAR files"
+                        echo "========================================"
+
+                        ls -lah build/libs/
+
+                        JAR_COUNT=$(find build/libs -maxdepth 1 -type f -name "*.jar" | wc -l)
+
+                        if [ "$JAR_COUNT" -eq 0 ]; then
+                            echo "ERROR: No JAR was generated in build/libs/"
+                            exit 1
+                        fi
+
+                        echo "Found $JAR_COUNT JAR file(s)."
+                    '''
+                }
+            }
+        }
+
+        // ========================================================
+        // Unit tests + JaCoCo coverage. Off by default (heavy: Gradle plus embedded Postgres/Mongo, about 1 GB of RAM).
+        // Turn on with RUN_TESTS = 'true' above, or run it once on a bigger machine. It never fails the deploy.
+        // ========================================================
+        stage('Test and Coverage') {
+            when { environment name: 'RUN_TESTS', value: 'true' }
+            steps {
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                    dir('Rider_UAM') {
+                        sh '''
+                            ./gradlew coverage --no-daemon \
+                              -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m"
+                        '''
+                    }
+                }
+            }
+            post {
+                always {
+                    junit testResults: 'Rider_UAM/build/test-results/test/*.xml', allowEmptyResults: true
+                    archiveArtifacts artifacts: 'Rider_UAM/build/reports/jacoco/test/**', allowEmptyArchive: true
+                }
+            }
+        }
+
+        // ========================================================
+        // Docker build
+        // ========================================================
+        stage('Docker Build') {
+            steps {
+                dir('Rider_UAM') {
+                    sh """
+                        set -e
+
+                        echo "========================================"
+                        echo "Docker build context"
+                        echo "========================================"
+
+                        pwd
+
+                        echo ""
+                        echo "Dockerfile:"
+                        ls -lah Dockerfile
+
+                        echo ""
+                        echo ".dockerignore:"
+                        if [ -f .dockerignore ]; then
+                            cat .dockerignore
+                        else
+                            echo "WARNING: .dockerignore does not exist"
+                        fi
+
+                        echo ""
+                        echo "JAR files:"
+                        ls -lah build/libs/
+
+                        echo ""
+                        echo "========================================"
+                        echo "Building Docker image"
+                        echo "========================================"
+
+                        docker build \
+                            --pull \
+                            -t ${IMAGE_NAME}:${IMAGE_TAG} \
+                            .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        // ========================================================
+        // Ensure Docker network
+        // ========================================================
+        stage('Ensure Docker Network') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+                """
+            }
+        }
+
+        // ========================================================
+        // Ensure PostgreSQL
+        // ========================================================
+        stage('Ensure Postgres') {
+            steps {
+                sh """
+                    set -e
+
+                    echo "Checking PostgreSQL container..."
+
+                    # A stopped container (crash, daemon restart) still "exists", so start it rather than skip creation
+                    docker start ${POSTGRES_CONTAINER_NAME} >/dev/null || true
+
+                    if [ -z "\$(docker ps -aq -f name=^${POSTGRES_CONTAINER_NAME}\$)" ]; then
+
+                        echo "Creating PostgreSQL container..."
+
+                        docker run -d \
+                            --name ${POSTGRES_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p 5433:5432 \
+                            --restart unless-stopped \
+                            -v realboom_uat_pgdata:/var/lib/postgresql/data \
+                            -e POSTGRES_USER="\$POSTGRES_CREDS_USR" \
+                            -e POSTGRES_PASSWORD="\$POSTGRES_CREDS_PSW" \
+                            -e POSTGRES_DB="\$POSTGRES_CREDS_USR" \
+                            postgres:16
+
+                        echo "Waiting for PostgreSQL..."
+                        sleep 10
+                    else
+                        echo "PostgreSQL container already exists."
+                    fi
+
+                    # Wait for Postgres; fail with its logs instead of carrying on against a dead container
+                    for i in \$(seq 1 30); do
+                        docker exec ${POSTGRES_CONTAINER_NAME} pg_isready >/dev/null 2>&1 && break
+                        sleep 2
+                    done
+                    if ! docker exec ${POSTGRES_CONTAINER_NAME} pg_isready; then
+                        echo "Postgres is not ready after 60s" >&2
+                        docker logs --tail 50 ${POSTGRES_CONTAINER_NAME} >&2 || true
+                        exit 1
+                    fi
+
+                    echo "Checking ${POSTGRES_DB_NAME} database..."
+
+                    docker exec ${POSTGRES_CONTAINER_NAME} \
+                        psql \
+                        -U "\$POSTGRES_CREDS_USR" \
+                        -tc \
+                        "SELECT 1 FROM pg_database WHERE datname = '${POSTGRES_DB_NAME}'" \
+                        | grep -q 1 \
+                    || \
+                        docker exec ${POSTGRES_CONTAINER_NAME} \
+                        psql \
+                        -U "\$POSTGRES_CREDS_USR" \
+                        -c \
+                        "CREATE DATABASE ${POSTGRES_DB_NAME}"
+                """
+            }
+        }
+
+        // ========================================================
+        // Prepare Firebase credentials
+        // ========================================================
+        stage('Prepare Firebase Credentials') {
+            steps {
+                sh """
+                    set -e
+
+                    if [ ! -f "${FIREBASE_KEY_HOST_PATH}" ]; then
+                        echo "ERROR: Firebase service-account key not found:"
+                        echo "${FIREBASE_KEY_HOST_PATH}"
+                        exit 1
+                    fi
+
+                    echo "Firebase credential found."
+
+                    UAM_GID=\$(docker run \
+                        --rm \
+                        --entrypoint id \
+                        ${IMAGE_NAME}:${IMAGE_TAG} \
+                        -g uam)
+
+                    echo "UAM group ID: \$UAM_GID"
+
+                    docker run \
+                        --rm \
+                        --user 0 \
+                        --entrypoint sh \
+                        --mount type=bind,source=${FIREBASE_KEY_HOST_PATH},target=/firebase-key.json \
+                        ${IMAGE_NAME}:${IMAGE_TAG} \
+                        -c "chgrp \$UAM_GID /firebase-key.json && \
+                            chmod 640 /firebase-key.json && \
+                            ls -ln /firebase-key.json"
+                """
+            }
+        }
+
+        // ========================================================
+        // Ensure Jaeger
+        // ========================================================
+        stage('Ensure Jaeger') {
+            steps {
+                sh """
+                    set -e
+
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    if [ -z "\$(docker ps -q -f name=^${JAEGER_CONTAINER_NAME}\$)" ]; then
+
+                        echo "Starting Jaeger..."
+
+                        docker rm -f ${JAEGER_CONTAINER_NAME} || true
+
+                        docker run -d \
+                            --name ${JAEGER_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p 16687:16686 \
+                            --memory=384m \
+                            --memory-swap=384m \
+                            --restart unless-stopped \
+                            -e COLLECTOR_OTLP_ENABLED=true \
+                            -e MEMORY_MAX_TRACES=20000 \
+                            jaegertracing/all-in-one:1.62.0 || docker start ${JAEGER_CONTAINER_NAME}
+
+                    else
+
+                        echo "Jaeger is already running."
+
+                        docker update \
+                            --memory=384m \
+                            --memory-swap=384m \
+                            ${JAEGER_CONTAINER_NAME}
+
+                    fi
+                """
+            }
+        }
+
+        // ========================================================
+        // Run UAM container
+        // ========================================================
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    # The command line below carries the registry password (URL-encoded, so Jenkins cannot mask it): keep it out of the console log.
+                    set +x
+                    set -e
+
+                    echo "Stopping old UAM container..."
+
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    echo "Starting UAM container..."
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} \
+                        --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        \
+                        -e UAM_PORT=${CONTAINER_PORT} \
+                        \
+                        -e SPRING_PROFILES_ACTIVE=prod,postgres \
+                        \
+                        -e TRACING_SAMPLING_PROBABILITY=${TRACING_SAMPLING_PROBABILITY} \
+                        \
+                        -e OTLP_TRACING_ENDPOINT=${OTLP_TRACING_ENDPOINT} \
+                        \
+                        -e LOG_FILE=/tmp/logs/uam.log \
+                        \
+                        -e UAM_POSTGRES_URL="jdbc:postgresql://${POSTGRES_CONTAINER_NAME}:5432/${POSTGRES_DB_NAME}" \
+                        \
+                        -e UAM_POSTGRES_USERNAME="\$POSTGRES_CREDS_USR" \
+                        \
+                        -e UAM_POSTGRES_PASSWORD="\$POSTGRES_CREDS_PSW" \
+                        \
+                        -e UAM_POSTGRES_MAX_POOL_SIZE=5 \
+                        \
+                        -e UAM_POSTGRES_MIN_IDLE=1 \
+                        \
+                        -e FIREBASE_ADMIN_CREDENTIALS_PATH=/run/secrets/firebase-service-account.json \
+                        \
+                        -e JWT_SECRET="\$JWT_SECRET" \
+                        \
+                        -e RAILCAB_UAM_BOOTSTRAP_ADMIN_USERNAME=admin@realboom.com \
+                        \
+                        -e RAILCAB_UAM_BOOTSTRAP_ADMIN_PASSWORD="\$UAM_BOOTSTRAP_ADMIN_PASSWORD" \
+                        \
+                        -e RAILCAB_UAM_BOOTSTRAP_ADMIN_EMAIL=admin@realboom.com \
+                        \
+                        -e GATEWAY_FORWARD_KEY="\$GATEWAY_FORWARD_KEY" \
+                        \
+                        -e RIDER_INTERNAL_SERVICE_TOKEN="\$RIDER_INTERNAL_SERVICE_TOKEN" \
+                        -e UAM_FRANCHISE_SERVICE_BASE_URL=http://realboom-uat-franchise-container:9124 \
+                        -e UAM_AUDIT_SERVICE_BASE_URL=http://realboom-uat-audit-container:9023 \
+                        \
+                        -e NMS_INTERNAL_API_KEY="\$NMS_INTERNAL_API_KEY" \
+                        \
+                        -e MANAGEMENT_OTLP_METRICS_EXPORT_URL=http://realboom-uat-otel-collector:4318/v1/metrics \
+                        -e MANAGEMENT_OTLP_METRICS_EXPORT_BASE_TIME_UNIT=seconds \
+                        -e SPRING_APPLICATION_JSON='{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}' \
+                        -e LOGGING_FILE_NAME= \
+                        -e EUREKA_URL="http://${EUREKA_USER_ENC}:${EUREKA_PASS_ENC}@realboom-uat-registry-container:8761/eureka/" \
+                        \
+                        -e SEARCH_REDIS_HOST=${SEARCH_REDIS_HOST} \
+                        \
+                        -e SEARCH_REDIS_PORT=${SEARCH_REDIS_PORT} \
+                        \
+                        -e NMS_BASE_URL=http://realboom-uat-nms-container:9015 \
+                        -e UAM_READINESS_WALLET_BASE_URL=http://realboom-uat-wallet-container:9121 \
+                        -e UAM_READINESS_REPORTS_BASE_URL=http://realboom-uat-report-container:9122 \
+                        -e UAM_READINESS_ONBOARDING_BASE_URL=http://realboom-uat-onboarding-container:9019 \
+                        -e UAM_READINESS_DMS_BASE_URL=http://realboom-uat-dms-container:9004 \
+                        -e DMS_BASE_URL=http://realboom-uat-dms-container:9004 \
+                        -e UAM_READINESS_NMS_BASE_URL=http://realboom-uat-nms-container:9015 \
+                        \
+                        --mount type=bind,source=${FIREBASE_KEY_HOST_PATH},target=/run/secrets/firebase-service-account.json,readonly \
+                        \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+
+                    echo ""
+                    echo "========================================"
+                    echo "UAM container started"
+                    echo "========================================"
+
+                    docker ps \
+                        --filter "name=${CONTAINER_NAME}"
+
+                    echo ""
+                    echo "Container logs:"
+                    docker logs --tail 50 ${CONTAINER_NAME} || true
+                """
+            }
+        }
+
+        // ========================================================
+        // Verify container
+        // ========================================================
+        stage('Verify Container') {
+            steps {
+                sh """
+                    set -e
+
+                    echo "Waiting for UAM to initialize..."
+                    sleep 10
+
+                    echo ""
+                    echo "========================================"
+                    echo "Container status"
+                    echo "========================================"
+
+                    docker ps \
+                        --filter "name=${CONTAINER_NAME}"
+
+                    echo ""
+                    echo "========================================"
+                    echo "UAM logs"
+                    echo "========================================"
+
+                    docker logs --tail 100 ${CONTAINER_NAME}
+
+                    STATUS=\$(docker inspect \
+                        -f '{{.State.Status}}' \
+                        ${CONTAINER_NAME})
+
+                    if [ "\$STATUS" != "running" ]; then
+                        echo ""
+                        echo "ERROR: UAM container is not running."
+                        exit 1
+                    fi
+
+                    echo ""
+                    echo "UAM container is running successfully."
+                """
+            }
+        }
+
+        // ========================================================
+        // Cleanup old Docker images
+        // ========================================================
+        stage('Cleanup Old Images') {
+            steps {
+                sh '''
+                    docker image prune -af \
+                        --filter "until=24h" || true
+                '''
+            }
+        }
+    }
+
+    // ============================================================
+    // POST ACTIONS
+    // ============================================================
+    post {
+
+        success {
+            echo """
+========================================
+UAM DEPLOYMENT SUCCESSFUL
+========================================
+Image:
+  ${IMAGE_NAME}:${IMAGE_TAG}
+
+Container:
+  ${CONTAINER_NAME}
+
+Application:
+  http://<host>:${HOST_PORT}
+
+Container port:
+  ${CONTAINER_PORT}
+Jaeger UI:
+  http://<host>:16687
+========================================
+"""
+        }
+        failure {
+            sh """
+                echo "========================================"
+                echo "UAM DEPLOYMENT FAILED"
+                echo "========================================"
+                echo ""
+                echo "Docker containers:"
+                docker ps -a \
+                    --filter "name=${CONTAINER_NAME}" \
+                    --filter "name=${POSTGRES_CONTAINER_NAME}" \
+                    --filter "name=${JAEGER_CONTAINER_NAME}" \
+                    || true
+                echo ""
+                echo "UAM logs:"
+                docker logs --tail 150 \
+                    ${CONTAINER_NAME} 2>&1 || true
+            """
+            echo 'UAM deployment failed. Check the logs above.'
+        }
+        always {
+            echo "Jenkins build ${BUILD_NUMBER} completed."
+        }
+    }
+}

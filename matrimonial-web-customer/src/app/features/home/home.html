@@ -1,0 +1,177 @@
+<section class="home rou-home">
+  <!-- Loading -->
+  <div class="home-skel" *ngIf="loading" role="status" [attr.aria-label]="'customerApp.home.loading' | translate">
+    <span class="cu-skel home-skel__hero"></span>
+    <div class="home-skel__tiles"><span class="cu-skel home-skel__tile" *ngFor="let n of [1, 2, 3, 4]"></span></div>
+    <div class="home-skel__cols"><span class="cu-skel home-skel__card"></span><span class="cu-skel home-skel__card"></span></div>
+  </div>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.home.error' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="load()">{{ 'customerApp.home.retry' | translate }}</button>
+  </div>
+
+  <!-- No profile yet -->
+  <div class="cu-empty" *ngIf="!loading && !failed && !profile">
+    <span class="cu-empty__icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+    <h2>{{ 'customerApp.home.noProfile.title' | translate }}</h2>
+    <p>{{ 'customerApp.home.noProfile.text' | translate }}</p>
+    <a class="btn-primary" routerLink="/profile/edit">{{ 'customerApp.profile.actions.create' | translate }}</a>
+  </div>
+
+  <div class="home-pending" *ngIf="pendingActivation" role="status" data-testid="pending-banner">
+    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+    <div>
+      <strong>{{ 'customerApp.home.pendingBanner.title' | translate }}</strong>
+      <p>{{ 'customerApp.home.pendingBanner.text' | translate }}</p>
+    </div>
+    <a [routerLink]="photoPath" [queryParams]="photoQuery" class="btn-secondary" data-testid="pending-add-photo">{{ 'customerApp.home.pendingBanner.addPhoto' | translate }}</a>
+    <a routerLink="/plans" class="btn-secondary">{{ 'customerApp.home.pendingBanner.plans' | translate }}</a>
+  </div>
+
+  <ng-container *ngIf="!loading && !failed && profile as p">
+    <!-- Banner: who, how the profile stands, and how complete it is -->
+    <header class="hero">
+      <div class="hero__photo">
+        <app-profile-photo [profileId]="p.id" [photoId]="p.photoIds?.[0] || null" [alt]="p.fullName"></app-profile-photo>
+      </div>
+      <div class="hero__text">
+        <span class="hero__chip" [ngClass]="'hero__chip--' + statusTone(p)">
+          {{ statusKey(p) ? (statusKey(p)! | translate) : p.reviewStatus }}
+        </span>
+        <h1 class="hero__title">{{ 'customerApp.home.greeting' | translate: { name: displayName } }}</h1>
+        <p class="hero__subtitle">{{ 'customerApp.home.subtitle' | translate }}</p>
+      </div>
+      <div class="hero__ring" role="progressbar" [attr.aria-valuenow]="p.completionPercentage" aria-valuemin="0" aria-valuemax="100"
+        [attr.aria-label]="'customerApp.home.completionValue' | translate: { percent: p.completionPercentage }">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="hero__ring-track" cx="50" cy="50" r="42"></circle>
+          <circle class="hero__ring-fill" cx="50" cy="50" r="42" [attr.stroke-dasharray]="ring(p.completionPercentage)"></circle>
+        </svg>
+        <span class="hero__ring-value"><strong>{{ p.completionPercentage }}%</strong><small>{{ 'customerApp.home.completion' | translate }}</small></span>
+      </div>
+    </header>
+
+    <p class="note" *ngIf="p.reviewStatus === 'PENDING_REVIEW'" role="status">
+      <i class="bi bi-hourglass-split" aria-hidden="true"></i>{{ 'customerApp.home.pendingNote' | translate }}
+    </p>
+
+    <!-- At a glance -->
+    <div class="rou-home__kpis" [attr.aria-label]="'customerApp.home.charts.kpisLabel' | translate">
+      <a *ngFor="let k of kpis; trackBy: trackKpi" class="rou-home__kpi-link" [routerLink]="k.link">
+        <rou-kpi-card [label]="k.labelKey | translate" [value]="extrasLoading ? '…' : ((k.value ?? '–') + '')" [icon]="k.icon"></rou-kpi-card>
+      </a>
+    </div>
+
+    <!-- The same figures drawn: how far the checklist is, and what is going on around the profile -->
+    <div class="rou-home__row" *ngIf="checklistChart || activityChart">
+      <rou-chart-card *ngIf="checklistChart as spec" [title]="'customerApp.home.charts.checklistTitle' | translate" [subtitle]="'customerApp.home.charts.checklistSubtitle' | translate">
+        <rou-chart [spec]="spec" [emptyText]="'customerApp.home.charts.noData' | translate" [ariaLabel]="'customerApp.home.charts.checklistTitle' | translate"></rou-chart>
+      </rou-chart-card>
+      <rou-chart-card *ngIf="activityChart as spec" [title]="'customerApp.home.charts.activityTitle' | translate" [subtitle]="'customerApp.home.charts.activitySubtitle' | translate">
+        <rou-chart [spec]="spec" [emptyText]="'customerApp.home.charts.noData' | translate" [ariaLabel]="'customerApp.home.charts.activityTitle' | translate"></rou-chart>
+      </rou-chart-card>
+    </div>
+
+    <div class="cols">
+      <!-- What to do next -->
+      <article class="cu-card steps">
+        <header class="block-head">
+          <span class="block-icon"><i class="bi bi-list-check" aria-hidden="true"></i></span>
+          <div>
+            <h2>{{ 'customerApp.home.steps.title' | translate }}</h2>
+            <p>{{ 'customerApp.settings.verification.progress' | translate: { done: stepsDone, total: steps.length } }}</p>
+          </div>
+        </header>
+        <p class="steps__done" *ngIf="stepsDone === steps.length"><i class="bi bi-stars" aria-hidden="true"></i>{{ 'customerApp.home.steps.allDone' | translate }}</p>
+        <ul class="steps__list">
+          <li *ngFor="let s of steps" class="step" [class.step--done]="s.done">
+            <span class="step__icon"><i class="bi" [ngClass]="s.done ? 'bi-check-lg' : s.icon" aria-hidden="true"></i></span>
+            <span class="step__label">{{ s.labelKey | translate }}</span>
+            <a *ngIf="!s.done" class="step__go" [routerLink]="s.link">{{ 'customerApp.home.steps.go' | translate }}<i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+            <span *ngIf="s.done" class="cu-chip cu-chip--success">{{ 'customerApp.settings.status.verified' | translate }}</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Shortcuts -->
+      <article class="cu-card quick">
+        <header class="block-head">
+          <span class="block-icon"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
+          <div><h2>{{ 'customerApp.home.quick.title' | translate }}</h2></div>
+        </header>
+        <ul class="quick__grid">
+          <li *ngFor="let a of quickActions">
+            <a class="quick__tile" [routerLink]="a.path">
+              <span class="quick__icon"><i class="bi" [ngClass]="a.icon" aria-hidden="true"></i></span>
+              <span class="quick__label">{{ a.labelKey | translate }}</span>
+            </a>
+          </li>
+        </ul>
+      </article>
+    </div>
+
+    <!-- Suggested members -->
+    <section class="block" *ngIf="extrasLoading || suggested.length > 0" [attr.aria-label]="'customerApp.home.suggested.title' | translate">
+      <header class="sec-head">
+        <div>
+          <h2>{{ 'customerApp.home.suggested.title' | translate }}</h2>
+          <p>{{ 'customerApp.home.suggested.subtitle' | translate }}</p>
+        </div>
+        <a class="sec-head__link" routerLink="/search">{{ 'customerApp.home.suggested.viewAll' | translate }}<i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+      </header>
+      <div class="cards" *ngIf="extrasLoading" aria-hidden="true">
+        <div class="cu-skel-card" *ngFor="let n of [1, 2, 3, 4]"><span class="cu-skel"></span><span class="cu-skel"></span><span class="cu-skel cu-skel--short"></span></div>
+      </div>
+      <div class="cards" *ngIf="!extrasLoading">
+        <app-member-card *ngFor="let m of suggested; trackBy: trackMember" [member]="m"></app-member-card>
+      </div>
+    </section>
+
+    <!-- What the application offers -->
+    <section class="block" [attr.aria-label]="'customerApp.home.highlights.title' | translate">
+      <header class="sec-head">
+        <div>
+          <h2>{{ 'customerApp.home.highlights.title' | translate }}</h2>
+          <p>{{ 'customerApp.home.highlights.subtitle' | translate }}</p>
+        </div>
+      </header>
+      <ul class="highlights">
+        <li class="highlight" *ngFor="let h of highlights">
+          <span class="highlight__icon"><i class="bi" [ngClass]="h.icon" aria-hidden="true"></i></span>
+          <h3>{{ 'customerApp.home.highlights.' + h.key + '.title' | translate }}</h3>
+          <p>{{ 'customerApp.home.highlights.' + h.key + '.text' | translate }}</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Stories and membership -->
+    <div class="cols" [class.cols--single]="stories.length === 0">
+      <article class="cu-card stories" *ngIf="stories.length > 0">
+        <header class="block-head">
+          <span class="block-icon"><i class="bi bi-hearts" aria-hidden="true"></i></span>
+          <div>
+            <h2>{{ 'customerApp.home.stories.title' | translate }}</h2>
+            <p>{{ 'customerApp.home.stories.subtitle' | translate }}</p>
+          </div>
+        </header>
+        <ul class="stories__list">
+          <li class="story" *ngFor="let s of stories">
+            <h3>{{ s.title }}</h3>
+            <p class="story__couple"><i class="bi bi-heart-fill" aria-hidden="true"></i>{{ s.submitterFullName }} &amp; {{ s.partnerFullName }}</p>
+            <p class="story__text">{{ s.story }}</p>
+          </li>
+        </ul>
+        <a class="sec-head__link" routerLink="/stories">{{ 'customerApp.home.stories.viewAll' | translate }}<i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+      </article>
+
+      <article class="upgrade">
+        <span class="upgrade__icon"><i class="bi bi-award" aria-hidden="true"></i></span>
+        <h2>{{ 'customerApp.home.upgrade.title' | translate }}</h2>
+        <p>{{ 'customerApp.home.upgrade.text' | translate }}</p>
+        <a class="upgrade__btn" routerLink="/plans">{{ 'customerApp.home.upgrade.button' | translate }}<i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a>
+      </article>
+    </div>
+  </ng-container>
+</section>

@@ -1,0 +1,12 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// "Total on this page" line between the table and its footer.
+.page-total {
+  display: flex;
+  justify-content: flex-end;
+  gap: wk.$space-2;
+  font-weight: 600;
+  color: wk.$ink;
+}

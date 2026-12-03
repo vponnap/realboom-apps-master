@@ -1,0 +1,190 @@
+<div class="wk-page py-4">
+
+  <!-- ── Detail of one record (replaces the list; no pop-up) ─────────────── -->
+  <ng-container *ngIf="selectedLog as log; else listView">
+    <rou-page-header
+      [title]="log.action"
+      [subtitle]="formatTimestamp(log.timestamp)">
+      <div actions class="wk-actions">
+        <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="closeDetail()">
+          <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminAudit.common.back' | translate }}
+        </button>
+      </div>
+    </rou-page-header>
+    <rou-screen-help screen="adminAuditDetail"></rou-screen-help>
+
+    <section class="wk-panel">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-person" aria-hidden="true"></i> {{ 'adminAudit.drawer.actor' | translate }}</h2>
+        <app-status-badge [tone]="resultTone(displayResult(log))" [label]="getResultLabel(displayResult(log))"></app-status-badge>
+      </div>
+      <app-key-value-list [items]="actorItems(log)"></app-key-value-list>
+    </section>
+
+    <section class="wk-panel">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-lightning-charge" aria-hidden="true"></i> {{ 'adminAudit.table.action' | translate }}</h2>
+      </div>
+      <app-key-value-list [items]="actionItems(log)"></app-key-value-list>
+    </section>
+
+    <section class="wk-panel" *ngIf="log.eventType">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-diagram-3" aria-hidden="true"></i> {{ 'adminAudit.drawer.source' | translate }}</h2>
+      </div>
+      <app-key-value-list [items]="sourceItems(log)"></app-key-value-list>
+    </section>
+
+    <section class="wk-panel" *ngIf="detailItems(log).length">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'adminAudit.drawer.eventDetails' | translate }}</h2>
+      </div>
+      <app-key-value-list [items]="detailItems(log)"></app-key-value-list>
+    </section>
+
+    <section class="wk-panel" *ngIf="log.before || log.after">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> {{ 'adminAudit.drawer.changeSnapshot' | translate }}</h2>
+      </div>
+      <div class="ad-two-col">
+        <div class="wk-section" *ngIf="log.before">
+          <h3 class="wk-section__title"><i class="bi bi-dash-circle" aria-hidden="true"></i> {{ 'adminAudit.drawer.before' | translate }}</h3>
+          <pre class="wk-pre ad-pre"><code>{{ formatPayload(log.before) }}</code></pre>
+        </div>
+        <div class="wk-section" *ngIf="log.after">
+          <h3 class="wk-section__title"><i class="bi bi-plus-circle" aria-hidden="true"></i> {{ 'adminAudit.drawer.after' | translate }}</h3>
+          <pre class="wk-pre ad-pre"><code>{{ formatPayload(log.after) }}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="wk-panel">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-arrow-down-up" aria-hidden="true"></i> {{ 'adminAudit.drawer.httpPayload' | translate }}</h2>
+      </div>
+      <ng-container [ngSwitch]="log.payloadState">
+        <div class="wk-note" *ngSwitchCase="'loading'"><i class="bi bi-hourglass-split" aria-hidden="true"></i> {{ 'adminAudit.drawer.payloadLoading' | translate }}</div>
+        <div class="wk-note" *ngSwitchCase="'unsupported'"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminAudit.drawer.payloadUnsupported' | translate }}</div>
+        <div class="wk-note" *ngSwitchCase="'none'"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminAudit.drawer.payloadNone' | translate }}</div>
+        <div class="wk-note wk-note--warning" *ngSwitchCase="'forbidden'"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ 'adminAudit.drawer.payloadForbidden' | translate }}</div>
+        <div class="wk-note wk-note--danger" *ngSwitchCase="'error'" role="alert">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ 'adminAudit.drawer.payloadError' | translate }}
+          <button type="button" class="btn btn-link btn-sm p-0 ms-2" (click)="viewLog(log)">{{ 'adminAudit.common.retry' | translate }}</button>
+        </div>
+        <ng-container *ngSwitchCase="'loaded'">
+          <div class="wk-note wk-note--info mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> {{ 'adminAudit.drawer.payloadRedacted' | translate }}</div>
+          <div class="ad-two-col">
+            <div class="wk-section">
+              <h3 class="wk-section__title"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i> {{ 'adminAudit.drawer.requestHeaders' | translate }}</h3>
+              <app-key-value-list *ngIf="headerItems(log.requestHeaders).length; else noReqHeaders" [items]="headerItems(log.requestHeaders)"></app-key-value-list>
+              <ng-template #noReqHeaders><p class="wk-hint">—</p></ng-template>
+            </div>
+            <div class="wk-section">
+              <h3 class="wk-section__title"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i> {{ 'adminAudit.drawer.responseHeaders' | translate }}</h3>
+              <app-key-value-list *ngIf="headerItems(log.responseHeaders).length; else noResHeaders" [items]="headerItems(log.responseHeaders)"></app-key-value-list>
+              <ng-template #noResHeaders><p class="wk-hint">—</p></ng-template>
+            </div>
+          </div>
+          <div class="ad-two-col mt-3">
+            <div class="wk-section">
+              <h3 class="wk-section__title"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i> {{ 'adminAudit.drawer.request' | translate }}
+                <span class="wk-chip wk-chip--warning ms-2" *ngIf="log.requestBodyTruncated">{{ 'adminAudit.drawer.truncated' | translate }}</span></h3>
+              <pre class="wk-pre ad-pre"><code>{{ bodyText(log.requestBody) }}</code></pre>
+            </div>
+            <div class="wk-section">
+              <h3 class="wk-section__title"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i> {{ 'adminAudit.drawer.response' | translate }}
+                <span class="wk-chip wk-chip--warning ms-2" *ngIf="log.responseBodyTruncated">{{ 'adminAudit.drawer.truncated' | translate }}</span></h3>
+              <pre class="wk-pre ad-pre"><code>{{ bodyText(log.responseBody) }}</code></pre>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </section>
+  </ng-container>
+
+  <!-- ── List ────────────────────────────────────────────────────────────── -->
+  <ng-template #listView>
+    <rou-page-header
+      [title]="'adminAudit.header.title' | translate"
+      [subtitle]="'adminAudit.header.subtitle' | translate"
+      [loading]="isLoading"
+      [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+      <div actions class="wk-actions">
+        <ng-container *rouHasPrivilege="'AUDIT_EVENT_EXPORT'">
+          <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="exportData('csv')" [disabled]="isExporting">
+            <i class="bi bi-filetype-csv" aria-hidden="true"></i> {{ (isExporting ? 'adminAudit.common.exporting' : 'adminAudit.common.exportCsv') | translate }}
+          </button>
+        </ng-container>
+        <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="exportData('json')" [disabled]="isExporting">
+          <i class="bi bi-filetype-json" aria-hidden="true"></i> {{ (isExporting ? 'adminAudit.common.exporting' : 'adminAudit.common.exportJson') | translate }}
+        </button>
+        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="refresh()" [disabled]="isLoading">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+        </button>
+      </div>
+    </rou-page-header>
+    <rou-screen-help screen="adminAudit"></rou-screen-help>
+
+    <div class="wk-toolbar">
+      <div class="tab-toggle" role="tablist" [attr.aria-label]="'adminAudit.tabs.ariaLabel' | translate">
+        <button *ngFor="let tab of tabs" type="button" role="tab" class="tab-btn"
+                [class.active]="tab.id === activeTab.id" [attr.aria-selected]="tab.id === activeTab.id" (click)="selectTab(tab)">
+          <i class="bi" [ngClass]="tab.icon" aria-hidden="true"></i><span>{{ tab.labelKey | translate }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="wk-note wk-note--info" *ngIf="outcomeFilter" role="status">
+      <i class="bi bi-funnel" aria-hidden="true"></i> {{ 'adminAudit.filters.outcomeOnly' | translate: { outcome: getResultLabel(outcomeFilter === 'FAILURE' ? 'failed' : outcomeFilter.toLowerCase()) } }}
+      <button type="button" class="btn btn-link btn-sm p-0 ms-2" (click)="clearOutcomeFilter()">{{ 'adminAudit.filters.outcomeClear' | translate }}</button>
+    </div>
+
+    <rou-stat-cards *ngIf="statCards.length && !statsLoading" [stats]="statCards"></rou-stat-cards>
+
+    <div class="wk-filters" [formGroup]="filterForm">
+      <div class="wk-filter-row">
+        <label class="wk-field">
+          <span class="wk-field__label">{{ 'adminAudit.filters.fromDate' | translate }}</span>
+          <input type="date" class="form-control form-control-sm" formControlName="from_date" />
+        </label>
+        <label class="wk-field">
+          <span class="wk-field__label">{{ 'adminAudit.filters.toDate' | translate }}</span>
+          <input type="date" class="form-control form-control-sm" formControlName="to_date" />
+        </label>
+        <label class="wk-field">
+          <span class="wk-field__label">{{ 'adminAudit.filters.actionType' | translate }}</span>
+          <rou-searchable-select formControlName="action" [allowOther]="false">
+            <rou-ss-option *ngFor="let opt of actionOptions" [value]="opt.value" [label]="opt.labelKey | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+        <label class="wk-field wk-field--grow">
+          <span class="wk-field__label">{{ 'adminAudit.filters.actor' | translate }}</span>
+          <input type="text" class="form-control form-control-sm" [placeholder]="'adminAudit.filters.actorPlaceholder' | translate"
+                 formControlName="actor" (keydown.enter)="applyFilters()" />
+        </label>
+        <div class="wk-actions">
+          <button type="button" class="btn btn-primary btn-sm" (click)="applyFilters()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>{{ 'adminAudit.filters.apply' | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">
+            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ 'adminAudit.filters.clear' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-surface">
+      <div class="table-surface__body">
+        <app-loading-state *ngIf="isLoading && !logs.length"></app-loading-state>
+        <app-error-state *ngIf="!isLoading && hasError" [message]="'adminAudit.error.copy' | translate" (retry)="loadLogs()"></app-error-state>
+
+        <rou-common-table *ngIf="!hasError" [columns]="columns" [rows]="logs" [isLoading]="isLoading" [hasError]="false"
+          [emptyMessage]="'adminAudit.table.emptyTitle' | translate" [showActionsColumn]="false"
+          [clickableRows]="true" (rowClick)="viewLog($event)"></rou-common-table>
+        <rou-table-footer *ngIf="!hasError" [page]="page - 1" [size]="limit" [itemCount]="logs.length" [hasMore]="page * limit < total"
+          [totalItems]="total" [loading]="isLoading" [sizeOptions]="pageSizeOptions" (pageChange)="onPage($event + 1)"
+          (sizeChange)="onPageSize($event)"></rou-table-footer>
+      </div>
+    </div>
+  </ng-template>
+</div>

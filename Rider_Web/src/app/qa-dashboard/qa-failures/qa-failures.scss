@@ -1,0 +1,17 @@
+.qa-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+
+  &__row { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr auto; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
+  &__track { display: block; block-size: 0.7rem; border-radius: 4px; background: var(--qa-surface); overflow: hidden; }
+  &__fill { display: block; block-size: 100%; border-radius: 4px; background: var(--qa-fail); }
+  &__value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+
+.qa-name { font-weight: 600; }
+.qa-muted { color: var(--qa-muted); margin-inline-start: 0.4rem; }
+.qa-card + .qa-card { margin-block-start: 1rem; }
+.qa-flaky__list { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.3rem; }

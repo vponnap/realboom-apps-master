@@ -1,0 +1,50 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// Chart panels: one wide trend panel, then donut + weekly revenue side by side.
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  .wk-panel { margin-bottom: 0; }
+}
+
+.panel--wide { grid-column: 1 / -1; }
+
+.donut-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.donut {
+  flex: none;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  // real hole (the panel background is translucent, so a filled centre would tint)
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 28px), #000 calc(100% - 27px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 28px), #000 calc(100% - 27px));
+}
+
+.legend {
+  display: grid;
+  flex: 1;
+  gap: 0.4rem;
+  min-width: 140px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: wk.$ink;
+
+  li { display: flex; align-items: center; gap: 0.5rem; }
+}
+
+.legend__swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.legend__name { flex: 1; }
+.legend__value { color: wk.$muted; font-variant-numeric: tabular-nums; }

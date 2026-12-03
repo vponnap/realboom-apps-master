@@ -1,0 +1,54 @@
+<div class="rpt-host product-selection-container">
+    <app-loader *ngIf="isLoading"></app-loader>
+    <div class="product-header d-flex justify-content-between align-items-start">
+        <div>
+            <h6 class="header-title mb-1">
+                <i class="bi bi-sliders2 text-white me-2"></i> {{ 'reports.reportConfig.select.title' | translate }}
+            </h6>
+            <p class="font-md text-white mb-0">
+                {{ 'reports.reportConfig.select.subtitle' | translate }}
+            </p>
+        </div>
+        <i class="bi bi-x-lg close-icon" role="button" tabindex="0" [attr.aria-label]="'reports.reportConfig.buttons.cancel' | translate"
+            (click)="cancel()" (keydown.enter)="cancel()"></i>
+    </div>
+    <div class="product-grid-container">
+        <div class="dialog-content-scroll">
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-4" *ngFor="let product of products">
+                    <div class="product-card" (click)="selectProduct(product.productName)">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                        </div>
+                        <p class="font-lg weight-regular text-title" [title]="product.productName">{{ appName(product.productName) }}</p>
+                        <p class="font-md weight-regular text-subheader2 content">{{ product.description }}</p>
+                        <a class="font-md weight-regular text-subheader2 select-link d-inline-flex align-items-center"
+                            (click)="selectProduct(product.productName)">
+                            {{ 'reports.reportConfig.select.link' | translate }} <i class="bi bi-chevron-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <div *ngIf="products?.length === 0" class="text-center">
+                    <i class="bi bi-inbox no-data-icon" aria-hidden="true"></i>
+                    <p class="no-products-text">
+                        {{ 'reports.reportConfig.select.noProductsBefore' | translate }}
+                        <span class="config-link" role="link" tabindex="0" (click)="goToSystemConfiguration()"
+                            (keydown.enter)="goToSystemConfiguration()">
+                            {{ 'reports.reportConfig.select.systemConfiguration' | translate }}
+                        </span>
+                        {{ 'reports.reportConfig.select.noProductsAfter' | translate }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-footer">
+        <div class="d-flex justify-content-between align-items-center p-3">
+            <p class="font-md weight-regular text-subheader2">
+                {{ 'reports.reportConfig.select.footerHint' | translate }}
+            </p>
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel()">
+                <i class="bi bi-x-lg me-2"></i> {{ 'reports.reportConfig.buttons.cancel' | translate }}
+            </button>
+        </div>
+    </div>
+</div>

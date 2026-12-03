@@ -1,0 +1,32 @@
+# Test catalog of the matrimony customer web app (matrimonial-web-customer): one line per screen = one test case.
+# screenKey is the screen's own key in the app (the *_SCREEN_KEY constants of src/app/features); where the app has none yet it is derived
+# from the route (marked "derived") and must be set to the real key when the screen gets one.
+# tcId: the stable number (ROU_MC_<number>), never reused or renumbered. Add a new screen at the END, then run: node scripts/gen-screen-features.mjs
+# Columns: tcId,screenKey,path,label (a readable name for the report),area,access  (access: public = needs no sign-in, member = needs the test customer QA_CUSTOMER_A_*)
+tcId,screenKey,path,label,area,access,idSource
+ROU_MC_001,legal.terms,/legal/terms,Legal terms,matrimony,public
+ROU_MC_002,legal.privacy,/legal/privacy,Legal privacy,matrimony,public
+ROU_MC_003,home.dashboard,/home,Home main,matrimony,member
+ROU_MC_004,profile.overview,/profile,Profile overview,matrimony,member
+ROU_MC_005,profile.edit,/profile/edit,Profile edit,matrimony,member
+ROU_MC_006,stories.wall,/stories,Stories wall,matrimony,member
+ROU_MC_007,credits.wallet,/credits,Credits wallet,matrimony,member
+ROU_MC_008,store.plans,/plans,Store plans,matrimony,member
+ROU_MC_009,store.payments,/payments,Store payments,matrimony,member
+ROU_MC_010,help.center,/help,Help center,matrimony,member
+ROU_MC_011,settings.account,/settings,Settings account,matrimony,member
+ROU_MC_012,settings.preferences,/settings/preferences,Settings preferences,matrimony,member
+ROU_MC_013,notifications.inbox,/notifications,Notifications inbox,matrimony,member
+ROU_MC_014,messages.inbox,/messages,Messages inbox,matrimony,member
+ROU_MC_015,interests.list,/interests,Interests list,matrimony,member
+ROU_MC_016,connections.favorites,/favorites,Connections favorites,matrimony,member
+ROU_MC_017,connections.viewers,/viewers,Connections viewers,matrimony,member
+ROU_MC_018,connections.blocked,/blocked,Connections blocked,matrimony,member
+ROU_MC_019,connections.referrals,/referrals,Connections referrals,matrimony,member
+ROU_MC_020,members.search,/search,Members search,matrimony,member
+ROU_MC_021,members.profile,/members/{id},Member profile,matrimony,member,GET /api/v1/matrimony/profiles/search?page=0&size=1 | $.content[0].profileId
+ROU_MC_022,auth.register,/register,Create account,matrimony,public
+ROU_MC_023,auth.register-done,/register/done,Account created,matrimony,public
+
+ROU_MC_024,agent.my-agent,/my-agent,My agent,matrimony,member
+ROU_MC_025,landing.home,/,Opening page,matrimony,public

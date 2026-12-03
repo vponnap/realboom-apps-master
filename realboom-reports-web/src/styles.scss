@@ -1,0 +1,11 @@
+/* App-wide styles. The theme (colours, typography, [data-theme] variants) comes from rou-shared-lib's
+   theme/styles.scss + typography.scss, listed before this file in angular.json. */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}

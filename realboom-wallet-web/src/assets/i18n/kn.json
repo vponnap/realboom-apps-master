@@ -1,0 +1,1408 @@
+{
+  "walletApp": {
+    "app": {
+      "title": "{{appName}} ವಾಲೆಟ್"
+    },
+    "login": {
+      "title": "ಸೈನ್ ಇನ್ ಮಾಡಿ",
+      "errors": {
+        "loginFailed": "ಸೈನ್ ಇನ್ ವಿಫಲವಾಗಿದೆ. ನಿಮ್ಮ ಬಳಕೆದಾರ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+        "accessDenied": "ಈ ಪೋರ್ಟಲ್ {{appName}} ಏಜೆಂಟ್‌ಗಳು ಮತ್ತು ನಿರ್ವಾಹಕರಿಗಾಗಿ. ನಿಮ್ಮ ಖಾತೆಗೆ ಇದರ ಪ್ರವೇಶವಿಲ್ಲ.",
+        "passwordChangeRequired": "ಸೈನ್ ಇನ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಬೇಕು. ಮುಖ್ಯ {{appName}} ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಅದನ್ನು ಬದಲಾಯಿಸಿ, ನಂತರ ಇಲ್ಲಿ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+        "sessionExpired": "ನಿಮ್ಮ ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ."
+      },
+      "ariaLabel": "{{appName}} ವಾಲೆಟ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ",
+      "subtitle": "ವಾಲೆಟ್‌ಗಳು, ಕ್ರೆಡಿಟ್‌ಗಳು ಮತ್ತು ಗಳಿಕೆಯನ್ನು ನಿರ್ವಹಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+      "logoAlt": "{{appName}} ಲೋಗೋ",
+      "form": {
+        "username": {
+          "label": "ಬಳಕೆದಾರ ಹೆಸರು",
+          "placeholder": "ನಿಮ್ಮ ಬಳಕೆದಾರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+          "required": "ಬಳಕೆದಾರ ಹೆಸರು ಅಗತ್ಯವಿದೆ."
+        },
+        "password": {
+          "label": "ಪಾಸ್‌ವರ್ಡ್",
+          "placeholder": "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ",
+          "required": "ಪಾಸ್‌ವರ್ಡ್ ಅಗತ್ಯವಿದೆ.",
+          "show": "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ",
+          "hide": "ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ"
+        },
+        "totp": {
+          "label": "ದೃಢೀಕರಣ ಕೋಡ್",
+          "invalid": "ನಿಮ್ಮ ಆಥೆಂಟಿಕೇಟರ್ ಆ್ಯಪ್‌ನಲ್ಲಿರುವ {{count}} ಅಂಕಿಯ ಕೋಡ್ ನಮೂದಿಸಿ."
+        }
+      },
+      "mfa": {
+        "title": "ಎರಡು-ಹಂತದ ಪರಿಶೀಲನೆ",
+        "description": "ಸೈನ್ ಇನ್ ಪೂರ್ಣಗೊಳಿಸಲು ನಿಮ್ಮ ಆಥೆಂಟಿಕೇಟರ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ತೋರಿಸಿರುವ ಕೋಡ್ ನಮೂದಿಸಿ."
+      },
+      "actions": {
+        "signIn": "ಸೈನ್ ಇನ್ ಮಾಡಿ",
+        "signingIn": "ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ...",
+        "verify": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಸೈನ್ ಇನ್ ಮಾಡಿ",
+        "back": "ಸೈನ್ ಇನ್‌ಗೆ ಹಿಂತಿರುಗಿ"
+      }
+    },
+    "idleTimeout": {
+      "warningTitle": "ನೀವು ಇನ್ನೂ ಇಲ್ಲಿದ್ದೀರಾ?",
+      "warningMessage": "ನೀವು ನಿಷ್ಕ್ರಿಯರಾಗಿದ್ದೀರಿ. {{seconds}} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ನಿಮ್ಮನ್ನು ಲಾಗ್ ಔಟ್ ಮಾಡಲಾಗುತ್ತದೆ.",
+      "stayActive": "ಸೈನ್ ಇನ್ ಆಗಿಯೇ ಇರಿ",
+      "logout": "ಲಾಗ್ ಔಟ್",
+      "expiredTitle": "ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ",
+      "expiredMessage": "ನಿಷ್ಕ್ರಿಯತೆಯ ಕಾರಣ ನಿಮ್ಮನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ.",
+      "loginAgain": "ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ"
+    },
+    "language": {
+      "label": "ಭಾಷೆ",
+      "change": "ಭಾಷೆಯನ್ನು ಬದಲಾಯಿಸಿ"
+    },
+    "shared": {
+      "toastHost": {
+        "dismiss": "ವಜಾಗೊಳಿಸಿ"
+      },
+      "appDialog": {
+        "defaultConfirm": "ಸರಿ",
+        "defaultCancel": "ರದ್ದುಮಾಡಿ",
+        "defaultLoading": "ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ...",
+        "fieldRequired": "{{label}} ಅಗತ್ಯವಿದೆ",
+        "invalidNumber": "{{label}} ಮಾನ್ಯವಾದ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು",
+        "min": "{{label}} ಕನಿಷ್ಠ {{min}} ಆಗಿರಬೇಕು",
+        "max": "{{label}} {{max}} ಅಥವಾ ಅದಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಬೇಕು"
+      },
+      "commonTable": {
+        "noRecords": "ಯಾವುದೇ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
+        "loadFailed": "ಡೇಟಾ ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.",
+        "actions": "ಕ್ರಿಯೆಗಳು",
+        "yes": "ಹೌದು",
+        "no": "ಇಲ್ಲ"
+      },
+      "tableFooter": {
+        "noResults": "ಫಲಿತಾಂಶಗಳಿಲ್ಲ",
+        "showing": "ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+        "of": "/ ಒಟ್ಟು",
+        "rows": "ಸಾಲುಗಳು",
+        "firstPage": "ಮೊದಲ ಪುಟ",
+        "previousPage": "ಹಿಂದಿನ ಪುಟ",
+        "nextPage": "ಮುಂದಿನ ಪುಟ"
+      },
+      "phoneNumberInput": {
+        "label": "ಫೋನ್ ಸಂಖ್ಯೆ",
+        "placeholder": "10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+        "required": "{{label}} ಅಗತ್ಯವಿದೆ.",
+        "invalid": "ಮಾನ್ಯವಾದ 10 ಅಂಕಿಯ ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ."
+      }
+    },
+    "nav": {
+      "sections": {
+        "access": "ವಾಲೆಟ್ · ಹಂತ 1 · ಪ್ರವೇಶ",
+        "configuration": "ವಾಲೆಟ್ · ಹಂತ 2 · ಕಾನ್ಫಿಗರೇಶನ್",
+        "operations": "ವಾಲೆಟ್ · ಹಂತ 3 · ದೈನಂದಿನ ಕಾರ್ಯಾಚರಣೆಗಳು"
+      },
+      "items": {
+        "agentWallet": "ನನ್ನ ವಾಲೆಟ್",
+        "agentLoad": "ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಿ",
+        "agentCustomers": "ನನ್ನ ಗ್ರಾಹಕರು",
+        "agentEarnings": "ಗಳಿಕೆ",
+        "adminOverview": "ಅವಲೋಕನ",
+        "adminUsers": "ಬಳಕೆದಾರ ವಾಲೆಟ್‌ಗಳು",
+        "adminAgents": "ಏಜೆಂಟ್‌ಗಳು",
+        "adminJournals": "ಜರ್ನಲ್‌ಗಳು",
+        "adminSystemAccounts": "ಸಿಸ್ಟಮ್ ಖಾತೆಗಳು",
+        "adminReports": "ವರದಿಗಳು",
+        "adminReconciliation": "ಹೊಂದಾಣಿಕೆ",
+        "agentTeam": "ನನ್ನ ತಂಡದೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ",
+        "agentTeamMovement": "ತಂಡದಲ್ಲಿ ಹಣದ ಹರಿವು"
+      }
+    },
+    "shell": {
+      "skipToContent": "ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ",
+      "sidebar": {
+        "ariaLabel": "{{appName}} ವಾಲೆಟ್ ನ್ಯಾವಿಗೇಶನ್",
+        "collapse": "ಮೆನು ಕುಗ್ಗಿಸಿ",
+        "expand": "ಮೆನು ವಿಸ್ತರಿಸಿ",
+        "close": "ಮೆನು ಮುಚ್ಚಿ"
+      },
+      "header": {
+        "openMenu": "ಮೆನು ತೆರೆಯಿರಿ",
+        "themeToDark": "ಡಾರ್ಕ್ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ",
+        "themeToLight": "ಲೈಟ್ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ",
+        "logout": "ಲಾಗ್ ಔಟ್"
+      },
+      "logoutConfirm": {
+        "title": "ಲಾಗ್ ಔಟ್ ಮಾಡಬೇಕೆ?",
+        "message": "ನೀವು {{appName}} ವಾಲೆಟ್‌ನಿಂದ ಸೈನ್ ಔಟ್ ಆಗುತ್ತೀರಿ."
+      }
+    }
+  },
+  "walletAdminShared": {
+    "buttons": {
+      "apply": "ಅನ್ವಯಿಸಿ",
+      "back": "ಹಿಂದೆ",
+      "backToList": "ಪಟ್ಟಿಗೆ ಹಿಂತಿರುಗಿ",
+      "cancel": "ರದ್ದುಗೊಳಿಸಿ",
+      "close": "ಮುಚ್ಚಿ",
+      "confirm": "ಖಚಿತಪಡಿಸಿ",
+      "copy": "ನಕಲಿಸಿ",
+      "edit": "ಸಂಪಾದಿಸಿ",
+      "refresh": "ರಿಫ್ರೆಶ್ ಮಾಡಿ",
+      "reset": "ಮರುಹೊಂದಿಸಿ",
+      "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+      "save": "ಉಳಿಸಿ"
+    },
+    "errors": {
+      "badRequest": "ವಿನಂತಿಯನ್ನು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "conflict": "ಈ ಐಟಂ ಬದಲಾಗಿದೆ ಅಥವಾ ಈಗಾಗಲೇ ಪ್ರಕ್ರಿಯೆಗೊಂಡಿದೆ. ರಿಫ್ರೆಶ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "forbidden": "ಇದನ್ನು ಮಾಡಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.",
+      "network": "ಸರ್ವರ್ ಅನ್ನು ತಲುಪಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "notFound": "ವಿನಂತಿಸಿದ ಐಟಂ ಕಂಡುಬಂದಿಲ್ಲ.",
+      "rateLimited": "ಹೆಚ್ಚು ವಿನಂತಿಗಳು. ಸ್ವಲ್ಪ ಕಾಲ ಕಾಯಿರಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "server": "ಸೇವೆಯಲ್ಲಿ ಅನಿರೀಕ್ಷಿತ ದೋಷ ಉಂಟಾಗಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "unauthorized": "ನಿಮ್ಮ ಸೆಷನ್ ಅನ್ನು ಈ ಸೇವೆ ಸ್ವೀಕರಿಸಿಲ್ಲ. ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+      "unavailable": "ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "unknown": "ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "validation": "ಕೆಲವು ಕ್ಷೇತ್ರಗಳು ಅಮಾನ್ಯವಾಗಿವೆ. ಅವುಗಳನ್ನು ಸರಿಪಡಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+    },
+    "fields": {
+      "all": "ಎಲ್ಲಾ",
+      "from": "ಇಂದ",
+      "no": "ಇಲ್ಲ",
+      "none": "—",
+      "reason": "ಕಾರಣ",
+      "status": "ಸ್ಥಿತಿ",
+      "to": "ವರೆಗೆ",
+      "yes": "ಹೌದು"
+    },
+    "pageHeader": {
+      "lastUpdated": "ಕೊನೆಯ ಅಪ್‌ಡೇಟ್ {{time}}",
+      "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…"
+    },
+    "states": {
+      "empty": "ತೋರಿಸಲು ಏನೂ ಇಲ್ಲ",
+      "error": "ಏನೋ ತಪ್ಪಾಗಿದೆ",
+      "errorBody": "ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…"
+    },
+    "table": {
+      "actions": "ಕ್ರಿಯೆಗಳು",
+      "next": "ಮುಂದಿನ ಪುಟ",
+      "page": "ಪುಟ {{page}} / {{pages}}",
+      "perPage": "ಪ್ರತಿ ಪುಟಕ್ಕೆ",
+      "previous": "ಹಿಂದಿನ ಪುಟ",
+      "showing": "{{total}} ರಲ್ಲಿ {{start}}–{{end}} ತೋರಿಸಲಾಗುತ್ತಿದೆ"
+    },
+    "toast": {
+      "copied": "{{label}} ನಕಲಿಸಲಾಗಿದೆ",
+      "copyFailed": "{{label}} ನಕಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
+    },
+    "validation": {
+      "dateOrder": "“ವರೆಗೆ” ದಿನಾಂಕವು “ಇಂದ” ದಿನಾಂಕಕ್ಕೆ ಸಮ ಅಥವಾ ನಂತರ ಇರಬೇಕು",
+      "pattern": "{{field}} ಸ್ವರೂಪ ಅಮಾನ್ಯವಾಗಿದೆ",
+      "required": "{{field}} ಅಗತ್ಯವಿದೆ"
+    }
+  },
+  "adminWallet": {
+    "kicker": "ವಾಲೆಟ್",
+    "nav": {
+      "label": "ವಾಲೆಟ್ ವಿಭಾಗಗಳು",
+      "users": "ಬಳಕೆದಾರರ ವಾಲೆಟ್‌ಗಳು",
+      "agents": "ಏಜೆಂಟ್‌ಗಳು",
+      "journals": "ಜರ್ನಲ್‌ಗಳು",
+      "systemAccounts": "ಸಿಸ್ಟಮ್ ಖಾತೆಗಳು",
+      "reports": "ವರದಿಗಳು",
+      "reconciliation": "ಹೊಂದಾಣಿಕೆ",
+      "teamMovement": "ತಂಡದಲ್ಲಿ ಹಣದ ಹರಿವು"
+    },
+    "filters": {
+      "title": "ಫಿಲ್ಟರ್‌ಗಳು"
+    },
+    "fields": {
+      "account": "ಖಾತೆ",
+      "accountNo": "ಖಾತೆ ಸಂಖ್ಯೆ",
+      "accountType": "ಖಾತೆ ಪ್ರಕಾರ",
+      "accountsChecked": "ಪರಿಶೀಲಿಸಿದ ಖಾತೆಗಳು",
+      "active": "ಸಕ್ರಿಯ",
+      "actual": "ವಾಸ್ತವ",
+      "agent": "ಏಜೆಂಟ್",
+      "agentId": "ಏಜೆಂಟ್ ಬಳಕೆದಾರ ID",
+      "amount": "ಮೊತ್ತ",
+      "app": "ಆ್ಯಪ್",
+      "appCodeHint": "ದೊಡ್ಡಕ್ಷರಗಳಲ್ಲಿ UAM ಆ್ಯಪ್ ಕೋಡ್, ಉದಾ. MATRIMONY.",
+      "balance": "ಬಾಕಿ",
+      "balanceAfter": "ನಂತರದ ಬಾಕಿ",
+      "commission": "ಕಮಿಷನ್",
+      "consumed": "ಖರ್ಚಾದವು",
+      "consumingApp": "ಖರ್ಚು ಮಾಡಿದ ಆ್ಯಪ್",
+      "correlationId": "ಕೋರಿಲೇಶನ್ ID",
+      "counterparty": "ಎದುರು ಪಕ್ಷ",
+      "createdAt": "ರಚಿಸಲಾಗಿದೆ",
+      "credit": "ಕ್ರೆಡಿಟ್",
+      "creditLimit": "ಕ್ರೆಡಿಟ್ ಮಿತಿ",
+      "customer": "ಗ್ರಾಹಕ",
+      "customerId": "ಗ್ರಾಹಕ ಬಳಕೆದಾರ ID",
+      "debit": "ಡೆಬಿಟ್",
+      "description": "ವಿವರಣೆ",
+      "direction": "ದಿಕ್ಕು",
+      "displayName": "ಪ್ರದರ್ಶನ ಹೆಸರು",
+      "effective": "ಜಾರಿ",
+      "effectiveFrom": "ಇಂದಿನಿಂದ ಜಾರಿ",
+      "effectiveTo": "ಇಲ್ಲಿಯವರೆಗೆ ಜಾರಿ",
+      "endedAt": "ಮುಗಿದಿದೆ",
+      "expected": "ನಿರೀಕ್ಷಿತ",
+      "expired": "ಅವಧಿ ಮೀರಿದವು",
+      "finishedAt": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+      "floatBalance": "ಫ್ಲೋಟ್ ಬಾಕಿ",
+      "idempotencyKey": "ಐಡೆಂಪೊಟೆನ್ಸಿ ಕೀ",
+      "initiatedBy": "ಆರಂಭಿಸಿದವರು",
+      "issued": "ನೀಡಿದವು",
+      "journalId": "ಜರ್ನಲ್ ID",
+      "journalType": "ಜರ್ನಲ್ ಪ್ರಕಾರ",
+      "kind": "ಪ್ರಕಾರ",
+      "linkedAt": "ಲಿಂಕ್ ಮಾಡಲಾಗಿದೆ",
+      "lotId": "ಲಾಟ್ ID",
+      "maxPerEvent": "ಪ್ರತಿ ಘಟನೆಗೆ ಗರಿಷ್ಠ",
+      "mismatches": "ಹೊಂದಾಣಿಕೆಯಾಗದವು",
+      "newAgentId": "ಹೊಸ ಏಜೆಂಟ್ ಬಳಕೆದಾರ ID",
+      "normalSide": "ಸಾಮಾನ್ಯ ಬದಿ",
+      "originalAmount": "ಮೂಲ ಮೊತ್ತ",
+      "owner": "ಮಾಲೀಕ",
+      "pickApp": "ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ",
+      "postedAt": "ಪೋಸ್ಟ್ ಮಾಡಲಾಗಿದೆ",
+      "purchased": "ಖರೀದಿಸಿದವು",
+      "rateType": "ದರದ ಪ್ರಕಾರ",
+      "reasonHint": "ಜರ್ನಲ್ ಮತ್ತು ಆಡಿಟ್ ದಾಖಲೆಯಲ್ಲಿ ದಾಖಲಾಗುತ್ತದೆ.",
+      "reference": "ಉಲ್ಲೇಖ",
+      "refunded": "ಮರುಪಾವತಿಸಿದವು",
+      "remainingAmount": "ಉಳಿದದ್ದು",
+      "runId": "ರನ್ ID",
+      "source": "ಮೂಲ",
+      "sourceAgent": "ಮೂಲ ಏಜೆಂಟ್",
+      "sourceApp": "ಮೂಲ ಆ್ಯಪ್",
+      "sourceType": "ಮೂಲ ಪ್ರಕಾರ",
+      "startedAt": "ಆರಂಭವಾಯಿತು",
+      "subject": "ಸಂಬಂಧಿತ ಬಳಕೆದಾರ",
+      "trigger": "ಟ್ರಿಗರ್",
+      "updatedAt": "ನವೀಕರಿಸಲಾಗಿದೆ",
+      "updatedBy": "ನವೀಕರಿಸಿದವರು",
+      "user": "ಬಳಕೆದಾರ",
+      "userId": "ಬಳಕೆದಾರ ID",
+      "value": "ಮೌಲ್ಯ"
+    },
+    "validation": {
+      "amount": "ಗರಿಷ್ಠ 2 ದಶಮಾಂಶಗಳೊಂದಿಗೆ ಮೊತ್ತ ನಮೂದಿಸಿ, ಉದಾ. 100 ಅಥವಾ 99.50.",
+      "positive": "ಮೊತ್ತ ಸೊನ್ನೆಗಿಂತ ಹೆಚ್ಚಿರಬೇಕು.",
+      "percentRange": "ಶೇಕಡಾವಾರು 0 ರಿಂದ 100 ರ ನಡುವೆ ಇರಬೇಕು."
+    },
+    "errors": {
+      "INSUFFICIENT_BALANCE": "ಇದಕ್ಕೆ ಖಾತೆಯಲ್ಲಿ ಸಾಕಷ್ಟು ಕ್ರೆಡಿಟ್‌ಗಳಿಲ್ಲ.",
+      "ACCOUNT_FROZEN": "ಖಾತೆ ಸ್ಥಗಿತಗೊಂಡಿದೆ. ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ವರ್ಗಾಯಿಸುವ ಮೊದಲು ಸ್ಥಗಿತ ತೆಗೆಯಿರಿ.",
+      "APP_NOT_ENABLED": "ಈ ಆ್ಯಪ್ ವಾಲೆಟ್‌ಗೆ ಸಕ್ರಿಯವಾಗಿಲ್ಲ, ಅಥವಾ ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ನೀಡಲು ಅಥವಾ ಖರ್ಚು ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+      "APP_NOT_GRANTED": "ಈ ಬಳಕೆದಾರರಿಗೆ ಈ ಆ್ಯಪ್‌ನ ಪ್ರವೇಶವಿಲ್ಲ.",
+      "IDEMPOTENCY_KEY_REQUIRED": "ವಿನಂತಿಯನ್ನು ಅದರ ಸುರಕ್ಷತಾ ಕೀ ಇಲ್ಲದೆ ಕಳುಹಿಸಲಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "IDEMPOTENCY_CONFLICT": "ಈ ಸಲ್ಲಿಕೆಯನ್ನು ಈಗಾಗಲೇ ಬೇರೆ ವಿವರಗಳೊಂದಿಗೆ ಬಳಸಲಾಗಿದೆ. ಫಾರ್ಮ್ ಮುಚ್ಚಿ ಮತ್ತೆ ಆರಂಭಿಸಿ.",
+      "HOLD_NOT_OPEN": "ಈ ಹೋಲ್ಡ್ ಈಗ ತೆರೆದಿಲ್ಲ.",
+      "LIMIT_EXCEEDED": "ಮೊತ್ತ ಅನುಮತಿಸಿದ ಮಿತಿಗಿಂತ ಹೆಚ್ಚಿದೆ.",
+      "CUSTOMER_NOT_FOUND": "ಈ ಬಳಕೆದಾರ ID ಯ ಗ್ರಾಹಕರು ಕಂಡುಬಂದಿಲ್ಲ.",
+      "PURCHASE_DISABLED": "ಕ್ರೆಡಿಟ್ ಖರೀದಿ ಸಕ್ರಿಯವಾಗಿಲ್ಲ.",
+      "PERIOD_CLOSED": "ಈ ಪೋಸ್ಟಿಂಗ್ ಮುಚ್ಚಿದ ಅವಧಿಗೆ ಸೇರಿದೆ ಮತ್ತು ಇನ್ನು ಹಿಮ್ಮುಖಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ. ಬದಲಿಗೆ ಹೊಸ ಹೊಂದಾಣಿಕೆ ಮಾಡಿ.",
+      "FOUR_EYES_REQUIRED": "ಹಣ ಚಲಿಸುವಾಗ ನೀವು ದಾಖಲಿಸಿದ ವಿವಾದವನ್ನು ಬೇರೆ ನಿರ್ವಾಹಕರು ಇತ್ಯರ್ಥಗೊಳಿಸಬೇಕು.",
+      "TREASURY_EXHAUSTED": "ಈ ಆ್ಯಪ್‌ಗೆ ಸಂಸ್ಥೆಯ ಬಜೆಟ್ ಈ ಗ್ರಾಂಟ್‌ಗೆ ಸಾಕಾಗುವುದಿಲ್ಲ. ಬಜೆಟ್ ಹೆಚ್ಚಿಸಲು ಕೇಳಿ."
+    },
+    "enums": {
+      "accountType": {
+        "CUSTOMER_WALLET": "ಗ್ರಾಹಕ ವಾಲೆಟ್",
+        "CUSTOMER_HELD": "ಗ್ರಾಹಕ ಹೋಲ್ಡ್",
+        "AGENT_FLOAT": "ಏಜೆಂಟ್ ಫ್ಲೋಟ್",
+        "AGENT_EARNINGS": "ಏಜೆಂಟ್ ಗಳಿಕೆ",
+        "SYS_ISSUANCE": "ವಿತರಣೆ",
+        "SYS_PURCHASE_CLEARING": "ಖರೀದಿ ಕ್ಲಿಯರಿಂಗ್",
+        "SYS_APP_REVENUE": "ಆ್ಯಪ್ ಆದಾಯ",
+        "SYS_COMMISSION_EXPENSE": "ಕಮಿಷನ್ ವೆಚ್ಚ",
+        "SYS_EXPIRED": "ಅವಧಿ ಮೀರಿದ ಕ್ರೆಡಿಟ್‌ಗಳು",
+        "SYS_ADJUSTMENT": "ಹೊಂದಾಣಿಕೆಗಳು",
+        "COLLECTOR_CASH": "ಕೈಯಲ್ಲಿರುವ ನಗದು",
+        "SYS_CASH_RECEIVED": "ಸ್ವೀಕರಿಸಿದ ನಗದು",
+        "SYS_WRITE_OFF": "ನಗದು ರೈಟ್-ಆಫ್"
+      },
+      "ownerType": {
+        "CUSTOMER": "ಗ್ರಾಹಕ",
+        "AGENT": "ಏಜೆಂಟ್",
+        "SYSTEM": "ಸಿಸ್ಟಮ್"
+      },
+      "direction": {
+        "CREDIT": "ಕ್ರೆಡಿಟ್",
+        "DEBIT": "ಡೆಬಿಟ್"
+      },
+      "journalType": {
+        "AGENT_LOAD": "ಏಜೆಂಟ್ ಲೋಡ್",
+        "ADMIN_GRANT": "ಅಡ್ಮಿನ್ ಮಂಜೂರು",
+        "PURCHASE": "ಖರೀದಿ",
+        "CONSUME": "ಬಳಕೆ",
+        "HOLD": "ಹೋಲ್ಡ್",
+        "HOLD_CAPTURE": "ಹೋಲ್ಡ್ ಕ್ಯಾಪ್ಚರ್",
+        "HOLD_RELEASE": "ಹೋಲ್ಡ್ ಬಿಡುಗಡೆ",
+        "REFUND": "ಮರುಪಾವತಿ",
+        "AGENT_FLOAT_TOPUP": "ಏಜೆಂಟ್ ಫ್ಲೋಟ್ ಟಾಪ್-ಅಪ್",
+        "AGENT_COMMISSION": "ಏಜೆಂಟ್ ಕಮಿಷನ್",
+        "ADJUSTMENT": "ಹೊಂದಾಣಿಕೆ",
+        "REVERSAL": "ರಿವರ್ಸಲ್",
+        "MEMBER_TRANSFER": "ತಂಡದೊಂದಿಗೆ ಹಂಚಿಕೆ",
+        "OFFLINE_COLLECTION": "ಸಂಗ್ರಹಿಸಿದ ನಗದು",
+        "OFFLINE_SETTLEMENT": "ಒಪ್ಪಿಸಿದ ನಗದು",
+        "WRITE_OFF": "ನಗದು ರೈಟ್-ಆಫ್",
+        "RIDE_SETTLEMENT": "ರೈಡ್ ಪಾವತಿ"
+      },
+      "journalStatus": {
+        "POSTED": "ಪೋಸ್ಟ್ ಮಾಡಲಾಗಿದೆ",
+        "REVERSED": "ರಿವರ್ಸ್ ಮಾಡಲಾಗಿದೆ"
+      },
+      "accountStatus": {
+        "ACTIVE": "ಸಕ್ರಿಯ",
+        "FROZEN": "ಸ್ಥಗಿತ",
+        "CLOSED": "ಮುಚ್ಚಲಾಗಿದೆ"
+      },
+      "linkStatus": {
+        "ACTIVE": "ಸಕ್ರಿಯ",
+        "ENDED": "ಮುಗಿದಿದೆ"
+      },
+      "linkSource": {
+        "MATRIMONY_REFERRAL": "ಮ್ಯಾಟ್ರಿಮನಿ ರೆಫರಲ್",
+        "AGENT_CREATED_CUSTOMER": "ಏಜೆಂಟ್ ರಚಿಸಿದ್ದು",
+        "AGENT_LOAD": "ಏಜೆಂಟ್ ಲೋಡ್",
+        "ADMIN": "ಅಡ್ಮಿನ್"
+      },
+      "reconStatus": {
+        "RUNNING": "ನಡೆಯುತ್ತಿದೆ",
+        "PASSED": "ಯಶಸ್ವಿ",
+        "FAILED": "ವಿಫಲ"
+      }
+    },
+    "actions": {
+      "review": "ಪರಿಶೀಲಿಸಿ",
+      "grant": {
+        "title": "ಕ್ರೆಡಿಟ್ ಮಂಜೂರು ಮಾಡಿ",
+        "confirm": "ಬಳಕೆದಾರ {{user}} ಅವರಿಗೆ {{app}} ನಲ್ಲಿ {{amount}} ಕ್ರೆಡಿಟ್ ಮಂಜೂರು ಮಾಡಬೇಕೇ?",
+        "submit": "ಕ್ರೆಡಿಟ್ ಮಂಜೂರು ಮಾಡಿ",
+        "success": "ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಮಂಜೂರು ಮಾಡಲಾಗಿದೆ.",
+        "error": "ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಮಂಜೂರು ಮಾಡಲಾಗಲಿಲ್ಲ."
+      },
+      "adjust": {
+        "title": "ಬಾಕಿ ಹೊಂದಿಸಿ",
+        "pickAccount": "ಖಾತೆ ಆಯ್ಕೆಮಾಡಿ",
+        "increase": "ಹೆಚ್ಚಿಸಿ",
+        "decrease": "ಕಡಿಮೆ ಮಾಡಿ",
+        "directionHint": "ಹೆಚ್ಚಿಸಿದರೆ ಖಾತೆದಾರರ ಬಾಕಿಗೆ ಕ್ರೆಡಿಟ್ ಸೇರುತ್ತದೆ; ಕಡಿಮೆ ಮಾಡಿದರೆ ಕಳೆಯಲಾಗುತ್ತದೆ.",
+        "confirm": "ಖಾತೆ {{account}} ನ ಬಾಕಿಯನ್ನು {{amount}} ಕ್ರೆಡಿಟ್‌ಗಳಷ್ಟು {{direction}} (ಆ್ಯಪ್ {{app}})?",
+        "submit": "ಹೊಂದಾಣಿಕೆ ಪೋಸ್ಟ್ ಮಾಡಿ",
+        "success": "ಹೊಂದಾಣಿಕೆ ಪೋಸ್ಟ್ ಮಾಡಲಾಗಿದೆ.",
+        "error": "ಹೊಂದಾಣಿಕೆ ಪೋಸ್ಟ್ ಮಾಡಲಾಗಲಿಲ್ಲ."
+      },
+      "topup": {
+        "title": "ಫ್ಲೋಟ್ ಟಾಪ್-ಅಪ್",
+        "confirm": "ಏಜೆಂಟ್ {{user}} ಅವರ ಫ್ಲೋಟ್‌ಗೆ {{amount}} ಕ್ರೆಡಿಟ್ ಸೇರಿಸಬೇಕೇ (ಆ್ಯಪ್ {{app}})?",
+        "submit": "ಟಾಪ್-ಅಪ್ ಮಾಡಿ",
+        "success": "ಫ್ಲೋಟ್ ಟಾಪ್-ಅಪ್ ಆಗಿದೆ.",
+        "error": "ಫ್ಲೋಟ್ ಟಾಪ್-ಅಪ್ ಮಾಡಲಾಗಲಿಲ್ಲ."
+      },
+      "creditLimit": {
+        "title": "ಕ್ರೆಡಿಟ್ ಮಿತಿ ಹೊಂದಿಸಿ",
+        "hint": "ಏಜೆಂಟ್‌ನ ಫ್ಲೋಟ್ ಸೊನ್ನೆಗಿಂತ ಎಷ್ಟು ಕೆಳಗೆ ಹೋಗಬಹುದು. 0 ಎಂದರೆ ಪ್ರಿಪೇಯ್ಡ್ ಮಾತ್ರ.",
+        "confirm": "ಏಜೆಂಟ್ {{user}} ಅವರ ಕ್ರೆಡಿಟ್ ಮಿತಿಯನ್ನು {{amount}} ಕ್ರೆಡಿಟ್‌ಗೆ ಹೊಂದಿಸಬೇಕೇ?",
+        "submit": "ಮಿತಿ ಉಳಿಸಿ",
+        "success": "ಕ್ರೆಡಿಟ್ ಮಿತಿ ಉಳಿಸಲಾಗಿದೆ.",
+        "error": "ಕ್ರೆಡಿಟ್ ಮಿತಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ."
+      }
+    },
+    "entries": {
+      "title": "ಲೆಡ್ಜರ್",
+      "appTabs": "ಆ್ಯಪ್‌ಗಳು",
+      "directionTabs": "ಡೆಬಿಟ್ ಅಥವಾ ಕ್ರೆಡಿಟ್",
+      "allApps": "ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳು",
+      "creditLedger": "ಕ್ರೆಡಿಟ್ ಲೆಡ್ಜರ್",
+      "debitLedger": "ಡೆಬಿಟ್ ಲೆಡ್ಜರ್",
+      "totalCredit": "ಒಟ್ಟು ಕ್ರೆಡಿಟ್",
+      "totalDebit": "ಒಟ್ಟು ಡೆಬಿಟ್",
+      "empty": "ಈ ಆಯ್ಕೆಗೆ ನಮೂದುಗಳಿಲ್ಲ.",
+      "loadError": "ಲೆಡ್ಜರ್ ನಮೂದುಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "noPrivilege": "ಲೆಡ್ಜರ್ ನಮೂದುಗಳನ್ನು ನೋಡಲು ನಿಮಗೆ ಅನುಮತಿಯಿಲ್ಲ.",
+      "accountApp": "ಆ್ಯಪ್: {{app}}"
+    },
+    "overview": {
+      "title": "ವಾಲೆಟ್ ಅವಲೋಕನ",
+      "subtitle": "ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ನ ಕ್ರೆಡಿಟ್ ಸ್ಥಿತಿ.",
+      "loadError": "ವಾಲೆಟ್ ಅವಲೋಕನವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "tiles": {
+        "totalLiability": "ಒಟ್ಟು ಹೊಣೆಗಾರಿಕೆ",
+        "totalLiabilityHint": "ಗ್ರಾಹಕ, ಹೋಲ್ಡ್, ಏಜೆಂಟ್ ಫ್ಲೋಟ್ ಮತ್ತು ಗಳಿಕೆ ಕ್ರೆಡಿಟ್‌ಗಳು",
+        "customerOutstanding": "ಗ್ರಾಹಕ ಕ್ರೆಡಿಟ್‌ಗಳು",
+        "customerHeld": "ತೆರೆದ ಬುಕಿಂಗ್‌ಗಳಿಗೆ ಹೋಲ್ಡ್",
+        "agentFloat": "ಏಜೆಂಟ್ ಫ್ಲೋಟ್",
+        "agentEarnings": "ಪಾವತಿಸಬೇಕಾದ ಏಜೆಂಟ್ ಗಳಿಕೆ",
+        "customerCount": "ವಾಲೆಟ್ ಇರುವ ಗ್ರಾಹಕರು",
+        "agentCount": "ಏಜೆಂಟ್‌ಗಳು"
+      },
+      "perAppTitle": "ಆ್ಯಪ್‌ವಾರು",
+      "perAppEmpty": "ಇನ್ನೂ ಯಾವುದೇ ಆ್ಯಪ್ ಚಟುವಟಿಕೆ ಇಲ್ಲ.",
+      "lastReconciliation": "ಕೊನೆಯ ಹೊಂದಾಣಿಕೆ",
+      "noReconciliation": "ಇನ್ನೂ ಯಾವುದೇ ಹೊಂದಾಣಿಕೆ ನಡೆದಿಲ್ಲ.",
+      "openReconciliation": "ರನ್‌ಗಳನ್ನು ನೋಡಿ"
+    },
+    "users": {
+      "title": "ಬಳಕೆದಾರರ ವಾಲೆಟ್‌ಗಳು",
+      "subtitle": "ಬಳಕೆದಾರ ID ಮೂಲಕ ಗ್ರಾಹಕ ಅಥವಾ ಏಜೆಂಟ್ ವಾಲೆಟ್ ನೋಡಿ.",
+      "agentTitle": "ಏಜೆಂಟ್ ವಾಲೆಟ್",
+      "agentSubtitle": "ಒಬ್ಬ ಏಜೆಂಟ್‌ನ ಫ್ಲೋಟ್, ಗಳಿಕೆ ಮತ್ತು ಲೆಡ್ಜರ್.",
+      "searchPlaceholder": "ಬಳಕೆದಾರ ID ಅಂಟಿಸಿ",
+      "open": "ವಾಲೆಟ್ ತೆರೆಯಿರಿ",
+      "prompt": "ವಾಲೆಟ್ ನೋಡಲು ಬಳಕೆದಾರ ID ನಮೂದಿಸಿ.",
+      "loadError": "ಈ ವಾಲೆಟ್ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "accountsTitle": "ಖಾತೆಗಳು",
+      "noAccounts": "ಈ ಬಳಕೆದಾರರಿಗೆ ಇನ್ನೂ ವಾಲೆಟ್ ಖಾತೆಗಳಿಲ್ಲ.",
+      "linkedAgent": "ಲಿಂಕ್ ಆದ ಏಜೆಂಟ್",
+      "noAgentLink": "ಯಾವುದೇ ಏಜೆಂಟ್‌ಗೆ ಲಿಂಕ್ ಆಗಿಲ್ಲ.",
+      "viewLedger": "ಲೆಡ್ಜರ್",
+      "freeze": "ಸ್ಥಗಿತಗೊಳಿಸಿ",
+      "unfreeze": "ಸ್ಥಗಿತ ತೆಗೆಯಿರಿ",
+      "freezeTitle": "ಖಾತೆ ಸ್ಥಗಿತಗೊಳಿಸಬೇಕೇ?",
+      "freezeMessage": "ಸ್ಥಗಿತ ತೆಗೆಯುವವರೆಗೆ ಖಾತೆ {{account}} ಕ್ರೆಡಿಟ್ ಕಳುಹಿಸಲು ಅಥವಾ ಪಡೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+      "unfreezeTitle": "ಖಾತೆಯ ಸ್ಥಗಿತ ತೆಗೆಯಬೇಕೇ?",
+      "unfreezeMessage": "ಖಾತೆ {{account}} ಮತ್ತೆ ಕ್ರೆಡಿಟ್ ಕಳುಹಿಸಲು ಮತ್ತು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗುತ್ತದೆ.",
+      "frozen": "ಖಾತೆ ಸ್ಥಗಿತಗೊಳಿಸಲಾಗಿದೆ.",
+      "unfrozen": "ಖಾತೆಯ ಸ್ಥಗಿತ ತೆಗೆಯಲಾಗಿದೆ.",
+      "statusError": "ಖಾತೆ ಸ್ಥಿತಿ ಬದಲಾಯಿಸಲಾಗಲಿಲ್ಲ."
+    },
+    "agents": {
+      "title": "ಏಜೆಂಟ್‌ಗಳು",
+      "subtitle": "ಏಜೆಂಟ್ ಫ್ಲೋಟ್ ಖಾತೆಗಳು, ಕ್ರೆಡಿಟ್ ಮಿತಿಗಳು ಮತ್ತು ಸ್ಥಿತಿ.",
+      "tableTitle": "ಏಜೆಂಟ್ ಫ್ಲೋಟ್ ಖಾತೆಗಳು",
+      "searchPlaceholder": "ಏಜೆಂಟ್ ಬಳಕೆದಾರ ID",
+      "empty": "ಹೊಂದುವ ಏಜೆಂಟ್ ಖಾತೆಗಳಿಲ್ಲ.",
+      "loadError": "ಏಜೆಂಟ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "openWallet": "ವಾಲೆಟ್ ತೆರೆಯಿರಿ",
+      "backToList": "ಏಜೆಂಟ್ ಪಟ್ಟಿಗೆ ಹಿಂತಿರುಗಿ"
+    },
+    "journals": {
+      "title": "ಜರ್ನಲ್‌ಗಳು",
+      "subtitle": "ಪೋಸ್ಟ್ ಮಾಡಿದ ಪ್ರತಿಯೊಂದು ವಾಲೆಟ್ ವಹಿವಾಟು.",
+      "tableTitle": "ಜರ್ನಲ್‌ಗಳು",
+      "empty": "ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಜರ್ನಲ್‌ಗಳಿಲ್ಲ.",
+      "loadError": "ಜರ್ನಲ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "whatHappened": "What happened"
+    },
+    "journal": {
+      "title": "ಜರ್ನಲ್",
+      "summary": "ಸಾರಾಂಶ",
+      "entries": "ನಮೂದುಗಳು",
+      "lots": "ಕ್ರೆಡಿಟ್ ಲಾಟ್‌ಗಳು",
+      "allocations": "ಲಾಟ್ ಹಂಚಿಕೆಗಳು",
+      "reversalOf": "ಈ ಜರ್ನಲ್ ರಿವರ್ಸ್ ಮಾಡುವುದು",
+      "isReversed": "ಈ ಜರ್ನಲ್ ಅನ್ನು ಈಗಾಗಲೇ ರಿವರ್ಸ್ ಮಾಡಲಾಗಿದೆ.",
+      "noPrivilege": "ಜರ್ನಲ್ ವಿವರಗಳನ್ನು ನೋಡಲು ನಿಮಗೆ ಅನುಮತಿಯಿಲ್ಲ.",
+      "loadError": "ಜರ್ನಲ್ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "reverse": "ರಿವರ್ಸ್ ಮಾಡಿ",
+      "reverseTitle": "ಈ ಜರ್ನಲ್ ರಿವರ್ಸ್ ಮಾಡಬೇಕೇ?",
+      "reverseMessage": "ಒಂದು ಪ್ರತಿಬಿಂಬ ಜರ್ನಲ್ {{amount}} ಕ್ರೆಡಿಟ್‌ಗಳ ಈ {{type}} ಅನ್ನು ರದ್ದುಗೊಳಿಸುತ್ತದೆ. ಇದನ್ನು ಹಿಂಪಡೆಯಲಾಗುವುದಿಲ್ಲ.",
+      "reversed": "ಜರ್ನಲ್ ರಿವರ್ಸ್ ಮಾಡಲಾಗಿದೆ.",
+      "reverseError": "ಜರ್ನಲ್ ರಿವರ್ಸ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "sentence": {
+        "AGENT_LOAD": "{{by}} loaded {{amount}} {{app}} credits into {{who}}'s wallet.",
+        "ADMIN_GRANT": "{{by}} granted {{amount}} {{app}} credits to {{who}}.",
+        "PURCHASE": "{{who}} bought {{amount}} {{app}} credits.",
+        "CONSUME": "{{who}} spent {{amount}} {{app}} credits.",
+        "HOLD": "{{amount}} {{app}} credits of {{who}} were reserved.",
+        "HOLD_CAPTURE": "A reserved {{amount}} {{app}} was charged to {{who}}.",
+        "HOLD_RELEASE": "A reserved {{amount}} {{app}} was released back to {{who}}.",
+        "REFUND": "{{amount}} {{app}} credits were refunded to {{who}}.",
+        "AGENT_FLOAT_TOPUP": "{{by}} gave {{who}} {{amount}} {{app}} of float.",
+        "AGENT_COMMISSION": "{{who}} earned {{amount}} {{app}} commission.",
+        "ADJUSTMENT": "{{by}} adjusted an account by {{amount}} {{app}}.",
+        "REVERSAL": "An earlier posting of {{amount}} {{app}} was reversed.",
+        "OFFLINE_COLLECTION": "{{who}} collected {{amount}} {{app}} in cash and holds it until they hand it over.",
+        "OFFLINE_SETTLEMENT": "{{who}} handed over {{amount}} {{app}} in cash; the organization confirmed it.",
+        "MEMBER_TRANSFER": "{{by}} shared {{amount}} {{app}} credits with their team.",
+        "generic": "{{type}} of {{amount}} {{app}}.",
+        "WRITE_OFF": "{{who}} ಅವರ {{amount}} {{app}} ನಗದನ್ನು ನಷ್ಟವಾಗಿ ರೈಟ್-ಆಫ್ ಮಾಡಲಾಗಿದೆ.",
+        "RIDE_SETTLEMENT": "{{who}} ಒಂದು ರೈಡ್‌ಗಾಗಿ {{amount}} {{app}} ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಪಾವತಿಸಿದ್ದಾರೆ."
+      }
+    },
+    "systemAccounts": {
+      "title": "ಸಿಸ್ಟಮ್ ಖಾತೆಗಳು",
+      "subtitle": "ಆ್ಯಪ್ ಮತ್ತು ಪ್ರಕಾರವಾರು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಲೆಡ್ಜರ್ ಖಾತೆಗಳು.",
+      "tableTitle": "ಸಿಸ್ಟಮ್ ಖಾತೆಗಳು",
+      "platformWide": "ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳು",
+      "empty": "ಹೊಂದುವ ಸಿಸ್ಟಮ್ ಖಾತೆಗಳಿಲ್ಲ.",
+      "loadError": "ಸಿಸ್ಟಮ್ ಖಾತೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "appFilterLabel": "ಆ್ಯಪ್ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡಿ",
+      "tabs": {
+        "label": "ಸಿಸ್ಟಮ್ ಖಾತೆಗಳು ಮತ್ತು ನಗದು",
+        "accounts": "ಖಾತೆಗಳು",
+        "cash": "ಸಂಗ್ರಹಿಸಿದ ನಗದು"
+      }
+    },
+    "reports": {
+      "title": "ವಾಲೆಟ್ ವರದಿಗಳು",
+      "subtitle": "ಒಂದು ಅವಧಿಗೆ ಆ್ಯಪ್ ಮೊತ್ತಗಳು ಮತ್ತು ಆ್ಯಪ್‌ಗಳ ನಡುವಿನ ಇತ್ಯರ್ಥ.",
+      "tabs": {
+        "appSummary": "ಆ್ಯಪ್ ಸಾರಾಂಶ",
+        "settlement": "ಆ್ಯಪ್‌ಗಳ ನಡುವಿನ ಇತ್ಯರ್ಥ"
+      },
+      "settlementHint": "ಸಾಲುಗಳು: ಕ್ರೆಡಿಟ್ ಬಂದ ಆ್ಯಪ್. ಕಾಲಮ್‌ಗಳು: ಅವು ಖರ್ಚಾದ ಆ್ಯಪ್.",
+      "sourceVsConsuming": "ಮೂಲ ಆ್ಯಪ್ / ಖರ್ಚಾದ ಸ್ಥಳ",
+      "total": "ಒಟ್ಟು",
+      "empty": "ಈ ಅವಧಿಗೆ ಡೇಟಾ ಇಲ್ಲ.",
+      "loadError": "ವರದಿ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "noPrivilege": "ಯಾವುದೇ ವಾಲೆಟ್ ವರದಿ ನೋಡಲು ನಿಮಗೆ ಅನುಮತಿಯಿಲ್ಲ."
+    },
+    "reconciliation": {
+      "title": "ಹೊಂದಾಣಿಕೆ",
+      "subtitle": "ಲೆಡ್ಜರ್ ಸಮಗ್ರತೆ ಪರಿಶೀಲನೆಗಳು ಮತ್ತು ಅವುಗಳ ಹೊಂದಾಣಿಕೆಯಾಗದವು.",
+      "tableTitle": "ರನ್‌ಗಳು",
+      "expand": "ಹೊಂದಾಣಿಕೆಯಾಗದವನ್ನು ತೋರಿಸಿ",
+      "empty": "ಇನ್ನೂ ಹೊಂದಾಣಿಕೆ ರನ್‌ಗಳಿಲ್ಲ.",
+      "loadError": "ಹೊಂದಾಣಿಕೆ ರನ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ."
+    },
+    "departmentFunding": {
+      "title": "ವಿಭಾಗ ಮುಖ್ಯಸ್ಥರಿಗೆ ಹಣ ಸೇರಿಸಿ",
+      "subtitle": "ನಿಮ್ಮ ವಿಭಾಗಗಳ ಮುಖ್ಯಸ್ಥರಿಗೆ ಒಂದೇ ಬಾರಿ ಕ್ರೆಡಿಟ್ ಸೇರಿಸಿ.",
+      "hint": "ಕ್ರೆಡಿಟ್‌ಗಳು ಪ್ರತಿ ಮುಖ್ಯಸ್ಥರ ಸ್ವಂತ ವಾಲೆಟ್‌ಗೆ ಹೋಗುತ್ತವೆ. ಅಲ್ಲಿಂದ ಮುಖ್ಯಸ್ಥರು 'ನನ್ನ ತಂಡದೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ' ಮೂಲಕ ತಂಡಕ್ಕೆ ಹಂಚುತ್ತಾರೆ.",
+      "readOnly": "ನೀವು ಮುಖ್ಯಸ್ಥರನ್ನು ನೋಡಬಹುದು, ಕ್ರೆಡಿಟ್ ಸೇರಿಸಲಾಗದು.",
+      "noHeads": "ಯಾವುದೇ ವಿಭಾಗಕ್ಕೆ ಬಳಕೆದಾರ ಖಾತೆ ಇರುವ ಮುಖ್ಯಸ್ಥರು ಇನ್ನೂ ಇಲ್ಲ. ಆರ್ಗ್ ಬಿಲ್ಡರ್‌ನಲ್ಲಿ ಮುಖ್ಯಸ್ಥರನ್ನು ಹೊಂದಿಸಿ.",
+      "app": "ಆ್ಯಪ್",
+      "appPlaceholder": "ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ",
+      "noApps": "ಕ್ರೆಡಿಟ್ ನೀಡಲು ಯಾವುದೇ ಆ್ಯಪ್ ಸಕ್ರಿಯವಾಗಿಲ್ಲ.",
+      "reason": "ಕಾರಣ",
+      "reasonPlaceholder": "ಪ್ರತಿ ಮುಖ್ಯಸ್ಥರ ವಹಿವಾಟುಗಳಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ",
+      "sameAmount": "ಆಯ್ದವರಿಗೆ ಒಂದೇ ಮೊತ್ತ",
+      "applyToSelected": "ಅನ್ವಯಿಸಿ",
+      "submit": "ಕ್ರೆಡಿಟ್ ಸೇರಿಸಿ",
+      "selectAll": "ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆಮಾಡಿ",
+      "select": "{{department}} ಆಯ್ಕೆಮಾಡಿ",
+      "department": "ವಿಭಾಗ",
+      "head": "ಮುಖ್ಯಸ್ಥರು",
+      "amount": "ಮೊತ್ತ",
+      "status": "ಸ್ಥಿತಿ",
+      "total": "ಒಟ್ಟು",
+      "statusDone": "ಸೇರಿಸಲಾಗಿದೆ",
+      "statusSending": "ಸೇರಿಸಲಾಗುತ್ತಿದೆ…",
+      "statusFailed": "ವಿಫಲ",
+      "confirmTitle": "{{count}} ವಿಭಾಗ ಮುಖ್ಯಸ್ಥರಿಗೆ ಕ್ರೆಡಿಟ್ ಸೇರಿಸಬೇಕೆ?",
+      "confirmMessage": "{{app}}ನಲ್ಲಿ ಒಟ್ಟು {{total}} ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಅವರ ವಾಲೆಟ್‌ಗಳಿಗೆ ಸೇರಿಸಲಾಗುತ್ತದೆ.",
+      "sent": "{{done}} ಮುಖ್ಯಸ್ಥರಿಗೆ ಕ್ರೆಡಿಟ್ ಸೇರಿಸಲಾಗಿದೆ.",
+      "partial": "{{done}} ಸೇರಿಸಲಾಗಿದೆ, {{failed}} ವಿಫಲ. ವಿಫಲ ಸಾಲುಗಳನ್ನು ಸರಿಪಡಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "loadError": "ವಿಭಾಗ ಮುಖ್ಯಸ್ಥರನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "rowFailed": "ಕ್ರೆಡಿಟ್ ಸೇರಿಸಲಾಗಲಿಲ್ಲ."
+    },
+    "help": {
+      "systemAccounts": "These are the platform's own books, per app: where credits are issued from, what has been received as revenue, and cash received from staff. The staff cash waiting to be handed over is listed below. Customer and agent wallets are on the User wallets and Agents screens."
+    },
+    "cash": {
+      "title": "Cash collected, not yet handed over",
+      "hint": "When an agent takes cash from a customer, they hold that cash until they hand it to the organization. Confirm here when it has reached the organization; their cash in hand then goes down by that amount.",
+      "none": "No staff member is holding cash right now.",
+      "person": "Collected by",
+      "held": "Cash held",
+      "receive": "Receive cash",
+      "amount": "Amount received",
+      "note": "Note",
+      "notePlaceholder": "For example: handed over at head office",
+      "confirm": "Confirm received",
+      "confirmTitle": "Confirm the cash was received?",
+      "confirmMessage": "{{amount}} {{app}} will be marked as received by the organization. This cannot be undone except by a reversal.",
+      "done": "{{amount}} {{app}} marked as received.",
+      "failed": "Could not record the handover.",
+      "chooseApp": "ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ",
+      "requestsTitle": "Cash handover requests",
+      "requestsHint": "Staff who collected cash have asked to hand it over. Confirm when the cash has reached the organization, or reject with a reason.",
+      "requestedAt": "Requested",
+      "reject": "Reject",
+      "confirmReceived": "Confirm received",
+      "rejectTitle": "Reject this handover request?",
+      "rejectMessage": "The request for {{amount}} will be rejected and the person's cash stays as it is. They will see your reason."
+    },
+    "approvals": {
+      "sent": "This amount needs a second person's approval, so it was sent for approval. Follow it under Change Requests."
+    },
+    "alerts": {
+      "title": "ಎಚ್ಚರಿಕೆಗಳು",
+      "subtitle": "ವಾಲೆಟ್‌ನಲ್ಲಿ ಗಮನ ಬೇಕಾದ ವಿಷಯಗಳು ಮತ್ತು ಅವುಗಳ ಬಗ್ಗೆ ಯಾರಿಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ.",
+      "openCount": "ತೆರೆದ ಎಚ್ಚರಿಕೆಗಳು",
+      "listTitle": "ಎಚ್ಚರಿಕೆಗಳು",
+      "show": "ತೋರಿಸಿ",
+      "showAll": "ಎಲ್ಲಾ ಎಚ್ಚರಿಕೆಗಳು",
+      "empty": "ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ. ಎಲ್ಲವೂ ನಿಮ್ಮ ಮಿತಿಯೊಳಗಿದೆ.",
+      "loadError": "ಎಚ್ಚರಿಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "saveError": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
+      "ackError": "ಎಚ್ಚರಿಕೆಯನ್ನು ನೋಡಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಲಿಲ್ಲ.",
+      "ackDone": "ಎಚ್ಚರಿಕೆಯನ್ನು ನೋಡಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.",
+      "saved": "ಎಚ್ಚರಿಕೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+      "seenBy": "{{name}} ನೋಡಿದ್ದಾರೆ",
+      "acknowledge": "ನೋಡಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+      "toldYes": "ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗಿದೆ",
+      "toldNo": "ಇಮೇಲ್ ಕಳುಹಿಸಿಲ್ಲ",
+      "columns": {
+        "type": "ಎಚ್ಚರಿಕೆ",
+        "what": "ಏನಾಯಿತು",
+        "raised": "ಯಾವಾಗ",
+        "told": "ತಿಳಿಸಲಾಗಿದೆ",
+        "status": "ಸ್ಥಿತಿ"
+      },
+      "types": {
+        "LOW_FLOAT": "ಏಜೆಂಟ್ ಫ್ಲೋಟ್ ಕಡಿಮೆ",
+        "LARGE_TRANSFER": "ದೊಡ್ಡ ಪೋಸ್ಟಿಂಗ್",
+        "RECONCILIATION_MISMATCH": "ಲೆಡ್ಜರ್ ಪರಿಶೀಲನೆ ವಿಫಲ",
+        "EVENTS_UNDELIVERED": "ಈವೆಂಟ್‌ಗಳು ತಲುಪಿಲ್ಲ"
+      },
+      "statuses": {
+        "OPEN": "ತೆರೆದಿದೆ",
+        "ACKNOWLEDGED": "ನೋಡಲಾಗಿದೆ"
+      },
+      "messages": {
+        "LOW_FLOAT": "{{app}}ನಲ್ಲಿ {{who}} ಅವರ ಫ್ಲೋಟ್ {{amount}}, ನಿಮ್ಮ ಮಿತಿಗಿಂತ ಕಡಿಮೆ.",
+        "LARGE_TRANSFER": "{{app}}ನಲ್ಲಿ {{amount}} ಪೋಸ್ಟಿಂಗ್ ನಿಮ್ಮ ಮಿತಿಯನ್ನು ತಲುಪಿದೆ.",
+        "RECONCILIATION_MISMATCH": "ರಾತ್ರಿ ಲೆಡ್ಜರ್ ಪರಿಶೀಲನೆಯಲ್ಲಿ ವ್ಯತ್ಯಾಸ ಕಂಡುಬಂದಿದೆ. ಏನನ್ನೂ ಬದಲಾಯಿಸಿಲ್ಲ; ಹೊಂದಾಣಿಕೆ ನೋಡಿ.",
+        "EVENTS_UNDELIVERED": "ಕೆಲವು ವಾಲೆಟ್ ಈವೆಂಟ್‌ಗಳು ಇತರ ಸೇವೆಗಳಿಗೆ ತಲುಪಿಲ್ಲ."
+      },
+      "settingsTitle": "ಯಾರಿಗೆ ಮತ್ತು ಯಾವಾಗ ತಿಳಿಸಬೇಕು",
+      "settingsHint": "ಎಚ್ಚರಿಕೆಗಳನ್ನು ಕೆಲವು ನಿಮಿಷಗಳಿಗೊಮ್ಮೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ಪ್ರತಿ ಸ್ಥಿತಿಯೂ ಒಮ್ಮೆ ದಾಖಲಾಗಿ ಇಲ್ಲಿರುವವರಿಗೆ ಇಮೇಲ್ ಆಗುತ್ತದೆ.",
+      "enabled": "ಈ ಸಂಸ್ಥೆಗೆ ಎಚ್ಚರಿಕೆಗಳನ್ನು ರಚಿಸಿ",
+      "lowFloat": "ಕಡಿಮೆ ಫ್ಲೋಟ್ ಮಿತಿ",
+      "lowFloatHint": "ಏಜೆಂಟ್ ಫ್ಲೋಟ್ ಇದಕ್ಕಿಂತ ಕಡಿಮೆಯಾದರೆ ಎಚ್ಚರಿಕೆ. ಆಫ್ ಮಾಡಲು ಖಾಲಿ ಬಿಡಿ.",
+      "large": "ದೊಡ್ಡ ಪೋಸ್ಟಿಂಗ್ ಮಿತಿ",
+      "largeHint": "ಒಂದೇ ಪೋಸ್ಟಿಂಗ್ ಈ ಮೊತ್ತ ಅಥವಾ ಹೆಚ್ಚಾದರೆ ಎಚ್ಚರಿಕೆ. ಆಫ್ ಮಾಡಲು ಖಾಲಿ ಬಿಡಿ.",
+      "recipients": "ಇಮೇಲ್ ಕಳುಹಿಸಬೇಕಾದವರು",
+      "recipientsPlaceholder": "ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ಇಮೇಲ್ ವಿಳಾಸ",
+      "recipientsHint": "ಗರಿಷ್ಠ 10 ವಿಳಾಸಗಳು. ಇಮೇಲ್ ಇಲ್ಲದೆ ಇಲ್ಲಿ ಮಾತ್ರ ನೋಡಲು ಖಾಲಿ ಬಿಡಿ.",
+      "invalidEmail": "ಮಾನ್ಯ ಇಮೇಲ್ ವಿಳಾಸವಲ್ಲ: {{email}}"
+    },
+    "periodClose": {
+      "title": "ಅವಧಿ ಮುಕ್ತಾಯ",
+      "subtitle": "ಮುಗಿದ ದಿನದವರೆಗೆ ಖಾತೆಗಳನ್ನು ಮುಚ್ಚಿ ಅದರ ಸಂಖ್ಯೆಗಳನ್ನು ಅಂತಿಮಗೊಳಿಸಿ.",
+      "formTitle": "ಅವಧಿಯನ್ನು ಮುಚ್ಚಿ",
+      "day": "ಈ ದಿನದವರೆಗೆ (ಸೇರಿ) ಮುಚ್ಚಿ",
+      "note": "ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+      "notePlaceholder": "ಉದಾ: ಸೆಪ್ಟೆಂಬರ್ ತಿಂಗಳ ಅಂತ್ಯ",
+      "submit": "ಅವಧಿಯನ್ನು ಮುಚ್ಚಿ",
+      "formHint": "ಮುಗಿದ ದಿನವನ್ನು ಮಾತ್ರ ಮುಚ್ಚಬಹುದು; ದಿನಗಳನ್ನು ಕ್ರಮವಾಗಿ ಮುಚ್ಚಲಾಗುತ್ತದೆ. ಮುಚ್ಚುವುದರಿಂದ ಹಣ ಚಲಿಸುವುದಿಲ್ಲ.",
+      "listTitle": "ಮುಚ್ಚಿದ ಅವಧಿಗಳು",
+      "empty": "ಇನ್ನೂ ಯಾವ ಅವಧಿಯನ್ನೂ ಮುಚ್ಚಿಲ್ಲ.",
+      "loadError": "ಮುಚ್ಚಿದ ಅವಧಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "closeError": "ಅವಧಿಯನ್ನು ಮುಚ್ಚಲಾಗಲಿಲ್ಲ.",
+      "done": "{{day}}ರವರೆಗೆ ಖಾತೆಗಳನ್ನು ಮುಚ್ಚಲಾಗಿದೆ.",
+      "confirmTitle": "ಅವಧಿಯನ್ನು ಮುಚ್ಚಬೇಕೆ?",
+      "confirmMessage": "{{day}}ರವರೆಗೆ (ಸೇರಿ) ಪೋಸ್ಟ್ ಆದ ಎಲ್ಲವೂ ಅಂತಿಮವಾಗುತ್ತವೆ: ಅವನ್ನು ಇನ್ನು ಹಿಮ್ಮುಖಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ. ಇದನ್ನು ರದ್ದುಪಡಿಸಲಾಗದು.",
+      "showSummary": "ಸಾರಾಂಶ ತೋರಿಸಿ",
+      "hideSummary": "ಸಾರಾಂಶ ಮರೆಮಾಡಿ",
+      "noPostings": "ಈ ಅವಧಿಯಲ್ಲಿ ಏನೂ ಪೋಸ್ಟ್ ಆಗಿಲ್ಲ.",
+      "columns": {
+        "closedThrough": "ಇಲ್ಲಿಯವರೆಗೆ ಮುಚ್ಚಲಾಗಿದೆ",
+        "closedBy": "ಮುಚ್ಚಿದವರು",
+        "closedAt": "ಮುಚ್ಚಿದ ದಿನ",
+        "note": "ಟಿಪ್ಪಣಿ",
+        "app": "ಆ್ಯಪ್",
+        "type": "ಪೋಸ್ಟಿಂಗ್ ಪ್ರಕಾರ",
+        "count": "ಪೋಸ್ಟಿಂಗ್‌ಗಳು",
+        "total": "ಒಟ್ಟು"
+      }
+    },
+    "disputes": {
+      "title": "ವಿವಾದಗಳು",
+      "subtitle": "ಪೋಸ್ಟಿಂಗ್ ಅಥವಾ ವ್ಯಕ್ತಿಯ ಬ್ಯಾಲೆನ್ಸ್ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಅವು ಹೇಗೆ ಇತ್ಯರ್ಥವಾದವು.",
+      "raiseTitle": "ವಿವಾದ ದಾಖಲಿಸಿ",
+      "journalId": "ಪೋಸ್ಟಿಂಗ್ ಐಡಿ",
+      "journalHint": "ಐಚ್ಛಿಕ. ಜರ್ನಲ್‌ನಿಂದ ನಕಲಿಸಿ.",
+      "person": "ವ್ಯಕ್ತಿ (ಬಳಕೆದಾರ ಐಡಿ)",
+      "personHint": "ಐಚ್ಛಿಕ. ರೈಟ್-ಆಫ್‌ಗೆ ಬೇಕು.",
+      "amount": "ವಿವಾದದ ಮೊತ್ತ",
+      "reason": "ಕಾರಣ",
+      "raise": "ವಿವಾದ ದಾಖಲಿಸಿ",
+      "listTitle": "ವಿವಾದಗಳು",
+      "show": "ತೋರಿಸಿ",
+      "showAll": "ಎಲ್ಲಾ ವಿವಾದಗಳು",
+      "empty": "ವಿವಾದಗಳಿಲ್ಲ.",
+      "loadError": "ವಿವಾದಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "raiseError": "ವಿವಾದವನ್ನು ದಾಖಲಿಸಲಾಗಲಿಲ್ಲ.",
+      "resolveError": "ವಿವಾದವನ್ನು ಇತ್ಯರ್ಥಗೊಳಿಸಲಾಗಲಿಲ್ಲ.",
+      "raised": "ವಿವಾದ ದಾಖಲಾಗಿದೆ.",
+      "resolved": "ವಿವಾದ ಇತ್ಯರ್ಥವಾಗಿದೆ.",
+      "viewPosting": "ಪೋಸ್ಟಿಂಗ್ ನೋಡಿ",
+      "resolve": "ಇತ್ಯರ್ಥಗೊಳಿಸಿ",
+      "outcome": "ಫಲಿತಾಂಶ",
+      "app": "ಆ್ಯಪ್",
+      "chooseApp": "ಆ್ಯಪ್ ಆರಿಸಿ",
+      "writeOffAmount": "ರೈಟ್-ಆಫ್ ಮಾಡಬೇಕಾದ ಮೊತ್ತ",
+      "note": "ಟಿಪ್ಪಣಿ (ಕಡ್ಡಾಯ)",
+      "submitResolution": "ವಿವಾದ ಇತ್ಯರ್ಥಗೊಳಿಸಿ",
+      "columns": {
+        "about": "ಸಂಬಂಧಿತ",
+        "amount": "ಮೊತ್ತ",
+        "reason": "ಕಾರಣ",
+        "raised": "ದಾಖಲಿಸಿದ್ದು",
+        "status": "ಸ್ಥಿತಿ"
+      },
+      "statuses": {
+        "OPEN": "ತೆರೆದಿದೆ",
+        "RESOLVED": "ಇತ್ಯರ್ಥವಾಗಿದೆ"
+      },
+      "outcomes": {
+        "REJECTED": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+        "REVERSED": "ಪೋಸ್ಟಿಂಗ್ ಹಿಮ್ಮುಖ",
+        "WRITTEN_OFF": "ನಗದು ರೈಟ್-ಆಫ್"
+      },
+      "outcomeHints": {
+        "REJECTED": "ಹಣ ಚಲಿಸುವುದಿಲ್ಲ. ವಿವಾದ ಮುಚ್ಚಲಾಗುತ್ತದೆ.",
+        "REVERSED": "ವಿವಾದಿತ ಪೋಸ್ಟಿಂಗ್ ಅನ್ನು ಹಿಮ್ಮುಖಗೊಳಿಸುತ್ತದೆ. ದಾಖಲಿಸಿದವರಿಗಿಂತ ಬೇರೆ ನಿರ್ವಾಹಕರು ಬೇಕು.",
+        "WRITTEN_OFF": "ವ್ಯಕ್ತಿ ಹೊಂದಿದ್ದ ನಗದನ್ನು ನಷ್ಟವಾಗಿ ಖಾತೆಗಳಿಂದ ತೆಗೆಯುತ್ತದೆ. ಅವರ ಬಳಿ ಇರುವುದಕ್ಕಿಂತ ಹೆಚ್ಚಲ್ಲ. ಅಂತಿಮ; ಬೇರೆ ನಿರ್ವಾಹಕರು ಬೇಕು."
+      },
+      "confirmTitle": {
+        "REVERSED": "ಪೋಸ್ಟಿಂಗ್ ಹಿಮ್ಮುಖಗೊಳಿಸಬೇಕೆ?",
+        "WRITTEN_OFF": "ನಗದು ರೈಟ್-ಆಫ್ ಮಾಡಬೇಕೆ?"
+      },
+      "confirmMessage": {
+        "REVERSED": "ವಿವಾದಿತ ಪೋಸ್ಟಿಂಗ್ ಹಿಮ್ಮುಖವಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಪಡಿಸಲಾಗದು.",
+        "WRITTEN_OFF": "ವ್ಯಕ್ತಿಯ {{amount}} {{app}} ನಗದು ನಷ್ಟವಾಗಿ ರೈಟ್-ಆಫ್ ಆಗುತ್ತದೆ. ಇದು ಅಂತಿಮ."
+      }
+    },
+    "treasury": {
+      "title": "ಖಜಾನೆ",
+      "subtitle": "ಪ್ರತಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ಸಂಸ್ಥೆ ಇನ್ನೂ ಎಷ್ಟು ಕ್ರೆಡಿಟ್ ನೀಡಬಹುದು.",
+      "left": "ನೀಡಲು ಉಳಿದಿದೆ",
+      "notLimited": "ಯಾವ ಆ್ಯಪ್‌ಗೂ ಇನ್ನೂ ಬಜೆಟ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನೀಡುವುದಕ್ಕೆ ಮಿತಿ ಇಲ್ಲ. ಮಿತಿ ಹಾಕಲು ಆ್ಯಪ್‌ಗೆ ಬಜೆಟ್ ಸೇರಿಸಿ.",
+      "formTitle": "ಬಜೆಟ್ ಬದಲಿಸಿ",
+      "app": "ಆ್ಯಪ್",
+      "chooseApp": "ಆ್ಯಪ್ ಆರಿಸಿ",
+      "direction": "ಬದಲಾವಣೆ",
+      "directions": {
+        "ADD": "ಬಜೆಟ್‌ಗೆ ಸೇರಿಸಿ",
+        "REMOVE": "ಬಜೆಟ್‌ನಿಂದ ಕಡಿಮೆ ಮಾಡಿ"
+      },
+      "amount": "ಮೊತ್ತ",
+      "note": "ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+      "notePlaceholder": "ಉದಾ: ವಾರ್ಷಿಕ ಮಾರ್ಕೆಟಿಂಗ್ ಬಜೆಟ್",
+      "formHint": "ಆ್ಯಪ್‌ನ ಮೊದಲ ಬಜೆಟ್ ಅದರ ಮೇಲೆ ಮಿತಿಯನ್ನು ಆನ್ ಮಾಡುತ್ತದೆ. ಗ್ರಾಂಟ್ ಹಿಮ್ಮುಖಗೊಳಿಸಿದರೆ ಕ್ರೆಡಿಟ್ ಬಜೆಟ್‌ಗೆ ಮರಳುವುದಿಲ್ಲ; ಇಲ್ಲಿ ಮತ್ತೆ ಸೇರಿಸಿ.",
+      "submit": "ಉಳಿಸಿ",
+      "saved": "ಬಜೆಟ್ ನವೀಕರಿಸಲಾಗಿದೆ.",
+      "loadError": "ಖಜಾನೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "saveError": "ಬಜೆಟ್ ಬದಲಿಸಲಾಗಲಿಲ್ಲ.",
+      "movementsTitle": "ಇತ್ತೀಚಿನ ಚಲನೆಗಳು",
+      "empty": "ಇನ್ನೂ ಚಲನೆಗಳಿಲ್ಲ.",
+      "columns": {
+        "when": "ಯಾವಾಗ",
+        "app": "ಆ್ಯಪ್",
+        "what": "ಏನು",
+        "amount": "ಮೊತ್ತ",
+        "after": "ನಂತರ ಉಳಿದಿದ್ದು",
+        "by": "ಯಾರು"
+      },
+      "kinds": {
+        "ALLOCATION": "ಬಜೆಟ್ ಸೇರಿಸಲಾಗಿದೆ",
+        "REMOVAL": "ಬಜೆಟ್ ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ",
+        "ISSUE": "ಗ್ರಾಂಟ್‌ಗೆ ಬಳಕೆ"
+      },
+      "confirmTitle": {
+        "ADD": "ಬಜೆಟ್‌ಗೆ ಸೇರಿಸಬೇಕೆ?",
+        "REMOVE": "ಬಜೆಟ್‌ನಿಂದ ಕಡಿಮೆ ಮಾಡಬೇಕೆ?"
+      },
+      "confirmMessage": {
+        "ADD": "{{amount}} {{app}} ಸಂಸ್ಥೆ ನೀಡಬಹುದಾದ ಕ್ರೆಡಿಟ್ ಬಜೆಟ್‌ಗೆ ಸೇರಿಸಲಾಗುತ್ತದೆ.",
+        "REMOVE": "{{amount}} {{app}} ಸಂಸ್ಥೆ ನೀಡಬಹುದಾದ ಕ್ರೆಡಿಟ್ ಬಜೆಟ್‌ನಿಂದ ಕಡಿಮೆ ಮಾಡಲಾಗುತ್ತದೆ."
+      }
+    }
+  },
+  "agentWallet": {
+    "common": {
+      "app": "ಅಪ್ಲಿಕೇಶನ್",
+      "anyApp": "ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್",
+      "anyDirection": "ಯಾವುದೇ ದಿಕ್ಕು",
+      "from": "ಆರಂಭ ದಿನಾಂಕ",
+      "to": "ಅಂತಿಮ ದಿನಾಂಕ",
+      "refresh": "ರಿಫ್ರೆಶ್ ಮಾಡಿ",
+      "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+      "cancel": "ರದ್ದುಮಾಡಿ",
+      "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+      "lastUpdated": "ಕೊನೆಯ ನವೀಕರಣ {{time}}",
+      "columns": {
+        "date": "ದಿನಾಂಕ",
+        "type": "ಪ್ರಕಾರ",
+        "direction": "ದಿಕ್ಕು",
+        "amount": "ಮೊತ್ತ",
+        "balanceAfter": "ನಂತರದ ಬಾಕಿ",
+        "reference": "ಉಲ್ಲೇಖ"
+      }
+    },
+    "overview": {
+      "title": "ನನ್ನ ವಾಲೆಟ್",
+      "subtitle": "ಎಲ್ಲಾ ಅಪ್ಲಿಕೇಶನ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮ ಫ್ಲೋಟ್, ಕ್ರೆಡಿಟ್ ಮಿತಿ ಮತ್ತು ಗಳಿಕೆ",
+      "stats": {
+        "float": "ಫ್ಲೋಟ್ ಬಾಕಿ",
+        "creditLimit": "ಕ್ರೆಡಿಟ್ ಮಿತಿ",
+        "available": "ಲೋಡ್ ಮಾಡಲು ಲಭ್ಯ",
+        "earnings": "ಗಳಿಕೆ ಬಾಕಿ"
+      },
+      "frozen": "ವಾಲೆಟ್ ಸ್ಥಿತಿ: {{status}}. ಮತ್ತೆ ಸಕ್ರಿಯವಾಗುವವರೆಗೆ ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡುವುದನ್ನು ತಡೆಹಿಡಿಯಲಾಗಿದೆ.",
+      "perAppTitle": "ಅಪ್ಲಿಕೇಶನ್‌ವಾರು ಒಟ್ಟು",
+      "perAppEmpty": "ಇನ್ನೂ ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಚಟುವಟಿಕೆ ಇಲ್ಲ.",
+      "columns": {
+        "floatCredit": "ಸ್ವೀಕರಿಸಿದ ಫ್ಲೋಟ್",
+        "floatDebit": "ಬಳಸಿದ ಫ್ಲೋಟ್",
+        "earningsCredit": "ಗಳಿಸಿದ ಕಮಿಷನ್",
+        "lastEntryAt": "ಕೊನೆಯ ಚಟುವಟಿಕೆ"
+      }
+    },
+    "load": {
+      "title": "ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಿ",
+      "subtitle": "ಗ್ರಾಹಕರ ವಾಲೆಟ್‌ಗೆ ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಿ - ನೀವು ಪಡೆದ ನಗದಿನಿಂದ ಅಥವಾ ನಿಮ್ಮ ಫ್ಲೋಟ್‌ನಿಂದ",
+      "backToWallet": "ನನ್ನ ವಾಲೆಟ್",
+      "availableToLoad": "ಲೋಡ್ ಮಾಡಲು ಲಭ್ಯ",
+      "customer": {
+        "title": "ಗ್ರಾಹಕ",
+        "queryLabel": "ಗ್ರಾಹಕರ ಫೋನ್ ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್",
+        "queryPlaceholder": "ಫೋನ್ ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್",
+        "search": "ಹುಡುಕಿ",
+        "queryMinLength": "ಕನಿಷ್ಠ {{min}} ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.",
+        "noResults": "ಈ ಫೋನ್ ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್‌ಗೆ ಹೊಂದುವ ಗ್ರಾಹಕರಿಲ್ಲ.",
+        "userId": "ಬಳಕೆದಾರ ಐಡಿ: {{id}}",
+        "change": "ಬದಲಿಸಿ"
+      },
+      "details": {
+        "title": "ಮೊತ್ತ ಮತ್ತು ಅಪ್ಲಿಕೇಶನ್",
+        "amount": "ಮೊತ್ತ (ಕ್ರೆಡಿಟ್)",
+        "amountPlaceholder": "500.00",
+        "amountInvalid": "ಗರಿಷ್ಠ 2 ದಶಮಾಂಶ ಸ್ಥಾನಗಳೊಂದಿಗೆ ಧನಾತ್ಮಕ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ.",
+        "exceedsAvailable": "ಇದು ನಿಮಗೆ ಲಭ್ಯವಿರುವುದಕ್ಕಿಂತ ಹೆಚ್ಚು, ಆದ್ದರಿಂದ ಲೋಡ್ ತಿರಸ್ಕರಿಸಲ್ಪಡುತ್ತದೆ.",
+        "app": "ಅಪ್ಲಿಕೇಶನ್",
+        "appPlaceholder": "ಅಪ್ಲಿಕೇಶನ್ ಆಯ್ಕೆಮಾಡಿ",
+        "appRequired": "ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಬೇಕಾದ ಅಪ್ಲಿಕೇಶನ್ ಆಯ್ಕೆಮಾಡಿ.",
+        "noApps": "ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಲು ನಿಮಗೆ ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್ ನೀಡಲಾಗಿಲ್ಲ.",
+        "note": "ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+        "notePlaceholder": "ವಹಿವಾಟಿನ ವಿವರಗಳಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ",
+        "fundingSource": "ಈ ಲೋಡ್‌ಗೆ ಪಾವತಿ ಹೇಗೆ?",
+        "funding": {
+          "CASH_FROM_CUSTOMER": "ಗ್ರಾಹಕರಿಂದ ಪಡೆದ ನಗದು",
+          "CASH_FROM_CUSTOMERHint": "ನೀವು ಗ್ರಾಹಕರಿಂದ ಹಣ ಪಡೆದಿದ್ದೀರಿ. ಫ್ಲೋಟ್ ಅಗತ್ಯವಿಲ್ಲ; ಒಪ್ಪಿಸುವವರೆಗೆ ಈ ನಗದು ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ದಾಖಲಾಗುತ್ತದೆ.",
+          "AGENT_FLOAT": "ನನ್ನ ವಾಲೆಟ್ ಫ್ಲೋಟ್‌ನಿಂದ",
+          "AGENT_FLOATHint": "ನಿಮ್ಮ ಫ್ಲೋಟ್ ಬ್ಯಾಲೆನ್ಸ್ (ಮತ್ತು ಕ್ರೆಡಿಟ್ ಮಿತಿ) ನಿಂದ ಕಡಿತಗೊಳ್ಳುತ್ತದೆ."
+        },
+        "noAppsHint": "ಆ್ಯಪ್‌ಗಳು ಪರದೆಯಲ್ಲಿ ಆ್ಯಪ್ ಸೇರಿಸಿ ನಿಮಗೆ ನೀಡುವಂತೆ ವಾಲೆಟ್ ನಿರ್ವಾಹಕರನ್ನು ಕೇಳಿ.",
+        "appsLoadFailed": "ಆ್ಯಪ್‌ಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ಪುಟವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ ಅಥವಾ ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+      },
+      "submit": "ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಿ",
+      "submitting": "ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+      "confirm": {
+        "title": "ಲೋಡ್ ದೃಢೀಕರಿಸಿ",
+        "message": "{{app}} ಗಾಗಿ {{customer}} ಅವರ ವಾಲೆಟ್‌ಗೆ {{amount}} ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಬೇಕೆ?",
+        "note": "ಟಿಪ್ಪಣಿ: {{note}}",
+        "confirm": "ಈಗ ಲೋಡ್ ಮಾಡಿ",
+        "messageCash": "{{customer}} ಅವರ ವಾಲೆಟ್‌ಗೆ {{app}}ಗಾಗಿ {{amount}} ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಬೇಕೇ? ಈ ಮೊತ್ತವನ್ನು ಗ್ರಾಹಕರಿಂದ ನಗದಾಗಿ ಪಡೆದಿದ್ದೀರಿ ಎಂದು ದೃಢೀಕರಿಸುತ್ತೀರಿ."
+      },
+      "success": "{{amount}} ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಲಾಗಿದೆ ({{app}}).",
+      "lastLoad": "ಕೊನೆಯ ಲೋಡ್: {{app}} ನಲ್ಲಿ {{amount}} ಕ್ರೆಡಿಟ್, ಉಲ್ಲೇಖ {{reference}}."
+    },
+    "transactions": {
+      "title": "ವಹಿವಾಟುಗಳು",
+      "subtitle": "ನಿಮ್ಮ ಫ್ಲೋಟ್ ಮತ್ತು ಗಳಿಕೆ ಲೆಡ್ಜರ್‌ಗಳ ಪ್ರತಿಯೊಂದು ನಮೂದು",
+      "tabsLabel": "ಲೆಡ್ಜರ್",
+      "tabs": {
+        "FLOAT": "ಫ್ಲೋಟ್",
+        "EARNINGS": "ಗಳಿಕೆ"
+      },
+      "empty": "ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ವಹಿವಾಟುಗಳಿಲ್ಲ."
+    },
+    "customers": {
+      "title": "ನನ್ನ ಗ್ರಾಹಕರು",
+      "subtitle": "ನಿಮಗೆ ಲಿಂಕ್ ಆಗಿರುವ ಗ್ರಾಹಕರು, ನೀವು ಲೋಡ್ ಮಾಡಿದ್ದು ಮತ್ತು ಅವರು ಬಳಸಿದ್ದು",
+      "empty": "ಇನ್ನೂ ಯಾವುದೇ ಗ್ರಾಹಕರು ನಿಮಗೆ ಲಿಂಕ್ ಆಗಿಲ್ಲ.",
+      "loadCredits": "ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಿ",
+      "columns": {
+        "customer": "ಗ್ರಾಹಕ ಐಡಿ",
+        "source": "ಲಿಂಕ್ ಆದ ವಿಧಾನ",
+        "linkedAt": "ಲಿಂಕ್ ಆದ ದಿನಾಂಕ",
+        "loaded": "ನೀವು ಲೋಡ್ ಮಾಡಿದ್ದು",
+        "consumed": "ಬಳಸಿದ್ದು",
+        "commission": "ಉತ್ಪನ್ನವಾದ ಕಮಿಷನ್",
+        "balance": "ಪ್ರಸ್ತುತ ಬಾಕಿ"
+      },
+      "viewStatement": "ಸ್ಟೇಟ್‌ಮೆಂಟ್ ನೋಡಿ"
+    },
+    "earnings": {
+      "title": "ಗಳಿಕೆ",
+      "subtitle": "ನಿಮ್ಮ ಗ್ರಾಹಕರ ಚಟುವಟಿಕೆಯಿಂದ ನೀವು ಗಳಿಸಿದ ಕಮಿಷನ್",
+      "empty": "ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಗಳಿಕೆ ಇಲ್ಲ.",
+      "pageTotal": "ಈ ಪುಟದ ಒಟ್ಟು",
+      "columns": {
+        "customer": "ಗ್ರಾಹಕ ಐಡಿ"
+      }
+    },
+    "journalTypes": {
+      "AGENT_LOAD": "ಏಜೆಂಟ್ ಲೋಡ್",
+      "ADMIN_GRANT": "ಆಡಳಿತ ಅನುದಾನ",
+      "PURCHASE": "ಖರೀದಿ",
+      "CONSUME": "ಖರ್ಚು",
+      "HOLD": "ಹೋಲ್ಡ್",
+      "HOLD_CAPTURE": "ಹೋಲ್ಡ್ ಕ್ಯಾಪ್ಚರ್",
+      "HOLD_RELEASE": "ಹೋಲ್ಡ್ ಬಿಡುಗಡೆ",
+      "REFUND": "ಮರುಪಾವತಿ",
+      "AGENT_FLOAT_TOPUP": "ಫ್ಲೋಟ್ ಟಾಪ್-ಅಪ್",
+      "AGENT_COMMISSION": "ಕಮಿಷನ್",
+      "ADJUSTMENT": "ಸರಿಹೊಂದಿಸುವಿಕೆ",
+      "REVERSAL": "ಹಿಮ್ಮುಖ",
+      "MEMBER_TRANSFER": "ತಂಡದೊಂದಿಗೆ ಹಂಚಿಕೆ",
+      "OFFLINE_COLLECTION": "ಸಂಗ್ರಹಿಸಿದ ನಗದು",
+      "OFFLINE_SETTLEMENT": "ಒಪ್ಪಿಸಿದ ನಗದು",
+      "WRITE_OFF": "ನಗದು ರೈಟ್-ಆಫ್",
+      "RIDE_SETTLEMENT": "ರೈಡ್ ಪಾವತಿ"
+    },
+    "directions": {
+      "CREDIT": "ಕ್ರೆಡಿಟ್",
+      "DEBIT": "ಡೆಬಿಟ್"
+    },
+    "linkSources": {
+      "MATRIMONY_REFERRAL": "ಮ್ಯಾಟ್ರಿಮೋನಿ ರೆಫರಲ್",
+      "AGENT_CREATED_CUSTOMER": "ನೀವು ನೋಂದಾಯಿಸಿದವರು",
+      "AGENT_LOAD": "ಮೊದಲ ಲೋಡ್",
+      "ADMIN": "ಆಡಳಿತದಿಂದ ನಿಯೋಜಿತ"
+    },
+    "accountStatuses": {
+      "ACTIVE": "ಸಕ್ರಿಯ",
+      "FROZEN": "ಸ್ಥಗಿತಗೊಳಿಸಲಾಗಿದೆ",
+      "CLOSED": "ಮುಚ್ಚಲಾಗಿದೆ"
+    },
+    "errors": {
+      "INSUFFICIENT_BALANCE": "ಈ ಮೊತ್ತವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಕಷ್ಟು ಫ್ಲೋಟ್ ಇಲ್ಲ. ನಿಮ್ಮ ಫ್ಲೋಟ್ ಟಾಪ್-ಅಪ್ ಮಾಡಲು ಆಡಳಿತಗಾರರನ್ನು ಕೇಳಿ.",
+      "LIMIT_EXCEEDED": "ಈ ಲೋಡ್ ನಿಮ್ಮ ಪ್ರತಿ-ಲೋಡ್ ಅಥವಾ ದೈನಂದಿನ ಮಿತಿಯನ್ನು ಮೀರಿದೆ.",
+      "APP_NOT_GRANTED": "ಈ ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಕ್ರೆಡಿಟ್ ಲೋಡ್ ಮಾಡಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.",
+      "APP_NOT_ENABLED": "ಈ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಸದ್ಯ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
+      "CUSTOMER_NOT_FOUND": "ಗ್ರಾಹಕರು ಕಂಡುಬಂದಿಲ್ಲ.",
+      "ACCOUNT_FROZEN": "ವಾಲೆಟ್ ಸ್ಥಗಿತಗೊಂಡಿದೆ. ಸಹಾಯವಾಣಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+      "DOWNSTREAM_UNAVAILABLE": "ವಾಲೆಟ್ ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "IDEMPOTENCY_CONFLICT": "ಈ ಲೋಡ್ ಅನ್ನು ಬೇರೆ ವಿವರಗಳೊಂದಿಗೆ ಈಗಾಗಲೇ ಸಲ್ಲಿಸಲಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ನಿಮ್ಮ ವಹಿವಾಟುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+      "VALIDATION_ERROR": "ಕೆಲವು ವಿವರಗಳು ಮಾನ್ಯವಾಗಿಲ್ಲ. ಅವುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "FORBIDDEN": "ಏಜೆಂಟ್ ವಾಲೆಟ್ ಸೌಲಭ್ಯಗಳಿಗೆ ನಿಮಗೆ ಪ್ರವೇಶವಿಲ್ಲ.",
+      "GENERIC": "ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+    },
+    "adminHint": {
+      "text": "ನೀವು ನಿಮ್ಮ ಸ್ವಂತ ಏಜೆಂಟ್ ವಾಲೆಟ್ ನೋಡುತ್ತಿದ್ದೀರಿ. ಏಜೆಂಟ್‌ನ ಫ್ಲೋಟ್‌ಗೆ ಹಣ ಸೇರಿಸಲು ಅಥವಾ ಕ್ರೆಡಿಟ್ ಮಿತಿ ಬದಲಿಸಲು ಏಜೆಂಟ್‌ಗಳನ್ನು ತೆರೆದು, ಏಜೆಂಟ್ ಆಯ್ಕೆಮಾಡಿ ಟಾಪ್ ಅಪ್ ಮಾಡಿ.",
+      "open": "ಏಜೆಂಟ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ"
+    },
+    "team": {
+      "title": "ನನ್ನ ತಂಡದೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ",
+      "subtitle": "ನಿಮ್ಮ ವಾಲೆಟ್‌ನ ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ನಿಮ್ಮ ಅಧೀನದವರೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ - ಎಲ್ಲರಿಗೂ ಒಂದೇ ಮೊತ್ತ ಅಥವಾ ಪ್ರತಿಯೊಬ್ಬರಿಗೆ ಬೇರೆ ಮೊತ್ತ",
+      "backToWallet": "ನನ್ನ ವಾಲೆಟ್",
+      "myBalance": "ನನ್ನ ವಾಲೆಟ್ ಬ್ಯಾಲೆನ್ಸ್",
+      "loading": "ನಿಮ್ಮ ತಂಡ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+      "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+      "empty": "ಸಂಸ್ಥೆಯ ರಚನೆಯಲ್ಲಿ ಇನ್ನೂ ಯಾರೂ ನಿಮ್ಮ ಅಧೀನದಲ್ಲಿಲ್ಲ.",
+      "people": {
+        "title": "ನಿಮ್ಮ ತಂಡ",
+        "amountFor": "{{name}} ಗಾಗಿ ಮೊತ್ತ",
+        "amountPlaceholder": "0.00"
+      },
+      "split": {
+        "total": "ಹಂಚಬೇಕಾದ ಒಟ್ಟು ಮೊತ್ತ",
+        "totalPlaceholder": "1000.00",
+        "equally": "ಆಯ್ದವರಲ್ಲಿ ಸಮಾನವಾಗಿ ಹಂಚಿ",
+        "clear": "ಮೊತ್ತಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ"
+      },
+      "details": {
+        "title": "ವಿವರಗಳು",
+        "totalShared": "ಹಂಚಲಾಗುವ ಒಟ್ಟು ಮೊತ್ತ",
+        "people": "{{count}} ಜನರನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ",
+        "exceedsBalance": "ಇದು ನಿಮ್ಮ ವಾಲೆಟ್ ಬ್ಯಾಲೆನ್ಸ್‌ಗಿಂತ ಹೆಚ್ಚು, ಆದ್ದರಿಂದ ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ.",
+        "app": "ಆ್ಯಪ್",
+        "appPlaceholder": "ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ",
+        "appRequired": "ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಹಂಚಲು ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ.",
+        "note": "ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+        "notePlaceholder": "ವಹಿವಾಟು ವಿವರಗಳಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ"
+      },
+      "errors": {
+        "invalidAmount": "ಆಯ್ದ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಗರಿಷ್ಠ 2 ದಶಮಾಂಶಗಳ ಧನಾತ್ಮಕ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ."
+      },
+      "submit": "ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಹಂಚಿ",
+      "submitting": "ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಹಂಚಲಾಗುತ್ತಿದೆ…",
+      "confirm": {
+        "title": "ದೃಢೀಕರಿಸಿ",
+        "message": "{{app}} ಗಾಗಿ {{count}} ಜನರೊಂದಿಗೆ {{total}} ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಹಂಚಬೇಕೇ?",
+        "confirm": "ಈಗಲೇ ಹಂಚಿ"
+      },
+      "success": "{{count}} ಜನರೊಂದಿಗೆ {{total}} ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಹಂಚಲಾಗಿದೆ.",
+      "lastShare": "ಕೊನೆಯ ಹಂಚಿಕೆ: {{app}} ನಲ್ಲಿ {{total}} ಕ್ರೆಡಿಟ್‌ಗಳು, ಉಲ್ಲೇಖ {{reference}}."
+    },
+    "cash": {
+      "title": "Hand over cash",
+      "subtitle": "Cash you took from customers, and what you have handed over.",
+      "inHand": "Cash in hand",
+      "waiting": "Waiting for confirmation",
+      "available": "You can hand over",
+      "requestTitle": "Ask to hand over cash",
+      "nothing": "You have no cash to hand over.",
+      "amount": "Amount",
+      "note": "Note",
+      "notePlaceholder": "For example: handing over at head office",
+      "submit": "Send request",
+      "history": "My requests",
+      "noRequests": "You have not asked to hand over any cash yet.",
+      "requested": "Requested",
+      "status": "Status",
+      "cancel": "Withdraw",
+      "requestFailed": "Could not send the request.",
+      "cancelFailed": "Could not withdraw the request.",
+      "loadError": "Could not load your cash.",
+      "cancelled": "Request withdrawn.",
+      "statuses": {
+        "PENDING": "Waiting",
+        "CONFIRMED": "Received",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Withdrawn"
+      }
+    },
+    "customerStatement": {
+      "title": "ಗ್ರಾಹಕರ ಸ್ಟೇಟ್‌ಮೆಂಟ್",
+      "subtitle": "{{customer}} ಅವರ ವಾಲೆಟ್‌ನ ತಿಂಗಳ ಕ್ರೆಡಿಟ್ ಮತ್ತು ಡೆಬಿಟ್",
+      "back": "ನನ್ನ ಗ್ರಾಹಕರಿಗೆ ಹಿಂತಿರುಗಿ",
+      "month": "ತಿಂಗಳು",
+      "opening": "ಆರಂಭಿಕ ಬಾಕಿ",
+      "credits": "ಒಟ್ಟು ಕ್ರೆಡಿಟ್",
+      "debits": "ಒಟ್ಟು ಡೆಬಿಟ್",
+      "closing": "ಅಂತಿಮ ಬಾಕಿ",
+      "empty": "ಈ ತಿಂಗಳಲ್ಲಿ ವಾಲೆಟ್ ಚಟುವಟಿಕೆ ಇಲ್ಲ.",
+      "columns": {
+        "date": "ದಿನಾಂಕ",
+        "description": "ವಿವರ",
+        "credit": "ಕ್ರೆಡಿಟ್",
+        "debit": "ಡೆಬಿಟ್",
+        "balance": "ಬಾಕಿ"
+      }
+    }
+  },
+  "walletNav": {
+    "sections": {
+      "agent": "ಏಜೆಂಟ್"
+    }
+  },
+  "walletShared": {
+    "listPage": {
+      "clear": "ಅಳಿಸಿ",
+      "filter": "ಫಿಲ್ಟರ್",
+      "total": "ಒಟ್ಟು {{count}}"
+    }
+  },
+  "teamMovement": {
+    "title": "ತಂಡದಲ್ಲಿ ಹಣದ ಹರಿವು",
+    "subtitle": "ತಂಡದಲ್ಲಿ ಕ್ರೆಡಿಟ್‌ಗಳು ಎಲ್ಲಿಗೆ ಹೋದವು: ಪ್ರತಿಯೊಬ್ಬರ ಬಳಿ ಇರುವುದು, ಪಡೆದದ್ದು, ಹಂಚಿದ್ದು, ಬಳಸಿದ್ದು.",
+    "open": "ತಂಡದಲ್ಲಿ ಹಣದ ಹರಿವು",
+    "backToTeam": "ನನ್ನ ತಂಡದೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ",
+    "you": "ನೀವು",
+    "columns": {
+      "person": "ವ್ಯಕ್ತಿ",
+      "balance": "ಬ್ಯಾಲೆನ್ಸ್",
+      "funded": "ಹೊರಗಿನಿಂದ",
+      "received": "ಪಡೆದದ್ದು",
+      "shared": "ಹಂಚಿದ್ದು",
+      "spent": "ಬಳಸಿದ್ದು",
+      "teamBalance": "ತಂಡದ ಬ್ಯಾಲೆನ್ಸ್",
+      "teamSpent": "ತಂಡದ ಬಳಕೆ"
+    },
+    "hint": "\"ಹೊರಗಿನಿಂದ\" ಎಂದರೆ ತಂಡದ ಹೊರಗಿನಿಂದ ಬಂದ ಕ್ರೆಡಿಟ್‌ಗಳು (ಅಡ್ಮಿನ್ ಗ್ರಾಂಟ್, ಏಜೆಂಟ್ ಲೋಡ್, ಖರೀದಿ). \"ಪಡೆದದ್ದು\" ಎಂದರೆ ಮ್ಯಾನೇಜರ್ ಹಂಚಿದ ಕ್ರೆಡಿಟ್‌ಗಳು. ತಂಡದ ಕಾಲಮ್‌ಗಳು ಆ ವ್ಯಕ್ತಿ ಮತ್ತು ಅವರ ಕೆಳಗಿನ ಎಲ್ಲರನ್ನೂ ಕೂಡಿಸುತ್ತವೆ.",
+    "alone": "ಈ ವ್ಯಕ್ತಿಯ ಕೆಳಗೆ ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಅವರ ಸಾಲು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.",
+    "filters": {
+      "app": "ಆ್ಯಪ್",
+      "allApps": "ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳು",
+      "from": "ಇಂದ",
+      "to": "ವರೆಗೆ",
+      "apply": "ತೋರಿಸು"
+    },
+    "userId": "ಮ್ಯಾನೇಜರ್‌ನ ಯೂಸರ್ ಐಡಿ",
+    "userPlaceholder": "ಮ್ಯಾನೇಜರ್‌ನ ಯೂಸರ್ ಐಡಿ ಅಂಟಿಸಿ",
+    "userRequired": "ಯೂಸರ್ ಐಡಿ ನಮೂದಿಸಿ.",
+    "loading": "ತಂಡದ ಹರಿವು ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+    "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "loadError": "ತಂಡದಲ್ಲಿ ಹಣದ ಹರಿವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+    "pickHead": "Choose a department head",
+    "pickHint": "Pick a head to see where their credits went. You can still paste a user id below.",
+    "pickPlaceholder": "Pick a department head…"
+  },
+  "walletHome": {
+    "kicker": "Wallet",
+    "title": "What would you like to do?",
+    "subtitle": "Pick a task. You only see what you are allowed to do.",
+    "empty": "Nothing is available to you yet. Ask your administrator for wallet access.",
+    "sections": {
+      "addCredits": "Add credits",
+      "myMoney": "My money",
+      "team": "My team",
+      "finance": "Check the books",
+      "setup": "Set up"
+    },
+    "cards": {
+      "fundHeads": {
+        "title": "Add credits to department heads",
+        "text": "Give credits to the heads of your departments in one go."
+      },
+      "addToPerson": {
+        "title": "Add credits to a person",
+        "text": "Give credits to one person and see their wallet."
+      },
+      "loadCustomer": {
+        "title": "Load credits for a customer",
+        "text": "Take the customer's money and add credits to their wallet."
+      },
+      "myBalance": {
+        "title": "My balance",
+        "text": "What I have now, in each app."
+      },
+      "myHistory": {
+        "title": "My history",
+        "text": "Every credit and debit on my wallet."
+      },
+      "myEarnings": {
+        "title": "My earnings",
+        "text": "Commission I have earned and what is still to be paid."
+      },
+      "myCustomers": {
+        "title": "My customers",
+        "text": "The customers I look after."
+      },
+      "shareTeam": {
+        "title": "Share with my team",
+        "text": "Give some of my credits to the people who report to me."
+      },
+      "whereTeam": {
+        "title": "Where did my credits go?",
+        "text": "Follow credits down my team."
+      },
+      "whereAdmin": {
+        "title": "Where did credits go?",
+        "text": "Follow a manager's credits down their team."
+      },
+      "overview": {
+        "title": "Money in the system",
+        "text": "Total credits, reserved amounts and commission owed."
+      },
+      "journals": {
+        "title": "All postings",
+        "text": "Every posting made, with who and why."
+      },
+      "reconciliation": {
+        "title": "Check the totals",
+        "text": "Make sure the wallet totals add up."
+      },
+      "reports": {
+        "title": "Reports",
+        "text": "Summaries by app and for settlement."
+      },
+      "agents": {
+        "title": "Agents and their float",
+        "text": "Agent balances and limits."
+      },
+      "systemAccounts": {
+        "title": "System accounts",
+        "text": "The platform's own accounts."
+      },
+      "handOverCash": {
+        "title": "Hand over cash",
+        "text": "Hand the cash I collected over to the organization."
+      },
+      "approvals": {
+        "title": "Approvals",
+        "text": "Large money movements waiting for a second person (Change Requests)."
+      }
+    },
+    "kpisLabel": "ವ್ಯಾಲೆಟ್ ಅಂಕಿಅಂಶಗಳು ಒಂದು ನೋಟದಲ್ಲಿ",
+    "kpis": {
+      "totalLiability": "ಒಟ್ಟು ಬಾಕಿ",
+      "customerOutstanding": "ಗ್ರಾಹಕರ ಬಾಕಿಗಳು",
+      "agentFloat": "ಏಜೆಂಟ್ ಫ್ಲೋಟ್",
+      "agentEarnings": "ಏಜೆಂಟ್‌ಗಳಿಗೆ ಬಾಕಿ ಇರುವ ಗಳಿಕೆ",
+      "customers": "ಗ್ರಾಹಕರು",
+      "agents": "ಏಜೆಂಟ್‌ಗಳು"
+    },
+    "charts": {
+      "liabilityTitle": "ವ್ಯಾಲೆಟ್ ಯಾರಿಗೆ ಬಾಕಿ ಇದೆ",
+      "liabilitySubtitle": "ಗ್ರಾಹಕರ ಬಾಕಿ, ಏಜೆಂಟ್ ಫ್ಲೋಟ್ ಮತ್ತು ಏಜೆಂಟ್ ಗಳಿಕೆ",
+      "perAppTitle": "ಪ್ರತಿ ಆ್ಯಪ್‌ಗೆ ಕ್ರೆಡಿಟ್‌ಗಳು",
+      "perAppSubtitle": "ಪ್ರತಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ನೀಡಿದ ಮತ್ತು ಬಳಸಿದ ಕ್ರೆಡಿಟ್‌ಗಳು",
+      "noData": "ಇನ್ನೂ ತೋರಿಸಲು ಏನೂ ಇಲ್ಲ",
+      "issued": "ನೀಡಿದ್ದು",
+      "consumed": "ಬಳಸಿದ್ದು"
+    },
+    "briefing": {
+      "headline": "ವ್ಯಾಲೆಟ್‌ನ ಒಟ್ಟು ಬಾಕಿ",
+      "customers": "{{count}} ಗ್ರಾಹಕರು",
+      "agents": "{{count}} ಏಜೆಂಟ್‌ಗಳು",
+      "mismatches": "ಕೊನೆಯ ಹೊಂದಾಣಿಕೆಯಲ್ಲಿ {{count}} ವ್ಯತ್ಯಾಸಗಳು ಕಂಡುಬಂದವು",
+      "reconciled": "ಕೊನೆಯ ಹೊಂದಾಣಿಕೆ ಯಾವುದೇ ವ್ಯತ್ಯಾಸವಿಲ್ಲದೆ ಹೊಂದಿಕೆಯಾಯಿತು"
+    },
+    "scope": {
+      "showingAll": "ಎಲ್ಲಾ ಸಂಸ್ಥೆಗಳ ಒಟ್ಟು ಮೊತ್ತಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ (ವೀಕ್ಷಣೆಗೆ ಮಾತ್ರ).",
+      "showingOwn": "ಈ ಸಂಸ್ಥೆಯನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+      "switchToOwn": "ಈ ಸಂಸ್ಥೆಯನ್ನು ಮಾತ್ರ ತೋರಿಸಿ",
+      "switchToAll": "ಎಲ್ಲಾ ಸಂಸ್ಥೆಗಳನ್ನು ತೋರಿಸಿ"
+    }
+  },
+  "walletHelp": {
+    "title": "How this screen works",
+    "agentOverview": {
+      "what": "Your wallet at a glance: what you hold in each app, how much you may still load, and the commission you have earned.",
+      "step1": "Check Available before you load credits for a customer.",
+      "step2": "Open My history to see every credit and debit on your wallet.",
+      "step3": "Use Share with my team to give some of your credits to the people who report to you.",
+      "tip": "Available is what you hold plus your credit limit."
+    },
+    "agentLoad": {
+      "what": "Add credits to a customer's wallet after you take their money.",
+      "step1": "Find the customer by phone number or email.",
+      "step2": "Choose how you are paying: cash you took from them, or your own wallet float.",
+      "step3": "Enter the amount and pick the app.",
+      "step4": "Confirm. The customer's wallet is credited at once.",
+      "tip": "Cash you take is recorded against you until you hand it over to the organization."
+    },
+    "agentTransactions": {
+      "what": "Every credit and debit on your wallet, newest first.",
+      "step1": "Filter by app, direction or dates to find a posting.",
+      "step2": "Open a line to see the full posting.",
+      "tip": "Money you share with your team shows here as a debit."
+    },
+    "agentCustomers": {
+      "what": "The customers who are linked to you. You earn commission when they buy or spend credits.",
+      "step1": "Search for a customer.",
+      "step2": "Use Load credits next to a customer to add credits for them.",
+      "tip": "A customer becomes yours the first time you load credits for them."
+    },
+    "agentEarnings": {
+      "what": "The commission you have earned and what is still to be paid.",
+      "step1": "Pick an app or dates to narrow the list.",
+      "step2": "Each line says which customer's activity earned it.",
+      "tip": "Earnings are paid by the organization; this screen only shows them."
+    },
+    "agentTeam": {
+      "what": "Share some of your credits with the people who report to you.",
+      "step1": "Choose the app.",
+      "step2": "Pick who gets credits and enter an amount for each, or use the same amount for everyone.",
+      "step3": "Confirm. The credits move from your wallet to theirs.",
+      "tip": "You can only share what you hold, and only with your direct reports in the organization structure."
+    },
+    "agentTeamMovement": {
+      "what": "Follow your credits down your team: what each person holds, received, shared on and used.",
+      "step1": "Pick an app or dates if you want to narrow it.",
+      "step2": "Read down the team; each row shows one person.",
+      "tip": "This screen only reads; it never moves money."
+    },
+    "adminOverview": {
+      "what": "The state of all wallet money: credits held by customers, reserved amounts, agent float and commission owed.",
+      "step1": "Check the tiles for anything that looks wrong.",
+      "step2": "Open Reconciliation if the last check did not pass.",
+      "step3": "The Per app table splits everything by app.",
+      "tip": "Total liability is everything the platform owes in credits: customers, reserved amounts, float and commission."
+    },
+    "adminUserWallet": {
+      "what": "One person's wallets, balances and history. You can add credits, adjust, freeze or unfreeze from here.",
+      "step1": "Enter the person's user id, or arrive from another screen.",
+      "step2": "Read the balances per app and open an account to see its postings.",
+      "step3": "Use Grant to add credits (with a reason).",
+      "tip": "Every action asks for a reason and is recorded in the journals."
+    },
+    "adminAgentWallet": {
+      "what": "One agent's float, credit limit, earnings and linked customers.",
+      "step1": "Check the float and the credit limit.",
+      "step2": "Use Top up float to give the agent more to load with.",
+      "step3": "Use Credit limit to change how far the float may go below zero.",
+      "tip": "Cash an agent has collected is shown under System accounts until it is handed over."
+    },
+    "adminAgents": {
+      "what": "Every agent with their float, credit limit and earnings.",
+      "step1": "Search for an agent.",
+      "step2": "Open an agent to top up their float or change their limit.",
+      "tip": "An agent with a low float cannot load credits for customers."
+    },
+    "adminJournals": {
+      "what": "Every posting the wallet has made, with a plain sentence saying what happened.",
+      "step1": "Filter by type, app, person or dates.",
+      "step2": "Read the What happened column for the meaning.",
+      "step3": "Open a line for the debits, credits and who did it.",
+      "tip": "A posting is never edited. A mistake is fixed by reversing it, which creates a new posting."
+    },
+    "adminJournal": {
+      "what": "One posting in full: what happened, who did it, and exactly which accounts moved.",
+      "step1": "Read the sentence at the top.",
+      "step2": "Entries shows the debit and the credit; they always match.",
+      "step3": "Use Reverse to undo it if it was a mistake (with a reason).",
+      "tip": "Reversing creates a new posting that cancels this one; the original stays on record."
+    },
+    "adminSystemAccounts": {
+      "what": "The platform's own books per app, and any cash that staff collected and have not yet handed over.",
+      "step1": "Filter by app or account type to find an account.",
+      "step2": "Open a line to see its postings.",
+      "step3": "Under Cash collected, press Receive cash when cash has reached the organization.",
+      "tip": "Receiving cash lowers what the staff member holds; they can never hand over more than they hold."
+    },
+    "adminReports": {
+      "what": "Summaries of wallet activity by app, and the settlement figures finance needs.",
+      "step1": "Choose the report and the dates.",
+      "step2": "Compare the totals with your own records.",
+      "tip": "Reports only read; they do not change anything."
+    },
+    "adminReconciliation": {
+      "what": "A check that the wallet books add up.",
+      "step1": "Look at the latest run; Passed means all totals match.",
+      "step2": "If it failed, open the run to see which accounts do not match.",
+      "step3": "Ask for help before changing anything.",
+      "tip": "A mismatch is a signal to investigate, not something to fix by adjusting."
+    },
+    "adminTeamMovement": {
+      "what": "Follow one manager's credits down their team.",
+      "step1": "Pick a department head, or paste a user id.",
+      "step2": "Narrow by app or dates if needed.",
+      "step3": "Read each person's balance, what they received, shared on and used.",
+      "tip": "The head appears at the top; the people below them follow."
+    },
+    "adminDepartmentFunding": {
+      "what": "Add credits to the heads of your departments in one go.",
+      "step1": "Tick the heads you want to fund.",
+      "step2": "Choose the app and give a reason.",
+      "step3": "Enter an amount for each, or one amount for all ticked, then Add credits.",
+      "step4": "Confirm. A failed row stays ticked so you can retry safely.",
+      "tip": "Credits go to each head's own wallet; from there the head shares them with their team."
+    },
+    "agentCash": {
+      "what": "Hand over the cash you collected from customers to the organization.",
+      "step1": "Check how much cash you hold and how much can still be handed over.",
+      "step2": "Enter the amount (up to what is available) and a note, then send the request.",
+      "step3": "Hand the cash to the administrator. They confirm it here and your cash in hand goes down.",
+      "step4": "You can withdraw a request while it is still waiting.",
+      "tip": "A request that is waiting counts against what you can ask for, so you can never ask for more than you hold."
+    },
+    "adminApprovals": {
+      "what": "Large grants, float top-ups and adjustments are posted only after a second administrator approves them under Change Requests.",
+      "step1": "Open Change Requests and look at what is waiting for you.",
+      "step2": "Check who it is for, the amount and the reason.",
+      "step3": "Approve to post exactly what was asked, or reject with a reason.",
+      "tip": "The person who asked cannot approve their own request."
+    },
+    "adminAlerts": {
+      "what": "ವಾಲೆಟ್‌ನಲ್ಲಿ ಗಮನ ಬೇಕಾದವನ್ನು ತೋರಿಸುತ್ತದೆ: ಕಡಿಮೆ ಏಜೆಂಟ್ ಫ್ಲೋಟ್, ದೊಡ್ಡ ಪೋಸ್ಟಿಂಗ್, ವಿಫಲ ಲೆಡ್ಜರ್ ಪರಿಶೀಲನೆ ಅಥವಾ ತಲುಪದ ಈವೆಂಟ್‌ಗಳು.",
+      "step1": "ತೆರೆದ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಮತ್ತು ಪ್ರತಿಯೊಂದರ ಸಂದೇಶವನ್ನು ನೋಡಿ.",
+      "step2": "ಅದರ ಹಿಂದಿನ ಖಾತೆ ಅಥವಾ ಪೋಸ್ಟಿಂಗ್ ಪರಿಶೀಲಿಸಿ, ಬೇಕಾದರೆ ಸರಿಪಡಿಸಿ.",
+      "step3": "ತಂಡಕ್ಕೆ ತಿಳಿಯಲು ಎಚ್ಚರಿಕೆಯನ್ನು ನೋಡಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ.",
+      "tip": "ಮಿತಿಗಳು ಮತ್ತು ಇಮೇಲ್ ಪಡೆಯುವವರನ್ನು ಈ ಪುಟದ ಕೆಳಗೆ ಹೊಂದಿಸಿ."
+    },
+    "adminPeriodClose": {
+      "what": "ತಿಂಗಳ ಅಂತ್ಯದಂತಹ ಮುಗಿದ ದಿನದವರೆಗೆ ವಾಲೆಟ್ ಸಂಖ್ಯೆಗಳನ್ನು ಸ್ಥಿರಗೊಳಿಸಿ, ಪೋಸ್ಟ್ ಆದವುಗಳ ಸಾರಾಂಶವನ್ನು ಇಡುತ್ತದೆ.",
+      "step1": "ಮೊದಲು ಹೊಂದಾಣಿಕೆ ನೋಡಿ: ಇತ್ತೀಚಿನ ಲೆಡ್ಜರ್ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದ್ದರೆ ಅವಧಿಯನ್ನು ಮುಚ್ಚಲಾಗುವುದಿಲ್ಲ.",
+      "step2": "ಅವಧಿಯ ಕೊನೆಯ ದಿನವನ್ನು ಆರಿಸಿ, ಬೇಕಾದರೆ ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ.",
+      "step3": "ಮುಚ್ಚಿ, ನಂತರ ಸಾರಾಂಶ ತೆರೆದು ಆ್ಯಪ್ ಮತ್ತು ಪ್ರಕಾರದ ಪ್ರಕಾರ ನೋಡಿ.",
+      "tip": "ಮುಚ್ಚಿದ ನಂತರ ಆ ಅವಧಿಯ ಪೋಸ್ಟಿಂಗ್‌ಗಳನ್ನು ಹಿಮ್ಮುಖಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ. ತಪ್ಪುಗಳನ್ನು ಹೊಸ ಹೊಂದಾಣಿಕೆಯಿಂದ ಸರಿಪಡಿಸಿ."
+    },
+    "adminDisputes": {
+      "what": "ಪೋಸ್ಟಿಂಗ್ ಮತ್ತು ಬ್ಯಾಲೆನ್ಸ್ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳನ್ನು ದಾಖಲಿಸಿ ಇತ್ಯರ್ಥಗೊಳಿಸಿ: ತಿರಸ್ಕರಿಸಿ, ಪೋಸ್ಟಿಂಗ್ ಹಿಮ್ಮುಖಗೊಳಿಸಿ ಅಥವಾ ಕಳೆದುಹೋದ ನಗದು ರೈಟ್-ಆಫ್ ಮಾಡಿ.",
+      "step1": "ಪೋಸ್ಟಿಂಗ್ ಐಡಿ, ವ್ಯಕ್ತಿ ಅಥವಾ ಎರಡರೊಂದಿಗೆ, ಕಾರಣದೊಂದಿಗೆ ವಿವಾದ ದಾಖಲಿಸಿ.",
+      "step2": "ಬೇರೆ ನಿರ್ವಾಹಕರು ಅದನ್ನು ತೆರೆದು ಟಿಪ್ಪಣಿಯೊಂದಿಗೆ ಫಲಿತಾಂಶ ಆರಿಸುತ್ತಾರೆ.",
+      "step3": "ಜರ್ನಲ್‌ಗಳಲ್ಲಿ ಫಲಿತಾಂಶ ನೋಡಿ: ಹಿಮ್ಮುಖ ಮತ್ತು ರೈಟ್-ಆಫ್‌ಗಳು ಬೇರೆ ಪೋಸ್ಟಿಂಗ್‌ಗಳಾಗಿ ಕಾಣುತ್ತವೆ.",
+      "tip": "ವಿವಾದ ದಾಖಲಿಸಿದವರು ಅದಕ್ಕಾಗಿ ಹಿಮ್ಮುಖ ಅಥವಾ ರೈಟ್-ಆಫ್ ಮಾಡಲಾಗದು. ರೈಟ್-ಆಫ್ ಅಂತಿಮ."
+    },
+    "adminTreasury": {
+      "what": "ಪ್ರತಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ಸಂಸ್ಥೆ ಇನ್ನೂ ಎಷ್ಟು ಕ್ರೆಡಿಟ್ ನೀಡಬಹುದು ಎಂದು ಹೊಂದಿಸುತ್ತದೆ ಮತ್ತು ಪ್ರತಿ ಗ್ರಾಂಟ್ ಎಷ್ಟು ಬಳಸಿತು ಎಂದು ತೋರಿಸುತ್ತದೆ.",
+      "step1": "ಆ್ಯಪ್ ಆರಿಸಿ ಮತ್ತು ಸಂಸ್ಥೆ ನೀಡಬಹುದಾದ ಕ್ರೆಡಿಟ್ ಸೇರಿಸಿ.",
+      "step2": "ಗ್ರಾಂಟ್ ಮತ್ತು ವಿಭಾಗ ನಿಧಿಗಳು ಈಗ ಈ ಬಜೆಟ್ ಬಳಸುತ್ತವೆ; ಖಾಲಿಯಾದಾಗ ನಿಲ್ಲುತ್ತವೆ.",
+      "step3": "ಕೆಳಗಿನ ಚಲನೆಗಳಲ್ಲಿ ಯಾರು ಬದಲಿಸಿದರು, ಏನು ಬಳಸಲಾಯಿತು ಎಂದು ನೋಡಿ.",
+      "tip": "ಬಜೆಟ್ ಇಲ್ಲದ ಆ್ಯಪ್‌ಗೆ ಯಾವುದೇ ಮಿತಿ ಇಲ್ಲ."
+    }
+  }
+}

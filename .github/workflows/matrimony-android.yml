@@ -1,0 +1,236 @@
+# Matrimony Android: builds the matrimony Flutter app as a signed release APK on a GitHub-hosted x86 runner and uploads it to S3.
+#
+# Why this runs on GitHub and not on the Jenkins server: that server is ARM (aarch64), and the Android build tool AAPT2 only exists for
+# x86 Linux ("AAPT2 Daemon startup failed"). The Jenkins pipeline Production/MatrimonyAndroid is kept for an x86 agent.
+#
+# One-time setup is in Devops/Jenkins-files/realboom/Production/MatrimonyAndroid/README.md ("GitHub Actions"). Secrets used:
+#   ANDROID_KEYSTORE_BASE64    the release keystore (.jks), base64 encoded
+#   ANDROID_KEY_ALIAS          the key alias (pkm)
+#   ANDROID_KEYSTORE_PASSWORD  the keystore AND key password
+#   AWS_ROLE_ARN               (preferred) an IAM role GitHub may assume through OIDC, or
+#   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY   long-lived keys, if you do not use a role
+name: Matrimony Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version shown to users, e.g. 1.0.3 (the run number becomes the Android version code)'
+        required: true
+        default: '1.0.0'
+      gateway_origin:
+        description: 'ApiGateway origin baked into the app'
+        required: true
+        default: 'https://ops.pasupukumkuma.net'
+      web_base_url:
+        description: 'Customer web app address, for the Terms / Privacy links on the Help screen (blank leaves them out)'
+        required: false
+        default: ''
+      flutter_version:
+        description: 'Flutter version (the app needs Dart 3.13.2 or newer)'
+        required: true
+        default: '3.47.8'
+      upload_to_s3:
+        description: 'Upload the APK to S3 after it is built and checked'
+        type: boolean
+        default: true
+      s3_bucket:
+        description: 'S3 bucket (default: the production DMS bucket)'
+        required: false
+        default: 'realboom-prod-dms-documents'
+      s3_prefix:
+        description: 'Folder in the bucket (keep it away from the DMS document keys)'
+        required: false
+        default: 'app-releases/matrimony-android'
+      aws_region:
+        description: 'Region of the bucket'
+        required: false
+        default: 'ap-south-1'
+
+# id-token is only used when AWS_ROLE_ARN is set (OIDC); nothing else is writable.
+permissions:
+  contents: read
+  id-token: write
+
+# One build at a time.
+concurrency:
+  group: matrimony-android
+  cancel-in-progress: false
+
+env:
+  APP_DIR: matrimonial-flutter
+  APPLICATION_ID: com.pasupukunkuma.pasupu_kunkuma_matrimony
+  # Must match compileSdk in matrimonial-flutter/android/app/build.gradle.kts (37).
+  ANDROID_PLATFORM_PACKAGE: 'platforms;android-37.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Read here so the steps below can test whether a role or keys were configured.
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    steps:
+      # Inputs go into shell commands later, so anything unexpected is refused here instead of being interpreted there.
+      - name: Check inputs
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          GATEWAY_ORIGIN: ${{ inputs.gateway_origin }}
+          WEB_BASE_URL: ${{ inputs.web_base_url }}
+          FLUTTER_VERSION: ${{ inputs.flutter_version }}
+          UPLOAD_TO_S3: ${{ inputs.upload_to_s3 }}
+          S3_BUCKET: ${{ inputs.s3_bucket }}
+          S3_PREFIX: ${{ inputs.s3_prefix }}
+          AWS_REGION_INPUT: ${{ inputs.aws_region }}
+        run: |
+          set -e
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version_name must look like 1.0.3"
+          [[ "$GATEWAY_ORIGIN" =~ ^https?://[A-Za-z0-9.:-]+$ ]] || fail "gateway_origin must look like https://host"
+          if [ -n "$WEB_BASE_URL" ]; then
+            [[ "$WEB_BASE_URL" =~ ^https?://[A-Za-z0-9.:/-]+$ ]] || fail "web_base_url must look like https://host"
+          fi
+          [[ "$FLUTTER_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "flutter_version must look like 3.47.8"
+          if [ "$UPLOAD_TO_S3" = "true" ]; then
+            [[ "$S3_BUCKET" =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]] || fail "s3_bucket is not a valid bucket name"
+            [[ "$S3_PREFIX" =~ ^[A-Za-z0-9._/-]*$ ]] || fail "s3_prefix has characters that are not allowed"
+            [[ "$AWS_REGION_INPUT" =~ ^[a-z]{2}-[a-z]+-[0-9]$ ]] || fail "aws_region must look like ap-south-1"
+          fi
+
+      - name: Check out the app
+        uses: actions/checkout@v4
+        with:
+          # The app has no path dependencies: its own folder is all the build needs.
+          sparse-checkout: matrimonial-flutter
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ inputs.flutter_version }}
+          channel: stable
+          cache: true
+
+      # Installed before Gradle starts: when Gradle installs it during its own run it does not see it and stops with
+      # "Failed to find target with hash string android-37".
+      - name: Install the Android platform
+        run: |
+          set -e
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          yes | "$SDKMANAGER" "$ANDROID_PLATFORM_PACKAGE"
+          ls "$ANDROID_HOME/platforms"
+
+      # The key is written into the workspace only for this build and removed again at the end. The Firebase client file
+      # (android/app/google-services.json) is public configuration and is committed; it is only checked here.
+      - name: Prepare signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          fail() { echo "::error::$1"; exit 1; }
+          [ -n "$KEYSTORE_BASE64" ] || fail "Secret ANDROID_KEYSTORE_BASE64 is not set"
+          [ -n "$KEY_ALIAS" ] || fail "Secret ANDROID_KEY_ALIAS is not set"
+          [ -n "$KEY_PASSWORD" ] || fail "Secret ANDROID_KEYSTORE_PASSWORD is not set"
+          GOOGLE_SERVICES="$APP_DIR/android/app/google-services.json"
+          if [ ! -f "$GOOGLE_SERVICES" ] || ! grep -q "\"package_name\": *\"$APPLICATION_ID\"" "$GOOGLE_SERVICES"; then
+            fail "android/app/google-services.json has no client for $APPLICATION_ID. Add the Android app in Firebase and commit the file."
+          fi
+          umask 077
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$APP_DIR/android/app/release.jks"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=release.jks\n' \
+              "$KEY_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > "$APP_DIR/android/key.properties"
+
+      - name: Build the APK
+        working-directory: matrimonial-flutter
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          GATEWAY_ORIGIN: ${{ inputs.gateway_origin }}
+          WEB_BASE_URL: ${{ inputs.web_base_url }}
+        run: |
+          set -e
+          DEFINES="--dart-define=PKM_GATEWAY_ORIGIN=$GATEWAY_ORIGIN"
+          if [ -n "$WEB_BASE_URL" ]; then DEFINES="$DEFINES --dart-define=PKM_WEB_BASE_URL=$WEB_BASE_URL"; fi
+          flutter --version
+          flutter pub get
+          flutter build apk --release --build-name="$VERSION_NAME" --build-number="${{ github.run_number }}" $DEFINES
+          ls -l build/app/outputs/flutter-apk
+
+      # A build signed with the debug key must never reach users: it cannot be updated by the real key and Google sign-in would
+      # not match it.
+      - name: Verify the signature
+        working-directory: matrimonial-flutter/build/app/outputs/flutter-apk
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -e
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --print-certs app-release.apk | tee signature.txt
+          if grep -qi "Android Debug" signature.txt; then
+            echo "::error::The APK is signed with the DEBUG key: the release key was not applied."
+            exit 1
+          fi
+          NAME="matrimony-${VERSION_NAME}-b${{ github.run_number }}.apk"
+          cp app-release.apk "$NAME"
+          sha256sum "$NAME" | tee "$NAME.sha256"
+          echo "APK_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "The certificate SHA-256 above is the one to register in Firebase for Google sign-in."
+
+      - name: Keep the APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: matrimony-android
+          path: |
+            matrimonial-flutter/build/app/outputs/flutter-apk/matrimony-*.apk
+            matrimonial-flutter/build/app/outputs/flutter-apk/matrimony-*.sha256
+            matrimonial-flutter/build/app/outputs/flutter-apk/signature.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: AWS credentials (role)
+        if: ${{ inputs.upload_to_s3 && env.AWS_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Upload to S3
+        if: ${{ inputs.upload_to_s3 }}
+        working-directory: matrimonial-flutter/build/app/outputs/flutter-apk
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          S3_BUCKET: ${{ inputs.s3_bucket }}
+          S3_PREFIX: ${{ inputs.s3_prefix }}
+          AWS_DEFAULT_REGION: ${{ inputs.aws_region }}
+        run: |
+          set -e
+          if [ -z "$AWS_ROLE_ARN" ] && [ -z "$AWS_ACCESS_KEY_ID" ]; then
+            echo "::error::No AWS access: set the secret AWS_ROLE_ARN (preferred) or AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY."
+            exit 1
+          fi
+          PREFIX="${S3_PREFIX#/}"; PREFIX="${PREFIX%/}"
+          BASE="s3://${S3_BUCKET}${PREFIX:+/$PREFIX}"
+          RELEASE="$BASE/${VERSION_NAME}-b${{ github.run_number }}"
+          # --sse AES256 = SSE-S3, the same server-side encryption the production DMS uses.
+          aws s3 cp "$APK_NAME" "$RELEASE/$APK_NAME" --sse AES256 --only-show-errors
+          aws s3 cp "$APK_NAME.sha256" "$RELEASE/$APK_NAME.sha256" --sse AES256 --only-show-errors
+          # A fixed name for the newest build, a server-side copy of what was just uploaded.
+          aws s3 cp "$RELEASE/$APK_NAME" "$BASE/latest/matrimony-latest.apk" --sse AES256 --only-show-errors
+          echo "Uploaded: $RELEASE/$APK_NAME"
+          echo "Download link (keep it private; it stops working when the AWS session behind it ends):"
+          aws s3 presign "$RELEASE/$APK_NAME" --expires-in 604800
+
+      # The key and its passwords must not outlive the build, even when it failed.
+      - name: Remove the signing files
+        if: ${{ always() }}
+        run: rm -f "$APP_DIR/android/key.properties" "$APP_DIR/android/app/release.jks"

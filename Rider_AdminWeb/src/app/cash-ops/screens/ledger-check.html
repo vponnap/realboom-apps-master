@@ -1,0 +1,174 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminCashOps.kicker' | translate"
+    [title]="'adminCashOps.ledgerCheck.title' | translate"
+    [subtitle]="'adminCashOps.ledgerCheck.subtitle' | translate"
+    [loading]="loading()"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  </rou-page-header>
+
+  <form class="wk-filters" [formGroup]="window" (ngSubmit)="check()">
+    <div class="wk-filter-row">
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminCashOps.ledgerCheck.from' | translate }}</span>
+        <input class="form-control" type="date" formControlName="fromDay" [attr.aria-label]="'adminCashOps.ledgerCheck.from' | translate" />
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminCashOps.ledgerCheck.to' | translate }}</span>
+        <input class="form-control" type="date" formControlName="toDay" [attr.aria-label]="'adminCashOps.ledgerCheck.to' | translate" />
+      </label>
+      <div class="fa-filter-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">{{ 'adminCashOps.ledgerCheck.check' | translate }}</button>
+      </div>
+    </div>
+  </form>
+
+  <app-loading-state *ngIf="loading() && !report()"></app-loading-state>
+  <app-error-state *ngIf="loadError() && !loading()" [message]="loadError()" (retry)="check()"></app-error-state>
+
+  <ng-container *ngIf="report() as r">
+    <div class="lc-totals" *ngIf="!loadError()">
+      <div class="lc-total"><span>{{ 'adminCashOps.ledgerCheck.checked' | translate }}</span><strong>{{ r.checked }}</strong></div>
+      <div class="lc-total lc-total--ok"><span>{{ 'adminCashOps.ledgerCheck.matched' | translate }}</span><strong>{{ r.matched }}</strong></div>
+      <div class="lc-total"><span>{{ 'adminCashOps.ledgerCheck.notInWallet' | translate }}</span><strong>{{ r.notInWallet }}</strong></div>
+      <div class="lc-total" [class.lc-total--bad]="r.different > 0"><span>{{ 'adminCashOps.ledgerCheck.different' | translate }}</span><strong>{{ r.different }}</strong></div>
+    </div>
+    <p class="fa-intro" *ngIf="r.truncated">{{ 'adminCashOps.ledgerCheck.truncated' | translate }}</p>
+
+    <div class="table-surface" *ngIf="!loadError()">
+      <div class="table-surface__body">
+        <div class="fa-empty" *ngIf="r.events.length === 0">
+          <i class="bi bi-check2-circle" aria-hidden="true"></i>
+          <strong>{{ 'adminCashOps.ledgerCheck.allMatch' | translate }}</strong>
+        </div>
+        <div class="fa-table-wrap" *ngIf="r.events.length > 0">
+          <table class="fa-table">
+            <thead>
+              <tr>
+                <th>{{ 'adminCashOps.ledgerCheck.event' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.type' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.result' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.differences' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let event of r.events">
+                <td class="wk-mono">{{ event.eventId }}</td>
+                <td class="wk-mono">{{ event.eventType }}</td>
+                <td><app-status-badge [tone]="outcomeTones[event.outcome] || 'neutral'" [label]="outcomeLabel(event.outcome)"></app-status-badge></td>
+                <td>
+                  <span class="wk-sub wk-mono" *ngFor="let difference of event.differences">{{ difference }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <section class="table-surface mt-4" *rouHasPrivilege="nightlyPrivileges.list">
+    <div class="table-surface__body">
+      <h2 class="h6 mb-1">{{ 'adminCashOps.ledgerCheck.nightly.title' | translate }}</h2>
+      <p class="fa-intro">{{ 'adminCashOps.ledgerCheck.nightly.subtitle' | translate }}</p>
+      <app-error-state *ngIf="runsError()" [message]="runsError()" (retry)="loadRuns()"></app-error-state>
+      <div class="fa-empty" *ngIf="!runsError() && runs().length === 0">
+        <strong>{{ 'adminCashOps.ledgerCheck.nightly.empty' | translate }}</strong>
+      </div>
+      <div class="fa-table-wrap" *ngIf="runs().length > 0">
+        <table class="fa-table">
+          <thead>
+            <tr>
+              <th>{{ 'adminCashOps.ledgerCheck.nightly.day' | translate }}</th>
+              <th>{{ 'adminCashOps.ledgerCheck.nightly.status' | translate }}</th>
+              <th>{{ 'adminCashOps.ledgerCheck.nightly.franchiseSales' | translate }}</th>
+              <th>{{ 'adminCashOps.ledgerCheck.nightly.walletSales' | translate }}</th>
+              <th>{{ 'adminCashOps.ledgerCheck.nightly.matched' | translate }}</th>
+              <th>{{ 'adminCashOps.ledgerCheck.nightly.mismatches' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let run of runs()">
+              <td class="wk-mono">{{ run.businessDay }}</td>
+              <td>
+                <app-status-badge [tone]="nightlyTones[run.status] || 'neutral'" [label]="runStatusLabel(run.status)"></app-status-badge>
+                <span class="wk-sub" *ngIf="run.failureReason">{{ 'adminCashOps.ledgerCheck.nightly.failure' | translate: { reason: run.failureReason } }}</span>
+              </td>
+              <td>{{ run.franchiseEvents }}</td>
+              <td>{{ run.walletEvents }}</td>
+              <td>{{ run.matched }}</td>
+              <td>{{ run.mismatches }}</td>
+              <td>
+                <button *rouHasPrivilege="nightlyPrivileges.read" type="button" class="btn btn-sm btn-outline-secondary" (click)="open(run)">
+                  {{ 'adminCashOps.ledgerCheck.nightly.view' | translate }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <app-error-state *ngIf="runError()" [message]="runError()"></app-error-state>
+      <ng-container *ngIf="openRun() as detail">
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <h3 class="h6 mb-0">{{ 'adminCashOps.ledgerCheck.nightly.detailTitle' | translate: { day: detail.run.businessDay } }}</h3>
+          <button type="button" class="btn btn-sm btn-link" (click)="closeRun()">{{ 'adminCashOps.ledgerCheck.nightly.close' | translate }}</button>
+        </div>
+        <p class="fa-intro" *ngIf="detail.run.truncated">{{ 'adminCashOps.ledgerCheck.truncated' | translate }}</p>
+        <div class="fa-table-wrap">
+          <table class="fa-table">
+            <thead>
+              <tr>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.vertical' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.franchiseSales' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.franchiseGross' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.walletSales' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.walletGross' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.mismatches' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let v of detail.verticals">
+                <td class="wk-mono">{{ v.vertical }}</td>
+                <td>{{ v.franchiseCount }}</td>
+                <td>{{ v.franchiseGross | number: '1.2-2' }}</td>
+                <td>{{ v.walletCount }}</td>
+                <td>{{ v.walletGross | number: '1.2-2' }}</td>
+                <td>{{ v.mismatched }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fa-empty" *ngIf="detail.mismatches.items.length === 0">
+          <i class="bi bi-check2-circle" aria-hidden="true"></i>
+          <strong>{{ 'adminCashOps.ledgerCheck.nightly.noMismatch' | translate }}</strong>
+        </div>
+        <div class="fa-table-wrap mt-2" *ngIf="detail.mismatches.items.length > 0">
+          <table class="fa-table">
+            <thead>
+              <tr>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.event' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.vertical' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.mismatchType' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.franchiseGross' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.walletGross' | translate }}</th>
+                <th>{{ 'adminCashOps.ledgerCheck.nightly.detail' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of detail.mismatches.items">
+                <td class="wk-mono">{{ m.eventId }}</td>
+                <td class="wk-mono">{{ m.vertical }}</td>
+                <td>{{ mismatchLabel(m.type) }}</td>
+                <td>{{ m.franchiseGross === null ? '—' : (m.franchiseGross | number: '1.2-2') }}</td>
+                <td>{{ m.walletGross === null ? '—' : (m.walletGross | number: '1.2-2') }}</td>
+                <td><span class="wk-sub wk-mono">{{ m.detail }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </div>
+  </section>
+</div>

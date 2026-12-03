@@ -1,0 +1,18 @@
+@switch (state()) {
+  @case ('ready') {
+    <button type="button" class="qa-thumb qa-thumb__button" [disabled]="disabled" [attr.data-kind]="kind"
+            [attr.aria-label]="kindKey | translate" (click)="open()">
+      <img class="qa-thumb__image" loading="lazy" decoding="async" [src]="src()" [alt]="keys.alt | translate: { kind: (kindKey | translate) }"
+           [style.max-width.px]="size.width" [style.max-height.px]="size.height" />
+    </button>
+  }
+  @case ('fallback') {
+    <button type="button" class="btn-secondary qa-evidence-link" [disabled]="disabled" [attr.data-kind]="kind" (click)="open()">
+      <i class="bi bi-image"></i> {{ kindKey | translate }}
+    </button>
+  }
+  @default {
+    <div class="qa-thumb qa-thumb__skeleton" role="status" [attr.aria-label]="keys.loading | translate"
+         [style.width.px]="size.width" [style.height.px]="size.height"></div>
+  }
+}

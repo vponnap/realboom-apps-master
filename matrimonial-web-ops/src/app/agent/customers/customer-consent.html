@@ -1,0 +1,127 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.customerConsent.kicker' | translate"
+  [title]="'matrimonyOps.agent.customerConsent.title' | translate"
+  [subtitle]="'matrimonyOps.agent.customerConsent.subtitle' | translate"
+  [loading]="loading"
+>
+</rou-page-header>
+
+<div class="card">
+  <div class="form-group">
+    <label for="consent-customer">{{ 'matrimonyOps.agent.customerConsent.customer' | translate }}</label>
+    <rou-searchable-select
+      inputId="consent-customer"
+      [(ngModel)]="userId"
+      name="customer"
+      (ngModelChange)="selectCustomer()"
+      [allowOther]="false"
+      [placeholder]="'matrimonyOps.agent.customerConsent.chooseCustomer' | translate">
+      @for (customer of customers; track customer.referredUserId) {
+      <rou-ss-option [value]="customer.referredUserId" [label]="customerLabel(customer)"></rou-ss-option>
+      }
+    </rou-searchable-select>
+  </div>
+</div>
+
+@if (userId) {
+  <div class="card" *rouHasPrivilege="privileges.list">
+    <h4><i class="bi bi-patch-check"></i> {{ 'matrimonyOps.agent.customerConsent.listTitle' | translate }}</h4>
+    @if (consents.length === 0) {
+      <p class="stat-hint">{{ 'matrimonyOps.agent.customerConsent.none' | translate }}</p>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{{ 'matrimonyOps.agent.customerConsent.purposeCol' | translate }}</th>
+            <th>{{ 'matrimonyOps.agent.customerConsent.methodCol' | translate }}</th>
+            <th>{{ 'matrimonyOps.agent.customerConsent.grantedCol' | translate }}</th>
+            <th>{{ 'matrimonyOps.agent.customerConsent.statusCol' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (consent of consents; track consent.purpose) {
+            <tr>
+              <td>{{ purposeKey(consent.purpose) | translate }}</td>
+              <td>{{ methodKey(consent) | translate }}</td>
+              <td>{{ consent.grantedAt | date: 'medium' }}</td>
+              <td>
+                @if (consent.withdrawnAt) {
+                  {{ 'matrimonyOps.agent.customerConsent.withdrawnOn' | translate: { date: (consent.withdrawnAt | date: 'mediumDate') } }}
+                } @else {
+                  {{ 'matrimonyOps.agent.customerConsent.active' | translate }}
+                }
+              </td>
+              <td>
+                @if (!consent.withdrawnAt) {
+                  <button type="button" class="btn-secondary" *rouHasPrivilege="privileges.withdraw" (click)="withdraw(consent)">
+                    {{ 'matrimonyOps.agent.customerConsent.withdraw' | translate }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <div class="card">
+    <h4><i class="bi bi-ui-checks"></i> {{ 'matrimonyOps.agent.customerConsent.purposesTitle' | translate }}</h4>
+    <p class="stat-hint">{{ 'matrimonyOps.agent.customerConsent.purposesHint' | translate }}</p>
+    @for (purpose of purposes; track purpose) {
+      <div class="form-check">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          [id]="'consent-purpose-' + purpose"
+          [checked]="isSelected(purpose)"
+          (change)="toggle(purpose, $any($event.target).checked)" />
+        <label class="form-check-label" [for]="'consent-purpose-' + purpose">{{ purposeKey(purpose) | translate }}</label>
+      </div>
+    }
+  </div>
+
+  <div class="card" *rouHasPrivilege="privileges.sendOtp">
+    <h4><i class="bi bi-phone"></i> {{ 'matrimonyOps.agent.customerConsent.otpTitle' | translate }}</h4>
+    <p class="stat-hint">{{ 'matrimonyOps.agent.customerConsent.otpHint' | translate }}</p>
+    <div class="actions">
+      <button type="button" class="btn-secondary" [disabled]="sending" (click)="sendCode()">
+        @if (sending) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+        }
+        {{ 'matrimonyOps.agent.customerConsent.sendCode' | translate }}
+      </button>
+    </div>
+    <form [formGroup]="otpForm" (ngSubmit)="verifyCode()" *rouHasPrivilege="privileges.verifyOtp">
+      <div class="form-group">
+        <label for="consent-code">{{ 'matrimonyOps.agent.customerConsent.code' | translate }}</label>
+        <input id="consent-code" type="text" class="form-control" maxlength="10" inputmode="numeric" autocomplete="one-time-code" formControlName="code" />
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary" [disabled]="recording">
+          @if (recording) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          {{ 'matrimonyOps.agent.customerConsent.verify' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card" *rouHasPrivilege="privileges.signedForm">
+    <h4><i class="bi bi-file-earmark-check"></i> {{ 'matrimonyOps.agent.customerConsent.signedTitle' | translate }}</h4>
+    <p class="stat-hint">{{ 'matrimonyOps.agent.customerConsent.signedHint' | translate }}</p>
+    <form [formGroup]="formForm" (ngSubmit)="recordSignedForm()">
+      <div class="form-group">
+        <label for="consent-evidence">{{ 'matrimonyOps.agent.customerConsent.evidence' | translate }}</label>
+        <input id="consent-evidence" type="text" class="form-control" maxlength="100" formControlName="evidenceDocumentId" />
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary" [disabled]="recording">
+          {{ 'matrimonyOps.agent.customerConsent.record' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

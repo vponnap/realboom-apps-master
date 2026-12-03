@@ -1,0 +1,113 @@
+<div class="table-surface">
+  <div class="table-surface__body">
+    <div class="list-filters">
+      <label class="rp-field"><span>{{ 'workflow.reports.from' | translate }}</span>
+        <input class="input" type="date" [(ngModel)]="from" [max]="to" /></label>
+      <label class="rp-field"><span>{{ 'workflow.reports.to' | translate }}</span>
+        <input class="input" type="date" [(ngModel)]="to" [min]="from" /></label>
+      <label class="rp-field rp-field--grow"><span>{{ 'workflow.tasks.processKey' | translate }}</span>
+        <input class="input" type="text" [(ngModel)]="processKey" (keyup.enter)="load()" /></label>
+      <button type="button" class="btn-accent" (click)="load()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'workflow.reports.apply' | translate }}
+      </button>
+      <button type="button" class="btn-secondary" (click)="exportCsv()" [disabled]="!report">
+        <i class="bi bi-download"></i> {{ 'workflow.reports.export.button' | translate }}
+      </button>
+    </div>
+
+    <p class="wf-state" *ngIf="isLoading && !report">{{ 'workflow.loading' | translate }}</p>
+    <p class="wf-state wf-state--error" *ngIf="hasError">{{ 'workflow.reports.loadFailed' | translate }}</p>
+    <p class="rp-note" *ngIf="report?.truncated"><i class="bi bi-info-circle"></i> {{ 'workflow.reports.truncated' | translate }}</p>
+
+    <ng-container *ngIf="report as r">
+      <div class="rp-cards">
+        <div class="rp-card"><span>{{ 'workflow.reports.cards.started' | translate }}</span><strong>{{ r.totals.started }}</strong></div>
+        <div class="rp-card"><span>{{ 'workflow.reports.cards.finished' | translate }}</span><strong>{{ r.totals.finished }}</strong></div>
+        <div class="rp-card rp-card--good"><span>{{ 'workflow.reports.cards.approved' | translate }}</span><strong>{{ r.totals.approved }}</strong></div>
+        <div class="rp-card rp-card--bad"><span>{{ 'workflow.reports.cards.rejected' | translate }}</span><strong>{{ r.totals.rejected }}</strong></div>
+        <div class="rp-card rp-card--warn"><span>{{ 'workflow.reports.cards.returned' | translate }}</span><strong>{{ r.totals.returned }}</strong></div>
+        <div class="rp-card"><span>{{ 'workflow.reports.cards.open' | translate }}</span><strong>{{ r.totals.openTasks }}</strong></div>
+        <div class="rp-card rp-card--bad"><span>{{ 'workflow.reports.cards.overdue' | translate }}</span><strong>{{ r.totals.overdueOpenTasks }}</strong></div>
+      </div>
+
+      <h3 class="wf-section">{{ 'workflow.reports.steps.title' | translate }}</h3>
+      <p class="wf-state" *ngIf="r.steps.length === 0">{{ 'workflow.reports.empty' | translate }}</p>
+      <div class="wf-table-wrap" *ngIf="r.steps.length > 0">
+        <table class="common-table">
+          <thead><tr>
+            <th>{{ 'workflow.reports.steps.step' | translate }}</th>
+            <th>{{ 'workflow.tasks.columns.process' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.steps.completed' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.steps.avg' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.steps.max' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.steps.sla' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.steps.late' | translate }}</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let s of r.steps; trackBy: trackByIndex">
+              <td>{{ s.taskName || s.taskKey }}</td>
+              <td class="wf-mono">{{ s.processKey }}</td>
+              <td class="text-end">{{ s.completed }}</td>
+              <td class="text-end">{{ duration(s.avgDurationMillis) }}</td>
+              <td class="text-end">{{ duration(s.maxDurationMillis) }}</td>
+              <td class="text-end">{{ s.withSla }}</td>
+              <td class="text-end">
+                <ng-container *ngIf="breachRate(s.withSla, s.breached) !== null; else noSla">
+                  <span class="rp-pill" [class.rp-pill--bad]="s.breached > 0">{{ s.breached }} ({{ breachRate(s.withSla, s.breached) }}%)</span>
+                </ng-container>
+                <ng-template #noSla>—</ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="wf-section">{{ 'workflow.reports.people.title' | translate }}</h3>
+      <div class="wf-table-wrap" *ngIf="r.reviewers.length > 0">
+        <table class="common-table">
+          <thead><tr>
+            <th>{{ 'workflow.reports.people.person' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.steps.completed' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.cards.approved' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.cards.rejected' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.steps.avg' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.people.late' | translate }}</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let p of r.reviewers; trackBy: trackByIndex">
+              <td>{{ person(p.userId) }}</td>
+              <td class="text-end">{{ p.completed }}</td>
+              <td class="text-end">{{ p.approved }}</td>
+              <td class="text-end">{{ p.rejected }}</td>
+              <td class="text-end">{{ duration(p.avgDurationMillis) }}</td>
+              <td class="text-end">{{ p.breached }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="wf-section">{{ 'workflow.reports.waiting.title' | translate }}</h3>
+      <p class="wf-state" *ngIf="r.open.length === 0">{{ 'workflow.reports.waiting.none' | translate }}</p>
+      <div class="wf-table-wrap" *ngIf="r.open.length > 0">
+        <table class="common-table">
+          <thead><tr>
+            <th>{{ 'workflow.reports.steps.step' | translate }}</th>
+            <th>{{ 'workflow.tasks.columns.process' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.waiting.open' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.waiting.overdue' | translate }}</th>
+            <th class="text-end">{{ 'workflow.reports.waiting.oldest' | translate }}</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let o of r.open; trackBy: trackByIndex">
+              <td>{{ o.taskName || o.taskKey }}</td>
+              <td class="wf-mono">{{ o.processKey }}</td>
+              <td class="text-end">{{ o.open }}</td>
+              <td class="text-end"><span class="rp-pill" [class.rp-pill--bad]="o.overdue > 0">{{ o.overdue }}</span></td>
+              <td class="text-end">{{ duration(o.oldestAgeMillis) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </div>
+</div>

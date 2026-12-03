@@ -1,0 +1,60 @@
+// The "how this screen works" panel. Colours come from the portal's theme tokens (see styles/_ops-theme.scss).
+
+.sh {
+  margin: 0 0 16px;
+  border: 1px solid color-mix(in srgb, var(--kumkum) 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--kumkum) 5%, transparent);
+}
+
+.sh__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 13.5px;
+  text-align: start;
+  cursor: pointer;
+
+  span {
+    flex: 1;
+  }
+
+  i:first-child {
+    color: var(--kumkum);
+  }
+}
+
+.sh__body {
+  padding: 0 16px 12px;
+  color: var(--text-primary);
+  font-size: 13.5px;
+}
+
+.sh__what {
+  margin: 0 0 6px;
+}
+
+.sh__steps {
+  margin: 0 0 8px;
+  padding-inline-start: 20px;
+
+  li {
+    margin-bottom: 2px;
+  }
+}
+
+.sh__tip {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+
+  i {
+    margin-inline-end: 4px;
+  }
+}

@@ -1,0 +1,456 @@
+# Job definitions for every SearchIndexable implementer in the monorepo (and the matrimony profile), one per storage backend.
+#
+#   <service> <model>            Mongo job                  SQL job
+#   UAM       USER               uam-user-mongo             uam-user-postgres      (MERGE: see docs/DESIGN.md section 15)
+#   UAM       ROLE               uam-role-mongo             uam-role-postgres
+#   UAM       TENANT             uam-tenant-mongo           uam-tenant-postgres
+#   UAM       APPLICATION        uam-application-mongo      uam-application-postgres
+#   UAM       API_CLIENT         uam-api-client-mongo       uam-api-client-postgres
+#   UAM       SECURITY_POLICY    uam-security-policy-mongo  uam-security-policy-postgres
+#   DMS       DOCUMENT           dms-document-mongo         dms-document-postgres
+#   NMS       NOTIFICATION_TEMPLATE nms-template-mongo      nms-template-sql
+#   matrimony MATRIMONY_PROFILE  matrimony-profile-mongo    matrimony-profile-sql
+#
+# Each field list is a port of the owning class's getSearchIndexFields() (named in the comment above the job); the golden
+# test JobParityGoldenTest pins them. Every job also maps createdAt from the row's own created timestamp (a documented
+# deviation, see docs/DESIGN.md section 15): delete that line for the exact event-path behaviour (createdAt = index time).
+#
+# Connections: secrets come from the environment only. A connection whose variable is unset fails only when a job that uses
+# it is run. SQL jobs that read through a custom query set index-check: SKIP because a query cannot be inspected; give the
+# updated-at column an index (README, "Indexes for incremental runs") before scheduling INCREMENTAL.
+
+# Source zones: the zone-less (timestamp without time zone) columns of a source are read in the zone its service wrote them
+# in (its legacy zone). Defaults below follow the evidence per source service (docs/DESIGN.md, "Source zones"); each can be
+# overridden by the *_SOURCE_ZONE variable without a code change.
+searchsync:
+  connections:
+    uam-mongo:
+      type: mongodb
+      url: "${UAM_MONGODB_URI:}"
+      database: "${UAM_MONGODB_DATABASE:railcab_uam}"
+    uam-postgres:
+      type: jdbc
+      url: "${UAM_POSTGRES_URL:}"
+      username: "${UAM_POSTGRES_USERNAME:}"
+      password: "${UAM_POSTGRES_PASSWORD:}"
+      # UNCONFIRMED: UAM's image pins no zone, so UTC is most likely; confirm with docs/TIMEZONE_UAM_LEGACY_ZONE_CHECK.md
+      # and set UAM_SOURCE_ZONE (and UAM's RAILCAB_TIME_LEGACY_ZONE) to the same result.
+      zone: "${UAM_SOURCE_ZONE:UTC}"
+    dms-mongo:
+      type: mongodb
+      url: "${DMS_MONGO_URI:}"
+      database: "${DMS_MONGO_DATABASE:railcab_dms}"
+    dms-postgres:
+      type: jdbc
+      url: "${DMS_POSTGRES_JDBC_URL:}"
+      username: "${DMS_POSTGRES_USERNAME:}"
+      password: "${DMS_POSTGRES_PASSWORD:}"
+      # dms_documents times are Instant (timestamptz): the zone does not matter for them; UTC kept.
+      zone: "${DMS_SOURCE_ZONE:UTC}"
+    nms-mongo:
+      type: mongodb
+      url: "${NMS_MONGO_URI:}"
+      database: "${NMS_MONGO_DATABASE:railcab_nms}"
+    nms-sql:
+      type: jdbc
+      url: "${NMS_DB_URL:}"
+      username: "${NMS_DB_USER:}"
+      password: "${NMS_DB_PASSWORD:}"
+      # nms_templates.created_at/updated_at are TIMESTAMP written by LocalDateTime.now() in an image pinned to Asia/Kolkata.
+      zone: "${NMS_SOURCE_ZONE:Asia/Kolkata}"
+    matrimony-mongo:
+      type: mongodb
+      url: "${MATRIMONY_MONGODB_URI:}"
+      database: "${MATRIMONY_MONGODB_DATABASE:matrimonial}"
+    matrimony-sql:
+      type: jdbc
+      url: "${MATRIMONY_SQL_URL:}"
+      username: "${MATRIMONY_SQL_USERNAME:}"
+      password: "${MATRIMONY_SQL_PASSWORD:}"
+      # profiles.created_at/updated_at are Instant (UTC on PostgreSQL via hibernate.jdbc.time_zone=UTC); UTC kept.
+      zone: "${MATRIMONY_SOURCE_ZONE:UTC}"
+
+  jobs:
+    # ------------------------------------------------------------------ UAM: USER (UamUser.getSearchIndexFields)
+    # text9 (applications) and text10 (department) are added by UAM enrichers from other tables, so this job MERGES: it sets
+    # only the slots below and leaves text9/text10 as they are.
+    uam-user-mongo:
+      model: USER
+      ownership: TENANT
+      write-mode: MERGE
+      source: {type: mongodb, connection: uam-mongo, entity: uam_users, key: _id, tenant: tenantId, updated-at: audit.updatedAt}
+      fields:
+        - {to: text1, from: userName}
+        - {to: text2, from: email}
+        - {to: text3, from: [phoneNumber.countryCode, phoneNumber.number], transform: PHONE_DIGITS}
+        - {to: text4, from: status}
+        - {to: text5, from: tenantId}
+        - {to: text6, from: displayName}
+        - {to: text7, from: [fullName.firstName, fullName.middleName, fullName.lastName], transform: FULL_NAME}
+        - {to: text8, from: roles, transform: JOIN}
+        - {to: createdAt, from: audit.createdAt, transform: TO_INSTANT}
+
+    # MySQL: replace string_agg(r.role_code, ',' ORDER BY r.idx) with GROUP_CONCAT(r.role_code ORDER BY r.idx SEPARATOR ',').
+    uam-user-postgres:
+      model: USER
+      ownership: TENANT
+      write-mode: MERGE
+      source:
+        type: jdbc
+        connection: uam-postgres
+        query: >-
+          SELECT u.id, u.tenant_id, u.user_name, u.email, u.country_code, u.number, u.status, u.display_name,
+          u.first_name, u.middle_name, u.last_name, u.created_at, u.updated_at,
+          (SELECT string_agg(r.role_code, ',' ORDER BY r.idx) FROM uam_user_roles r WHERE r.user_id = u.id) AS roles
+          FROM uam_users u
+        key: id
+        tenant: tenant_id
+        updated-at: updated_at
+        index-check: SKIP
+      fields:
+        - {to: text1, from: user_name}
+        - {to: text2, from: email}
+        - {to: text3, from: [country_code, number], transform: PHONE_DIGITS}
+        - {to: text4, from: status}
+        - {to: text5, from: tenant_id}
+        - {to: text6, from: display_name}
+        - {to: text7, from: [first_name, middle_name, last_name], transform: FULL_NAME}
+        - {to: text8, from: roles}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}
+
+    # ------------------------------------------------------------------ UAM: ROLE (UamRole.getSearchIndexFields)
+    # A system role has no tenant: ownerKey is left out, so it is shared with every organization.
+    uam-role-mongo:
+      model: ROLE
+      ownership: TENANT_OR_SHARED
+      source: {type: mongodb, connection: uam-mongo, entity: uam_roles, key: _id, tenant: tenantId, updated-at: audit.updatedAt}
+      fields:
+        - {to: text1, from: code}
+        - {to: text2, from: name}
+        - {to: text3, from: description}
+        - {to: text4, from: tenantId}
+        - {to: text5, from: active, transform: TO_STRING}
+        - {to: text6, from: assignmentType}
+        - {to: text7, from: permissions, transform: JOIN}
+        - {to: text8, from: systemRole, transform: TO_STRING}
+        - {to: date1, from: effectiveFrom, transform: TO_INSTANT}
+        - {to: date2, from: effectiveUntil, transform: TO_INSTANT}
+        - {to: createdAt, from: audit.createdAt, transform: TO_INSTANT}
+
+    uam-role-postgres:
+      model: ROLE
+      ownership: TENANT_OR_SHARED
+      source:
+        type: jdbc
+        connection: uam-postgres
+        query: >-
+          SELECT r.id, r.tenant_id, r.code, r.name, r.description, r.active, r.assignment_type, r.system_role,
+          r.effective_from, r.effective_until, r.created_at, r.updated_at,
+          (SELECT string_agg(p.permission_code, ',' ORDER BY p.idx) FROM uam_role_permissions p WHERE p.role_id = r.id) AS permissions
+          FROM uam_roles r
+        key: id
+        tenant: tenant_id
+        updated-at: updated_at
+        index-check: SKIP
+      fields:
+        - {to: text1, from: code}
+        - {to: text2, from: name}
+        - {to: text3, from: description}
+        - {to: text4, from: tenant_id}
+        - {to: text5, from: active, transform: TO_STRING}
+        - {to: text6, from: assignment_type}
+        - {to: text7, from: permissions}
+        - {to: text8, from: system_role, transform: TO_STRING}
+        - {to: date1, from: effective_from, transform: TO_INSTANT}
+        - {to: date2, from: effective_until, transform: TO_INSTANT}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}
+
+    # ------------------------------------------------------------------ UAM: TENANT (Tenant.getSearchIndexFields; no ownerKey)
+    uam-tenant-mongo:
+      model: TENANT
+      ownership: SYSTEM
+      source: {type: mongodb, connection: uam-mongo, entity: tenants, key: _id, updated-at: audit.updatedAt}
+      fields:
+        - {to: text1, from: code}
+        - {to: text2, from: name}
+        - {to: text3, from: legalName}
+        - {to: text4, from: status}
+        - {to: text5, from: type}
+        - {to: text6, from: emailDomain}
+        - {to: text7, from: country}
+        - {to: text8, from: supportEmail}
+        - {to: createdAt, from: audit.createdAt, transform: TO_INSTANT}
+
+    uam-tenant-postgres:
+      model: TENANT
+      ownership: SYSTEM
+      source:
+        type: jdbc
+        connection: uam-postgres
+        entity: tenants
+        columns: [code, name, legal_name, status, type, email_domain, country, support_email, created_at]
+        key: id
+        updated-at: updated_at
+      fields:
+        - {to: text1, from: code}
+        - {to: text2, from: name}
+        - {to: text3, from: legal_name}
+        - {to: text4, from: status}
+        - {to: text5, from: type}
+        - {to: text6, from: email_domain}
+        - {to: text7, from: country}
+        - {to: text8, from: support_email}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}
+
+    # ------------------------------------------------------------------ UAM: APPLICATION (Application.getSearchIndexFields)
+    uam-application-mongo:
+      model: APPLICATION
+      ownership: SYSTEM
+      source: {type: mongodb, connection: uam-mongo, entity: applications, key: _id, updated-at: audit.updatedAt}
+      fields:
+        - {to: text1, from: code}
+        - {to: text2, from: name}
+        - {to: text3, from: type}
+        - {to: text4, from: authenticationMode}
+        - {to: text5, from: baseUrl}
+        - {to: text6, from: description}
+        - {to: text7, from: active, transform: TO_STRING}
+        - {to: text8, from: ownerTeam}
+        - {to: createdAt, from: audit.createdAt, transform: TO_INSTANT}
+
+    uam-application-postgres:
+      model: APPLICATION
+      ownership: SYSTEM
+      source:
+        type: jdbc
+        connection: uam-postgres
+        entity: applications
+        columns: [code, name, type, authentication_mode, base_url, description, active, owner_team, created_at]
+        key: id
+        updated-at: updated_at
+      fields:
+        - {to: text1, from: code}
+        - {to: text2, from: name}
+        - {to: text3, from: type}
+        - {to: text4, from: authentication_mode}
+        - {to: text5, from: base_url}
+        - {to: text6, from: description}
+        - {to: text7, from: active, transform: TO_STRING}
+        - {to: text8, from: owner_team}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}
+
+    # ------------------------------------------------------------------ UAM: API_CLIENT (ApiClient.getSearchIndexFields)
+    uam-api-client-mongo:
+      model: API_CLIENT
+      ownership: TENANT
+      source: {type: mongodb, connection: uam-mongo, entity: api_clients, key: _id, tenant: tenantId, updated-at: audit.updatedAt}
+      fields:
+        - {to: text1, from: clientId}
+        - {to: text2, from: name}
+        - {to: text3, from: clientType}
+        - {to: text4, from: authenticationMethod}
+        - {to: text5, from: active, transform: TO_STRING}
+        - {to: text6, from: tenantId}
+        - {to: text7, from: applicationId}
+        - {to: text8, from: description}
+        - {to: createdAt, from: audit.createdAt, transform: TO_INSTANT}
+
+    uam-api-client-postgres:
+      model: API_CLIENT
+      ownership: TENANT
+      source:
+        type: jdbc
+        connection: uam-postgres
+        entity: api_clients
+        columns: [client_id, name, client_type, authentication_method, active, tenant_id, application_id, description, created_at]
+        key: id
+        tenant: tenant_id
+        updated-at: updated_at
+      fields:
+        - {to: text1, from: client_id}
+        - {to: text2, from: name}
+        - {to: text3, from: client_type}
+        - {to: text4, from: authentication_method}
+        - {to: text5, from: active, transform: TO_STRING}
+        - {to: text6, from: tenant_id}
+        - {to: text7, from: application_id}
+        - {to: text8, from: description}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}
+
+    # ------------------------------------------------------------------ UAM: SECURITY_POLICY (SecurityPolicy.getSearchIndexFields)
+    uam-security-policy-mongo:
+      model: SECURITY_POLICY
+      ownership: TENANT
+      source: {type: mongodb, connection: uam-mongo, entity: security_policies, key: _id, tenant: tenantId, updated-at: audit.updatedAt}
+      fields:
+        - {to: text1, from: name}
+        - {to: text2, from: tenantId}
+        - {to: text3, from: applicationId}
+        - {to: text4, from: active, transform: TO_STRING}
+        - {to: text5, from: description}
+        - {to: text6, from: systemPolicy, transform: TO_STRING}
+        - {to: createdAt, from: audit.createdAt, transform: TO_INSTANT}
+
+    uam-security-policy-postgres:
+      model: SECURITY_POLICY
+      ownership: TENANT
+      source:
+        type: jdbc
+        connection: uam-postgres
+        entity: security_policies
+        columns: [name, tenant_id, application_id, active, description, system_policy, created_at]
+        key: id
+        tenant: tenant_id
+        updated-at: updated_at
+      fields:
+        - {to: text1, from: name}
+        - {to: text2, from: tenant_id}
+        - {to: text3, from: application_id}
+        - {to: text4, from: active, transform: TO_STRING}
+        - {to: text5, from: description}
+        - {to: text6, from: system_policy, transform: TO_STRING}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}
+
+    # ------------------------------------------------------------------ DMS: DOCUMENT (DocumentMetadata.getSearchIndexFields)
+    # The document metadata has no updated-at, so only FULL (and RECONCILE / PARITY) apply; schedule FULL nightly.
+    dms-document-mongo:
+      model: DOCUMENT
+      ownership: TENANT
+      source: {type: mongodb, connection: dms-mongo, entity: dms_documents, key: _id, tenant: tenantId}
+      fields:
+        - {to: text1, from: originalFileName}
+        - {to: text2, from: category}
+        - {to: text3, from: ownerId}
+        - {to: text4, from: status}
+        - {to: text5, from: contentType}
+        - {to: text6, from: provider}
+        - {to: text7, from: scanStatus}
+        - {to: number1, from: sizeBytes}
+        - {to: date1, from: createdAt, transform: TO_INSTANT}
+        - {to: date2, from: retentionUntil, transform: TO_INSTANT}
+        - {to: createdAt, from: createdAt, transform: TO_INSTANT}
+
+    dms-document-postgres:
+      model: DOCUMENT
+      ownership: TENANT
+      source:
+        type: jdbc
+        connection: dms-postgres
+        entity: dms_documents
+        columns: [original_file_name, category, owner_id, status, content_type, provider, scan_status, size_bytes, created_at, retention_until]
+        key: id
+        tenant: tenant_id
+      fields:
+        - {to: text1, from: original_file_name}
+        - {to: text2, from: category}
+        - {to: text3, from: owner_id}
+        - {to: text4, from: status}
+        - {to: text5, from: content_type}
+        - {to: text6, from: provider}
+        - {to: text7, from: scan_status}
+        - {to: number1, from: size_bytes}
+        - {to: date1, from: created_at, transform: TO_INSTANT}
+        - {to: date2, from: retention_until, transform: TO_INSTANT}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}
+
+    # ------------------------------------------------------------------ NMS: NOTIFICATION_TEMPLATE (NotificationTemplate.getSearchIndexFields)
+    # The body is never indexed. A shared template (no tenant) has no ownerKey.
+    nms-template-mongo:
+      model: NOTIFICATION_TEMPLATE
+      ownership: TENANT_OR_SHARED
+      source: {type: mongodb, connection: nms-mongo, entity: nms_templates, key: _id, tenant: tenantId, updated-at: updatedAt}
+      fields:
+        - {to: text1, from: name}
+        - {to: text2, from: event}
+        - {to: text3, from: channel}
+        - {to: text4, from: active, transform: LOOKUP, lookup: {"true": ACTIVE, "false": INACTIVE}}
+        - {to: text5, from: externalTemplateId}
+        - {to: date1, from: createdAt, transform: TO_INSTANT}
+        - {to: date2, from: updatedAt, transform: TO_INSTANT}
+        - {to: createdAt, from: createdAt, transform: TO_INSTANT}
+
+    nms-template-sql:
+      model: NOTIFICATION_TEMPLATE
+      ownership: TENANT_OR_SHARED
+      source:
+        type: jdbc
+        connection: nms-sql
+        entity: nms_templates
+        columns: [name, event, channel, active, external_template_id, created_at, updated_at]
+        key: id
+        tenant: tenant_id
+        updated-at: updated_at
+      fields:
+        - {to: text1, from: name}
+        - {to: text2, from: event}
+        - {to: text3, from: channel}
+        - {to: text4, from: active, transform: LOOKUP, lookup: {"true": ACTIVE, "false": INACTIVE, "1": ACTIVE, "0": INACTIVE}}
+        - {to: text5, from: external_template_id}
+        - {to: date1, from: created_at, transform: TO_INSTANT}
+        - {to: date2, from: updated_at, transform: TO_INSTANT}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}
+
+    # ------------------------------------------------------------------ matrimonial-api: MATRIMONY_PROFILE (ProfileSearchSlots.of)
+    # ownerKey is the owning user id (not an organization). MATRIMONY_JVM_ZONE is the time zone of the matrimonial-api JVM,
+    # which Spring Data Mongo used to store the birth date as a date at midnight.
+    matrimony-profile-mongo:
+      model: MATRIMONY_PROFILE
+      ownership: OWNER
+      source: {type: mongodb, connection: matrimony-mongo, entity: profiles, key: _id, tenant: userId, updated-at: updatedAt}
+      fields:
+        - {to: text1, from: fullName}
+        - {to: text2, from: gender}
+        - {to: text3, from: reviewStatus}
+        - {to: text4, from: city}
+        - {to: text5, from: state}
+        - {to: text6, from: country}
+        - {to: text7, from: community}
+        - {to: text8, from: religion}
+        - {to: text9, from: education}
+        - {to: text10, from: profession}
+        - {to: text11, from: diet}
+        - {to: text12, from: familyType}
+        - {to: text13, from: maritalStatus}
+        - {to: text14, from: photoIds, transform: FIRST}
+        - {to: date1, from: dateOfBirth, transform: START_OF_DAY_UTC, zone: "${MATRIMONY_JVM_ZONE:UTC}"}
+        - {to: number1, from: heightCm}
+        - {to: amount1, from: annualIncome}
+        - {to: createdAt, from: createdAt, transform: TO_INSTANT}
+
+    # gender and marital_status are stored as enum ordinals (Gender: MALE, FEMALE; MaritalStatus: NEVER_MARRIED, DIVORCED,
+    # WIDOWED, AWAITING_DIVORCE).
+    matrimony-profile-sql:
+      model: MATRIMONY_PROFILE
+      ownership: OWNER
+      source:
+        type: jdbc
+        connection: matrimony-sql
+        query: >-
+          SELECT p.id, p.user_id, p.full_name, p.gender, p.review_status, p.city, p.state, p.country, p.community,
+          p.religion, p.education, p.profession, p.diet, p.family_type, p.marital_status, p.date_of_birth, p.height_cm,
+          p.annual_income, p.created_at, p.updated_at,
+          (SELECT pp.photo_id FROM profile_photo_ids pp WHERE pp.profile_id = p.id ORDER BY pp.position LIMIT 1) AS primary_photo_id
+          FROM profiles p
+        key: id
+        tenant: user_id
+        updated-at: updated_at
+        index-check: SKIP
+      fields:
+        - {to: text1, from: full_name}
+        - {to: text2, from: gender, transform: LOOKUP, lookup: {"0": MALE, "1": FEMALE}}
+        - {to: text3, from: review_status}
+        - {to: text4, from: city}
+        - {to: text5, from: state}
+        - {to: text6, from: country}
+        - {to: text7, from: community}
+        - {to: text8, from: religion}
+        - {to: text9, from: education}
+        - {to: text10, from: profession}
+        - {to: text11, from: diet}
+        - {to: text12, from: family_type}
+        - {to: text13, from: marital_status, transform: LOOKUP, lookup: {"0": NEVER_MARRIED, "1": DIVORCED, "2": WIDOWED, "3": AWAITING_DIVORCE}}
+        - {to: text14, from: primary_photo_id}
+        - {to: date1, from: date_of_birth, transform: START_OF_DAY_UTC}
+        - {to: number1, from: height_cm}
+        - {to: amount1, from: annual_income}
+        - {to: createdAt, from: created_at, transform: TO_INSTANT}

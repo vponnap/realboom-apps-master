@@ -1,0 +1,95 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminCustomers.kicker' | translate"
+  [title]="'adminCustomers.title' | translate"
+  [subtitle]="'adminCustomers.subtitle' | translate"
+  [lastUpdated]="lastUpdated"
+  [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+  [loading]="loading"
+  [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  <div actions class="wk-actions">
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+<rou-screen-help screen="adminCustomers"></rou-screen-help>
+
+<rou-stat-cards *ngIf="statCards.length" [stats]="statCards" data-testid="customer-stats"></rou-stat-cards>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <input type="search" class="form-control form-control-sm w-auto customer-search" [(ngModel)]="search"
+    (ngModelChange)="onSearchInput($event)" [maxLength]="searchMax"
+    [placeholder]="'adminCustomers.filters.searchPlaceholder' | translate"
+    [attr.aria-label]="'adminCustomers.filters.search' | translate" />
+  <rou-searchable-select
+    class="w-auto"
+    [(ngModel)]="status"
+    (ngModelChange)="onFilter()"
+    [ariaLabel]="'adminCustomers.filters.status' | translate"
+    [allowOther]="false"
+    [placeholder]="'adminCustomers.filters.allStatuses' | translate">
+    <rou-ss-option *ngFor="let s of statuses" [value]="s" [label]="statusLabel(s)"></rou-ss-option>
+  </rou-searchable-select>
+</div>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <h3 class="wk-panel__title">
+      {{ 'adminCustomers.title' | translate }}
+      <span class="wk-chip wk-chip--brand">{{ 'adminCustomers.count' | translate: { count: total } }}</span>
+    </h3>
+  </div>
+  <div class="table-surface__body">
+    <app-loading-state *ngIf="loading && !rows.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+    <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+    <rou-common-table *ngIf="!errorMessage" [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+      [emptyMessage]="'adminCustomers.empty' | translate" [showActionsColumn]="true">
+      <ng-template #rowActions let-row>
+        <button type="button" class="btn btn-sm btn-outline-primary" (click)="open(row)">
+          {{ 'adminShared.buttons.view' | translate }}
+        </button>
+      </ng-template>
+    </rou-common-table>
+    <rou-table-footer *ngIf="!errorMessage" [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="page * pageSize < total"
+      [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizeOptions" (pageChange)="onPage($event + 1)"
+      (sizeChange)="onPageSize($event)"></rou-table-footer>
+  </div>
+</div>
+
+<app-side-drawer [open]="!!selected" [title]="'adminCustomers.drawer.title' | translate" [subtitle]="selected?.name || ''" (closed)="close()">
+  <ng-container *ngIf="selected as c">
+    <app-key-value-list [items]="detailItems(c)"></app-key-value-list>
+
+    <div class="my-3" *ngIf="pending === 'block'">
+      <label class="form-label" for="customer-block-until">{{ 'adminCustomers.confirm.until' | translate }}</label>
+      <input id="customer-block-until" type="date" class="form-control form-control-sm" [(ngModel)]="until" [min]="minUntil" [disabled]="saving" />
+      <div class="wk-hint">{{ 'adminCustomers.confirm.untilHint' | translate }}</div>
+    </div>
+
+    <app-inline-confirm *ngIf="pending"
+      [variant]="pending === 'block' ? 'danger' : 'warning'"
+      [title]="(pending === 'block' ? 'adminCustomers.confirm.blockTitle' : 'adminCustomers.confirm.unblockTitle') | translate"
+      [message]="(pending === 'block' ? 'adminCustomers.confirm.blockMessage' : 'adminCustomers.confirm.unblockMessage') | translate: { name: c.name || c.id }"
+      [confirmLabel]="(pending === 'block' ? 'adminCustomers.actions.block' : 'adminCustomers.actions.unblock') | translate"
+      [withReason]="true" [reasonRequired]="true" [reasonLabel]="'adminCustomers.confirm.reason' | translate"
+      [maxLength]="reasonMax" [busy]="saving" (confirmed)="confirm($event)" (cancelled)="cancelAsk()"></app-inline-confirm>
+  </ng-container>
+  <ng-container drawer-footer>
+    <ng-container *ngIf="selected as c">
+<ng-container *rouHasPrivilege="'CUSTOMER_ADMIN_BLOCK'">
+      <button type="button" class="btn btn-danger" *ngIf="canBlock(c)" [disabled]="saving || !!pending" (click)="ask('block')">
+        {{ 'adminCustomers.actions.block' | translate }}
+      </button>
+</ng-container>
+<ng-container *rouHasPrivilege="'CUSTOMER_ADMIN_UNBLOCK'">
+      <button type="button" class="btn btn-primary" *ngIf="canUnblock(c)" [disabled]="saving || !!pending" (click)="ask('unblock')">
+        {{ 'adminCustomers.actions.unblock' | translate }}
+      </button>
+</ng-container>
+    </ng-container>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="saving" (click)="close()">{{ 'adminShared.buttons.close' | translate }}</button>
+  </ng-container>
+</app-side-drawer>
+</div>

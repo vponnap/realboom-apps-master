@@ -1,0 +1,53 @@
+// RealBoom QA automation: API (Cucumber + REST Assured), UI (Cucumber + Selenium), load (JMeter, see qa-load/).
+// Pick an environment with -Penv=local (default) | qa | pilot, and a tag filter with -Ptags="@smoke".
+
+ext {
+    cucumberVersion = '7.18.1'
+    junitVersion = '5.11.3'
+    restAssuredVersion = '5.5.0'
+    allureVersion = '2.29.0'
+    seleniumVersion = '4.25.0'
+    assertjVersion = '3.26.3'
+}
+
+// ./gradlew evidencePack -Penv=qa  ->  build/evidence/realboom-evidence-<env>-<date>.zip
+// The client hand-over: Allure results (open with `allure serve`), the plain Cucumber pages, and any JMeter dashboards in qa-load/results.
+// Run the tests first; failed and skipped scenarios are included on purpose. Request/response evidence is already secret-masked.
+tasks.register('evidencePack', Zip) {
+    group = 'verification'
+    description = 'Zips the test evidence (Allure results, Cucumber reports, load dashboards) for hand-over.'
+    def envName = (findProperty('env') ?: 'local').toString()
+    archiveFileName = "realboom-evidence-${envName}-${new Date().format('yyyyMMdd-HHmm')}.zip"
+    destinationDirectory = layout.buildDirectory.dir('evidence')
+    from("${rootDir}/build/allure-results") { into 'allure-results' }
+    from("${rootDir}/qa-api/build/reports/cucumber") { into 'cucumber-api' }
+    from("${rootDir}/qa-ui/build/reports/cucumber") { into 'cucumber-ui' }
+    from("${rootDir}/qa-load/results") { into 'load' }
+    from("${rootDir}/README.md") { into '.' }
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    repositories { mavenCentral() }
+
+    java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        testLogging { events 'passed', 'skipped', 'failed'; exceptionFormat = 'full' }
+        // Always re-run: test results depend on a live environment, not only on the code.
+        outputs.upToDateWhen { false }
+
+        def envName = (findProperty('env') ?: 'local').toString()
+        systemProperty 'qa.env', envName
+        systemProperty 'qa.root', rootDir.absolutePath
+        // One results folder for the whole build, so `allure serve` shows API and UI runs together.
+        systemProperty 'allure.results.directory', "${rootDir}/build/allure-results".toString()
+        if (findProperty('tags')) {
+            systemProperty 'cucumber.filter.tags', findProperty('tags').toString()
+        }
+    }
+}

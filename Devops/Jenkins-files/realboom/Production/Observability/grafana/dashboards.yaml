@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: realboom
+    orgId: 1
+    folder: Realboom
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 60
+    options:
+      path: /etc/grafana/dashboards

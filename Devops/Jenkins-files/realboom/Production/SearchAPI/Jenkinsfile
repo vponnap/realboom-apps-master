@@ -1,0 +1,229 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'realboom-prod-search-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-prod-search-container'
+        HOST_PORT = '9116'
+        CONTAINER_PORT = '9007'
+        MGMT_HOST_PORT = '9117'
+        MGMT_CONTAINER_PORT = '9107'
+        DOCKER_NETWORK = 'realboom-prod-network'
+        // Distributed tracing -> the shared Jaeger collector (UI: http://<host>:16687). Spans go
+        // over the Docker network to OTLP/HTTP :4318, which is not published on the host.
+        // 'Ensure Jaeger' starts the collector if no pipeline has yet.
+        JAEGER_CONTAINER_NAME = 'realboom-prod-jaeger-container'
+        OTLP_TRACING_ENDPOINT = 'http://realboom-prod-jaeger-container:4318/v1/traces'
+        TRACING_SAMPLING_PROBABILITY = '0.1'
+        // Per-service resource limits
+        MEM_LIMIT = '768m'
+        CPU_LIMIT = '0.5'
+        // JVM flags (heap %, metaspace/code-cache/direct-memory caps, SerialGC, ExitOnOutOfMemoryError)
+        // live in the service's Dockerfile. Don't pass -e JAVA_TOOL_OPTIONS here: it would replace
+        // the image's value entirely and silently drop those caps.
+
+        ELASTICSEARCH_CONTAINER_NAME = 'realboom-prod-elasticsearch'
+        ELASTICSEARCH_HOST_PORT = '9201'
+        // Must be the same major version as the Elasticsearch Java client SearchAPI ships (Spring Boot 4.1 / Spring Data
+        // Elasticsearch 6.1 -> elasticsearch-java 9.x). A 9.x client against an 8.x server gets "400 ... Expecting a
+        // response body" on every call, so no index is ever created.
+        ELASTICSEARCH_IMAGE = 'docker.elastic.co/elasticsearch/elasticsearch:9.4.2'
+
+        SEARCH_REDIS_CONTAINER_NAME = 'realboom-prod-search-redis-container'
+        SEARCH_REDIS_HOST_PORT = '6381'
+
+        GATEWAY_FORWARD_KEY = credentials('realboom_prod_gateway_forward_key')
+        RIDER_INTERNAL_SERVICE_TOKEN = credentials('realboom_prod_internal_service_token')
+
+        // Same Jenkins credential realboom-prod-registry-container's own pipeline uses to set its
+        // EUREKA_USERNAME/PASSWORD -- must match exactly or registration is silently rejected
+        // with 401 (Eureka client registration failures are non-fatal, so the app still starts).
+        EUREKA_CREDS = credentials('realboom_prod_eureka_creds')
+        // Keep Gradle from eating host memory during builds
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+    }
+
+    stages {
+        // Percent-encode the credential before it goes into a URL's userinfo segment -- a raw
+        // '@' (or ':', '/', '#', '%') in the password would otherwise collide with the URL's own
+        // delimiters and get mis-parsed into the wrong username/password, causing a 401 that has
+        // nothing to do with the credential actually being wrong.
+        stage('Prepare Eureka Credentials') {
+            steps {
+                script {
+                    env.EUREKA_USER_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_USR, 'UTF-8')
+                    env.EUREKA_PASS_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_PSW, 'UTF-8')
+                }
+            }
+        }
+
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        sparseCheckoutPaths: [[path: 'Rider_SearchAPI']]
+                    ]]
+                ])
+            }
+        }
+
+        // Multi-stage Dockerfile builds the jar inside the image, so no separate Gradle build stage.
+        stage('Docker Build') {
+            steps {
+                dir('Rider_SearchAPI') {
+                    sh """
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        // Single-node Elasticsearch, security disabled to match local-dev docker-compose.yml.
+        stage('Ensure Elasticsearch') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    # Recreate when it is not running OR runs a different image than ELASTICSEARCH_IMAGE (so a version
+                    # bump here replaces the old container; its data directory is not kept across a version change).
+                    CURRENT_IMAGE=\$(docker inspect -f '{{.Config.Image}}' ${ELASTICSEARCH_CONTAINER_NAME} 2>/dev/null || true)
+                    if [ -z "\$(docker ps -q -f name=^${ELASTICSEARCH_CONTAINER_NAME}\$)" ] || [ "\$CURRENT_IMAGE" != "${ELASTICSEARCH_IMAGE}" ]; then
+                        # Download the image BEFORE removing the running container: a failed pull (no disk space, bad tag)
+                        # then fails this stage cleanly and leaves the existing Elasticsearch untouched.
+                        docker pull ${ELASTICSEARCH_IMAGE}
+                        docker rm -f ${ELASTICSEARCH_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${ELASTICSEARCH_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p ${ELASTICSEARCH_HOST_PORT}:9200 \
+                            --memory=2560m --memory-swap=2560m \
+                            --restart unless-stopped \
+                            -e discovery.type=single-node \
+                            -e xpack.security.enabled=false \
+                            -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" \
+                            ${ELASTICSEARCH_IMAGE}
+                    fi
+
+                    # Create branch is skipped when ES already runs -- cap the existing container too
+                    docker update --memory=2560m --memory-swap=2560m ${ELASTICSEARCH_CONTAINER_NAME} || true
+                """
+            }
+        }
+
+        // Shared cross-service Redis Stream bus (also used by DMS/NMS/UAM as publishers) — distinct
+        // from each service's own cache Redis.
+        stage('Ensure Search Redis') {
+            steps {
+                sh """
+                    if [ -z "\$(docker ps -q -f name=^${SEARCH_REDIS_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${SEARCH_REDIS_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${SEARCH_REDIS_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p ${SEARCH_REDIS_HOST_PORT}:6379 \
+                            --restart unless-stopped \
+                            redis:7 || docker start ${SEARCH_REDIS_CONTAINER_NAME}
+                    fi
+                """
+            }
+        }
+
+        // Shared, idempotent (same pattern as Ensure Postgres/Redis/Kafka): whichever of the
+        // traced services deploys first starts it. In-memory storage, capped, so traces are
+        // lost on restart -- fine for UAT debugging. Only the UI port is published.
+        stage('Ensure Jaeger') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    if [ -z "\$(docker ps -q -f name=^${JAEGER_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${JAEGER_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${JAEGER_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p 16687:16686 \
+                            --memory=768m --memory-swap=768m \
+                            --restart unless-stopped \
+                            -e COLLECTOR_OTLP_ENABLED=true \
+                            -e MEMORY_MAX_TRACES=20000 \
+                            jaegertracing/all-in-one:1.62.0 || docker start ${JAEGER_CONTAINER_NAME}
+                    else
+                        # Already running (possibly started before this stage existed): enforce the cap anyway.
+                        docker update --memory=768m --memory-swap=768m ${JAEGER_CONTAINER_NAME}
+                    fi
+                """
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    # The command line below carries the registry password (URL-encoded, so Jenkins cannot mask it): keep it out of the console log.
+                    set +x
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        -e SERVER_PORT=${CONTAINER_PORT} \
+                        -p ${MGMT_HOST_PORT}:${MGMT_CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        -e TRACING_SAMPLING_PROBABILITY=${TRACING_SAMPLING_PROBABILITY} \
+                        -e OTLP_TRACING_ENDPOINT=${OTLP_TRACING_ENDPOINT} \
+                        --restart unless-stopped \
+                        -e SPRING_PROFILES_ACTIVE=dev \
+                        -e ELASTICSEARCH_URL=http://${ELASTICSEARCH_CONTAINER_NAME}:9200 \
+                        -e SEARCH_REDIS_HOST=${SEARCH_REDIS_CONTAINER_NAME} \
+                        -e SEARCH_REDIS_PORT=6379 \
+                        -e GATEWAY_FORWARD_KEY="\$GATEWAY_FORWARD_KEY" \
+                        -e RIDER_INTERNAL_SERVICE_TOKEN="\$RIDER_INTERNAL_SERVICE_TOKEN" \
+                        -e MANAGEMENT_OTLP_METRICS_EXPORT_URL=http://realboom-prod-otel-collector:4318/v1/metrics \
+                        -e MANAGEMENT_OTLP_METRICS_EXPORT_BASE_TIME_UNIT=seconds \
+                        -e SPRING_APPLICATION_JSON='{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}' \
+                        -e LOGGING_FILE_NAME= \
+                        -e EUREKA_URL="http://${EUREKA_USER_ENC}:${EUREKA_PASS_ENC}@realboom-prod-registry-container:8761/eureka/" \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

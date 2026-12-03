@@ -1,0 +1,98 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="'nav.items.users' | translate"
+  [subtitle]="'accessManagement.users.subtitle' | translate">
+</rou-page-header>
+
+<rou-screen-help screen="users"></rou-screen-help>
+
+<rou-stat-cards [stats]="stats"></rou-stat-cards>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: totalElements } }}</span>
+    </div>
+    <ng-container *rouHasPrivilege="['USER_CREATE', 'UAM_USERS_MANAGE']">
+      <button type="button" class="table-create-btn" (click)="openCreate()">
+        <i class="bi bi-plus-lg"></i> {{ 'accessManagement.users.newButton' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <div class="table-surface__body">
+    <div class="list-filters">
+      <input class="input" type="text" [placeholder]="'accessManagement.users.filters.username' | translate" [(ngModel)]="filters.userName" />
+      <input class="input" type="text" [placeholder]="'accessManagement.users.filters.email' | translate" [(ngModel)]="filters.email" />
+      <input class="input" type="text" [placeholder]="'accessManagement.users.filters.roleCode' | translate" [(ngModel)]="filters.roleCode" />
+      <rou-searchable-select
+        [(ngModel)]="filters.application"
+        [ariaLabel]="'accessManagement.users.filters.application' | translate"
+        [allowOther]="false"
+        [placeholder]="'accessManagement.users.filters.anyApplication' | translate">
+        <rou-ss-option *ngFor="let app of applicationChoices" [value]="app.code" [label]="app.name"></rou-ss-option>
+      </rou-searchable-select>
+      <rou-searchable-select [(ngModel)]="filters.status" [allowOther]="false" [placeholder]="'shared.listPage.anyStatus' | translate">
+        <rou-ss-option value="ACTIVE" [label]="'ACTIVE'"></rou-ss-option>
+        <rou-ss-option value="INACTIVE" [label]="'INACTIVE'"></rou-ss-option>
+        <rou-ss-option value="PENDING" [label]="'PENDING'"></rou-ss-option>
+        <rou-ss-option value="LOCKED" [label]="'LOCKED'"></rou-ss-option>
+        <rou-ss-option value="SUSPENDED" [label]="'SUSPENDED'"></rou-ss-option>
+        <rou-ss-option value="DISABLED" [label]="'DISABLED'"></rou-ss-option>
+      </rou-searchable-select>
+      <button type="button" class="btn-accent" (click)="applyFilters()"><i class="bi bi-funnel"></i> {{ 'shared.listPage.filter' | translate }}</button>
+      <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'shared.listPage.clear' | translate }}</button>
+    </div>
+
+    <rou-common-table
+      [columns]="columns"
+      [rows]="rows"
+      [isLoading]="isLoading"
+      [hasError]="hasError"
+      [emptyMessage]="'accessManagement.users.emptyMessage' | translate"
+      [errorMessage]="'accessManagement.users.errorMessage' | translate">
+      <ng-template #rowActions let-row>
+        <button type="button" class="row-action-btn" [title]="'shared.listPage.rowActions.viewDetail' | translate" (click)="viewDetail(row)">
+          <i class="bi bi-eye"></i>
+        </button>
+        <ng-container *rouHasPrivilege="['USER_UPDATE', 'UAM_USERS_MANAGE']">
+          <button type="button" class="row-action-btn" [title]="'shared.listPage.rowActions.edit' | translate" (click)="openEdit(row)">
+            <i class="bi bi-pencil"></i>
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'UAM_USERS_MANAGE'">
+          <button type="button" class="row-action-btn" [title]="'accessManagement.users.actions.setPassword' | translate" (click)="setPassword(row)">
+            <i class="bi bi-key"></i>
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'UAM_USERS_MANAGE'">
+          <button type="button" class="row-action-btn" [title]="'accessManagement.users.actions.requireTotp' | translate" (click)="requireTotp(row)">
+            <i class="bi bi-shield-lock"></i>
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'UAM_USERS_MANAGE'">
+          <button type="button" class="row-action-btn" [title]="'accessManagement.users.actions.disableTotp' | translate" (click)="disableTotp(row)">
+            <i class="bi bi-shield-slash"></i>
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="['USER_DELETE', 'UAM_USERS_MANAGE']">
+          <button type="button" class="row-action-btn danger" [title]="'shared.listPage.rowActions.delete' | translate" (click)="confirmDelete(row)">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </ng-container>
+      </ng-template>
+    </rou-common-table>
+
+    <rou-table-footer
+      [page]="page"
+      [size]="pageSize"
+      [itemCount]="rows.length"
+      [hasMore]="page + 1 < totalPages"
+      [totalItems]="totalElements"
+      [loading]="isLoading"
+      [sizeOptions]="pageSizeOptions"
+      (pageChange)="goToPage($event)"
+      (sizeChange)="onPageSizeChange($event)">
+    </rou-table-footer>
+  </div>
+</div>

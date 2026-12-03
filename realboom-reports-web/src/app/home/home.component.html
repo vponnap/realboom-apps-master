@@ -1,0 +1,110 @@
+<rou-page-header
+    [kicker]="'reports.common.page.kicker' | translate"
+    [title]="'reports.common.page.dashboard.title' | translate"
+    [subtitle]="'reports.common.page.dashboard.subtitle' | translate">
+</rou-page-header>
+
+<div class="rpt-dash rou-home">
+    <div class="rpt-dash__toolbar">
+        <rou-searchable-select
+          class="rpt-dash__period"
+          inputId="rpt-dash-period-count"
+          [(ngModel)]="filterSelectedforCount"
+          [ariaLabel]="'reports.dashboard.period' | translate"
+          (ngModelChange)="getLiveMetrics($event)"
+          [allowOther]="false">
+          <rou-ss-option *ngFor="let f of filters" [value]="f.key" [label]="f.labelKey | translate"></rou-ss-option>
+        </rou-searchable-select>
+    </div>
+    <div class="rou-home__kpis" [attr.aria-label]="'reports.dashboard.home.kpisLabel' | translate">
+        <rou-kpi-card *ngFor="let kpi of kpis" [label]="kpi.label" [value]="kpi.value" [caption]="kpi.caption" [icon]="kpi.icon" [tone]="kpi.tone"></rou-kpi-card>
+    </div>
+    <div class="rou-home__row" *ngIf="formatChart || outcomeChart">
+        <rou-chart-card *ngIf="formatChart as spec" [title]="'reports.dashboard.home.formatTitle' | translate" [subtitle]="'reports.dashboard.home.formatSubtitle' | translate">
+            <rou-chart [spec]="spec" [emptyText]="'reports.dashboard.home.noData' | translate" [ariaLabel]="'reports.dashboard.home.formatTitle' | translate"></rou-chart>
+        </rou-chart-card>
+        <rou-chart-card *ngIf="outcomeChart as spec" [title]="'reports.dashboard.home.outcomeTitle' | translate" [subtitle]="'reports.dashboard.home.outcomeSubtitle' | translate">
+            <rou-chart [spec]="spec" [emptyText]="'reports.dashboard.home.noData' | translate" [ariaLabel]="'reports.dashboard.home.outcomeTitle' | translate"></rou-chart>
+        </rou-chart-card>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-lg-8">
+            <div [@listAnimation] [@fadeInCard] class="rpt-card rpt-panel">
+                <app-dashboard-graph graphId="DASHBOARD_REPORTS_ENGINE"></app-dashboard-graph>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div [@listAnimation] [@fadeInCard] class="rpt-card rpt-panel">
+                <div class="rpt-panel__head">
+                    <p class="rpt-panel__title">{{ 'reports.dashboard.activeProducts.title' | translate }}</p>
+                    <rou-searchable-select
+                      class="rpt-panel__filter"
+                      inputId="rpt-dash-period-products"
+                      [(ngModel)]="filterSelected"
+                      [ariaLabel]="'reports.dashboard.period' | translate"
+                      (ngModelChange)="getActiveProducts($event)"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let f of filters" [value]="f.key" [label]="f.labelKey | translate"></rou-ss-option>
+                    </rou-searchable-select>
+                </div>
+                <div class="report-list-container">
+                    <div class="report-item" *ngFor="let item of systems">
+                        <div class="left-section">
+                            <span class="status-dot green"></span>
+                            <div class="system-info">
+                                <p class="system-name">{{ item.productName }}</p>
+                                <p class="system-type">NMS</p>
+                            </div>
+                        </div>
+                        <div class="right-section">
+                            <span class="rpt-badge">{{ 'reports.dashboard.activeProducts.reportsCount' | translate: { count: item.total } }}</span>
+                            <div class="percentage-section">
+                                <p class="percentage" [ngClass]="item.statusColor">{{ item.successRate }}%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-12" [ngClass]="canSeeActivity ? 'col-lg-6' : 'col-lg-12'">
+            <div [@listAnimation] [@fadeInCard] class="rpt-card rpt-panel">
+                <app-dashboard-graph graphId="DASHBOARD_REPORTS_DISTRIBUTION"></app-dashboard-graph>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6" *ngIf="canSeeActivity">
+            <div class="rpt-card rpt-panel recent-activity-container">
+                <div class="rpt-panel__head">
+                    <p class="rpt-panel__title">{{ 'reports.dashboard.activity.title' | translate }}</p>
+                    <rou-searchable-select
+                      class="rpt-panel__filter"
+                      inputId="rpt-dash-period-activity"
+                      [(ngModel)]="filterSelectedforActivity"
+                      [ariaLabel]="'reports.dashboard.period' | translate"
+                      (ngModelChange)="getRecentActivities($event)"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let f of filters" [value]="f.key" [label]="f.labelKey | translate"></rou-ss-option>
+                    </rou-searchable-select>
+                </div>
+                <div class="activity-list scroll-clean"
+                    [ngStyle]="{'max-height': activities.length > 5 ? '475px' : 'auto','overflow-y': 'scroll'}">
+                    <div class="activity-row" *ngFor="let item of activities">
+                        <div class="left-section">
+                            <span class="status-dot" [ngClass]="item.deliveryStatus"></span>
+                            <div class="info">
+                                <p class="activity-text">{{ 'reports.dashboard.activity.line' | translate: {
+                                    fileName: item.fileName, deliveryStatus: item.deliveryStatus,
+                                    status: getStatus(item.deliveryStatus), channel: item.deliveryChannel ? item.deliveryChannel : 'NMS' } }}</p>
+                                <p class="activity-time">
+                                    <i class="bi bi-clock me-2"></i>{{timeAgo(item.fileGeneratedDate,item.fileGeneratedTime)}}
+                                </p>
+                            </div>
+                        </div>
+                        <span class="system-badge">{{ item.productName }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

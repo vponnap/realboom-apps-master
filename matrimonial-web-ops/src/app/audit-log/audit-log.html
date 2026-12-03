@@ -1,0 +1,35 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.auditLog.kicker' | translate"
+  [title]="'matrimonyOps.auditLog.title' | translate"
+  [subtitle]="'matrimonyOps.auditLog.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.auditLog.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="auditLog"></app-screen-help>
+
+<rou-common-table
+  [columns]="columns"
+  [rows]="logs"
+  [isLoading]="loading"
+  [hasError]="!!errorMessage"
+  [errorMessage]="errorMessage ?? ''"
+  [emptyMessage]="emptyKey | translate"
+  [showActionsColumn]="false"
+></rou-common-table>
+<rou-table-footer
+  [page]="page"
+  [size]="size"
+  [itemCount]="logs.length"
+  [hasMore]="hasMore"
+  [totalItems]="totalItems"
+  [loading]="loading"
+  [sizeOptions]="sizeOptions"
+  (pageChange)="goToPage($event)"
+  (sizeChange)="changeSize($event)"
+></rou-table-footer>

@@ -1,0 +1,253 @@
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.profile-card {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.25rem;
+  background: var(--workspace-panel);
+}
+
+.profile-card--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+
+  .bi {
+    font-size: 2.5rem;
+    color: var(--button-accent-start);
+  }
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.profile-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+}
+
+.profile-card__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.profile-card__hint {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--edu-muted);
+}
+
+.profile-summary {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.5rem;
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-summary__photo {
+  aspect-ratio: 3 / 4;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--theme-highlight-soft);
+}
+
+.profile-summary__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+}
+
+.profile-summary__note {
+  margin: 0.5rem 0 0;
+  color: var(--edu-muted);
+}
+
+.profile-badge {
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--theme-highlight-soft);
+}
+
+.profile-badge--success { color: var(--bs-success, #198754); }
+.profile-badge--warning { color: var(--bs-warning-text-emphasis, #997404); }
+.profile-badge--danger { color: var(--bs-danger, #dc3545); }
+
+.profile-meter {
+  height: 0.6rem;
+  margin-top: 1rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--theme-highlight-soft);
+}
+
+.profile-meter__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--button-accent-start), var(--button-accent-end));
+}
+
+.profile-meter__label {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--edu-muted);
+}
+
+.profile-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--edu-muted);
+
+    &.done {
+      color: var(--bs-success, #198754);
+    }
+  }
+}
+
+.profile-upload {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.profile-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-photos__item {
+  position: relative;
+}
+
+.profile-photos__frame {
+  aspect-ratio: 3 / 4;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: var(--theme-highlight-soft);
+}
+
+.profile-photos__primary {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--button-accent-start);
+}
+
+.profile-photos__actions {
+  position: absolute;
+  inset-block-end: 0.5rem;
+  inset-inline-end: 0.5rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.profile-photos__btn {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--edu-ink);
+  background: var(--workspace-panel);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+}
+
+.profile-photos__btn--danger {
+  color: var(--bs-danger, #dc3545);
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem;
+}
+
+.profile-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.profile-facts__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  dt {
+    font-weight: 500;
+    color: var(--edu-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: end;
+  }
+}
+
+.profile-about {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+.profile-tile {
+  background: color-mix(in srgb, var(--theme-highlight-soft) 55%, var(--workspace-panel));
+
+  .profile-card__title .bi {
+    margin-inline-end: 0.5rem;
+    color: var(--button-accent-start);
+  }
+}

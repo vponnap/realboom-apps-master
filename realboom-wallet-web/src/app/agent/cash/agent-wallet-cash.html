@@ -1,0 +1,77 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'agentWallet.kicker' | translate"
+    [title]="'agentWallet.cash.title' | translate"
+    [subtitle]="'agentWallet.cash.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="agentCash"></app-screen-help>
+
+  <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="summary as s">
+    <div class="wk-stats">
+      <div class="wk-stat"><div class="wk-stat__icon wk-stat__icon--green"><i class="bi bi-cash-stack" aria-hidden="true"></i></div><div class="wk-stat__body"><p class="wk-stat__label">{{ 'agentWallet.cash.inHand' | translate }}</p><p class="wk-stat__value">{{ s.cashInHand | walletMoney }}</p></div></div>
+      <div class="wk-stat"><div class="wk-stat__icon wk-stat__icon--orange"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div><div class="wk-stat__body"><p class="wk-stat__label">{{ 'agentWallet.cash.waiting' | translate }}</p><p class="wk-stat__value">{{ s.pending | walletMoney }}</p></div></div>
+      <div class="wk-stat"><div class="wk-stat__icon wk-stat__icon--blue"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></div><div class="wk-stat__body"><p class="wk-stat__label">{{ 'agentWallet.cash.available' | translate }}</p><p class="wk-stat__value">{{ s.available | walletMoney }}</p></div></div>
+    </div>
+
+    <div class="table-surface" *ngIf="canRequest">
+      <div class="table-surface__header"><div class="table-heading"><h2>{{ 'agentWallet.cash.requestTitle' | translate }}</h2></div></div>
+      <div class="table-surface__body">
+        <p class="wk-hint" *ngIf="!hasAvailable">{{ 'agentWallet.cash.nothing' | translate }}</p>
+        <form class="wk-form-grid wk-form-grid--end" (ngSubmit)="submit()" *ngIf="hasAvailable">
+          <div>
+            <label class="form-label" for="ho-amount">{{ 'agentWallet.cash.amount' | translate }}</label>
+            <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="ho-amount" name="amount" class="form-control text-end" inputmode="decimal" [(ngModel)]="amount" [disabled]="sending" /></div>
+          </div>
+          <div>
+            <label class="form-label" for="ho-note">{{ 'agentWallet.cash.note' | translate }}</label>
+            <input id="ho-note" name="note" class="form-control" maxlength="500" [(ngModel)]="note" [disabled]="sending" [placeholder]="'agentWallet.cash.notePlaceholder' | translate" />
+          </div>
+          <div class="wk-form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="!canSubmit"><i class="bi bi-cash-stack" aria-hidden="true"></i> {{ 'agentWallet.cash.submit' | translate }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-surface">
+      <div class="table-surface__header"><div class="table-heading"><h2>{{ 'agentWallet.cash.history' | translate }}</h2></div></div>
+      <div class="table-surface__body">
+        <app-empty-state *ngIf="!s.items.length" [message]="'agentWallet.cash.noRequests' | translate"></app-empty-state>
+        <div class="table-frame" *ngIf="s.items.length">
+          <table class="table align-middle common-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'agentWallet.cash.requested' | translate }}</th>
+                <th class="wk-num">{{ 'agentWallet.cash.amount' | translate }}</th>
+                <th>{{ 'agentWallet.cash.note' | translate }}</th>
+                <th>{{ 'agentWallet.cash.status' | translate }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let i of s.items; trackBy: trackById">
+                <td class="wk-nowrap">{{ i.requestedAt | rouDate: 'medium' }}</td>
+                <td class="wk-num">{{ i.amount | walletMoney }}</td>
+                <td>{{ i.note || '—' }}<small class="d-block text-muted" *ngIf="i.decisionNote">{{ i.decisionNote }}</small></td>
+                <td><span class="wk-chip" [ngClass]="{ 'wk-chip--success': i.status === 'CONFIRMED', 'wk-chip--danger': i.status === 'REJECTED', 'wk-chip--neutral': i.status === 'PENDING' || i.status === 'CANCELLED' }">{{ 'agentWallet.cash.statuses.' + i.status | translate }}</span></td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="i.status === 'PENDING' && canCancel" (click)="cancel(i)">{{ 'agentWallet.cash.cancel' | translate }}</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

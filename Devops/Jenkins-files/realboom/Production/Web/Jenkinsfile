@@ -1,0 +1,122 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+pipeline {
+    agent any
+    
+    environment {
+        // Production always builds the realboom Angular configuration: there is no profile to choose.
+        PROFILE = 'realboom'
+        IMAGE_NAME = 'realboom-prod-web-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-prod-web-container'
+        HOST_PORT = '8101'
+        CONTAINER_PORT = '80'
+        // Packed rou-shared-lib (built + stored by the AngularCommon pipeline). Copied over the
+        // committed .tgz before docker build, so this app always ships the latest shared library.
+        SHARED_LIB_STORE = '/var/lib/jenkins/artifacts/rou-shared-lib'
+        // Per-service resource limits
+        MEM_LIMIT = '128m'
+        CPU_LIMIT = '0.25'
+    }
+
+    stages {
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        sparseCheckoutPaths: [[path: 'Rider_Web']]
+                    ]]
+                ])
+            }
+        }
+
+        // package.json depends on rou-shared-lib as file:rou-shared-lib-<ver>.tgz and package-lock
+        // pins that file's sha512. Swap in the stored build under the expected file name and
+        // re-pin the hash, otherwise `npm install` in the Dockerfile fails with EINTEGRITY.
+        stage('Use Shared Library') {
+            steps {
+                dir('Rider_Web') {
+                    sh """
+                        LIB_TGZ=\$(ls ${SHARED_LIB_STORE}/rou-shared-lib-*.tgz 2>/dev/null | head -1)
+                        if [ -z "\$LIB_TGZ" ]; then
+                            echo "ERROR: no rou-shared-lib .tgz in ${SHARED_LIB_STORE} -- run the AngularCommon pipeline first." >&2
+                            exit 1
+                        fi
+
+                        EXPECTED=\$(grep -o '"rou-shared-lib": *"file:[^"]*"' package.json | head -1 | sed 's/.*file://; s/"\$//')
+                        cp "\$LIB_TGZ" "\$EXPECTED"
+
+                        NEW_SRI=sha512-\$(openssl dgst -sha512 -binary "\$EXPECTED" | base64 -w0)
+                        sed -i '/"resolved": "file:'"\$EXPECTED"'"/{n;s#"integrity": "[^"]*"#"integrity": "'"\$NEW_SRI"'"#}' package-lock.json
+                        grep -q "\$NEW_SRI" package-lock.json || { echo "ERROR: could not re-pin rou-shared-lib in package-lock.json" >&2; exit 1; }
+                        echo "Using \$(basename \$LIB_TGZ) as \$EXPECTED (\$NEW_SRI)"
+                    """
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('Rider_Web') {
+                    sh """
+                        docker build --build-arg PROFILE=${PROFILE} -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    # Stop here, with the old container still running, when the image just built is not there (for example
+                    # another job's image cleanup removed it): never take the site down for an image that cannot start.
+                    docker image inspect ${IMAGE_NAME}:${IMAGE_TAG} > /dev/null || { echo "ERROR: image ${IMAGE_NAME}:${IMAGE_TAG} not found; the running container is left untouched" >&2; exit 1; }
+
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

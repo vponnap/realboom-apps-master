@@ -1,0 +1,23 @@
+@use '../../styles/workspace-ui' as wk;
+
+:host { display: inline-block; }
+
+// Same pill as the global `.badge-*` / `.status-pill`, driven by theme tokens (see wk.chip-tone).
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 9999px;
+  font-family: wk.$font;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+
+  &--success { @include wk.chip-tone(success); }
+  &--warning { @include wk.chip-tone(warning); }
+  &--danger { @include wk.chip-tone(danger); }
+  &--info { @include wk.chip-tone(info); }
+  &--neutral { @include wk.chip-tone(neutral); }
+}

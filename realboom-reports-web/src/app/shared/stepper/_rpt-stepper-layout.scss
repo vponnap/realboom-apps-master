@@ -1,0 +1,28 @@
+// Shared breakpoint of the stepper layout. A form that uses <rpt-stepper> in the `auto` layout puts
+// `@include rpt-stepper-container;` on the element that wraps the stepper and the form, and switches its own grid with
+// `@include rpt-stepper-wide { ... }` so the rail and the form change layout at the same width.
+//
+// The breakpoint is the CONTAINER width (the content area Rider_Web gives the remote, sidebar already subtracted),
+// not the viewport: 860px fits a 264px rail, a 24px gap and a ~570px form (the form grows with all the extra width).
+// Browsers without container queries fall back to a viewport media query (1200px ~ 860px of content next to an expanded
+// Rider_Web sidebar).
+
+$rpt-stepper-wide: 860px;
+$rpt-stepper-wide-viewport-fallback: 1200px;
+
+@mixin rpt-stepper-container {
+  container-type: inline-size;
+  container-name: rpt-stepper;
+}
+
+@mixin rpt-stepper-wide {
+  @container rpt-stepper (min-width: #{$rpt-stepper-wide}) {
+    @content;
+  }
+
+  @supports not (container-type: inline-size) {
+    @media (min-width: $rpt-stepper-wide-viewport-fallback) {
+      @content;
+    }
+  }
+}

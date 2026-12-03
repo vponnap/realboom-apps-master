@@ -1,0 +1,28 @@
+<div class="qa-chart qa-donut">
+  <p class="qa-state" *ngIf="slices.length === 0">{{ 'qaDashboard.charts.empty' | translate }}</p>
+
+  <div class="qa-donut__body" *ngIf="slices.length > 0">
+    <svg class="qa-donut__svg" role="img" [attr.viewBox]="'0 0 ' + view.size + ' ' + view.size"
+         [attr.aria-label]="'qaDashboard.charts.donutLabel' | translate: { percent: successText }">
+      <path *ngFor="let slice of slices" [attr.d]="slice.path" fill="none" [attr.stroke]="colors[slice.status]"
+            [attr.stroke-width]="view.stroke" stroke-linecap="butt"></path>
+      <text [attr.x]="view.size / 2" [attr.y]="view.size / 2" text-anchor="middle" class="qa-donut__value">{{ successText }}%</text>
+      <text [attr.x]="view.size / 2" [attr.y]="view.size / 2 + 18" text-anchor="middle" class="qa-donut__caption">
+        {{ 'qaDashboard.charts.success' | translate }}
+      </text>
+    </svg>
+    <ul class="qa-legend qa-legend--column">
+      <li *ngFor="let s of statuses"><span class="qa-legend__swatch" [style.background]="colors[s]"></span>
+        {{ statusKeys[s] | translate }} <strong>{{ countOf(s) }}</strong></li>
+    </ul>
+  </div>
+
+  <button type="button" class="btn-secondary qa-chart__toggle" *ngIf="slices.length > 0" (click)="showTable = !showTable" [attr.aria-pressed]="showTable">
+    {{ (showTable ? 'qaDashboard.charts.showChart' : 'qaDashboard.charts.showTable') | translate }}
+  </button>
+  <table class="common-table qa-chart__table" *ngIf="slices.length > 0 && showTable">
+    <tbody>
+      <tr *ngFor="let s of statuses"><td>{{ statusKeys[s] | translate }}</td><td class="qa-num">{{ countOf(s) }}</td></tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,265 @@
+<div class="ffp">
+  <div class="ffp__header">
+    <button type="button" class="ffp__back" [title]="'shared.adminCrud.backToList' | translate" (click)="back()">
+      <i class="bi bi-arrow-left-short"></i>
+    </button>
+    <div class="ffp__heading">
+      <h1>{{ 'franchiseOnboarding.title' | translate }}<ng-container *ngIf="data"> &middot; {{ data.code }}</ng-container></h1>
+      <nav class="ffp__crumbs">
+        <span>{{ 'nav.sections.accessManagement' | translate }}</span>
+        <i class="bi bi-chevron-right"></i>
+        <a (click)="back()">{{ config.listKey | translate }}</a>
+        <i class="bi bi-chevron-right"></i>
+        <span class="ffp__crumbs-current">{{ 'franchiseOnboarding.title' | translate }}</span>
+      </nav>
+    </div>
+    <span *ngIf="data" class="ob-chip" [attr.data-tone]="tone(data.onboardingStatus)" data-testid="onboarding-status">
+      {{ 'franchiseOnboarding.status.' + data.onboardingStatus | translate }}
+    </span>
+  </div>
+
+  <p class="ffp__muted" *ngIf="isLoading">{{ 'franchiseOnboarding.messages.loading' | translate }}</p>
+  <p class="ffp__error" *ngIf="loadFailed" role="alert">
+    {{ 'franchiseOnboarding.messages.loadFailed' | translate }}
+    <button type="button" class="btn-secondary" (click)="load()">{{ 'franchiseOnboarding.retry' | translate }}</button>
+  </p>
+
+  <ng-container *ngIf="data && !isLoading">
+    <!-- Checklist and activation -->
+    <section class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'franchiseOnboarding.checklist.title' | translate }}</span>
+          <p class="ffp__hint">{{ (data.onboardingStatus === 'ONBOARDED' ? 'franchiseOnboarding.checklist.activeHint' : 'franchiseOnboarding.checklist.hint') | translate }}</p>
+        </div>
+      </div>
+      <div class="table-surface__body">
+        <ol class="ob-checklist">
+          <li *ngFor="let item of checklistItems" class="ob-checklist__item" [attr.data-testid]="'check-' + item">
+            <span class="ob-checklist__name">{{ 'franchiseOnboarding.checklist.' + item | translate }}</span>
+            <span class="ob-chip" [attr.data-tone]="tone(data.checklist[item])">{{ 'franchiseOnboarding.state.' + data.checklist[item] | translate }}</span>
+            <a *ngIf="item === 'legalProfile'" class="ob-link" [routerLink]="legalProfileLink">{{ 'franchiseOnboarding.checklist.openLegal' | translate }}</a>
+          </li>
+        </ol>
+        <p class="ffp__hint" *ngIf="data.activatedAt">{{ 'franchiseOnboarding.activatedOn' | translate: { date: (data.activatedAt | date: 'mediumDate') } }}</p>
+        <div class="ffp__actions" *ngIf="can.activate && data.onboardingStatus === 'ONBOARDING'">
+          <button type="button" class="btn-accent" data-testid="activate" [disabled]="busy || !data.canActivate" (click)="activate()">
+            <i class="bi bi-rocket-takeoff"></i> {{ 'franchiseOnboarding.activate.button' | translate }}
+          </button>
+          <span class="ffp__hint" *ngIf="!data.canActivate">{{ 'franchiseOnboarding.activate.blocked' | translate }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KYC documents -->
+    <section class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'franchiseOnboarding.kyc.title' | translate }}</span>
+          <p class="ffp__hint">{{ 'franchiseOnboarding.kyc.hint' | translate }}</p>
+        </div>
+      </div>
+      <div class="table-surface__body">
+        <p class="ffp__muted" *ngIf="!data.kycDocuments.length">{{ 'franchiseOnboarding.kyc.none' | translate }}</p>
+        <div class="ob-docs" *ngIf="data.kycDocuments.length">
+          <div class="ob-doc" *ngFor="let doc of data.kycDocuments" data-testid="kyc-document">
+            <div class="ob-doc__main">
+              <strong>{{ 'franchiseOnboarding.documentTypes.' + doc.type | translate }}</strong>
+              <span class="ffp__hint" *ngIf="doc.number">{{ doc.number }}</span>
+              <a class="ob-link" (click)="viewFile(doc.dmsDocumentId, doc.fileName)"><i class="bi bi-file-earmark"></i> {{ doc.fileName }}</a>
+              <span class="ffp__error" *ngIf="doc.status === 'REJECTED' && doc.rejectReason">{{ doc.rejectReason }}</span>
+            </div>
+            <span class="ob-chip" [attr.data-tone]="tone(doc.status)">{{ 'franchiseOnboarding.state.' + doc.status | translate }}</span>
+            <div class="ob-doc__actions">
+              <ng-container *ngIf="can.reviewDocument && doc.status !== 'VERIFIED'">
+                <button type="button" class="btn-secondary" data-testid="verify-document" [disabled]="busy" (click)="reviewDocument(doc, 'VERIFY')">{{ 'franchiseOnboarding.review.verify' | translate }}</button>
+              </ng-container>
+              <ng-container *ngIf="can.reviewDocument && doc.status !== 'REJECTED'">
+                <button type="button" class="btn-secondary" data-testid="reject-document" [disabled]="busy" (click)="reviewDocument(doc, 'REJECT')">{{ 'franchiseOnboarding.review.reject' | translate }}</button>
+              </ng-container>
+              <button *ngIf="can.withdrawDocument && doc.status !== 'VERIFIED'" type="button" class="row-action-btn danger" data-testid="withdraw-document"
+                      [title]="'franchiseOnboarding.withdraw.confirm' | translate" [disabled]="busy" (click)="withdraw(doc)"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ob-add" *ngIf="can.addDocument">
+          <h3 class="ob-subtitle">{{ 'franchiseOnboarding.kyc.add' | translate }}</h3>
+          <div class="ffp__grid">
+            <div class="ffp__field">
+              <label for="doc-type">{{ 'franchiseOnboarding.kyc.type' | translate }}</label>
+              <select id="doc-type" class="input" [(ngModel)]="documentForm.type" name="docType">
+                <option *ngFor="let type of documentTypes" [value]="type">{{ 'franchiseOnboarding.documentTypes.' + type | translate }}</option>
+              </select>
+            </div>
+            <div class="ffp__field">
+              <label for="doc-number">{{ 'franchiseOnboarding.kyc.number' | translate }}</label>
+              <input id="doc-number" class="input" type="text" [maxlength]="limits.documentNumber" [(ngModel)]="documentForm.number" name="docNumber" />
+            </div>
+            <div class="ffp__field ffp__field--wide">
+              <rou-doc-upload [label]="'franchiseOnboarding.kyc.file' | translate" [category]="dmsCategory" [documentType]="kycDocumentType" [ownerId]="franchiseId"
+                              inputId="kyc-file" [value]="documentForm.file" (uploaded)="onDocumentUploaded($event)" (removed)="onDocumentRemoved()"></rou-doc-upload>
+            </div>
+          </div>
+          <div class="ffp__actions">
+            <button type="button" class="btn-accent" data-testid="add-document" [disabled]="busy || !documentForm.file" (click)="addDocument()">
+              {{ 'franchiseOnboarding.kyc.submit' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Payout bank account -->
+    <section class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'franchiseOnboarding.bank.title' | translate }}</span>
+          <p class="ffp__hint">{{ 'franchiseOnboarding.bank.hint' | translate }}</p>
+        </div>
+        <span *ngIf="data.bankAccount" class="ob-chip" [attr.data-tone]="tone(data.bankAccount.status)">{{ 'franchiseOnboarding.state.' + data.bankAccount.status | translate }}</span>
+      </div>
+      <div class="table-surface__body">
+        <ng-container *ngIf="data.bankAccount as bank">
+          <dl class="ob-facts" *ngIf="!bankEditing">
+            <div><dt>{{ 'franchiseOnboarding.bank.holderName' | translate }}</dt><dd>{{ bank.holderName }}</dd></div>
+            <div><dt>{{ 'franchiseOnboarding.bank.bankName' | translate }}</dt><dd>{{ bank.bankName || '—' }}</dd></div>
+            <div><dt>{{ 'franchiseOnboarding.bank.country' | translate }}</dt><dd>{{ bank.country }} · {{ bank.currency }}</dd></div>
+            <div *ngIf="bank.iban"><dt>{{ 'franchiseOnboarding.bank.iban' | translate }}</dt><dd>{{ bank.iban }}</dd></div>
+            <div *ngIf="bank.accountNumber"><dt>{{ 'franchiseOnboarding.bank.accountNumber' | translate }}</dt><dd>{{ bank.accountNumber }}</dd></div>
+            <div *ngIf="bank.routingCode"><dt>{{ 'franchiseOnboarding.bank.routing.' + (bank.routingType || 'SWIFT') | translate }}</dt><dd>{{ bank.routingCode }}</dd></div>
+            <div><dt>{{ 'franchiseOnboarding.bank.proof' | translate }}</dt>
+              <dd><a class="ob-link" (click)="viewFile(bank.proofDmsDocumentId, bank.proofFileName)"><i class="bi bi-file-earmark"></i> {{ bank.proofFileName }}</a></dd></div>
+          </dl>
+          <p class="ffp__error" *ngIf="bank.status === 'REJECTED' && bank.rejectReason">{{ bank.rejectReason }}</p>
+          <div class="ffp__actions" *ngIf="!bankEditing">
+            <button *ngIf="can.reviewBank && bank.status !== 'VERIFIED'" type="button" class="btn-secondary" data-testid="verify-bank" [disabled]="busy" (click)="reviewBank('VERIFY')">{{ 'franchiseOnboarding.review.verify' | translate }}</button>
+            <button *ngIf="can.reviewBank && bank.status !== 'REJECTED'" type="button" class="btn-secondary" data-testid="reject-bank" [disabled]="busy" (click)="reviewBank('REJECT')">{{ 'franchiseOnboarding.review.reject' | translate }}</button>
+            <button *ngIf="can.saveBank" type="button" class="btn-secondary" data-testid="edit-bank" (click)="editBank()"><i class="bi bi-pencil"></i> {{ 'franchiseOnboarding.edit' | translate }}</button>
+          </div>
+        </ng-container>
+        <p class="ffp__muted" *ngIf="!data.bankAccount && !can.saveBank">{{ 'franchiseOnboarding.bank.none' | translate }}</p>
+
+        <ng-container *ngIf="bankEditing && can.saveBank">
+          <p class="ffp__hint" *ngIf="data.bankAccount">{{ 'franchiseOnboarding.bank.resubmitHint' | translate }}</p>
+          <div class="ffp__grid">
+            <div class="ffp__field">
+              <label for="bank-holder">{{ 'franchiseOnboarding.bank.holderName' | translate }}<em class="ffp__req">*</em></label>
+              <input id="bank-holder" class="input" type="text" [maxlength]="limits.holderName" [(ngModel)]="bankForm.holderName" name="holderName" />
+            </div>
+            <div class="ffp__field">
+              <label for="bank-name">{{ 'franchiseOnboarding.bank.bankName' | translate }}</label>
+              <input id="bank-name" class="input" type="text" [maxlength]="limits.bankName" [(ngModel)]="bankForm.bankName" name="bankName" />
+            </div>
+            <div class="ffp__field">
+              <label for="bank-country">{{ 'franchiseOnboarding.bank.country' | translate }}<em class="ffp__req">*</em></label>
+              <rou-searchable-select inputId="bank-country" [items]="countries" [allowOther]="false" [(ngModel)]="bankForm.country" name="bankCountry"
+                                     [placeholder]="'shared.adminCrud.select' | translate"></rou-searchable-select>
+            </div>
+            <div class="ffp__field">
+              <label for="bank-currency">{{ 'franchiseOnboarding.bank.currency' | translate }}<em class="ffp__req">*</em></label>
+              <rou-searchable-select inputId="bank-currency" [items]="currencies" [allowOther]="false" [(ngModel)]="bankForm.currency" name="bankCurrency"
+                                     [placeholder]="'shared.adminCrud.select' | translate"></rou-searchable-select>
+            </div>
+            <div class="ffp__field">
+              <label for="bank-iban">{{ 'franchiseOnboarding.bank.iban' | translate }}<em class="ffp__req" *ngIf="ibanOnly">*</em></label>
+              <input id="bank-iban" class="input ob-code" type="text" maxlength="40" [(ngModel)]="bankForm.iban" name="iban" />
+            </div>
+            <ng-container *ngIf="!ibanOnly">
+              <div class="ffp__field">
+                <label for="bank-account">{{ 'franchiseOnboarding.bank.accountNumber' | translate }}<em class="ffp__req">*</em></label>
+                <input id="bank-account" class="input ob-code" type="text" maxlength="40" autocomplete="off" [(ngModel)]="bankForm.accountNumber" name="accountNumber" />
+              </div>
+              <div class="ffp__field">
+                <label for="bank-routing">{{ 'franchiseOnboarding.bank.routing.' + routingType | translate }}</label>
+                <input id="bank-routing" class="input ob-code" type="text" maxlength="20" [(ngModel)]="bankForm.routingCode" name="routingCode" />
+              </div>
+            </ng-container>
+            <div class="ffp__field ffp__field--wide">
+              <rou-doc-upload [label]="'franchiseOnboarding.bank.proof' | translate" [hints]="'franchiseOnboarding.bank.proofHint' | translate"
+                              [category]="dmsCategory" [documentType]="bankProofDocumentType" [ownerId]="franchiseId" inputId="bank-proof" (uploaded)="onBankProofUploaded($event)"></rou-doc-upload>
+              <span class="ffp__hint" *ngIf="bankForm.proofFileName">{{ 'franchiseOnboarding.attached' | translate: { name: bankForm.proofFileName } }}</span>
+            </div>
+          </div>
+          <div class="ffp__actions">
+            <button type="button" class="btn-accent" data-testid="save-bank" [disabled]="busy" (click)="saveBank()">{{ 'franchiseOnboarding.bank.save' | translate }}</button>
+            <button *ngIf="data.bankAccount" type="button" class="btn-secondary" (click)="cancelBank()">{{ 'franchiseOnboarding.cancel' | translate }}</button>
+          </div>
+        </ng-container>
+      </div>
+    </section>
+
+    <!-- Agreement -->
+    <section class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'franchiseOnboarding.agreement.title' | translate }}</span>
+          <p class="ffp__hint">{{ 'franchiseOnboarding.agreement.hint' | translate }}</p>
+        </div>
+      </div>
+      <div class="table-surface__body">
+        <ng-container *ngIf="data.agreement as agreement">
+          <dl class="ob-facts" *ngIf="!agreementEditing">
+            <div><dt>{{ 'franchiseOnboarding.agreement.number' | translate }}</dt><dd>{{ agreement.agreementNumber }}</dd></div>
+            <div><dt>{{ 'franchiseOnboarding.agreement.signedOn' | translate }}</dt><dd>{{ agreement.signedOn | date: 'mediumDate' }}</dd></div>
+            <div><dt>{{ 'franchiseOnboarding.agreement.term' | translate }}</dt>
+              <dd>{{ agreement.startsOn | date: 'mediumDate' }} – {{ agreement.endsOn ? (agreement.endsOn | date: 'mediumDate') : ('franchiseOnboarding.agreement.openEnded' | translate) }}</dd></div>
+            <div><dt>{{ 'franchiseOnboarding.agreement.renewal' | translate }}</dt><dd>{{ 'franchiseOnboarding.renewals.' + agreement.renewal | translate }}</dd></div>
+            <div><dt>{{ 'franchiseOnboarding.agreement.exclusive' | translate }}</dt><dd>{{ (agreement.exclusiveTerritory ? 'franchiseOnboarding.yes' : 'franchiseOnboarding.no') | translate }}</dd></div>
+            <div *ngIf="agreement.securityDeposit"><dt>{{ 'franchiseOnboarding.agreement.deposit' | translate }}</dt><dd>{{ agreement.securityDeposit | rouMoney }}</dd></div>
+            <div><dt>{{ 'franchiseOnboarding.agreement.signedCopy' | translate }}</dt>
+              <dd><a class="ob-link" (click)="viewFile(agreement.signedCopyDmsDocumentId, agreement.signedCopyFileName)"><i class="bi bi-file-earmark"></i> {{ agreement.signedCopyFileName }}</a></dd></div>
+          </dl>
+          <div class="ffp__actions" *ngIf="!agreementEditing && can.saveAgreement">
+            <button type="button" class="btn-secondary" data-testid="edit-agreement" (click)="editAgreement()"><i class="bi bi-pencil"></i> {{ 'franchiseOnboarding.edit' | translate }}</button>
+          </div>
+        </ng-container>
+        <p class="ffp__muted" *ngIf="!data.agreement && !can.saveAgreement">{{ 'franchiseOnboarding.agreement.none' | translate }}</p>
+
+        <ng-container *ngIf="agreementEditing && can.saveAgreement">
+          <div class="ffp__grid">
+            <div class="ffp__field">
+              <label for="ag-number">{{ 'franchiseOnboarding.agreement.number' | translate }}<em class="ffp__req">*</em></label>
+              <input id="ag-number" class="input" type="text" [maxlength]="limits.agreementNumber" [(ngModel)]="agreementForm.agreementNumber" name="agreementNumber" />
+            </div>
+            <div class="ffp__field">
+              <label for="ag-signed">{{ 'franchiseOnboarding.agreement.signedOn' | translate }}<em class="ffp__req">*</em></label>
+              <input id="ag-signed" class="input" type="date" [(ngModel)]="agreementForm.signedOn" name="signedOn" />
+            </div>
+            <div class="ffp__field">
+              <label for="ag-start">{{ 'franchiseOnboarding.agreement.startsOn' | translate }}<em class="ffp__req">*</em></label>
+              <input id="ag-start" class="input" type="date" [(ngModel)]="agreementForm.startsOn" name="startsOn" />
+            </div>
+            <div class="ffp__field">
+              <label for="ag-end">{{ 'franchiseOnboarding.agreement.endsOn' | translate }}</label>
+              <input id="ag-end" class="input" type="date" [(ngModel)]="agreementForm.endsOn" name="endsOn" />
+            </div>
+            <div class="ffp__field">
+              <label for="ag-renewal">{{ 'franchiseOnboarding.agreement.renewal' | translate }}<em class="ffp__req">*</em></label>
+              <select id="ag-renewal" class="input" [(ngModel)]="agreementForm.renewal" name="renewal">
+                <option *ngFor="let renewal of renewals" [value]="renewal">{{ 'franchiseOnboarding.renewals.' + renewal | translate }}</option>
+              </select>
+            </div>
+            <div class="ffp__field">
+              <rou-amount-input [label]="'franchiseOnboarding.agreement.deposit' | translate" inputId="ag-deposit"
+                                [(ngModel)]="agreementForm.securityDeposit" name="securityDeposit"></rou-amount-input>
+            </div>
+            <label class="ffp__check ffp__field--wide">
+              <input type="checkbox" [(ngModel)]="agreementForm.exclusiveTerritory" name="exclusiveTerritory" />
+              {{ 'franchiseOnboarding.agreement.exclusiveLabel' | translate }}
+            </label>
+            <div class="ffp__field ffp__field--wide">
+              <rou-doc-upload [label]="'franchiseOnboarding.agreement.signedCopy' | translate" [category]="dmsCategory" [documentType]="agreementDocumentType" [ownerId]="franchiseId"
+                              inputId="agreement-copy" (uploaded)="onSignedCopyUploaded($event)"></rou-doc-upload>
+              <span class="ffp__hint" *ngIf="agreementForm.signedCopyFileName">{{ 'franchiseOnboarding.attached' | translate: { name: agreementForm.signedCopyFileName } }}</span>
+            </div>
+          </div>
+          <div class="ffp__actions">
+            <button type="button" class="btn-accent" data-testid="save-agreement" [disabled]="busy" (click)="saveAgreement()">{{ 'franchiseOnboarding.agreement.save' | translate }}</button>
+            <button *ngIf="data.agreement" type="button" class="btn-secondary" (click)="cancelAgreement()">{{ 'franchiseOnboarding.cancel' | translate }}</button>
+          </div>
+        </ng-container>
+      </div>
+    </section>
+  </ng-container>
+</div>

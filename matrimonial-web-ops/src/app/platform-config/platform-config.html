@@ -1,0 +1,107 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.platformConfig.kicker' | translate"
+  [title]="'matrimonyOps.platformConfig.title' | translate"
+  [subtitle]="'matrimonyOps.platformConfig.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.shared.common.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="platformConfig"></app-screen-help>
+
+<div class="tab-toggle category-toggle">
+  @for (category of categories; track category.value) {
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeCategory === category.value"
+      (click)="setCategory(category.value)"
+    >
+      <i class="bi" [class]="category.icon"></i> {{ category.labelKey | translate }}
+    </button>
+  }
+</div>
+
+<div class="card add-option-card" *rouHasPrivilege="privileges.create">
+  <div class="add-option-row">
+    @if (parentCategory) {
+      <input
+        type="text"
+        class="form-control"
+        list="config-parent-choices"
+        autocomplete="off"
+        [placeholder]="parentPlaceholderKey | translate"
+        [(ngModel)]="newParent"
+      />
+      <datalist id="config-parent-choices">
+        @for (choice of parentChoices; track choice) {
+          <option [value]="choice"></option>
+        }
+      </datalist>
+    }
+    <input
+      type="text"
+      class="form-control"
+      [placeholder]="'matrimonyOps.platformConfig.newValuePlaceholder' | translate"
+      [(ngModel)]="newValue"
+      (keyup.enter)="create()"
+    />
+    <input
+      type="number"
+      class="form-control"
+      style="max-width: 130px"
+      [placeholder]="'matrimonyOps.platformConfig.displayOrder' | translate"
+      [(ngModel)]="newDisplayOrder"
+    />
+    <button
+      type="button"
+      class="btn-primary"
+      [disabled]="creating || !newValue.trim() || (!!parentCategory && !newParent.trim())"
+      (click)="create()"
+    >
+      @if (creating) {
+        <span class="spinner-border spinner-border-sm"></span>
+      } @else {
+        <i class="bi bi-plus-lg"></i>
+      }
+      {{ 'matrimonyOps.shared.common.add' | translate }}
+    </button>
+  </div>
+</div>
+
+<rou-common-table
+  [columns]="columns"
+  [rows]="options"
+  [isLoading]="loading"
+  [hasError]="loadFailed"
+  [errorMessage]="loadFailed ? ('matrimonyOps.platformConfig.errors.loadFailed' | translate) : ''"
+  [emptyMessage]="emptyMessageKey | translate"
+  [showActionsColumn]="canToggle"
+>
+  <ng-template #rowActions let-option>
+    <button
+      *rouHasPrivilege="option.active ? privileges.deactivate : privileges.activate"
+      type="button"
+      class="btn-secondary"
+      [disabled]="togglingId === option.id"
+      (click)="toggle(option)"
+    >
+      {{ (option.active ? 'matrimonyOps.shared.common.deactivate' : 'matrimonyOps.shared.common.activate') | translate }}
+    </button>
+  </ng-template>
+</rou-common-table>
+<rou-table-footer
+  [page]="page"
+  [size]="size"
+  [itemCount]="options.length"
+  [hasMore]="hasMore"
+  [totalItems]="totalItems"
+  [loading]="loading"
+  [sizeOptions]="sizeOptions"
+  (pageChange)="goToPage($event)"
+  (sizeChange)="changeSize($event)"
+></rou-table-footer>

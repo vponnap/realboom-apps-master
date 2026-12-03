@@ -1,0 +1,117 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+.cds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  &__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  &__confirm-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1 1 320px;
+  }
+
+  &__group-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: wk.$muted;
+    margin-block: 0.75rem 0.25rem;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid wk.$border;
+    border-radius: 10px;
+    margin-block-end: 0.5rem;
+
+    &--editing {
+      border-color: color-mix(in srgb, #{wk.$brand} 45%, transparent);
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+    flex: 1 1 320px;
+  }
+
+  &__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__key {
+    font-size: 0.72rem;
+    color: wk.$muted;
+  }
+
+  &__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__effective {
+    font-weight: 600;
+  }
+
+  &__editor {
+    flex: 1 1 100%;
+  }
+
+  &__steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    input {
+      width: 5.5rem;
+    }
+  }
+
+  &__vrow {
+    display: grid;
+    grid-template-columns: minmax(140px, 220px) minmax(160px, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-end: 0.5rem;
+  }
+}

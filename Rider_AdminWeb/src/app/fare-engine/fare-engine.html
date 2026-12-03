@@ -1,0 +1,832 @@
+<div class="fare-engine-page container-fluid py-4">
+
+  <!-- Page Header -->
+  <div class="row align-items-center mb-4">
+    <div class="col">
+      <h1 class="page-title mb-1">
+        <i class="bi bi-lightning-charge-fill me-2 text-accent"></i>{{ 'fareEngine.title' | translate }}
+      </h1>
+      <p class="page-subtitle mb-0">{{ 'fareEngine.subtitle' | translate }}</p>
+    </div>
+    <div class="col-auto">
+      <div class="publish-bar d-flex align-items-center gap-3">
+        <div class="d-flex flex-column">
+          <label class="publish-label" for="rateCardCity">{{ 'adminFareEngine.rateCard.label' | translate }}</label>
+          <select id="rateCardCity" class="form-select form-select-sm" [value]="rateCardCity" (change)="onRateCardCityChange($any($event.target).value)">
+            <option value="">{{ 'adminFareEngine.rateCard.orgDefault' | translate }}</option>
+            <option *ngFor="let city of cities" [value]="city.code" [selected]="city.code === rateCardCity">{{ city.name }} · {{ city.code }}</option>
+          </select>
+        </div>
+        <div class="d-flex flex-column" *ngIf="!rateCardCity">
+          <label class="publish-label">{{ 'fareEngine.effectiveFrom' | translate }}</label>
+          <input
+            type="datetime-local"
+            class="form-control form-control-sm effective-from-input"
+            [value]="draftConfig.effective_from"
+            (change)="setEffectiveFrom($any($event.target).value)"
+          />
+        </div>
+        <div class="publish-divider"></div>
+        <span class="tf-dirty-pill" *ngIf="hasConfigChanges">
+          <i class="bi bi-dot"></i> {{ 'fareEngine.unsavedChanges' | translate }}
+        </span>
+        <button
+          *rouHasPrivilege="rateCardCity ? 'PRICING_FARE_CONFIG_CREATE' : 'ADMIN_FARE_CONFIG_CREATE'"
+          class="btn btn-primary btn-publish"
+          (click)="publishConfig()"
+          [disabled]="!canPublish"
+        >
+          <i class="bi bi-cloud-arrow-up me-2"></i>
+          <span>{{ (isSaving ? 'fareEngine.saving' : 'fareEngine.publishConfig') | translate }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div *ngIf="isLoadingConfig" class="loading-skeleton">
+    <div class="skeleton-block"></div>
+  </div>
+
+  <div *ngIf="!isLoadingConfig" class="mb-4">
+    <rou-stat-cards [stats]="statCards"></rou-stat-cards>
+  </div>
+
+  <!-- Tab Pill Switcher -->
+  <div *ngIf="!isLoadingConfig" class="analytics-tab-switcher mb-4">
+    <div class="tab-pills-track">
+      <button
+        *ngFor="let tab of tabs"
+        class="tab-pill"
+        [class.active]="activeTab === tab.id"
+        (click)="setActiveTab(tab.id)"
+      >
+        <i class="bi {{ tab.icon }}"></i>
+        <span>{{ tab.labelKey | translate }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Card -->
+  <div *ngIf="!isLoadingConfig" class="main-card">
+    <!-- Tab Content -->
+    <div class="tab-content-area p-4">
+
+      <!-- ===================== TAB: BASE RATES ===================== -->
+      <div *ngIf="activeTab === 'Base Rates'">
+        <div class="section-heading">
+          <div>
+            <h2>{{ 'fareEngine.baseRates.heading' | translate }}</h2>
+            <p>{{ 'fareEngine.baseRates.desc' | translate }}</p>
+          </div>
+          <span class="badge bg-primary-subtle text-primary-emphasis">{{ 'adminFareEngine.rateCard.editing' | translate: { city: cityLabel(rateCardCity) } }}</span>
+        </div>
+        <div class="alert alert-info py-2 small" role="status" *ngIf="rateCardCity && cityCardMissing && !isLoadingCards">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ 'adminFareEngine.rateCard.missing' | translate: { city: cityLabel(rateCardCity) } }}
+        </div>
+        <div class="text-muted small mb-2" *ngIf="isLoadingCards">{{ 'adminFareEngine.rateCard.loading' | translate }}</div>
+        <div class="table-frame">
+          <table class="table table-hover align-middle base-rates-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'fareEngine.baseRates.table.vehicleType' | translate }}</th>
+                <th>{{ 'fareEngine.baseRates.table.baseFare' | translate }}</th>
+                <th>{{ 'fareEngine.baseRates.table.perKmRate' | translate }}</th>
+                <th>{{ 'fareEngine.baseRates.table.perMinRate' | translate }}</th>
+                <th>{{ 'fareEngine.baseRates.table.minimumFare' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let vtype of vehicleTypes">
+                <td>
+                  <span class="vehicle-badge">
+                    <i class="bi bi-car-front me-2 text-muted"></i>{{ vehicleLabel(vtype) }}
+                    <span class="badge text-bg-light border ms-2" data-testid="vehicle-off" *ngIf="vtype.offered === false"
+                          [title]="'fareEngine.baseRates.vehicleOffHint' | translate">{{ 'fareEngine.baseRates.vehicleOff' | translate }}</span>
+                  </span>
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    step="0.5"
+                    class="form-control form-control-sm rate-input"
+                    [value]="getRateField(vtype.value, 'base_fare')"
+                    (change)="setRateField(vtype.value, 'base_fare', $any($event.target).value)"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    step="0.5"
+                    class="form-control form-control-sm rate-input"
+                    [value]="getRateField(vtype.value, 'per_km_rate')"
+                    (change)="setRateField(vtype.value, 'per_km_rate', $any($event.target).value)"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    step="0.5"
+                    class="form-control form-control-sm rate-input"
+                    [value]="getRateField(vtype.value, 'per_minute_rate')"
+                    (change)="setRateField(vtype.value, 'per_minute_rate', $any($event.target).value)"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    step="0.5"
+                    class="form-control form-control-sm rate-input"
+                    [value]="getRateField(vtype.value, 'minimum_fare')"
+                    (change)="setRateField(vtype.value, 'minimum_fare', $any($event.target).value)"
+                    placeholder="0.00"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rate-card-history mt-4" *ngIf="rateCardCity && cityCards.length">
+          <h3 class="h6 fw-semibold">{{ 'adminFareEngine.rateCard.historyTitle' | translate: { city: cityLabel(rateCardCity) } }}</h3>
+          <div class="table-frame">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'adminFareEngine.rateCard.cols.effectiveFrom' | translate }}</th>
+                  <th scope="col">{{ 'adminFareEngine.rateCard.cols.createdBy' | translate }}</th>
+                  <th scope="col">{{ 'adminFareEngine.rateCard.cols.status' | translate }}</th>
+                  <th scope="col"><span class="visually-hidden">{{ 'adminShared.table.actions' | translate }}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let card of cityCards">
+                  <td>{{ cardDate(card) }}</td>
+                  <td>{{ card.createdBy || ('adminShared.fields.none' | translate) }}</td>
+                  <td>
+                    <span class="badge" [class.bg-success]="card.active" [class.bg-secondary]="!card.active">
+                      {{ (card.active ? 'fareEngine.geoZones.active' : 'fareEngine.geoZones.inactive') | translate }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <ng-container *rouHasPrivilege="'PRICING_FARE_CONFIG_ACTIVATE'">
+                      <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="!card.active"
+                              [disabled]="activatingCardId !== null" (click)="activateRateCard(card)">
+                        {{ 'adminFareEngine.rateCard.activate' | translate }}
+                      </button>
+                    </ng-container>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== TAB: SURGE SETTINGS ===================== -->
+      <div *ngIf="activeTab === 'Surge Settings'" class="surge-settings-tab">
+        <div class="section-heading">
+          <div>
+            <h2>{{ 'fareEngine.surgeSettings.heading' | translate }}</h2>
+            <p>{{ 'fareEngine.surgeSettings.desc' | translate }}</p>
+          </div>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="setting-card p-3">
+              <label class="form-label fw-semibold">{{ 'fareEngine.surgeSettings.maxSurge.label' | translate }}</label>
+              <p class="text-muted small mb-2">{{ 'fareEngine.surgeSettings.maxSurge.desc' | translate }}</p>
+              <input
+                type="number"
+                step="0.1"
+                class="form-control"
+                [value]="draftConfig.surge_settings.max_surge"
+                (change)="setSurgeSetting('max_surge', $any($event.target).value)"
+              />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="setting-card p-3">
+              <label class="form-label fw-semibold">{{ 'fareEngine.surgeSettings.activationThreshold.label' | translate }}</label>
+              <p class="text-muted small mb-2">{{ 'fareEngine.surgeSettings.activationThreshold.desc' | translate }}</p>
+              <input
+                type="number"
+                step="0.1"
+                class="form-control"
+                [value]="draftConfig.surge_settings.activation_threshold"
+                (change)="setSurgeSetting('activation_threshold', $any($event.target).value)"
+              />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="setting-card p-3">
+              <label class="form-label fw-semibold">{{ 'fareEngine.surgeSettings.kFactor.label' | translate }}</label>
+              <p class="text-muted small mb-2">{{ 'fareEngine.surgeSettings.kFactor.desc' | translate }}</p>
+              <input
+                type="number"
+                step="0.1"
+                class="form-control"
+                [value]="draftConfig.surge_settings.k_factor"
+                (change)="setSurgeSetting('k_factor', $any($event.target).value)"
+              />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="setting-card p-3">
+              <label class="form-label fw-semibold">{{ 'fareEngine.surgeSettings.inflectionPoint.label' | translate }}</label>
+              <p class="text-muted small mb-2">{{ 'fareEngine.surgeSettings.inflectionPoint.desc' | translate }}</p>
+              <input
+                type="number"
+                step="0.1"
+                class="form-control"
+                [value]="draftConfig.surge_settings.inflection_point"
+                (change)="setSurgeSetting('inflection_point', $any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== TAB: NIGHT CHARGES ===================== -->
+      <div *ngIf="activeTab === 'Night Charges'" class="night-charges-tab">
+        <div class="section-heading">
+          <div>
+            <h2>{{ 'fareEngine.nightCharges.heading' | translate }}</h2>
+            <p>{{ 'fareEngine.nightCharges.desc' | translate }}</p>
+          </div>
+        </div>
+        <div class="night-toggle-card p-4 mb-4">
+          <div class="form-check form-switch d-flex align-items-start gap-3">
+            <input
+              class="form-check-input night-switch"
+              type="checkbox"
+              id="nightEnabled"
+              [checked]="draftConfig.night_charges.enabled"
+              (change)="setNightCharge('enabled', $any($event.target).checked)"
+            />
+            <label class="form-check-label" for="nightEnabled">
+              <span class="fw-semibold d-block">{{ 'fareEngine.nightCharges.enableLabel' | translate }}</span>
+              <span class="text-muted small">{{ 'fareEngine.nightCharges.enableDesc' | translate }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div *ngIf="draftConfig.night_charges.enabled" class="night-fields p-4">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ 'fareEngine.nightCharges.startTime' | translate }}</label>
+              <input
+                type="time"
+                class="form-control"
+                [value]="draftConfig.night_charges.start_time"
+                (change)="setNightCharge('start_time', $any($event.target).value)"
+              />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ 'fareEngine.nightCharges.endTime' | translate }}</label>
+              <input
+                type="time"
+                class="form-control"
+                [value]="draftConfig.night_charges.end_time"
+                (change)="setNightCharge('end_time', $any($event.target).value)"
+              />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ 'fareEngine.nightCharges.multiplier' | translate }}</label>
+              <input
+                type="number"
+                step="0.05"
+                class="form-control"
+                [value]="draftConfig.night_charges.multiplier"
+                (change)="setNightCharge('multiplier', $any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== TAB: GEO-ZONES ===================== -->
+      <div *ngIf="activeTab === 'Geo-Zones'">
+        <div class="section-heading">
+          <div>
+            <h2>{{ 'fareEngine.geoZones.heading' | translate }}</h2>
+            <p>{{ 'fareEngine.geoZones.desc' | translate }}</p>
+          </div>
+          <button class="btn btn-outline-secondary btn-sm" (click)="loadGeoZones()">
+            <i class="bi bi-arrow-clockwise me-1"></i>{{ 'fareEngine.geoZones.refresh' | translate }}
+          </button>
+        </div>
+        <div class="row g-4">
+          <!-- Left: Create + List -->
+          <div class="col-lg-4">
+            <div class="main-card p-4 mb-4">
+              <h5 class="fw-semibold mb-3">
+                <i class="bi bi-plus-circle me-2 text-primary"></i>{{ 'fareEngine.geoZones.addZone' | translate }}
+              </h5>
+              <div class="mb-3">
+                <label class="form-label">{{ 'fareEngine.geoZones.zoneName' | translate }}</label>
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  [(ngModel)]="newZoneName"
+                  [placeholder]="'fareEngine.geoZones.zoneNamePlaceholder' | translate"
+                />
+              </div>
+              <div class="mb-3">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <label class="form-label mb-0">{{ 'fareEngine.geoZones.polygonPoints' | translate }}</label>
+                  <span class="point-count-pill">{{ 'fareEngine.geoZones.minPoints' | translate: { count: draftPointCount } }}</span>
+                </div>
+                <div class="map-tools">
+                  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="useCurrentMapView()">
+                    <i class="bi bi-bounding-box me-1"></i>{{ 'fareEngine.geoZones.useView' | translate }}
+                  </button>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="fitGeoZones()" [disabled]="geoZones.length === 0 && draftPointCount === 0">
+                    <i class="bi bi-arrows-fullscreen me-1"></i>{{ 'fareEngine.geoZones.fitZones' | translate }}
+                  </button>
+                </div>
+                <div class="field-hint mt-2">
+                  {{ 'fareEngine.geoZones.clickHint' | translate }}
+                </div>
+                <div class="point-list" *ngIf="draftPointCount > 0; else noDraftPoints">
+                  <div class="point-row" *ngFor="let point of draftCoordinates; let i = index">
+                    <span class="point-index">{{ i + 1 }}</span>
+                    <span class="point-value">{{ point[0] | number:'1.5-5' }}, {{ point[1] | number:'1.5-5' }}</span>
+                    <div class="point-actions">
+                      <button type="button" class="icon-btn" [attr.aria-label]="'fareEngine.geoZones.movePointUp' | translate" (click)="moveDraftPoint(i, -1)" [disabled]="i === 0">
+                        <i class="bi bi-chevron-up"></i>
+                      </button>
+                      <button type="button" class="icon-btn" [attr.aria-label]="'fareEngine.geoZones.movePointDown' | translate" (click)="moveDraftPoint(i, 1)" [disabled]="i === draftPointCount - 1">
+                        <i class="bi bi-chevron-down"></i>
+                      </button>
+                      <button type="button" class="icon-btn danger" [attr.aria-label]="'fareEngine.geoZones.removePoint' | translate" (click)="removeDraftPoint(i)">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <ng-template #noDraftPoints>
+                  <div class="inline-empty">
+                    <i class="bi bi-cursor"></i>
+                    <span>{{ 'fareEngine.geoZones.noDraftPoints' | translate }}</span>
+                  </div>
+                </ng-template>
+                <div class="field-error mt-2" *ngIf="zoneValidationMessage">{{ zoneValidationMessage }}</div>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label">{{ 'fareEngine.geoZones.baseOverride' | translate }}</label>
+                  <input
+                    type="number"
+                    class="form-control form-control-sm"
+                    [(ngModel)]="newZoneBase"
+                    [placeholder]="'fareEngine.geoZones.baseOverridePlaceholder' | translate"
+                  />
+                </div>
+                <div class="col-6">
+                  <label class="form-label">{{ 'fareEngine.geoZones.perKmOverride' | translate }}</label>
+                  <input
+                    type="number"
+                    class="form-control form-control-sm"
+                    [(ngModel)]="newZonePerKm"
+                    [placeholder]="'fareEngine.geoZones.perKmOverridePlaceholder' | translate"
+                  />
+                </div>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label" for="zoneCity">{{ 'adminFareEngine.zone.city' | translate }}</label>
+                  <select id="zoneCity" class="form-select form-select-sm" [(ngModel)]="newZoneDraft.city">
+                    <option value="">{{ 'adminFareEngine.zone.noCity' | translate }}</option>
+                    <option *ngFor="let city of cities" [value]="city.code">{{ city.name }} · {{ city.code }}</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="zoneType">{{ 'adminFareEngine.zone.type' | translate }}</label>
+                  <select id="zoneType" class="form-select form-select-sm" [(ngModel)]="newZoneDraft.zoneType">
+                    <option *ngFor="let t of zoneTypes" [value]="t">{{ zoneTypeLabelKeys[t] | translate }}</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="zonePickupFee">{{ 'adminFareEngine.zone.pickupFee' | translate }}</label>
+                  <input id="zonePickupFee" type="number" min="0" step="1" class="form-control form-control-sm" [(ngModel)]="newZoneDraft.pickupFee" placeholder="0" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="zoneDropFee">{{ 'adminFareEngine.zone.dropFee' | translate }}</label>
+                  <input id="zoneDropFee" type="number" min="0" step="1" class="form-control form-control-sm" [(ngModel)]="newZoneDraft.dropFee" placeholder="0" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="zonePriority">{{ 'adminFareEngine.zone.priority' | translate }}</label>
+                  <input id="zonePriority" type="number" min="0" step="1" class="form-control form-control-sm" [(ngModel)]="newZoneDraft.priority" />
+                  <div class="field-hint">{{ 'adminFareEngine.zone.priorityHint' | translate }}</div>
+                </div>
+                <div class="col-6 d-flex flex-column justify-content-center gap-1">
+                  <div class="form-check form-switch m-0">
+                    <input id="zonePickupAllowed" class="form-check-input" type="checkbox" role="switch" [(ngModel)]="newZoneDraft.pickupAllowed" />
+                    <label class="form-check-label" for="zonePickupAllowed">{{ 'adminFareEngine.zone.pickupAllowed' | translate }}</label>
+                  </div>
+                  <div class="form-check form-switch m-0">
+                    <input id="zoneQueueEnabled" class="form-check-input" type="checkbox" role="switch" [(ngModel)]="newZoneDraft.queueEnabled" />
+                    <label class="form-check-label" for="zoneQueueEnabled">{{ 'adminFareEngine.zone.queueEnabled' | translate }}</label>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <span class="form-label d-block">{{ 'adminFareEngine.zone.vehicleTypes' | translate }}</span>
+                  <div class="d-flex flex-wrap gap-2">
+                    <div class="form-check m-0" *ngFor="let v of vehicleTypes">
+                      <input class="form-check-input" type="checkbox" [id]="'zoneVehicle' + v.value"
+                             [checked]="newZoneDraft.vehicleTypes.includes(v.value)" (change)="toggleZoneVehicle(v.value, $any($event.target).checked)" />
+                      <label class="form-check-label" [for]="'zoneVehicle' + v.value">{{ vehicleLabel(v) }}</label>
+                    </div>
+                  </div>
+                  <div class="field-hint">{{ 'adminFareEngine.zone.vehicleTypesHint' | translate }}</div>
+                </div>
+              </div>
+              <ng-container *rouHasPrivilege="'PRICING_GEO_ZONE_CREATE'">
+                <button
+                  class="btn btn-primary w-100"
+                  (click)="createGeoZone()"
+                  [disabled]="!canCreateGeoZone"
+                >
+                  <i class="bi bi-plus-lg me-2"></i>
+                  {{ (isCreatingZone ? 'fareEngine.geoZones.creating' : 'fareEngine.geoZones.createZone') | translate }}
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'PRICING_GEO_ZONE_UPDATE'">
+                <button
+                  class="btn btn-outline-primary w-100 mt-2"
+                  type="button"
+                  (click)="saveDraftToSelectedZone()"
+                  [disabled]="!selectedGeoZoneId || !canCreateGeoZone"
+                >
+                  <i class="bi bi-save me-2"></i>{{ 'fareEngine.geoZones.updateSelectedZone' | translate }}
+                </button>
+              </ng-container>
+              <button
+                class="btn btn-outline-secondary w-100 mt-2"
+                type="button"
+                (click)="discardDraftPolygon()"
+                [disabled]="!newZoneCoords"
+              >
+                <i class="bi bi-x-circle me-2"></i>{{ 'fareEngine.geoZones.clearDraft' | translate }}
+              </button>
+            </div>
+
+            <!-- Active zones list -->
+            <div>
+              <h6 class="fw-semibold mb-2">{{ 'fareEngine.geoZones.activeZones' | translate }}</h6>
+              <div *ngIf="isLoadingZones" class="text-muted small">{{ 'fareEngine.geoZones.loadingZones' | translate }}</div>
+              <div *ngIf="!isLoadingZones && geoZones.length === 0" class="text-muted small">{{ 'fareEngine.geoZones.noZones' | translate }}</div>
+              <div
+                *ngFor="let zone of geoZones"
+                class="zone-card p-3 mb-2"
+                [class.selected]="selectedGeoZoneId === zone.id"
+                (click)="selectGeoZone(zone)"
+              >
+                <div class="d-flex align-items-start justify-content-between">
+                  <div>
+                    <span class="fw-semibold text-primary d-block">{{ zone.name }}</span>
+                    <span class="text-muted small">
+                      {{ 'fareEngine.geoZones.base' | translate }}: {{ zone.base_fare_override !== null ? (zone.base_fare_override | rouMoney: zone.currency) : ('fareEngine.geoZones.default' | translate) }}
+                      &nbsp;|&nbsp;
+                      {{ 'fareEngine.geoZones.km' | translate }}: {{ zone.per_km_override !== null ? (zone.per_km_override | rouMoney: zone.currency) : ('fareEngine.geoZones.default' | translate) }}
+                    </span>
+                    <span class="d-flex flex-wrap gap-1 mt-1 small">
+                      <span class="badge bg-light text-dark border">{{ zoneTypeLabel(zone.zone_type) }}</span>
+                      <span class="badge bg-light text-dark border" *ngIf="zone.city">{{ cityLabel(zone.city) }}</span>
+                      <span class="badge bg-light text-dark border" *ngIf="zone.pickup_fee || zone.drop_fee">
+                        {{ 'adminFareEngine.zone.fees' | translate: { pickup: ((zone.pickup_fee ?? 0) | rouMoney: zone.currency), drop: ((zone.drop_fee ?? 0) | rouMoney: zone.currency) } }}
+                      </span>
+                      <span class="badge bg-danger-subtle text-danger" *ngIf="zone.pickup_allowed === false">{{ 'adminFareEngine.zone.noPickups' | translate }}</span>
+                      <span class="badge bg-info-subtle text-info-emphasis" *ngIf="zone.queue_enabled">{{ 'adminFareEngine.zone.queue' | translate }}</span>
+                      <span class="badge bg-warning-subtle text-warning-emphasis" *ngIf="zoneSurgeActive(zone)">
+                        {{ 'adminFareEngine.zone.surgeActive' | translate: { multiplier: zone.surge_multiplier } }}
+                        <ng-container *ngIf="zone.surge_expires_at"> · {{ 'adminFareEngine.zone.surgeUntil' | translate: { time: surgeUntil(zone) } }}</ng-container>
+                      </span>
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge" [class.bg-success]="zone.is_active" [class.bg-secondary]="!zone.is_active">
+                      {{ (zone.is_active ? 'fareEngine.geoZones.active' : 'fareEngine.geoZones.inactive') | translate }}
+                    </span>
+                    <ng-container *rouHasPrivilege="'PRICING_GEO_ZONE_UPDATE'">
+                      <button class="btn btn-link btn-sm p-0" [title]="'fareEngine.geoZones.editZoneFields' | translate" (click)="$event.stopPropagation(); updateGeoZone(zone)">
+                        <i class="bi bi-pencil-square"></i>
+                      </button>
+                      <button class="btn btn-link btn-sm p-0" [title]="'fareEngine.geoZones.editPolygon' | translate" (click)="$event.stopPropagation(); editZonePolygon(zone)">
+                        <i class="bi bi-bounding-box-circles"></i>
+                      </button>
+                    </ng-container>
+                    <ng-container *rouHasPrivilege="'ADMIN_SURGE_ZONE_OVERRIDE_CLEAR'">
+                      <button class="btn btn-link btn-sm p-0 text-warning" *ngIf="zoneSurgeActive(zone)" [title]="'adminFareEngine.zone.clearSurge' | translate"
+                              [attr.aria-label]="'adminFareEngine.zone.clearSurge' | translate" (click)="$event.stopPropagation(); clearZoneSurge(zone)">
+                        <i class="bi bi-lightning-charge"></i>
+                      </button>
+                    </ng-container>
+                    <ng-container *rouHasPrivilege="'PRICING_GEO_ZONE_DELETE'">
+                      <button class="btn btn-link btn-sm p-0 text-danger" [title]="'fareEngine.geoZones.deleteZone' | translate" (click)="$event.stopPropagation(); deleteGeoZone(zone)">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Map -->
+          <div class="col-lg-8">
+            <div class="geo-map-card">
+              <div class="geo-map-header">
+                <div>
+                  <h5 class="mb-1">{{ 'fareEngine.geoZones.map.title' | translate }}</h5>
+                  <p class="mb-0">{{ 'fareEngine.geoZones.map.subtitle' | translate }}</p>
+                </div>
+                <span class="map-status">
+                  <i class="bi bi-layers me-1"></i>{{ 'fareEngine.geoZones.map.zonesCount' | translate: { count: geoZones.length } }}
+                </span>
+              </div>
+              <div class="geo-map-shell">
+                <div id="fare-geo-map"></div>
+                <div *ngIf="draftPointCount >= 3" class="polygon-close-indicator">
+                  <i class="bi bi-check-circle-fill"></i>
+                  {{ 'fareEngine.geoZones.map.polygonAutoClose' | translate }}
+                </div>
+                <div *ngIf="geoZones.length === 0 && draftPointCount === 0" class="geo-map-empty">
+                  <i class="bi bi-bounding-box-circles"></i>
+                  <span>{{ 'fareEngine.geoZones.map.noZonesYet' | translate }}</span>
+                </div>
+                <div class="map-legend-overlay">
+                  <div class="map-legend-title">{{ 'fareEngine.geoZones.map.legend.title' | translate }}</div>
+                  <div class="map-legend-item"><span class="legend-swatch active-zone"></span><span>{{ 'fareEngine.geoZones.map.legend.activeZone' | translate }}</span></div>
+                  <div class="map-legend-item"><span class="legend-swatch inactive-zone"></span><span>{{ 'fareEngine.geoZones.map.legend.inactiveZone' | translate }}</span></div>
+                  <div class="map-legend-item"><span class="legend-swatch draft-zone"></span><span>{{ 'fareEngine.geoZones.map.legend.draft' | translate }}</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== TAB: CALCULATOR ===================== -->
+      <div *ngIf="activeTab === 'Calculator'">
+        <div class="section-heading">
+          <div>
+            <h2>{{ 'fareEngine.calculator.heading' | translate }}</h2>
+            <p>{{ 'fareEngine.calculator.desc' | translate }}</p>
+          </div>
+        </div>
+        <div class="row g-4">
+          <!-- Calc form -->
+          <div class="col-md-5">
+            <div class="main-card p-4">
+              <h5 class="fw-semibold mb-3 border-bottom pb-2">
+                <i class="bi bi-calculator me-2 text-primary"></i>{{ 'fareEngine.calculator.simulate' | translate }}
+              </h5>
+              <form [formGroup]="calcForm">
+                <div class="mb-3">
+                  <label class="form-label">{{ 'fareEngine.calculator.vehicleType' | translate }}</label>
+                  <rou-searchable-select formControlName="vehicle_type" [allowOther]="false">
+                    <rou-ss-option *ngFor="let v of vehicleTypes" [value]="v.value" [label]="vehicleLabel(v)"></rou-ss-option>
+                  </rou-searchable-select>
+                </div>
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="form-label">{{ 'fareEngine.calculator.distanceKm' | translate }}</label>
+                    <input type="number" class="form-control" formControlName="distance_km" min="0" step="0.1" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">{{ 'fareEngine.calculator.timeMin' | translate }}</label>
+                    <input type="number" class="form-control" formControlName="ride_minutes" min="0" />
+                  </div>
+                </div>
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="form-label">{{ 'fareEngine.calculator.pickupLat' | translate }}</label>
+                    <input type="number" class="form-control" formControlName="pickup_lat" step="0.0001" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">{{ 'fareEngine.calculator.pickupLng' | translate }}</label>
+                    <input type="number" class="form-control" formControlName="pickup_lng" step="0.0001" />
+                  </div>
+                </div>
+                <div class="row g-3 mb-4">
+                  <div class="col-6">
+                    <label class="form-label">{{ 'fareEngine.calculator.dropLat' | translate }}</label>
+                    <input type="number" class="form-control" formControlName="drop_lat" step="0.0001" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">{{ 'fareEngine.calculator.dropLng' | translate }}</label>
+                    <input type="number" class="form-control" formControlName="drop_lng" step="0.0001" />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary w-100"
+                  (click)="calculateFare()"
+                  [disabled]="calcForm.invalid || isCalculating"
+                >
+                  <i class="bi bi-calculator me-2"></i>
+                  {{ (isCalculating ? 'fareEngine.calculator.calculating' : 'fareEngine.calculator.calculate') | translate }}
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Calc result -->
+          <div class="col-md-7" *ngIf="calcResult">
+            <div class="calc-result-card p-4">
+              <h5 class="fw-semibold mb-4">
+                <i class="bi bi-receipt me-2 text-accent"></i>{{ 'fareEngine.calculator.breakdown.title' | translate }}
+              </h5>
+              <div class="fare-line d-flex justify-content-between mb-2">
+                <span class="text-muted">{{ 'fareEngine.calculator.breakdown.baseFare' | translate }}</span>
+                <span class="fw-medium">{{ calcResult.base_fare | rouMoney: calcResult.currency }}</span>
+              </div>
+              <div class="fare-line d-flex justify-content-between mb-2">
+                <span class="text-muted">{{ 'fareEngine.calculator.breakdown.distanceCost' | translate }}</span>
+                <span class="fw-medium">{{ calcResult.distance_cost | rouMoney: calcResult.currency }}</span>
+              </div>
+              <div class="fare-line d-flex justify-content-between mb-3">
+                <span class="text-muted">{{ 'fareEngine.calculator.breakdown.timeCost' | translate }}</span>
+                <span class="fw-medium">{{ calcResult.time_cost | rouMoney: calcResult.currency }}</span>
+              </div>
+              <hr />
+              <div class="fare-line d-flex justify-content-between mb-2">
+                <span class="text-danger fw-medium">{{ 'fareEngine.calculator.breakdown.surgeMultiplier' | translate }}</span>
+                <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 fs-6 fw-bold">
+                  x {{ calcResult.surge_multiplier | number:'1.1-2' }}
+                </span>
+              </div>
+              <div class="fare-line d-flex justify-content-between mb-3">
+                <span class="text-purple fw-medium" style="color:#7c3aed;">{{ 'fareEngine.calculator.breakdown.nightMultiplier' | translate }}</span>
+                <span class="badge bg-opacity-10 text-purple px-3 py-2 fs-6 fw-bold"
+                  style="background-color:rgba(124,58,237,0.1); color:#7c3aed;">
+                  x {{ calcResult.night_multiplier | number:'1.1-2' }}
+                </span>
+              </div>
+              <div *ngIf="calcResult.geo_zone_override" class="geo-zone-alert alert alert-info py-2 mb-3">
+                <strong>{{ 'fareEngine.calculator.breakdown.activeGeoZone' | translate }}</strong> {{ calcResult.geo_zone_override.zone }}<br />
+                {{ 'fareEngine.calculator.breakdown.base' | translate }}: {{ calcResult.geo_zone_override.base | rouMoney: calcResult.currency }} &nbsp;|&nbsp;
+                {{ 'fareEngine.calculator.breakdown.km' | translate }}: {{ calcResult.geo_zone_override.per_km | rouMoney: calcResult.currency }}
+              </div>
+              <hr />
+              <div class="fare-line d-flex justify-content-between align-items-center mt-3">
+                <span class="fw-bold fs-5 text-dark">{{ 'fareEngine.calculator.breakdown.totalFare' | translate }}</span>
+                <span class="total-fare fw-bold fs-3">{{ calcResult.total_fare | rouMoney: calcResult.currency }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-7 d-flex align-items-center justify-content-center" *ngIf="!calcResult">
+            <div class="text-center text-muted">
+              <i class="bi bi-receipt display-4 d-block mb-3 opacity-25"></i>
+              <p>{{ 'fareEngine.calculator.emptyHint' | translate }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== TAB: SURGE HISTORY ===================== -->
+      <div *ngIf="activeTab === 'Surge History'">
+        <div class="section-heading">
+          <div>
+            <h2>{{ 'fareEngine.surgeHistory.heading' | translate }}</h2>
+            <p>{{ 'fareEngine.surgeHistory.desc' | translate }}</p>
+          </div>
+        </div>
+        <!-- Filter bar -->
+        <div class="main-card p-3 mb-4">
+          <div class="row align-items-end g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small text-uppercase text-muted mb-1">{{ 'fareEngine.surgeHistory.filterByZone' | translate }}</label>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                [placeholder]="'fareEngine.surgeHistory.zoneIdPlaceholder' | translate"
+                [(ngModel)]="historyZoneFilter"
+                (ngModelChange)="onHistoryFilterChange()"
+              />
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-outline-secondary btn-sm" (click)="loadSurgeHistory()">
+                <i class="bi bi-arrow-clockwise me-1"></i>{{ 'fareEngine.surgeHistory.refresh' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- History table -->
+        <div class="table-surface">
+          <div class="table-surface__body">
+          <div *ngIf="isLoadingHistory" class="text-center py-5 text-muted">
+            <div class="spinner-border spinner-border-sm me-2"></div>{{ 'fareEngine.surgeHistory.loading' | translate }}
+          </div>
+
+          <rou-common-table
+            [columns]="surgeHistoryColumns"
+            [rows]="surgeHistory"
+            [isLoading]="isLoadingHistory"
+            [emptyMessage]="'fareEngine.surgeHistory.empty' | translate"
+            [showActionsColumn]="false"
+          ></rou-common-table>
+          <rou-table-footer
+            [page]="historyPage - 1"
+            [size]="historyPageSize"
+            [itemCount]="surgeHistory.length"
+            [hasMore]="historyPage < historyTotalPages"
+            [totalItems]="historyTotal"
+            [loading]="isLoadingHistory"
+            [sizeOptions]="null"
+            (pageChange)="onHistoryPage($event + 1)"
+          ></rou-table-footer>
+          </div><!-- /table-surface__body -->
+        </div><!-- /table-surface -->
+
+        <!-- Live surge hot zones panel -->
+        <div class="row g-4 mt-2">
+          <div class="col-md-6">
+            <div class="main-card p-4" style="border-color: rgba(220,38,38,0.25);">
+
+              <h6 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-fire me-2 text-danger"></i>{{ 'fareEngine.surgeHistory.liveHotZones' | translate }}</span>
+                <span class="badge bg-danger-subtle text-danger rounded-pill small">{{ 'fareEngine.surgeHistory.live' | translate }}</span>
+              </h6>
+              <rou-common-table
+                [columns]="liveSurgeColumns"
+                [rows]="liveSurgeEntries"
+                [emptyMessage]="'fareEngine.surgeHistory.noActiveSurges' | translate"
+                [showActionsColumn]="true"
+              >
+                <ng-template #rowActions let-row>
+                  <button
+                    *rouHasPrivilege="'ADMIN_SURGE_ZONE_OVERRIDE_CLEAR'"
+                    class="btn btn-sm btn-outline-danger py-0 px-2"
+                    (click)="removeOverride(row.zone)"
+                    [title]="'fareEngine.surgeHistory.removeOverride' | translate"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </ng-template>
+              </rou-common-table>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="main-card p-4">
+              <h6 class="fw-bold mb-3">
+                <i class="bi bi-sliders me-2 text-primary"></i>{{ 'fareEngine.surgeHistory.manualOverride.title' | translate }}
+              </h6>
+              <form [formGroup]="overrideForm">
+                <div class="mb-3">
+                  <label class="form-label small">{{ 'fareEngine.surgeHistory.manualOverride.zoneIdLabel' | translate }}</label>
+                  <select class="form-select form-select-sm" formControlName="zone_id">
+                    <option value="">{{ 'adminFareEngine.surge.chooseZone' | translate }}</option>
+                    <option *ngFor="let z of geoZones" [value]="z.id">{{ z.name }}{{ z.city ? ' · ' + z.city : '' }}</option>
+                  </select>
+                  <div class="field-hint mt-1">{{ 'adminFareEngine.surge.zoneHint' | translate }}</div>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small">{{ 'fareEngine.surgeHistory.manualOverride.multiplier' | translate }}</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="1.0"
+                      class="form-control form-control-sm"
+                      formControlName="multiplier"
+                    />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small">{{ 'fareEngine.surgeHistory.manualOverride.durationMins' | translate }}</label>
+                    <input
+                      type="number"
+                      step="10"
+                      min="10"
+                      class="form-control form-control-sm"
+                      formControlName="duration_mins"
+                    />
+                  </div>
+                </div>
+                <button
+                  *rouHasPrivilege="'ADMIN_SURGE_ZONE_OVERRIDE_SET'"
+                  type="button"
+                  class="btn btn-primary btn-sm w-100"
+                  (click)="applyOverride()"
+                  [disabled]="overrideForm.invalid || isApplyingOverride"
+                >
+                  <i class="bi bi-lightning me-1"></i>
+                  {{ (isApplyingOverride ? 'fareEngine.surgeHistory.manualOverride.applying' : 'fareEngine.surgeHistory.manualOverride.apply') | translate }}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-content-area -->
+  </div><!-- /main-card -->
+</div>

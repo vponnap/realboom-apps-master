@@ -1,0 +1,34 @@
+<div class="report-preview-dialog">
+  <div class="preview-header">
+    <div>
+      <p class="preview-kicker">{{ reportsmetadata.reportFormat || ('reports.preview.kickerFallback' | translate) }}</p>
+      <h2>{{ previewTitle }}</h2>
+    </div>
+    <button type="button" class="btn-close close-button" [attr.aria-label]="'reports.preview.closePreview' | translate"
+      [title]="'reports.preview.closePreview' | translate" (click)="close()"></button>
+  </div>
+
+  <div class="preview-body">
+    <div *ngIf="isLoading" class="preview-state" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      {{ 'reports.preview.loading' | translate }}
+    </div>
+
+    <iframe
+      *ngIf="!isLoading && previewMode === 'PDF' && pdfPreviewUrl"
+      class="pdf-frame"
+      [title]="previewTitle"
+      [src]="pdfPreviewUrl">
+    </iframe>
+
+    <div
+      *ngIf="!isLoading && previewMode === 'SHEET'"
+      id="report-preview-sheet"
+      class="sheet-frame">
+    </div>
+
+    <div *ngIf="!isLoading && !previewMode" class="preview-state">
+      {{ 'reports.preview.notAvailable' | translate }}
+    </div>
+  </div>
+</div>

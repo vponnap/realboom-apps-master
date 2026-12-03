@@ -1,0 +1,149 @@
+<div class="items-page container-fluid py-4">
+
+  <app-page-header
+    kicker="Inventory"
+    title="Item Master"
+    subtitle="Manage SKU definitions and their approval lifecycle"
+    [lastUpdated]="lastUpdated"
+    [loading]="loading">
+    <button actions class="btn btn-primary d-flex align-items-center gap-2" (click)="createItem()">
+      <i class="bi bi-plus-lg"></i>
+      New Item
+    </button>
+  </app-page-header>
+
+  <!-- Stat Cards -->
+  <div class="items-stats mb-4">
+    <div class="stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="items-stat-icon">
+          <i class="bi bi-box-seam-fill"></i>
+        </div>
+        <div>
+          <p class="items-stat-label mb-0">Total Items</p>
+          <p class="items-stat-value mb-0">{{ total }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Surface -->
+  <div class="table-surface">
+    <div class="table-surface__body">
+
+      <!-- Search -->
+      <div class="d-flex align-items-center justify-content-end flex-wrap gap-3">
+        <div class="search-wrapper">
+          <i class="bi bi-search search-icon"></i>
+          <input
+            type="text"
+            class="form-control search-input"
+            placeholder="Search by SKU or Description..."
+            [(ngModel)]="search"
+            (keyup.enter)="onSearch()" />
+          <button class="btn btn-primary btn-sm search-btn" (click)="onSearch()">Search</button>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div class="app-state app-state--error" *ngIf="!loading && hasError">
+        <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+        <h3>Items could not be loaded</h3>
+        <p>Check the connection or retry the request.</p>
+        <button class="btn btn-outline-primary btn-sm" (click)="fetchItems(true)">
+          <i class="bi bi-arrow-clockwise me-1"></i>Retry
+        </button>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div *ngIf="loading" class="table-skeleton" aria-label="Loading items">
+        <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5,6,7,8]"></div>
+      </div>
+
+      <div class="table-frame" *ngIf="!hasError && !loading">
+        <table class="table table-hover common-table mb-0">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Description</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Base UOM</th>
+              <th>Tracking Mode</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <!-- Empty State -->
+            <tr *ngIf="items.length === 0">
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-state__icon"><i class="bi bi-box-seam"></i></div>
+                  <h3>No items found</h3>
+                  <p>Try adjusting your search or create a new item to get started.</p>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Item Rows -->
+            <tr *ngFor="let item of items" class="item-row">
+              <td>
+                <span class="item-sku">{{ item.sku }}</span>
+              </td>
+              <td>
+                <span class="item-description">{{ item.description }}</span>
+              </td>
+              <td>{{ item.itemType }}</td>
+              <td>
+                <span [ngClass]="getStatusBadgeClass(item.status)">{{ formatStatus(item.status) }}</span>
+              </td>
+              <td>{{ item.baseUom }}</td>
+              <td>{{ formatTrackingMode(item.trackingMode) }}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="row-action-btn" title="View Details" (click)="openDetail(item)">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button class="row-action-btn" title="Edit Item" (click)="editItem(item)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginator Footer -->
+      <div class="fleet-footer" *ngIf="!hasError">
+        <span class="table-summary">
+          Showing {{ startItem }}–{{ endItem }} of {{ total }} items
+        </span>
+        <div class="fleet-footer__controls">
+          <select class="fleet-page-size" [(ngModel)]="limit" (change)="onPageSizeChange()">
+            <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }} / page</option>
+          </select>
+          <ul class="fleet-pagination">
+            <li [class.disabled]="page === 1">
+              <button (click)="prevPage()" [disabled]="page === 1">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+            </li>
+            <li *ngFor="let p of pageNumbers" [class.active]="p === page">
+              <button (click)="goToPage(p)">{{ p }}</button>
+            </li>
+            <li [class.disabled]="page >= totalPages">
+              <button (click)="nextPage()" [disabled]="page >= totalPages">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,15 @@
+employee_code,full_name,department_code,position_name,email,phone,manager_employee_code,joined_on,is_head
+B001,Valid Person,HR,Member,valid@example.com,,,2024-01-15,
+B002,Unknown Dept,NOPE,Member,a@example.com,,,2024-01-15,
+B003,Unknown Position,HR,Janitor,b@example.com,,,2024-01-15,
+B004,Bad Email,HR,Member,not-an-email,,,2024-01-15,
+B005,Bad Date,HR,Member,c@example.com,,,15/01/2024,
+B006,Unknown Manager,HR,Member,d@example.com,,GHOST,2024-01-15,
+B001,Duplicate Code,HR,Member,e@example.com,,,2024-01-15,
+,Missing Code,HR,Member,f@example.com,,,2024-01-15,
+B009,Loop A,HR,Member,g@example.com,,B010,2024-01-15,
+B010,Loop B,HR,Member,h@example.com,,B009,2024-01-15,
+B011,Head Not A Yes Or No,HR,Head,i@example.com,,,2024-01-15,maybe
+B012,First Head Of Finance,SALES,Head,j@example.com,,,2024-01-15,yes
+B013,Second Head Of The Same Department,SALES,Head,k@example.com,,,2024-01-15,yes
+B014,Valid Head Of Backend,BACKEND,Lead,l@example.com,,,2024-01-15,yes

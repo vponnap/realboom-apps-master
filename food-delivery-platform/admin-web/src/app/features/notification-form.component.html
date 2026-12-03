@@ -1,0 +1,39 @@
+<div class="page">
+  <div class="page-head"><div class="page-title-row"><span class="page-icon"><mat-icon>campaign</mat-icon></span><div><h1>Send notification</h1><p class="muted">Deliver an in-app, push-ready and email notification to customers.</p></div></div></div>
+  <form class="card form" [formGroup]="form" (ngSubmit)="send()">
+    <mat-form-field
+      ><mat-label>Target</mat-label
+      ><mat-select formControlName="targetType"
+        ><mat-option value="ALL">All customers</mat-option
+        ><mat-option value="SINGLE">Selected customers</mat-option
+        ><mat-option value="CITY">City</mat-option></mat-select
+      ></mat-form-field
+    >
+    @if (form.value.targetType === "CITY") {
+      <mat-form-field
+        ><mat-label>City</mat-label><input matInput formControlName="city"
+      /></mat-form-field>
+    }
+    @if (form.value.targetType === "SINGLE") {
+      <mat-form-field><mat-label>Select customers</mat-label><mat-select formControlName="customers" multiple>
+        @for (customer of customers(); track customer["customerId"]) { <mat-option [value]="customer['customerId']">{{ customer["firstName"] }} {{ customer["lastName"] }} · {{ customer["email"] }}</mat-option> }
+      </mat-select></mat-form-field>
+    }
+    <mat-form-field
+      ><mat-label>Title</mat-label
+      ><input matInput formControlName="title" /></mat-form-field
+    ><mat-form-field
+      ><mat-label>Message</mat-label
+      ><textarea matInput formControlName="message"></textarea></mat-form-field
+    ><button
+      mat-flat-button
+      color="primary"
+      [disabled]="form.invalid || sending()"
+    >
+      <mat-icon>send</mat-icon>Send notification
+    </button>
+    @if (result()) {
+      <p>{{ result() }}</p>
+    }
+  </form>
+</div>

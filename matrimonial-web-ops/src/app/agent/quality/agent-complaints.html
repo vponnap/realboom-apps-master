@@ -1,0 +1,68 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.quality.kicker' | translate"
+  [title]="'matrimonyOps.agent.quality.complaints.title' | translate"
+  [subtitle]="'matrimonyOps.agent.quality.complaints.subtitle' | translate"
+  [loading]="loading"
+>
+</rou-page-header>
+
+<div class="card">
+  @if (complaints.length === 0 && !loading) {
+    <p class="stat-hint">{{ 'matrimonyOps.agent.quality.complaints.none' | translate }}</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'matrimonyOps.agent.quality.complaints.created' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.quality.complaints.customer' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.quality.complaints.category' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.quality.complaints.status' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.quality.complaints.due' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (complaint of complaints; track complaint.id) {
+          <tr [class.table-active]="selected?.id === complaint.id">
+            <td>{{ complaint.createdAt | date: 'medium' }}</td>
+            <td>{{ complaint.customerName || complaint.customerUserId }}</td>
+            <td>{{ categoryKey(complaint) | translate }}</td>
+            <td>{{ statusKey(complaint) | translate }}</td>
+            <td>{{ complaint.status === 'OPEN' && complaint.franchiseDueAt ? (complaint.franchiseDueAt | date: 'medium') : '' }}</td>
+            <td>
+              <button type="button" class="btn-secondary" (click)="select(complaint)">
+                {{ 'matrimonyOps.agent.quality.complaints.open' | translate }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (selected) {
+  <div class="card">
+    <h4><i class="bi bi-exclamation-octagon"></i> {{ categoryKey(selected) | translate }}</h4>
+    <p>{{ selected.message }}</p>
+    @if (selected.agentUserId) {
+      <p class="stat-hint">{{ 'matrimonyOps.agent.quality.complaints.agent' | translate }}: {{ selected.agentUserId }}</p>
+    } @else {
+      <p class="stat-hint">{{ 'matrimonyOps.agent.quality.complaints.noAgent' | translate }}</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="resolve()" *rouHasPrivilege="privileges.actOnComplaint">
+      <div class="form-group">
+        <label for="complaint-resolution">{{ 'matrimonyOps.agent.quality.complaints.resolution' | translate }}</label>
+        <textarea id="complaint-resolution" class="form-control" rows="3" maxlength="1000" formControlName="resolution"></textarea>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary" [disabled]="saving">{{ 'matrimonyOps.agent.quality.complaints.resolve' | translate }}</button>
+        @if (selected.status === 'OPEN') {
+          <button type="button" class="btn-secondary" [disabled]="saving" (click)="escalate()">
+            {{ 'matrimonyOps.agent.quality.complaints.escalate' | translate }}
+          </button>
+        }
+      </div>
+    </form>
+  </div>
+}

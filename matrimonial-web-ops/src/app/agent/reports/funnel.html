@@ -1,0 +1,70 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.quality.kicker' | translate"
+  [title]="'matrimonyOps.agent.funnel.title' | translate"
+  [subtitle]="'matrimonyOps.agent.funnel.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    @for (period of periods; track period) {
+      <button type="button" [class]="period === days ? 'btn-primary' : 'btn-secondary'" (click)="setDays(period)">
+        {{ 'matrimonyOps.agent.funnel.lastDays' | translate: { days: period } }}
+      </button>
+    }
+  </div>
+</rou-page-header>
+
+@if (report) {
+  @if (report.total === 0) {
+    <div class="card"><p class="stat-hint">{{ 'matrimonyOps.agent.funnel.none' | translate }}</p></div>
+  } @else {
+    <div class="stat-grid">
+      <div class="card"><span class="stat-label">{{ 'matrimonyOps.agent.funnel.total' | translate }}</span><span class="stat-value">{{ report.total }}</span></div>
+      <div class="card"><span class="stat-label">{{ 'matrimonyOps.agent.funnel.open' | translate }}</span><span class="stat-value">{{ report.open }}</span></div>
+      <div class="card"><span class="stat-label">{{ 'matrimonyOps.agent.funnel.confirmed' | translate }}</span><span class="stat-value">{{ report.confirmed }}</span><span class="stat-hint">{{ conversion }}%</span></div>
+      <div class="card"><span class="stat-label">{{ 'matrimonyOps.agent.funnel.declined' | translate }}</span><span class="stat-value">{{ report.declined }}</span></div>
+      <div class="card"><span class="stat-label">{{ 'matrimonyOps.agent.funnel.complaintsOpen' | translate }}</span><span class="stat-value">{{ report.complaints.open }}</span></div>
+      <div class="card"><span class="stat-label">{{ 'matrimonyOps.agent.funnel.complaintsEscalated' | translate }}</span><span class="stat-value">{{ report.complaints.escalated }}</span></div>
+    </div>
+
+    <div class="card">
+      <h4><i class="bi bi-funnel"></i> {{ 'matrimonyOps.agent.funnel.funnelTitle' | translate }}</h4>
+      <p class="stat-hint">{{ 'matrimonyOps.agent.funnel.funnelHint' | translate }}</p>
+      @for (step of report.funnel; track step.code) {
+        <div class="mb-2">
+          <div>{{ stepKey(step) | translate }} &ndash; <strong>{{ step.count }}</strong> <span class="stat-hint">({{ step.percent }}%)</span></div>
+          <div class="progress" role="img" [attr.aria-label]="step.percent + '%'">
+            <div class="progress-bar" [style.width.%]="step.percent"></div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (report.byFranchise.length > 0) {
+      <div class="card">
+        <h4><i class="bi bi-shop"></i> {{ 'matrimonyOps.agent.funnel.byFranchise' | translate }}</h4>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{{ 'matrimonyOps.agent.funnel.franchise' | translate }}</th>
+              <th>{{ 'matrimonyOps.agent.funnel.total' | translate }}</th>
+              <th>{{ 'matrimonyOps.agent.funnel.open' | translate }}</th>
+              <th>{{ 'matrimonyOps.agent.funnel.confirmed' | translate }}</th>
+              <th>{{ 'matrimonyOps.agent.funnel.declined' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of report.byFranchise; track row.franchiseId) {
+              <tr>
+                <td>{{ row.franchiseId }}</td>
+                <td>{{ row.total }}</td>
+                <td>{{ row.open }}</td>
+                <td>{{ row.confirmed }}</td>
+                <td>{{ row.declined }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}

@@ -1,0 +1,347 @@
+<rou-page-header
+  [kicker]="'nav.sections.adminSystem' | translate"
+  [title]="'systemQa.title' | translate"
+  [subtitle]="'systemQa.subtitle' | translate"
+  [loading]="isLoadingRuns || isLoadingDetail || isLoadingDocuments || isLoadingDocument"
+  [loadingLabel]="'shared.pageHeader.loading' | translate">
+</rou-page-header>
+
+<div class="qa-tabs" role="tablist" [attr.aria-label]="'systemQa.tabs.label' | translate">
+  <ng-container *rouHasPrivilege="privileges.runList">
+    <button type="button" class="qa-tab qa-tab--runs" role="tab" [class.qa-tab--active]="tab === 'runs'"
+            [attr.aria-selected]="tab === 'runs'" (click)="showRuns()">{{ 'systemQa.tabs.runs' | translate }}</button>
+  </ng-container>
+  <ng-container *rouHasPrivilege="privileges.runRead">
+    <button type="button" class="qa-tab qa-tab--detail" role="tab" *ngIf="selected || detailError"
+            [class.qa-tab--active]="tab === 'detail'" [attr.aria-selected]="tab === 'detail'" (click)="tab = 'detail'">
+      {{ 'systemQa.tabs.detail' | translate }}
+    </button>
+  </ng-container>
+  <ng-container *rouHasPrivilege="privileges.documentList">
+    <button type="button" class="qa-tab qa-tab--documents" role="tab" [class.qa-tab--active]="tab === 'documents'"
+            [attr.aria-selected]="tab === 'documents'" (click)="showDocuments()">{{ 'systemQa.tabs.documents' | translate }}</button>
+  </ng-container>
+</div>
+
+<!-- Runs -->
+<ng-container *ngIf="tab === 'runs'">
+  <ng-container *rouHasPrivilege="privileges.runList">
+    <div class="table-surface qa-toolbar">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: totalElements } }}</span>
+        </div>
+        <div class="qa-actions">
+          <rou-searchable-select
+            class="qa-env"
+            [(ngModel)]="environment"
+            (ngModelChange)="onEnvironmentChange()"
+            [ariaLabel]="'systemQa.filters.environment' | translate"
+            [allowOther]="false"
+            [placeholder]="'systemQa.filters.anyEnvironment' | translate">
+            <rou-ss-option *ngFor="let e of environments" [value]="e" [label]="environmentLabel(e)"></rou-ss-option>
+          </rou-searchable-select>
+          <button type="button" class="btn-secondary qa-refresh" (click)="reload()" [disabled]="isLoadingRuns">
+            <i class="bi bi-arrow-clockwise"></i> {{ 'systemQa.refresh' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="qa-state qa-state--error" role="alert" *ngIf="runsError">{{ 'systemQa.runs.loadFailed' | translate }}</p>
+    <p class="qa-state" *ngIf="isLoadingRuns && runs.length === 0 && !runsError">{{ 'systemQa.loading' | translate }}</p>
+    <p class="qa-state" *ngIf="!isLoadingRuns && !runsError && runs.length === 0">{{ 'systemQa.runs.empty' | translate }}</p>
+
+    <div class="table-surface" *ngIf="runs.length > 0">
+      <div class="table-surface__body">
+        <div class="qa-table-wrap">
+          <table class="common-table qa-table">
+            <thead>
+              <tr>
+                <th>{{ 'systemQa.columns.environment' | translate }}</th>
+                <th>{{ 'systemQa.columns.status' | translate }}</th>
+                <th>{{ 'systemQa.columns.tags' | translate }}</th>
+                <th class="qa-num">{{ 'systemQa.columns.passed' | translate }}</th>
+                <th class="qa-num">{{ 'systemQa.columns.failed' | translate }}</th>
+                <th class="qa-num">{{ 'systemQa.columns.skipped' | translate }}</th>
+                <th>{{ 'systemQa.columns.duration' | translate }}</th>
+                <th>{{ 'systemQa.columns.started' | translate }}</th>
+                <th>{{ 'systemQa.columns.actions' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let run of runs; trackBy: trackByRun" class="qa-run-row">
+                <td>{{ environmentLabel(run.environment) }}</td>
+                <td><span class="qa-pill" [ngClass]="'qa-pill--' + statusTone(run.status)">{{ statusLabel(run.status) }}</span></td>
+                <td class="qa-mono">{{ run.tags || '—' }}</td>
+                <td class="qa-num">{{ run.passed }}</td>
+                <td class="qa-num">{{ run.failed }}</td>
+                <td class="qa-num">{{ run.skipped }}</td>
+                <td>{{ durationText(run.durationMs) }}</td>
+                <td>{{ run.startedAt | rouDate:'medium' }}</td>
+                <td>
+                  <span class="qa-actions">
+                    <ng-container *rouHasPrivilege="privileges.runRead">
+                      <button type="button" class="btn-secondary qa-open" (click)="openRun(run.id)" [disabled]="isLoadingDetail">
+                        {{ 'systemQa.runs.open' | translate }}
+                      </button>
+                    </ng-container>
+                    <a *ngIf="reportLink(run) as link" class="btn-secondary qa-report" [href]="link" target="_blank" [attr.rel]="linkRel">
+                      <i class="bi bi-box-arrow-up-right"></i> {{ 'qaDashboard.openReport' | translate }}
+                    </a>
+                    <a *ngIf="jenkinsLink(run) as link" class="qa-jenkins" [href]="link" target="_blank" [attr.rel]="linkRel">
+                      {{ 'systemQa.runs.jenkins' | translate: { build: run.jenkinsBuildNumber } }}
+                    </a>
+                    <ng-container *ngIf="run.documentId">
+                      <ng-container *rouHasPrivilege="privileges.dmsMetadataRead">
+                        <ng-container *rouHasPrivilege="privileges.dmsDownloadUrl">
+                          <button type="button" class="btn-secondary qa-pdf" (click)="openPdf(run)" [disabled]="openingPdfFor !== null">
+                            <i class="bi bi-file-earmark-pdf"></i> {{ 'systemQa.runs.document' | translate }}
+                          </button>
+                        </ng-container>
+                      </ng-container>
+                    </ng-container>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="qa-pager" *ngIf="totalPages > 1">
+          <button type="button" class="btn-secondary qa-prev" (click)="previousPage()" [disabled]="page === 0 || isLoadingRuns">
+            <i class="bi bi-chevron-left"></i> {{ 'systemQa.previous' | translate }}
+          </button>
+          <span>{{ 'shared.listPage.pageOf' | translate: { page: page + 1, total: totalPages } }}</span>
+          <button type="button" class="btn-secondary qa-next" (click)="nextPage()" [disabled]="page + 1 >= totalPages || isLoadingRuns">
+            {{ 'systemQa.next' | translate }} <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-surface qa-trend-box">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'systemQa.trend.title' | translate }}</span>
+        </div>
+      </div>
+      <div class="table-surface__body">
+        <p class="qa-state qa-trend-hint" *ngIf="!environment">{{ 'systemQa.trend.pickEnvironment' | translate }}</p>
+        <p class="qa-state qa-trend-empty" *ngIf="environment && trendPoints.length === 0">{{ 'systemQa.trend.empty' | translate }}</p>
+        <ng-container *ngIf="trendPoints.length > 0">
+          <svg class="qa-trend" role="img" [attr.viewBox]="'0 0 ' + trendView.width + ' ' + trendView.height"
+               [attr.aria-label]="'systemQa.trend.caption' | translate: { count: trendPoints.length, value: latestTrendValue }">
+            <line class="qa-trend__grid" [attr.x1]="trendView.padding" [attr.x2]="trendView.width - trendView.padding"
+                  [attr.y1]="trendView.padding" [attr.y2]="trendView.padding" />
+            <line class="qa-trend__grid" [attr.x1]="trendView.padding" [attr.x2]="trendView.width - trendView.padding"
+                  [attr.y1]="trendView.height - trendView.padding" [attr.y2]="trendView.height - trendView.padding" />
+            <polyline class="qa-trend__line" fill="none" [attr.points]="trendLine" vector-effect="non-scaling-stroke" />
+            <circle *ngFor="let p of trendPoints" class="qa-trend__dot" r="1.3" [attr.cx]="p.x" [attr.cy]="p.y">
+              <title>{{ p.value | number:'1.0-1' }}%</title>
+            </circle>
+          </svg>
+          <p class="qa-trend__caption">{{ 'systemQa.trend.caption' | translate: { count: trendPoints.length, value: latestTrendValue } }}</p>
+        </ng-container>
+      </div>
+    </div>
+  </ng-container>
+</ng-container>
+
+<!-- Run detail -->
+<ng-container *ngIf="tab === 'detail'">
+  <ng-container *rouHasPrivilege="privileges.runRead">
+    <p class="qa-state qa-state--error" role="alert" *ngIf="detailError">{{ 'systemQa.detail.loadFailed' | translate }}</p>
+    <p class="qa-state" *ngIf="isLoadingDetail">{{ 'systemQa.loading' | translate }}</p>
+
+    <section *ngIf="selected as run" [attr.aria-label]="'systemQa.detail.summary' | translate">
+      <div class="qa-cards">
+        <div class="qa-card" [ngClass]="'qa-card--' + statusTone(run.status)">
+          <span class="qa-card__label">{{ 'systemQa.columns.status' | translate }}</span>
+          <strong class="qa-card__value">{{ statusLabel(run.status) }}</strong>
+        </div>
+        <div class="qa-card">
+          <span class="qa-card__label">{{ 'systemQa.columns.environment' | translate }}</span>
+          <strong class="qa-card__value">{{ environmentLabel(run.environment) }}</strong>
+        </div>
+        <div class="qa-card">
+          <span class="qa-card__label">{{ 'systemQa.detail.total' | translate }}</span>
+          <strong class="qa-card__value">{{ run.total }}</strong>
+        </div>
+        <div class="qa-card qa-card--success">
+          <span class="qa-card__label">{{ 'systemQa.columns.passed' | translate }}</span>
+          <strong class="qa-card__value">{{ run.passed }}</strong>
+        </div>
+        <div class="qa-card qa-card--danger">
+          <span class="qa-card__label">{{ 'systemQa.columns.failed' | translate }}</span>
+          <strong class="qa-card__value">{{ run.failed }}</strong>
+        </div>
+        <div class="qa-card">
+          <span class="qa-card__label">{{ 'systemQa.columns.skipped' | translate }}</span>
+          <strong class="qa-card__value">{{ run.skipped }}</strong>
+        </div>
+        <div class="qa-card qa-card--rate">
+          <span class="qa-card__label">{{ 'systemQa.detail.passRate' | translate }}</span>
+          <strong class="qa-card__value">{{ rateOf(run) === null ? '—' : (rateOf(run) | number:'1.0-1') + '%' }}</strong>
+        </div>
+        <div class="qa-card">
+          <span class="qa-card__label">{{ 'systemQa.columns.duration' | translate }}</span>
+          <strong class="qa-card__value">{{ durationText(run.durationMs) }}</strong>
+        </div>
+        <div class="qa-card">
+          <span class="qa-card__label">{{ 'systemQa.columns.started' | translate }}</span>
+          <strong class="qa-card__value">{{ run.startedAt | rouDate:'medium' }}</strong>
+        </div>
+        <div class="qa-card">
+          <span class="qa-card__label">{{ 'systemQa.detail.build' | translate }}</span>
+          <strong class="qa-card__value qa-mono">{{ run.jenkinsJob }} #{{ run.jenkinsBuildNumber }}</strong>
+        </div>
+      </div>
+
+      <div class="qa-actions qa-detail-actions">
+        <a *ngIf="reportLink(run) as link" class="btn-secondary qa-report" [href]="link" target="_blank" [attr.rel]="linkRel">
+          <i class="bi bi-box-arrow-up-right"></i> {{ 'qaDashboard.openReport' | translate }}
+        </a>
+        <a *ngIf="jenkinsLink(run) as link" class="btn-secondary qa-jenkins" [href]="link" target="_blank" [attr.rel]="linkRel">
+          {{ 'systemQa.runs.jenkins' | translate: { build: run.jenkinsBuildNumber } }}
+        </a>
+        <ng-container *ngIf="run.documentId">
+          <ng-container *rouHasPrivilege="privileges.dmsMetadataRead">
+            <ng-container *rouHasPrivilege="privileges.dmsDownloadUrl">
+              <button type="button" class="btn-secondary qa-pdf" (click)="openPdf(run)" [disabled]="openingPdfFor !== null">
+                <i class="bi bi-file-earmark-pdf"></i> {{ 'systemQa.runs.document' | translate }}
+              </button>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </div>
+
+      <div class="table-surface">
+        <div class="table-surface__header">
+          <div class="table-heading">
+            <span class="table-kicker">{{ 'systemQa.detail.scenarios' | translate: { count: visibleScenarios.length } }}</span>
+          </div>
+        </div>
+        <div class="table-surface__body">
+          <div class="list-filters">
+            <input class="input qa-search" type="text" [placeholder]="'systemQa.filters.searchPlaceholder' | translate"
+                   [attr.aria-label]="'systemQa.filters.searchPlaceholder' | translate"
+                   [(ngModel)]="filters.query" (ngModelChange)="applyFilters()" />
+            <rou-searchable-select
+              class="qa-status"
+              [(ngModel)]="filters.status"
+              (ngModelChange)="applyFilters()"
+              [ariaLabel]="'systemQa.columns.status' | translate"
+              [allowOther]="false"
+              [placeholder]="'shared.listPage.anyStatus' | translate">
+              <rou-ss-option *ngFor="let s of scenarioStatuses" [value]="s" [label]="statusLabel(s)"></rou-ss-option>
+            </rou-searchable-select>
+            <rou-searchable-select
+              class="qa-tag-filter"
+              [(ngModel)]="filters.tag"
+              (ngModelChange)="applyFilters()"
+              [ariaLabel]="'systemQa.filters.tag' | translate"
+              [allowOther]="false"
+              [placeholder]="'systemQa.filters.anyTag' | translate">
+              <rou-ss-option *ngFor="let t of tags" [value]="t" [label]="t"></rou-ss-option>
+            </rou-searchable-select>
+            <rou-searchable-select
+              class="qa-pilot-filter"
+              [(ngModel)]="filters.pilotId"
+              (ngModelChange)="applyFilters()"
+              [ariaLabel]="'systemQa.filters.pilotId' | translate"
+              [allowOther]="false"
+              [placeholder]="'systemQa.filters.anyPilotId' | translate">
+              <rou-ss-option *ngFor="let p of pilotIds" [value]="p" [label]="p"></rou-ss-option>
+            </rou-searchable-select>
+            <button type="button" class="btn-secondary qa-clear" (click)="clearFilters()">{{ 'shared.listPage.clear' | translate }}</button>
+          </div>
+
+          <p class="qa-state" *ngIf="visibleScenarios.length === 0">
+            {{ (hasActiveFilters ? 'systemQa.detail.noneMatching' : 'systemQa.detail.noScenarios') | translate }}
+          </p>
+
+          <div class="qa-table-wrap" *ngIf="visibleScenarios.length > 0">
+            <table class="common-table qa-table">
+              <thead>
+                <tr>
+                  <th>{{ 'systemQa.columns.status' | translate }}</th>
+                  <th>{{ 'systemQa.columns.pilotId' | translate }}</th>
+                  <th>{{ 'systemQa.columns.feature' | translate }}</th>
+                  <th>{{ 'systemQa.columns.scenario' | translate }}</th>
+                  <th>{{ 'systemQa.columns.duration' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let s of visibleScenarios" class="qa-scenario-row" [class.qa-row--failed]="s.status === 'FAILED'">
+                  <td><span class="qa-pill" [ngClass]="'qa-pill--' + statusTone(s.status)">{{ statusLabel(s.status) }}</span></td>
+                  <td class="qa-mono">{{ s.pilotId || '—' }}</td>
+                  <td>{{ s.feature }}</td>
+                  <td>
+                    {{ s.name }}
+                    <div><span class="qa-tag qa-mono" *ngFor="let t of s.tags">{{ t }}</span></div>
+                    <details class="qa-failure" *ngIf="s.failureMessage">
+                      <summary>{{ 'systemQa.detail.failureMessage' | translate }}</summary>
+                      <pre class="qa-failure__text">{{ s.failureMessage }}</pre>
+                    </details>
+                    <ng-container *rouHasPrivilege="privileges.dmsMetadataRead">
+                      <ng-container *rouHasPrivilege="privileges.dmsDownloadUrl">
+                        <ng-container *ngIf="evidenceOf(s) as items">
+                          <div class="qa-evidence" *ngIf="items.length > 0">
+                            <ng-container *ngFor="let e of items">
+                              <app-qa-evidence-thumbnail *ngIf="isPreview(e); else evidenceLink" [documentId]="e.documentId" [kind]="e.kind"
+                                                         [disabled]="openingEvidence !== null" (opened)="openEvidence(e)"></app-qa-evidence-thumbnail>
+                              <ng-template #evidenceLink>
+                                <button type="button" class="btn-secondary qa-evidence-link" (click)="openEvidence(e)"
+                                        [disabled]="openingEvidence !== null" [attr.data-kind]="e.kind">
+                                  <i class="bi bi-image"></i> {{ evidenceLabel(e) | translate }}
+                                </button>
+                              </ng-template>
+                            </ng-container>
+                          </div>
+                        </ng-container>
+                      </ng-container>
+                    </ng-container>
+                  </td>
+                  <td>{{ durationText(s.durationMs) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</ng-container>
+
+<!-- Documents -->
+<ng-container *ngIf="tab === 'documents'">
+  <ng-container *rouHasPrivilege="privileges.documentList">
+    <p class="qa-state qa-state--error" role="alert" *ngIf="documentsError">{{ 'systemQa.documents.loadFailed' | translate }}</p>
+    <p class="qa-state" *ngIf="isLoadingDocuments && documents.length === 0">{{ 'systemQa.loading' | translate }}</p>
+    <p class="qa-state" *ngIf="!isLoadingDocuments && !documentsError && documents.length === 0">{{ 'systemQa.documents.empty' | translate }}</p>
+
+    <div class="qa-docs" *ngIf="documents.length > 0">
+      <ul class="qa-docs__list">
+        <li *ngFor="let d of documents; trackBy: trackByDocument">
+          <ng-container *rouHasPrivilege="privileges.documentRead">
+            <button type="button" class="qa-doc-item" [class.qa-doc-item--active]="currentDocument?.name === d.name"
+                    [attr.aria-current]="currentDocument?.name === d.name ? 'true' : null"
+                    [disabled]="isLoadingDocument" (click)="openDocument(d.name)">
+              <strong>{{ d.title || d.name }}</strong>
+              <span class="qa-doc-item__meta">{{ d.updatedAt | rouDate:'medium' }} · {{ sizeText(d.sizeBytes) }}</span>
+            </button>
+          </ng-container>
+        </li>
+      </ul>
+
+      <div class="table-surface qa-doc-view">
+        <div class="table-surface__body">
+          <p class="qa-state qa-state--error" role="alert" *ngIf="documentError">{{ 'systemQa.documents.openFailed' | translate }}</p>
+          <p class="qa-state" *ngIf="isLoadingDocument">{{ 'systemQa.loading' | translate }}</p>
+          <p class="qa-state" *ngIf="!currentDocument && !isLoadingDocument && !documentError">{{ 'systemQa.documents.pick' | translate }}</p>
+          <article class="qa-markdown" *ngIf="currentDocument" [innerHTML]="documentHtml"></article>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</ng-container>

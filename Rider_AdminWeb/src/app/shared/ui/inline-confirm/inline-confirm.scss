@@ -1,0 +1,13 @@
+@use '../../styles/workspace-ui' as wk;
+
+@include wk.notes;
+@include wk.text-utils;
+
+:host { display: block; }
+
+.ic { align-items: flex-start; flex-wrap: nowrap; margin: 0 0 1rem; }
+.ic > i { margin-top: 0.15rem; }
+.ic__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.ic__title { font-weight: 700; }
+.ic__message { margin: 0; font-weight: 400; }
+.ic__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

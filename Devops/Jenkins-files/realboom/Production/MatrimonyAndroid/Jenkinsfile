@@ -1,0 +1,296 @@
+// JOB NAME: Matrimony Android
+// NOTE: this job needs an x86 (amd64) Jenkins agent. The production Jenkins server is ARM (aarch64) and the Android build tool AAPT2
+// only exists for x86, so here it stops with "AAPT2 ... Daemon startup failed". APKs are built by the GitHub Actions workflow
+// .github/workflows/matrimony-android.yml instead; see README.md in this folder.
+// Builds the matrimony Flutter app as a signed release APK in the Flutter Docker image, checks the signature, and uploads the
+// APK to S3 (plus an archived copy in Jenkins). It does not deploy anything: an APK is installed by people, not by this server.
+//
+// Jenkins credentials this job needs (create them once; nothing secret is stored in git):
+//   realboom_matrimony_release_keystore   Secret file                the release keystore (.jks). Back it up: losing it means the
+//                                                                    published app can never be updated.
+//   realboom_matrimony_release_key_login  Username with password     username = key alias, password = the keystore AND key password
+//                                                                    (create the key with the same password for both).
+// android/app/google-services.json is NOT a credential: it holds only public client settings and is committed with the app, like the
+// Customer and Driver apps' own. The job checks that it has a client for this app's package.
+//   <AWS_CREDENTIALS_ID parameter>        Username with password     OPTIONAL. Access key id / secret for S3. Blank (the default) uses
+//                                                                    the server's IAM instance role, exactly as the production DMS does,
+//                                                                    so no keys are needed. S3 defaults (bucket realboom-prod-dms-documents,
+//                                                                    region ap-south-1, SSE-S3) are the DMS's own.
+//
+// The server also runs the production containers, so the build container is memory-capped (MEM_LIMIT) and Gradle's heap is set
+// from GRADLE_HEAP: the project's own gradle.properties asks for 8 GB, which would starve them.
+pipeline {
+    agent any
+
+    options {
+        timeout(time: 60, unit: 'MINUTES')
+        // Only one build at a time: two Gradle builds at once would compete for the server's memory.
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20', artifactNumToKeepStr: '10'))
+    }
+
+    parameters {
+        string(name: 'BRANCH', defaultValue: 'master', description: 'Branch to build (production builds come from master)')
+        string(name: 'VERSION_NAME', defaultValue: '1.0.0', description: 'Version shown to users, e.g. 1.0.3. The Jenkins build number becomes the Android version code, so it always goes up.')
+        string(name: 'GATEWAY_ORIGIN', defaultValue: 'https://ops.pasupukumkuma.net', description: 'ApiGateway origin baked into the app (PKM_GATEWAY_ORIGIN)')
+        string(name: 'WEB_BASE_URL', defaultValue: '', description: 'Address of the customer web app, for the Terms / Privacy links on the Help screen (PKM_WEB_BASE_URL). Blank leaves the links out.')
+        string(name: 'FLUTTER_VERSION', defaultValue: '3.47.8', description: 'Flutter version to build with (a tag of github.com/flutter/flutter). The app needs Dart 3.13.2 or newer. It is downloaded once into a cache volume.')
+        string(name: 'FLUTTER_IMAGE', defaultValue: 'ghcr.io/cirruslabs/flutter:stable', description: 'Base image that provides Java and the Android SDK. Its own Flutter version is NOT used (see FLUTTER_VERSION): the published images lag behind the Flutter the app needs.')
+        string(name: 'MEM_LIMIT', defaultValue: '6g', description: 'Memory the build container may use (the rest of the server must keep running). A Flutter + Gradle release build needs 4-6 GB; at 3g the Gradle process was killed.')
+        string(name: 'GRADLE_HEAP', defaultValue: '3g', description: 'Gradle JVM heap. Must fit inside MEM_LIMIT with room for the Kotlin daemon (1g), the Dart compiler and the Android tools.')
+        booleanParam(name: 'UPLOAD_TO_S3', defaultValue: true, description: 'Upload the APK to S3 after it is built and checked')
+        // Same bucket, region and access as the production DMS (Production/DMS/Jenkinsfile): no keys, the EC2 instance role.
+        string(name: 'S3_BUCKET', defaultValue: 'realboom-prod-dms-documents', description: 'S3 bucket for the APK. Default = the production DMS bucket.')
+        string(name: 'S3_PREFIX', defaultValue: 'app-releases/matrimony-android', description: 'Folder in the bucket. Keep it away from the DMS document keys (<organization>/<category>/...).')
+        string(name: 'AWS_REGION', defaultValue: 'ap-south-1', description: 'Region of the bucket (the production DMS uses ap-south-1)')
+        string(name: 'AWS_CREDENTIALS_ID', defaultValue: '', description: 'Jenkins credentials (username = access key id, password = secret key) for S3. Blank = use the server instance role, as the DMS does.')
+    }
+
+    environment {
+        APP_DIR = 'matrimonial-flutter'
+        APK_DIR = 'matrimonial-flutter/build/app/outputs/flutter-apk'
+        // Package the Firebase file must contain, or the build stops with "No matching client found".
+        APPLICATION_ID = 'com.pasupukunkuma.pasupu_kunkuma_matrimony'
+        // Downloads that never change between builds are kept, so a build is minutes, not an hour.
+        PUB_CACHE_VOLUME = 'realboom-flutter-pub-cache'
+        GRADLE_CACHE_VOLUME = 'realboom-flutter-gradle-cache'
+        SDK_CACHE_VOLUME = 'realboom-flutter-sdk-cache'
+        // The Android SDK of the base image, kept between builds: the platform and the NDK are installed once, not on every build.
+        ANDROID_SDK_VOLUME = 'realboom-android-sdk'
+        // Must match compileSdk in matrimonial-flutter/android/app/build.gradle.kts (37).
+        ANDROID_PLATFORM_PACKAGE = 'platforms;android-37.0'
+    }
+
+    stages {
+        // Values go into shell commands below, so anything unexpected is refused here instead of being interpreted there.
+        stage('Check Parameters') {
+            steps {
+                script {
+                    // A parameter added to this file does not exist in the build that first reads it (Jenkins registers it afterwards),
+                    // so it arrives empty. Fall back to its default instead of failing deep inside the build.
+                    env.FLUTTER_VERSION = params.FLUTTER_VERSION?.trim() ? params.FLUTTER_VERSION.trim() : '3.47.8'
+                    def must = { String name, String value, String pattern, String hint ->
+                        if (!(value ==~ pattern)) {
+                            error("Parameter ${name} is not valid (${hint}): '${value}'")
+                        }
+                    }
+                    must('BRANCH', params.BRANCH, /[A-Za-z0-9._\/-]+/, 'letters, digits, . _ / -')
+                    must('VERSION_NAME', params.VERSION_NAME, /\d+\.\d+\.\d+/, 'like 1.0.3')
+                    must('GATEWAY_ORIGIN', params.GATEWAY_ORIGIN, /https?:\/\/[A-Za-z0-9.:-]+/, 'like https://host')
+                    if (params.WEB_BASE_URL) {
+                        must('WEB_BASE_URL', params.WEB_BASE_URL, /https?:\/\/[A-Za-z0-9.:\/-]+/, 'like https://host')
+                    }
+                    must('FLUTTER_VERSION', env.FLUTTER_VERSION, /\d+\.\d+\.\d+/, 'like 3.47.8')
+                    must('FLUTTER_IMAGE', params.FLUTTER_IMAGE, /[A-Za-z0-9._\/:@-]+/, 'a Docker image name')
+                    must('MEM_LIMIT', params.MEM_LIMIT, /\d+[mg]/, 'like 3g')
+                    must('GRADLE_HEAP', params.GRADLE_HEAP, /\d+[mg]/, 'like 1536m')
+                    if (params.UPLOAD_TO_S3) {
+                        if (!params.S3_BUCKET?.trim()) {
+                            error('S3_BUCKET is required when UPLOAD_TO_S3 is on. Set the bucket, or untick UPLOAD_TO_S3 to only build.')
+                        }
+                        must('S3_BUCKET', params.S3_BUCKET, /[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/, 'a valid S3 bucket name')
+                        must('S3_PREFIX', params.S3_PREFIX, /[A-Za-z0-9._\/-]*/, 'letters, digits, . _ / -')
+                        must('AWS_REGION', params.AWS_REGION, /[a-z]{2}-[a-z]+-\d/, 'like ap-south-1')
+                    }
+                    currentBuild.description = "${params.VERSION_NAME} (build ${env.BUILD_NUMBER}) from ${params.BRANCH}"
+                }
+            }
+        }
+
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: params.BRANCH]],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        // The app has no path dependencies: its own folder is all the build needs.
+                        sparseCheckoutPaths: [
+                            [path: 'matrimonial-flutter']
+                        ]
+                    ]]
+                ])
+            }
+        }
+
+        // The release key never lives in git. It is written into the workspace only for this build and removed again in post{}.
+        // (The Firebase client file is public configuration and is committed; it is only checked here.)
+        stage('Prepare Signing and Firebase') {
+            steps {
+                withCredentials([
+                    file(credentialsId: 'realboom_matrimony_release_keystore', variable: 'KEYSTORE_FILE'),
+                    usernamePassword(credentialsId: 'realboom_matrimony_release_key_login', usernameVariable: 'KEY_ALIAS', passwordVariable: 'KEY_PASSWORD')
+                ]) {
+                    sh '''
+                        set +x
+                        set -e
+                        # The committed Firebase file must belong to THIS app, or Gradle's google-services step fails far into the build.
+                        GOOGLE_SERVICES="$APP_DIR/android/app/google-services.json"
+                        if [ ! -f "$GOOGLE_SERVICES" ] || ! grep -q "\\"package_name\\": *\\"$APPLICATION_ID\\"" "$GOOGLE_SERVICES"; then
+                            echo "android/app/google-services.json has no client for $APPLICATION_ID." >&2
+                            echo "Add this Android app in the Firebase console, download the file and commit it as android/app/google-services.json." >&2
+                            exit 1
+                        fi
+                        cp "$KEYSTORE_FILE" "$APP_DIR/android/app/release.jks"
+                        umask 077
+                        printf 'storePassword=%s\\nkeyPassword=%s\\nkeyAlias=%s\\nstoreFile=release.jks\\n' \\
+                            "$KEY_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > "$APP_DIR/android/key.properties"
+                    '''
+                }
+            }
+        }
+
+        stage('Build APK') {
+            steps {
+                sh '''
+                    set -e
+                    docker volume create "$PUB_CACHE_VOLUME" >/dev/null
+                    docker volume create "$GRADLE_CACHE_VOLUME" >/dev/null
+                    docker volume create "$SDK_CACHE_VOLUME" >/dev/null
+                    docker volume create "$ANDROID_SDK_VOLUME" >/dev/null
+
+                    [ -n "$FLUTTER_VERSION" ] || { echo "FLUTTER_VERSION is empty" >&2; exit 1; }
+
+                    DEFINES="--dart-define=PKM_GATEWAY_ORIGIN=$GATEWAY_ORIGIN"
+                    if [ -n "$WEB_BASE_URL" ]; then DEFINES="$DEFINES --dart-define=PKM_WEB_BASE_URL=$WEB_BASE_URL"; fi
+
+                    # Runs as root inside the container (the SDK in the image is root-owned), so the workspace is handed back to
+                    # the Jenkins user when it ends, pass or fail, or the next cleanWs() could not delete it.
+                    docker run --rm \\
+                        --memory="$MEM_LIMIT" --memory-swap="$MEM_LIMIT" \\
+                        -v "$WORKSPACE":/work \\
+                        -v "$PUB_CACHE_VOLUME":/cache/pub \\
+                        -v "$GRADLE_CACHE_VOLUME":/cache/gradle \\
+                        -v "$SDK_CACHE_VOLUME":/cache/sdk \\
+                        -v "$ANDROID_SDK_VOLUME":/opt/android-sdk-linux \\
+                        -e PUB_CACHE=/cache/pub \\
+                        -e GRADLE_USER_HOME=/cache/gradle \\
+                        -e GRADLE_HEAP="$GRADLE_HEAP" \\
+                        -e FLUTTER_VERSION="$FLUTTER_VERSION" \\
+                        -e ANDROID_PLATFORM_PACKAGE="$ANDROID_PLATFORM_PACKAGE" \\
+                        -e DEFINES="$DEFINES" \\
+                        -e VERSION_NAME="$VERSION_NAME" \\
+                        -e BUILD_NUMBER="$BUILD_NUMBER" \\
+                        -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \\
+                        -w /work/matrimonial-flutter \\
+                        "$FLUTTER_IMAGE" bash -c '
+                            set -e
+                            trap "chown -R $HOST_UID:$HOST_GID /work" EXIT
+                            # The Flutter inside the image is older than the app needs, so use the requested version, downloaded once
+                            # into the cache volume and reused by later builds.
+                            FLUTTER_HOME="/cache/sdk/flutter-$FLUTTER_VERSION"
+                            if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then
+                                rm -rf "$FLUTTER_HOME"
+                                git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$FLUTTER_HOME"
+                            fi
+                            git config --global --add safe.directory "$FLUTTER_HOME"
+                            export PATH="$FLUTTER_HOME/bin:$PATH"
+                            flutter --version
+                            # Install the Android platform BEFORE Gradle starts. When Gradle installs it itself it does not see it in the same
+                            # run and stops with "Failed to find target with hash string android-37". The SDK lives in a volume, so this
+                            # happens once, together with the NDK download.
+                            SDK_ROOT="/opt/android-sdk-linux"
+                            SDKMANAGER="$(command -v sdkmanager || echo "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager")"
+                            PLATFORM_DIR="$SDK_ROOT/platforms/${ANDROID_PLATFORM_PACKAGE#platforms;}"
+                            if [ ! -d "$PLATFORM_DIR" ]; then
+                                yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "$ANDROID_PLATFORM_PACKAGE"
+                            fi
+                            ls "$SDK_ROOT/platforms"
+                            # The project asks for an 8 GB Gradle heap; the user-level file wins over it.
+                            printf "org.gradle.jvmargs=-Xmx%s -XX:MaxMetaspaceSize=512m\\norg.gradle.daemon=false\\nkotlin.daemon.jvmargs=-Xmx1g\\n" "$GRADLE_HEAP" > /cache/gradle/gradle.properties
+                            flutter config --no-analytics
+                            flutter pub get
+                            flutter build apk --release --build-name="$VERSION_NAME" --build-number="$BUILD_NUMBER" $DEFINES
+                        '
+                    ls -l "$APK_DIR"
+                '''
+            }
+        }
+
+        // A build with the debug key must never reach users: it cannot be updated by the real one and Google sign-in would not match.
+        stage('Verify Signature') {
+            steps {
+                sh '''
+                    set -e
+                    docker run --rm -v "$WORKSPACE/$APK_DIR":/apk "$FLUTTER_IMAGE" bash -c '
+                        SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+                        APKSIGNER="$(ls -d "$SDK"/build-tools/*/apksigner | sort -V | tail -1)"
+                        "$APKSIGNER" verify --print-certs /apk/app-release.apk | tee /apk/signature.txt
+                    '
+                    if grep -qi "Android Debug" "$APK_DIR/signature.txt"; then
+                        echo "The APK is signed with the DEBUG key: the release key was not applied." >&2
+                        exit 1
+                    fi
+                    echo "Certificate SHA-256 above is the one to register in Firebase for Google sign-in."
+                    cd "$APK_DIR"
+                    NAME="matrimony-${VERSION_NAME}-b${BUILD_NUMBER}.apk"
+                    cp app-release.apk "$NAME"
+                    sha256sum "$NAME" | tee "$NAME.sha256"
+                '''
+            }
+        }
+
+        stage('Upload to S3') {
+            when { expression { params.UPLOAD_TO_S3 } }
+            steps {
+                script {
+                    // A link signed with the server role's temporary credentials stops working when that session ends (hours, not
+                    // days), whatever expiry is asked for; access keys give a link that lasts the full 7 days.
+                    def presignSeconds = params.AWS_CREDENTIALS_ID?.trim() ? 604800 : 21600
+                    def upload = {
+                        withEnv(["PRESIGN_SECONDS=${presignSeconds}"]) {
+                        sh '''
+                            set -e
+                            NAME="matrimony-${VERSION_NAME}-b${BUILD_NUMBER}.apk"
+                            PREFIX="${S3_PREFIX#/}"; PREFIX="${PREFIX%/}"
+                            BASE="s3://${S3_BUCKET}${PREFIX:+/$PREFIX}"
+                            RELEASE="$BASE/${VERSION_NAME}-b${BUILD_NUMBER}"
+
+                            # The AWS CLI comes from its own image, so the server needs nothing installed. --network host lets it
+                            # reach the instance-role credentials (a container on the bridge network often cannot).
+                            aws_cli() {
+                                docker run --rm --network host \\
+                                    -v "$WORKSPACE/$APK_DIR":/data \\
+                                    -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \\
+                                    -e AWS_DEFAULT_REGION="$AWS_REGION" \\
+                                    amazon/aws-cli "$@"
+                            }
+
+                            aws_cli s3 cp "/data/$NAME" "$RELEASE/$NAME" --sse AES256 --only-show-errors
+                            aws_cli s3 cp "/data/$NAME.sha256" "$RELEASE/$NAME.sha256" --sse AES256 --only-show-errors
+                            # A fixed name for "the newest build", a server-side copy of what was just uploaded.
+                            aws_cli s3 cp "$RELEASE/$NAME" "$BASE/latest/matrimony-latest.apk" --sse AES256 --only-show-errors
+
+                            echo "Uploaded: $RELEASE/$NAME"
+                            echo "Download link (valid up to $((PRESIGN_SECONDS / 3600)) hours, keep it private):"
+                            aws_cli s3 presign "$RELEASE/$NAME" --expires-in "$PRESIGN_SECONDS"
+                        '''
+                        }
+                    }
+                    if (params.AWS_CREDENTIALS_ID?.trim()) {
+                        withCredentials([usernamePassword(credentialsId: params.AWS_CREDENTIALS_ID, usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                            upload()
+                        }
+                    } else {
+                        upload()
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            // The key and its passwords must not stay in the workspace.
+            sh 'rm -f "$APP_DIR/android/key.properties" "$APP_DIR/android/app/release.jks" || true'
+        }
+        success {
+            archiveArtifacts artifacts: 'matrimonial-flutter/build/app/outputs/flutter-apk/matrimony-*.apk, matrimonial-flutter/build/app/outputs/flutter-apk/matrimony-*.sha256, matrimonial-flutter/build/app/outputs/flutter-apk/signature.txt', fingerprint: true
+        }
+    }
+}

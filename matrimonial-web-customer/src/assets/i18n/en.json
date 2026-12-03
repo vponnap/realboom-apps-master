@@ -1,0 +1,1477 @@
+{
+  "customerApp": {
+    "app": {
+      "title": "{{appName}}"
+    },
+    "idleTimeout": {
+      "warningTitle": "Are you still there?",
+      "warningMessage": "You have been inactive. You will be logged out in {{seconds}} seconds.",
+      "stayActive": "Stay signed in",
+      "logout": "Log out",
+      "expiredTitle": "Session timed out",
+      "expiredMessage": "You were signed out because of inactivity. Please log in again.",
+      "loginAgain": "Log in again"
+    },
+    "language": {
+      "label": "Language",
+      "change": "Change language"
+    },
+    "shared": {
+      "toastHost": {
+        "dismiss": "Dismiss"
+      },
+      "appDialog": {
+        "defaultConfirm": "OK",
+        "defaultCancel": "Cancel",
+        "defaultLoading": "Working...",
+        "fieldRequired": "{{label}} is required",
+        "invalidNumber": "{{label}} must be a valid number",
+        "min": "{{label}} must be at least {{min}}",
+        "max": "{{label}} must be {{max}} or less"
+      },
+      "commonTable": {
+        "noRecords": "No records found.",
+        "loadFailed": "Failed to load data.",
+        "actions": "Actions",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "tableFooter": {
+        "noResults": "No results",
+        "showing": "Showing",
+        "of": "of",
+        "rows": "Rows",
+        "firstPage": "First page",
+        "previousPage": "Previous page",
+        "nextPage": "Next page"
+      },
+      "searchableSelect": {
+        "placeholder": "Select…",
+        "other": "Other / not listed",
+        "otherPlaceholder": "Type your value",
+        "backToList": "Choose from the list",
+        "clear": "Clear",
+        "noMatch": "No match — press Enter to use “{{typed}}”",
+        "loading": "Loading…",
+        "optionsUnavailable": "Could not load the list — type a value.",
+        "retry": "Retry",
+        "chooseFirst": "Choose {{label}} first."
+      },
+      "phoneNumberInput": {
+        "label": "Phone number",
+        "placeholder": "Phone number",
+        "required": "{{label}} is required.",
+        "invalid": "Enter a valid phone number.",
+        "countryLabel": "Country code",
+        "searchPlaceholder": "Search country or code",
+        "noCountryFound": "No country found"
+      },
+      "upload": {
+        "dropOne": "Drop a file here, or",
+        "dropMany": "Drop files here, or",
+        "release": "Release to add",
+        "chooseOne": "Choose a file",
+        "chooseMany": "Choose files",
+        "uploading": "Uploading…",
+        "limits": "{{hints}} · up to {{max}} MB",
+        "limitsEach": "{{hints}} · up to {{max}} MB each",
+        "maxFiles": "at most {{max}} files",
+        "maxSize": "Up to {{max}} MB",
+        "noDocument": "No document",
+        "noDocuments": "No documents",
+        "change": "Change",
+        "upload": "Upload",
+        "remove": "Remove",
+        "removeDocument": "Remove document",
+        "removeNamed": "Remove {{name}}",
+        "editImage": "Edit image",
+        "fileName": "File name (optional)",
+        "fileNameInvalid": "Letters, digits, - and _ only",
+        "replaceConfirm": "Do you want to replace the current document?",
+        "deleteConfirm": "Delete this document permanently?",
+        "deleteNamedConfirm": "Delete {{name}} permanently?",
+        "invalidType": "Please upload {{hints}} files.",
+        "invalidTypeNamed": "{{name}}: please upload {{hints}} files.",
+        "invalidImage": "Please upload a JPEG, PNG or WebP image.",
+        "tooSmall": "File is too small (minimum 50 bytes).",
+        "tooSmallNamed": "{{name}} is too small (minimum 50 bytes).",
+        "tooLarge": "File exceeds the {{max}} MB limit.",
+        "tooLargeNamed": "{{name}} exceeds the {{max}} MB limit.",
+        "alreadyAttached": "{{name}} is already attached.",
+        "tooMany": "At most {{max}} documents can be attached.",
+        "noOwner": "No owner available for this document.",
+        "noOwnerMany": "No owner available for these documents.",
+        "uploadFailed": "Upload failed.",
+        "uploadFailedNamed": "Upload of {{name}} failed.",
+        "openFailed": "Unable to open the document.",
+        "deleteFailed": "Unable to delete the document."
+      }
+    },
+    "shell": {
+      "skipToContent": "Skip to main content",
+      "sidebar": {
+        "ariaLabel": "{{appName}} navigation",
+        "collapse": "Collapse menu",
+        "expand": "Expand menu",
+        "close": "Close menu",
+        "search": {
+          "placeholder": "Search pages",
+          "ariaLabel": "Search the navigation menu",
+          "clear": "Clear search",
+          "empty": "No pages match your search.",
+          "results": "{{count}} pages found"
+        },
+        "pinned": {
+          "title": "Pinned pages",
+          "add": "Pin this page",
+          "remove": "Unpin this page",
+          "full": "Pinned pages are full ({{max}}): unpin one first"
+        },
+        "recent": {
+          "title": "Recent"
+        },
+        "openProfile": "Open my profile"
+      },
+      "header": {
+        "openMenu": "Open menu",
+        "themeToDark": "Switch to dark mode",
+        "themeToLight": "Switch to light mode",
+        "logout": "Log out",
+        "theme": "Theme",
+        "changeTheme": "Change theme",
+        "userMenu": "Account menu",
+        "myProfile": "My profile",
+        "accountSettings": "Account settings",
+        "membership": "Membership plans",
+        "darkMode": "Dark mode",
+        "lightMode": "Light mode",
+        "switchToLight": "Switch to light",
+        "switchToDark": "Switch to dark",
+        "member": "Member",
+        "changePassword": "Change password"
+      },
+      "logoutConfirm": {
+        "title": "Log out?",
+        "message": "You will be signed out of {{appName}}."
+      },
+      "bottomNav": {
+        "ariaLabel": "Main navigation"
+      }
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "We will send you a one-time code. No password needed.",
+      "ariaLabel": "Sign in to {{appName}}",
+      "logoAlt": "{{appName}} logo",
+      "errors": {
+        "loginFailed": "Could not sign in. Check the details and try again.",
+        "sessionExpired": "Your session has expired. Please sign in again.",
+        "idle": "You were signed out because of inactivity. Please sign in again."
+      },
+      "form": {
+        "channel": {
+          "phone": "Mobile",
+          "email": "Email",
+          "password": "Password"
+        },
+        "phone": {
+          "label": "Mobile number",
+          "invalid": "Enter a valid phone number."
+        },
+        "email": {
+          "label": "Email address",
+          "placeholder": "you@example.com",
+          "invalid": "Enter a valid email address."
+        },
+        "otp": {
+          "label": "One-time code",
+          "invalid": "Enter the {{count}}-digit code we sent you."
+        },
+        "totp": {
+          "label": "Authentication code",
+          "invalid": "Enter the {{count}}-digit code from your authenticator app."
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Your password",
+          "invalid": "Enter your password."
+        }
+      },
+      "otp": {
+        "title": "Enter your code",
+        "description": "We sent a code to {{destination}}.",
+        "resendIn": "Resend code in {{seconds}}s",
+        "resend": "Resend code"
+      },
+      "mfa": {
+        "title": "Two-step verification",
+        "description": "Enter the code shown in your authenticator app to finish signing in."
+      },
+      "actions": {
+        "sendCode": "Send code",
+        "sending": "Sending...",
+        "verify": "Verify and sign in",
+        "verifying": "Verifying...",
+        "back": "Use a different number or email",
+        "signIn": "Sign in",
+        "signingIn": "Signing in..."
+      },
+      "passwordSubtitle": "Use the email and password we sent you when your registration was approved.",
+      "forgot": {
+        "link": "Forgot password?",
+        "title": "Reset your password",
+        "emailDescription": "Enter the email address of your account and we will send you a code.",
+        "codeDescription": "We sent a code to {{destination}}. Enter it and choose a new password.",
+        "newPassword": {
+          "label": "New password",
+          "placeholder": "At least 8 characters",
+          "invalid": "Use at least {{count}} characters."
+        },
+        "confirmPassword": {
+          "label": "Confirm new password",
+          "invalid": "The two passwords do not match."
+        },
+        "actions": {
+          "reset": "Reset password",
+          "resetting": "Resetting...",
+          "backToSignIn": "Back to sign in"
+        },
+        "success": "Your password was changed. Sign in with your new password.",
+        "successTitle": "Password changed",
+        "successAction": "Sign in"
+      },
+      "createAccount": {
+        "prompt": "New here?",
+        "link": "Create an account"
+      }
+    },
+    "nav": {
+      "sections": {
+        "main": "Menu",
+        "more": "More"
+      },
+      "items": {
+        "home": "Home",
+        "profile": "Profile",
+        "search": "Search",
+        "interests": "Interests",
+        "messages": "Messages",
+        "favorites": "Favourites",
+        "viewers": "Profile viewers",
+        "referrals": "Referrals",
+        "settings": "Settings",
+        "plans": "Membership",
+        "credits": "Credits",
+        "payments": "Payments",
+        "stories": "Success stories",
+        "help": "Help & support",
+        "myAgent": "My agent",
+        "agentRequests": "Requests to my agent",
+        "preferences": "Partner preferences"
+      }
+    },
+    "home": {
+      "defaultName": "there",
+      "greeting": "Welcome, {{name}}",
+      "subtitle": "Your matches, interests and messages in one place.",
+      "loading": "Loading your profile...",
+      "error": "Could not load your profile.",
+      "retry": "Try again",
+      "noProfile": {
+        "title": "Create your profile",
+        "text": "Add your details and photos so other members can find you."
+      },
+      "profileTitle": "Your profile",
+      "pendingNote": "Your profile is under review. It becomes visible to other members once it is approved.",
+      "completion": "Profile completion",
+      "completionValue": "{{percent}}% complete",
+      "checks": {
+        "phone": "Mobile number verified",
+        "email": "Email verified",
+        "photo": "Photo verified"
+      },
+      "status": {
+        "PENDING_REVIEW": "Under review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "steps": {
+        "title": "Your next steps",
+        "photo": "Add your photos",
+        "details": "Complete your profile details",
+        "phone": "Verify your mobile number",
+        "email": "Verify your email",
+        "allDone": "All done! Your profile is ready for matches.",
+        "go": "Start"
+      },
+      "quick": {
+        "title": "Quick actions"
+      },
+      "stats": {
+        "pendingInterests": "Pending interests"
+      },
+      "suggested": {
+        "title": "Suggested for you",
+        "subtitle": "Profiles that match your partner preferences",
+        "viewAll": "See all matches"
+      },
+      "highlights": {
+        "title": "What you get with the app",
+        "subtitle": "Everything you need to find a partner you can trust",
+        "verified": {
+          "title": "Reviewed profiles",
+          "text": "Every profile is reviewed before other members can see it."
+        },
+        "privacy": {
+          "title": "Your privacy, your control",
+          "text": "Your privacy settings decide what other members can see."
+        },
+        "chat": {
+          "title": "Chat after acceptance",
+          "text": "You can message each other once an interest is accepted."
+        },
+        "matches": {
+          "title": "Matches that fit you",
+          "text": "Get suggested profiles based on your partner preferences."
+        },
+        "languages": {
+          "title": "Seven languages",
+          "text": "Use the app in English, Hindi, Tamil, Telugu, Kannada, Malayalam or Arabic."
+        },
+        "stories": {
+          "title": "Real success stories",
+          "text": "Read how other members found their partner."
+        }
+      },
+      "stories": {
+        "title": "Success stories",
+        "subtitle": "Couples who found each other here",
+        "viewAll": "Read more stories"
+      },
+      "upgrade": {
+        "title": "Membership plans",
+        "text": "See what each plan includes and choose the one that suits you.",
+        "button": "View plans"
+      },
+      "pendingBanner": {
+        "title": "Your account is waiting for activation",
+        "text": "You can complete your profile and browse members. Sending interests and viewing contact details start once your plan is activated.",
+        "plans": "See plans",
+        "addPhoto": "Add your photo"
+      },
+      "charts": {
+        "kpisLabel": "Your numbers at a glance",
+        "checklistTitle": "Profile checklist",
+        "checklistSubtitle": "How many steps are finished",
+        "activityTitle": "Activity around your profile",
+        "activitySubtitle": "Interests, profile views, favourites and chats",
+        "activitySeries": "Count",
+        "done": "Done",
+        "todo": "To do",
+        "steps": "Steps",
+        "noData": "Nothing to show yet"
+      }
+    },
+    "profile": {
+      "title": "My profile",
+      "subtitle": "Your photos and details, as other members see them.",
+      "editTitle": "Edit profile",
+      "createTitle": "Create your profile",
+      "editSubtitle": "Fields marked * are required. The rest help others find you.",
+      "heightValue": "{{cm}} cm",
+      "choose": "Choose",
+      "saved": "Profile saved.",
+      "created": "Profile created.",
+      "pendingNote": "Your profile is under review. It becomes visible to other members once it is approved.",
+      "rejectedNote": "Your profile was not approved. Update your details and photos, then save to send it for review again.",
+      "actions": {
+        "edit": "Edit profile",
+        "create": "Create profile",
+        "createProfile": "Create profile",
+        "save": "Save changes",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "back": "Back to profile",
+        "retry": "Try again"
+      },
+      "empty": {
+        "title": "No profile yet",
+        "text": "Create your profile to start receiving matches."
+      },
+      "errors": {
+        "load": "Could not load your profile.",
+        "save": "Could not save your profile. Check the details and try again.",
+        "required": "This field is required.",
+        "height": "Enter a height between {{min}} and {{max}} cm.",
+        "income": "Enter an amount of 0 or more."
+      },
+      "status": {
+        "PENDING_REVIEW": "Under review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "sections": {
+        "basics": "Basics",
+        "background": "Background",
+        "career": "Education and career",
+        "location": "Location",
+        "lifestyle": "Lifestyle and family"
+      },
+      "fields": {
+        "fullName": "Full name",
+        "gender": "Gender",
+        "dateOfBirth": "Date of birth",
+        "maritalStatus": "Marital status",
+        "heightCm": "Height (cm)",
+        "createdBy": "Profile created by",
+        "religion": "Religion",
+        "community": "Community",
+        "motherTongue": "Mother tongue",
+        "gothram": "Gothram",
+        "nakshatra": "Nakshatra",
+        "education": "Education",
+        "profession": "Profession",
+        "annualIncome": "Annual income",
+        "city": "City",
+        "state": "State",
+        "country": "Country",
+        "diet": "Diet",
+        "bodyType": "Body type",
+        "familyType": "Family type",
+        "familyValues": "Family values",
+        "aboutMe": "About me"
+      },
+      "photos": {
+        "title": "Photos",
+        "add": "Add photos",
+        "hint": "JPEG, PNG or WebP, up to 5 MB each, at most {{max}} photos. The first photo is your profile picture.",
+        "none": "You have not added any photos yet.",
+        "primary": "Profile picture",
+        "makePrimary": "Make profile picture",
+        "remove": "Remove photo",
+        "removeTitle": "Remove this photo?",
+        "removeMessage": "This photo will be deleted from your profile.",
+        "primaryDone": "Profile picture changed.",
+        "removeDone": "Photo removed.",
+        "uploadDone": "Photos uploaded.",
+        "errors": {
+          "tooMany": "You can have at most 6 photos.",
+          "type": "{{name}} is not a JPEG, PNG or WebP image.",
+          "size": "{{name}} is larger than 5 MB.",
+          "upload": "Could not upload {{name}}.",
+          "action": "Could not change your photos. Try again."
+        }
+      },
+      "enums": {
+        "Gender": {
+          "MALE": "Male",
+          "FEMALE": "Female"
+        },
+        "MaritalStatus": {
+          "NEVER_MARRIED": "Never married",
+          "DIVORCED": "Divorced",
+          "WIDOWED": "Widowed",
+          "AWAITING_DIVORCE": "Awaiting divorce"
+        },
+        "Diet": {
+          "VEGETARIAN": "Vegetarian",
+          "NON_VEGETARIAN": "Non-vegetarian",
+          "EGGETARIAN": "Eggetarian",
+          "VEGAN": "Vegan"
+        },
+        "BodyType": {
+          "SLIM": "Slim",
+          "AVERAGE": "Average",
+          "ATHLETIC": "Athletic",
+          "HEAVY": "Heavy"
+        },
+        "FamilyType": {
+          "NUCLEAR": "Nuclear",
+          "JOINT": "Joint"
+        },
+        "FamilyValues": {
+          "TRADITIONAL": "Traditional",
+          "MODERATE": "Moderate",
+          "LIBERAL": "Liberal"
+        },
+        "CreatedBy": {
+          "SELF": "Self",
+          "PARENT": "Parent",
+          "SIBLING": "Sibling",
+          "RELATIVE": "Relative",
+          "FRIEND": "Friend"
+        }
+      },
+      "centre": {
+        "kicker": "Profile centre",
+        "title": "Profile centre",
+        "subtitle": "Your details, photos and settings in one place.",
+        "tabs": {
+          "details": "Details",
+          "photos": "Photos",
+          "preferences": "Preferences",
+          "account": "Account & security"
+        },
+        "stats": {
+          "status": "Review",
+          "completion": "Completion",
+          "verification": "Verification",
+          "verificationValue": "{{done}} of {{total}}"
+        }
+      }
+    },
+    "members": {
+      "title": "Find your match",
+      "subtitle": "Profiles picked for you, and a search by name, age, place and more.",
+      "tabs": {
+        "suggested": "Suggested",
+        "search": "Search"
+      },
+      "retry": "Try again",
+      "noSuggestions": "No suggestions right now. Complete your profile and check back soon, or use Search.",
+      "viewProfile": "View profile",
+      "notInterested": "Not interested",
+      "dismissed": "Removed from your suggestions.",
+      "errors": {
+        "load": "Could not load profiles.",
+        "dismiss": "Could not remove this profile from your suggestions.",
+        "age": "Enter ages between {{min}} and {{max}}.",
+        "ageOrder": "The minimum age cannot be more than the maximum age.",
+        "profile": "Could not load this profile."
+      },
+      "filters": {
+        "name": "Name",
+        "minAge": "Minimum age",
+        "maxAge": "Maximum age",
+        "any": "Any",
+        "reset": "Reset",
+        "search": "Search"
+      },
+      "noResults": "No profiles match your search. Try fewer filters.",
+      "searchHint": "Set your filters and choose Search.",
+      "pager": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "resultCount": "{{count}} profiles",
+      "profileTitle": "Profile",
+      "profileSubtitle": "Details and photos shared with you.",
+      "back": "Back to search",
+      "photoNumber": "Photo {{n}}",
+      "details": "About this member",
+      "private": "This member keeps their full profile private. You can see the basics only.",
+      "contact": "Contact details",
+      "agentContactTitle": "Contact this member's agent",
+      "agentContactHint": "To protect privacy, introductions are arranged through the agent who manages this profile.",
+      "agentContactFallbackName": "Agent",
+      "interest": {
+        "send": "Send interest",
+        "sent": "Interest sent.",
+        "sentShort": "Interest sent"
+      },
+      "message": "Message",
+      "favorite": "Save to favourites",
+      "unfavorite": "Saved",
+      "favorited": "Added to your favourites.",
+      "unfavorited": "Removed from your favourites.",
+      "block": "Block",
+      "blockTitle": "Block this member?",
+      "blockMessage": "{{name}} and you will no longer see each other, and any messages stop.",
+      "blocked": "Member blocked.",
+      "report": {
+        "button": "Report",
+        "title": "Report {{name}}?",
+        "message": "Tell the moderators what is wrong. They review every report and the member is not told who reported them.",
+        "reason": "Reason",
+        "notes": "Details (optional)",
+        "notesHint": "Up to {{max}} characters.",
+        "send": "Send report",
+        "sent": "Report sent. Thank you.",
+        "failed": "Could not send your report. Try again.",
+        "reasons": {
+          "INAPPROPRIATE_PHOTOS": "Inappropriate photos",
+          "FAKE_PROFILE": "Fake profile",
+          "HARASSMENT": "Harassment",
+          "SPAM": "Spam",
+          "OTHER": "Something else"
+        }
+      },
+      "matchPercent": "{{percent}}% match"
+    },
+    "interests": {
+      "title": "Interests",
+      "subtitle": "Interests you received and the ones you sent.",
+      "tabs": {
+        "received": "Received",
+        "sent": "Sent"
+      },
+      "filter": "Show",
+      "allStatuses": "All",
+      "status": {
+        "PENDING": "Pending",
+        "ACCEPTED": "Accepted",
+        "DECLINED": "Declined"
+      },
+      "retry": "Try again",
+      "empty": {
+        "received": "You have not received any interests yet.",
+        "sent": "You have not sent any interests yet."
+      },
+      "actions": {
+        "accept": "Accept",
+        "decline": "Decline",
+        "withdraw": "Withdraw",
+        "view": "View profile",
+        "message": "Message"
+      },
+      "withdrawTitle": "Withdraw this interest?",
+      "withdrawMessage": "Your interest in {{name}} will be withdrawn.",
+      "toasts": {
+        "accepted": "Interest accepted.",
+        "declined": "Interest declined.",
+        "withdrawn": "Interest withdrawn."
+      },
+      "errors": {
+        "load": "Could not load interests.",
+        "action": "Could not complete that. Please try again."
+      },
+      "pager": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} · {{total}} in all"
+    },
+    "messages": {
+      "title": "Messages",
+      "subtitle": "Chat with the members you are matched with.",
+      "conversations": "Conversations",
+      "empty": "No conversations yet. Once an interest is accepted you can message each other.",
+      "choose": "Choose a conversation to start chatting.",
+      "online": "Online",
+      "noMessagesShort": "No messages yet",
+      "noProfile": "Create your profile to start messaging.",
+      "back": "Back to conversations",
+      "thread": "Messages",
+      "earlier": "Load earlier messages",
+      "loading": "Loading messages...",
+      "noMessages": "Say hello to {{name}}.",
+      "deletedMessage": "This message was deleted.",
+      "attachment": "Attachment",
+      "removeAttachment": "Remove attachment",
+      "attach": "Attach a file",
+      "placeholder": "Write a message",
+      "send": "Send",
+      "deleteTitle": "Delete this message?",
+      "deleteMessage": "It will be deleted for both of you.",
+      "delete": "Delete",
+      "errors": {
+        "load": "Could not load messages.",
+        "send": "Could not send your message. Try again.",
+        "delete": "Could not delete the message.",
+        "download": "Could not download the file.",
+        "attachmentSize": "{{name}} is larger than 10 MB.",
+        "react": "Could not save your reaction. Try again."
+      },
+      "listTitle": "Chats",
+      "search": "Search conversations",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "noMatches": "No conversations match your search",
+      "jumpToLatest": "Jump to latest message",
+      "statusSent": "Sent",
+      "statusRead": "Read",
+      "emoji": {
+        "open": "Add an emoji",
+        "title": "Emoji",
+        "recent": "Recently used",
+        "categories": {
+          "smileys": "Smileys",
+          "gestures": "Gestures",
+          "hearts": "Hearts & love",
+          "celebrate": "Celebration",
+          "nature": "Nature",
+          "food": "Food & drink",
+          "travel": "Travel & places",
+          "symbols": "Symbols"
+        }
+      },
+      "react": {
+        "open": "React to this message",
+        "more": "More reactions"
+      }
+    },
+    "notifications": {
+      "kicker": "Account",
+      "title": "Notifications",
+      "subtitle": "Updates about your interests, messages and profile.",
+      "markAll": "Mark all as read",
+      "retry": "Try again",
+      "empty": "You have no notifications yet.",
+      "unread": "Unread",
+      "loadMore": "Load more",
+      "errors": {
+        "load": "Could not load notifications.",
+        "action": "Could not update your notifications."
+      }
+    },
+    "connections": {
+      "retry": "Try again",
+      "pager": "Pages",
+      "errors": {
+        "load": "Could not load this list.",
+        "action": "Could not complete that. Please try again."
+      },
+      "favorites": {
+        "title": "Favourites",
+        "subtitle": "Profiles you have saved to look at again.",
+        "empty": "You have not saved any profiles yet.",
+        "when": "Saved on {{date}}",
+        "action": "Remove",
+        "removed": "Removed from your favourites."
+      },
+      "viewers": {
+        "title": "Profile viewers",
+        "subtitle": "Members who have looked at your profile.",
+        "empty": "Nobody has viewed your profile yet.",
+        "when": "Viewed on {{date}}"
+      },
+      "blocked": {
+        "title": "Blocked members",
+        "subtitle": "Members you have blocked. They cannot see you and you cannot see them.",
+        "empty": "You have not blocked anyone.",
+        "when": "Blocked on {{date}}",
+        "action": "Unblock",
+        "unblock": "Unblock",
+        "unblockTitle": "Unblock this member?",
+        "unblockMessage": "{{name}} will be able to find you again, and you will see them in search.",
+        "unblocked": "Member unblocked."
+      },
+      "referrals": {
+        "title": "Referrals",
+        "subtitle": "Friends who joined with your referral code.",
+        "empty": "Nobody has joined with your code yet.",
+        "when": "Joined on {{date}}",
+        "yourCode": "Your referral code",
+        "copy": "Copy",
+        "copied": "Code copied.",
+        "reward": "Earned {{credits}} credits",
+        "pending": "Credits are added once they are activated"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Your account, notifications and privacy.",
+      "retry": "Try again",
+      "errors": {
+        "load": "Could not load your account."
+      },
+      "account": {
+        "title": "Your account",
+        "email": "Email",
+        "phone": "Mobile number",
+        "lastLogin": "Last sign-in"
+      },
+      "phone": {
+        "title": "Verify your mobile number",
+        "text": "A verified number builds trust and unlocks more of the app.",
+        "label": "Mobile number",
+        "invalid": "Enter a valid phone number.",
+        "code": "Verification code",
+        "codeInvalid": "Enter the 6-digit code.",
+        "send": "Send code",
+        "resend": "Send again",
+        "verify": "Verify",
+        "sent": "Code sent. Check your messages.",
+        "verified": "Mobile number verified.",
+        "errors": {
+          "send": "Could not send the code. Check the number and try again.",
+          "verify": "That code did not work. Try again."
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "text": "Choose how we tell you about each kind of event.",
+        "newInterest": "New interest received",
+        "interestAccepted": "Interest accepted",
+        "newMatch": "New match",
+        "newMessage": "New message",
+        "save": "Save preferences",
+        "saved": "Notification preferences saved.",
+        "errors": {
+          "save": "Could not save your preferences."
+        },
+        "channels": {
+          "PUSH": "Push notification",
+          "EMAIL": "Email",
+          "SMS": "SMS",
+          "NONE": "Off"
+        }
+      },
+      "more": {
+        "title": "More",
+        "preferences": "Partner preferences",
+        "blocked": "Blocked members"
+      },
+      "security": {
+        "title": "Account security",
+        "logoutAll": "Sign out of all devices",
+        "logoutAllTitle": "Sign out of all devices?",
+        "logoutAllMessage": "You will be signed out here and on every other phone or browser.",
+        "logoutAllText": "Ends every session of your account, everywhere.",
+        "deactivate": "Deactivate account",
+        "deactivateTitle": "Deactivate your account?",
+        "deactivateMessage": "Your profile is hidden and you stop receiving activity. Sign in again to bring it back.",
+        "deactivateText": "Hides your profile until you sign in again.",
+        "delete": "Delete account",
+        "deleteTitle": "Delete your account?",
+        "deleteMessage": "This permanently deletes your account and profile. Type {{word}} to confirm.",
+        "deleteField": "Type {{word}}",
+        "deleteMismatch": "That did not match. Type {{word}} exactly.",
+        "deleteText": "Permanently deletes your account and everything in it. This cannot be undone.",
+        "errors": {
+          "action": "Could not complete that. Please try again."
+        }
+      },
+      "appearance": {
+        "title": "Appearance",
+        "text": "Choose a colour theme. It is saved on this device.",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "status": {
+        "verified": "Verified",
+        "pending": "Not verified yet"
+      },
+      "verification": {
+        "title": "Verification",
+        "progress": "{{done}} of {{total}} checks complete"
+      }
+    },
+    "preferences": {
+      "title": "Partner preferences",
+      "subtitle": "Tell us what you are looking for. All of these are optional.",
+      "back": "Back to settings",
+      "saved": "Preferences saved.",
+      "ranges": "Ranges",
+      "lists": "Places and background",
+      "listsHint": "Separate several entries with commas.",
+      "pickFromList": "Or pick from the list",
+      "minAge": "Minimum age",
+      "maxAge": "Maximum age",
+      "minHeight": "Minimum height (cm)",
+      "maxHeight": "Maximum height (cm)",
+      "minIncome": "Minimum annual income",
+      "maxIncome": "Maximum annual income",
+      "communities": "Communities",
+      "locations": "Locations",
+      "education": "Education",
+      "professions": "Professions",
+      "errors": {
+        "load": "Could not load your preferences.",
+        "save": "Could not save your preferences.",
+        "range": "A minimum cannot be higher than its maximum."
+      }
+    },
+    "stories": {
+      "title": "Success stories",
+      "subtitle": "Couples who found each other here, and your own story.",
+      "share": "Share your story",
+      "shareTitle": "Share your success story",
+      "shareHint": "Stories are reviewed before they appear on the wall.",
+      "partner": "About whom?",
+      "noPartners": "You need an accepted interest to share a story.",
+      "storyTitle": "Title",
+      "storyText": "Your story",
+      "submit": "Submit for review",
+      "submitted": "Thank you! Your story was sent for review.",
+      "tabs": {
+        "wall": "Success wall",
+        "mine": "My stories"
+      },
+      "empty": {
+        "wall": "No stories on the wall yet.",
+        "mine": "You have not shared a story yet."
+      },
+      "status": {
+        "PENDING_REVIEW": "Under review",
+        "APPROVED": "Published",
+        "REJECTED": "Not published"
+      },
+      "errors": {
+        "load": "Could not load stories.",
+        "partners": "Could not load your matched members.",
+        "submit": "Could not submit your story. Try again."
+      }
+    },
+    "store": {
+      "title": "Membership",
+      "subtitle": "Choose a plan to unlock more of the app.",
+      "buy": "Buy",
+      "extend": "Extend",
+      "cancel": "Cancel membership",
+      "keep": "Keep membership",
+      "cancelTitle": "Cancel your membership?",
+      "cancelMessage": "It will stop at once and will not renew.",
+      "cancelled": "Membership cancelled.",
+      "activated": "{{plan}} is now active.",
+      "duration": "{{days}} days",
+      "expiresOn": "Active until {{date}} ({{days}} days left)",
+      "endedOn": "Ended on {{date}}",
+      "noPlans": "No plans are available right now.",
+      "awaitingTitle": "Finish your payment",
+      "awaitingText": "Complete the payment in the tab we opened, then come back and confirm here.",
+      "awaitingDone": "I have paid",
+      "awaitingAbandon": "Cancel",
+      "confirming": "Confirming your payment...",
+      "subscriptionStatus": {
+        "ACTIVE": "Active",
+        "EXPIRED": "Expired",
+        "CANCELLED": "Cancelled"
+      },
+      "paymentStatus": {
+        "CREATED": "Started",
+        "PENDING": "Pending",
+        "SUCCEEDED": "Paid",
+        "FAILED": "Failed",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired"
+      },
+      "checkout": {
+        "unsupported": "This payment method is not supported here yet. Please try again later.",
+        "unavailable": "Payments are temporarily unavailable. Please try again later.",
+        "cancelled": "Payment cancelled.",
+        "failed": "The payment failed.",
+        "popupBlocked": "Your browser blocked the payment window. Allow pop-ups and try again."
+      },
+      "errors": {
+        "load": "Could not load plans.",
+        "purchase": "Could not start the purchase. Try again.",
+        "confirm": "We could not confirm your payment. If money was taken it will be reflected soon; check your payment history.",
+        "cancel": "Could not cancel your membership."
+      },
+      "payments": {
+        "title": "Payments",
+        "subtitle": "Everything you have paid for.",
+        "empty": "No payments yet.",
+        "date": "Date",
+        "product": "Item",
+        "amount": "Amount",
+        "status": "Status"
+      },
+      "recommended": "Recommended",
+      "discount": "{{percent}}% off",
+      "durationMonth": "1 month",
+      "durationMonths": "{{count}} months",
+      "tiers": {
+        "none": "No tier",
+        "SILVER": "Silver",
+        "GOLD": "Gold",
+        "PLATINUM": "Platinum"
+      },
+      "benefit": {
+        "contactsUnlimited": "Unlimited contact views",
+        "contactsLimited": "{{count}} contact views included",
+        "contactsNone": "No contact views included (paid with credits)",
+        "interestsUnlimited": "Unlimited interests",
+        "interestsLimited": "Daily interest limit applies",
+        "searchFilters": "Advanced search filters",
+        "highlight": "Profile highlighted in search",
+        "manager": "Dedicated relationship manager"
+      },
+      "currentPlan": "Your current plan",
+      "perMonth": "about {{price}} a month",
+      "includes": "What you get",
+      "history": {
+        "title": "Your plan history",
+        "subtitle": "Every plan you have had and what you used during it.",
+        "period": "{{from}} to {{to}}",
+        "paid": "Paid {{amount}}",
+        "contactsOf": "{{used}} of {{included}} contacts used",
+        "contactsUnlimited": "{{used}} contacts used (unlimited)",
+        "interests": "{{count}} interests sent",
+        "messages": "{{count}} messages sent",
+        "views": "{{count}} profile views received",
+        "saved": "{{count}} profiles saved",
+        "searches": "{{count}} premium searches"
+      },
+      "viewOnly": {
+        "title": "Plans are assigned by our team",
+        "text": "Online purchase is not available yet. To subscribe, contact your relationship manager or agent. They will activate your plan once your payment is received."
+      }
+    },
+    "credits": {
+      "title": "Credits",
+      "subtitle": "Your credit balance and how it has been used.",
+      "balance": "Balance",
+      "held": "On hold",
+      "in": "In",
+      "out": "Out",
+      "history": "History",
+      "empty": "No credit activity yet.",
+      "date": "Date",
+      "type": "Type",
+      "description": "Description",
+      "amount": "Amount",
+      "balanceAfter": "Balance after",
+      "errors": {
+        "load": "Could not load your credits.",
+        "history": "Could not load your history."
+      }
+    },
+    "accountCentre": {
+      "kicker": "Account centre",
+      "title": "Account centre",
+      "tabs": {
+        "profile": "Profile",
+        "preferences": "Preferences",
+        "account": "Account & security"
+      },
+      "stats": {
+        "verification": "Verification",
+        "verificationValue": "{{done}} of {{total}}",
+        "theme": "Theme"
+      }
+    },
+    "help": {
+      "title": "Help & support",
+      "subtitle": "Answers to common questions and how to reach us",
+      "faqTitle": "Common questions",
+      "contactTitle": "Contact us",
+      "email": "Email",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "contactNone": "Support contact details are not set up yet.",
+      "policiesTitle": "Policies",
+      "faq": {
+        "interest": {
+          "q": "How do I send an interest?",
+          "a": "Open a member's profile and choose Send interest. They are notified and can accept or decline."
+        },
+        "review": {
+          "q": "Why can't other members see my profile yet?",
+          "a": "New profiles are reviewed first. Home shows \"Under review\" until your profile is approved, then it becomes visible."
+        },
+        "message": {
+          "q": "When can I message someone?",
+          "a": "You can message each other once an interest has been accepted."
+        },
+        "privacy": {
+          "q": "Who can see my photos and contact details?",
+          "a": "Only what your privacy settings allow. You can change them from your profile and Settings."
+        },
+        "verify": {
+          "q": "How do I verify my mobile number or email?",
+          "a": "Open Settings, then Account & security, and follow the steps under Verification."
+        },
+        "plan": {
+          "q": "How do membership plans work?",
+          "a": "Open Membership to see the plans. After your payment is confirmed, our team activates your membership."
+        },
+        "delete": {
+          "q": "How do I delete my account?",
+          "a": "Open Settings, then Account & security, and choose Delete account. This cannot be undone."
+        }
+      }
+    },
+    "legal": {
+      "back": "Back",
+      "draft": "Draft for the pilot: have this reviewed by your legal adviser before the public launch.",
+      "updated": "Last updated {{date}}",
+      "contents": "Contents",
+      "otherTerms": "Read our Terms of Use",
+      "otherPrivacy": "Read our Privacy Policy",
+      "consentBefore": "By continuing you agree to our",
+      "termsLink": "Terms of Use",
+      "consentAnd": "and",
+      "privacyLink": "Privacy Policy",
+      "consentAfter": "."
+    },
+    "screenHelp": {
+      "title": "How this screen works",
+      "connectionsFavorites": {
+        "what": "Profiles you have saved so you can look at them again.",
+        "step1": "Select a name or photo to open the full profile.",
+        "step2": "Choose Remove to take someone off your list.",
+        "tip": "You can save a profile from its page with the favourite button."
+      },
+      "connectionsViewers": {
+        "what": "Members who have looked at your profile.",
+        "step1": "Select a name or photo to open their profile.",
+        "step2": "Use Previous and Next to move through the list.",
+        "tip": "You can send an interest from a member's profile page."
+      },
+      "connectionsBlocked": {
+        "what": "Members you have blocked.",
+        "step1": "Look through the names on your blocked list.",
+        "step2": "Choose Unblock next to a member to let them find you again.",
+        "tip": "Blocked members cannot see you and you cannot see them."
+      },
+      "connectionsReferrals": {
+        "what": "Friends who joined using your referral code.",
+        "step1": "Copy your referral code and share it with friends.",
+        "step2": "Check the list to see who joined and the credits you earned.",
+        "tip": "Credits are added once your friend is activated."
+      },
+      "credits": {
+        "what": "Your credit balance and how it has been used.",
+        "step1": "Check your balance at the top.",
+        "step2": "Read the totals in and out for each app.",
+        "step3": "Scroll the history table to see each entry.",
+        "tip": "Use Previous and Next under the history to see older entries."
+      },
+      "helpCentre": {
+        "what": "Answers to common questions and ways to reach us.",
+        "step1": "Open a question to read its answer.",
+        "step2": "Use the contact options to reach us.",
+        "step3": "Open the Terms or Privacy links to read our policies.",
+        "tip": "Contact options appear only when they are available."
+      },
+      "interests": {
+        "what": "The interests you have received and sent.",
+        "step1": "Switch between Received and Sent.",
+        "step2": "Use the status filter to narrow the list.",
+        "step3": "On a pending interest, accept or decline it if you received it, or withdraw it if you sent it.",
+        "tip": "The Message button appears only when messaging is allowed for that interest."
+      },
+      "notifications": {
+        "what": "Updates about your interests, messages and profile.",
+        "step1": "Select a notification to open it.",
+        "step2": "Choose Mark all as read to clear the unread dots.",
+        "tip": "Unread notifications have a dot. Use Load more to see older ones."
+      },
+      "stories": {
+        "what": "Success stories from members, and a place to share your own.",
+        "step1": "Browse the Success wall, or switch to My stories.",
+        "step2": "Choose Share your story, pick your partner, add a title and write your story.",
+        "step3": "Submit your story.",
+        "tip": "Stories are reviewed before they appear on the wall."
+      },
+      "profileOverview": {
+        "what": "Your profile, photos and settings in one place.",
+        "step1": "Check your status, completion and verification at the top.",
+        "step2": "Use the tabs to switch between your details, photos and settings.",
+        "step3": "Choose Edit profile to change your details.",
+        "tip": "The first photo is your profile picture."
+      },
+      "partnerPreferences": {
+        "what": "What you are looking for in a partner.",
+        "step1": "Set the age, height and income ranges you prefer.",
+        "step2": "Add communities, locations, education and professions, separated by commas.",
+        "step3": "Pick the diets and marital statuses you prefer, then save.",
+        "tip": "A minimum cannot be higher than its maximum."
+      },
+      "memberDetail": {
+        "what": "A member's profile, with their photos and details.",
+        "step1": "Look through their photos and details.",
+        "step2": "Send an interest, or accept, decline or withdraw one that is pending.",
+        "step3": "Use the favourite, report and block buttons when you need them.",
+        "tip": "Some details stay private until the full profile is visible to you."
+      },
+      "discover": {
+        "what": "Find members through suggestions or search.",
+        "step1": "Open Suggested to see members picked for you.",
+        "step2": "Open Search, set your filters and choose Search.",
+        "step3": "Select a card to open that member's profile.",
+        "tip": "On suggestions, you can dismiss a profile you are not interested in."
+      },
+      "profileEdit": {
+        "what": "Create your profile or update your details.",
+        "step1": "Fill in the required fields marked with *.",
+        "step2": "Complete background, career, location, lifestyle and About me.",
+        "step3": "Save your profile.",
+        "tip": "About me has a character limit shown under the box."
+      },
+      "paymentHistory": {
+        "what": "Everything you have paid for.",
+        "step1": "Scroll the table to see each payment.",
+        "step2": "Use Previous and Next to see older payments.",
+        "tip": "To buy or extend a plan, go to Membership."
+      },
+      "plans": {
+        "what": "Choose a membership plan.",
+        "step1": "Compare each plan by price, length and what it includes.",
+        "step2": "Choose Buy, or Extend if your plan is active.",
+        "step3": "Complete the payment, then choose I have paid.",
+        "tip": "Your current plan and past subscriptions are shown on this page."
+      }
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "changePassword": {
+      "ariaLabel": "Choose a new password for {{appName}}",
+      "title": "Choose a new password",
+      "description": "You signed in with a temporary password. Choose your own password to continue.",
+      "currentLabel": "Temporary password",
+      "currentPlaceholder": "The password we emailed you",
+      "currentInvalid": "Enter your current password.",
+      "submit": "Save and continue",
+      "submitting": "Saving...",
+      "signOut": "Sign out",
+      "descriptionVoluntary": "Choose a new password for your account. You stay signed in.",
+      "currentLabelVoluntary": "Current password",
+      "cancel": "Back to the app",
+      "successTitle": "Password updated",
+      "successMessage": "Your password was changed. You stay signed in.",
+      "successMessageForced": "All set! Your new password is saved. Welcome to {{appName}}.",
+      "successContinue": "Continue",
+      "successGreeting": "Well done, {{name}}",
+      "successProfile": "View my profile",
+      "successRedirect": "Taking you to the home page in {{seconds}}s"
+    },
+    "emptyActions": {
+      "browse": "Browse matches",
+      "viewInterests": "View interests"
+    },
+    "register": {
+      "ariaLabel": "Create your {{appName}} account",
+      "title": "Create your account",
+      "subtitle": "Tell us a little about yourself. You will confirm your email and choose your password in the next step.",
+      "stepOf": "Step {{step}} of {{total}}",
+      "loading": "Loading the sign-up form...",
+      "loadFailed": "We could not load the sign-up form. Please try again.",
+      "retry": "Try again",
+      "disabledTitle": "Sign-up is not open right now",
+      "disabledText": "New accounts are created by our team at the moment. Please contact your relationship manager or agent.",
+      "required": "This field is required.",
+      "invalid": "Please check this value.",
+      "choose": "Choose...",
+      "actions": {
+        "continue": "Continue",
+        "continuing": "Please wait..."
+      },
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "verify": {
+        "title": "Confirm your email",
+        "text": "We sent a 6-digit code to {{email}}. Enter it to confirm your email address.",
+        "codeLabel": "Email code",
+        "codeInvalid": "Enter the {{count}}-digit code.",
+        "action": "Confirm email",
+        "verifying": "Confirming...",
+        "resend": "Send the code again",
+        "resendIn": "Send again in {{seconds}}s",
+        "changeEmail": "Change my details"
+      },
+      "password": {
+        "title": "Choose your password",
+        "text": "Your account is ready. We sent a new code to {{email}}. Enter it and choose the password you will use to sign in.",
+        "codeLabel": "Code from your email",
+        "label": "New password",
+        "placeholder": "At least {{count}} characters",
+        "invalid": "Use at least {{count}} characters.",
+        "confirmLabel": "Confirm password",
+        "confirmInvalid": "The two passwords do not match.",
+        "action": "Save password and continue",
+        "saving": "Saving..."
+      },
+      "done": {
+        "title": "Account created",
+        "outcome": {
+          "ready": "Welcome aboard!",
+          "signIn": "Your account is ready",
+          "review": "We are checking your details",
+          "checkEmail": "Check your email"
+        },
+        "outcomeText": {
+          "ready": "You are signed in to {{appName}}. Complete your profile so members can get to know you.",
+          "signIn": "Sign in with the code we email you.",
+          "review": "Our team will review your details. We will email you as soon as your account is approved.",
+          "checkEmail": "If this email can be registered, we have sent you the next steps. Please check your inbox."
+        },
+        "nextProfile": "Complete your profile and add your photos.",
+        "nextPlans": "You can browse members and see the membership plans.",
+        "nextActivation": "Your relationship manager or agent will activate your plan after your payment. Until then, sending interests and viewing contact details stay switched off.",
+        "goProfile": "Complete my profile",
+        "goHome": "Go to home",
+        "goSignIn": "Go to sign in",
+        "addPhoto": "Add your photo"
+      },
+      "errors": {
+        "generic": "Something went wrong. Please try again.",
+        "disabled": "Sign-up is switched off at the moment.",
+        "notVerified": "Please confirm your email before continuing.",
+        "otpInvalid": "That code is not correct. Please check it and try again.",
+        "otpExpired": "That code has expired. Ask for a new one.",
+        "otpRateLimited": "Too many attempts. Please wait a little before trying again.",
+        "organization": "The organization you chose is not available.",
+        "botCheck": "We could not confirm that you are a person. Please try again.",
+        "emailNotAllowed": "This email address cannot be used to register. Please use another one."
+      },
+      "phoneInvalid": "Enter a valid mobile number, for example {{example}}. If you leave out the country code we use {{code}}.",
+      "phoneHint": "Without a country code we use {{code}}.",
+      "rejection": {
+        "required": "{{field}} is required.",
+        "phone": "{{field}} is not a valid mobile number. Choose \"Change my details\" and enter it with its country code, for example {{example}}.",
+        "email": "{{field}} is not a valid email address. Choose \"Change my details\" to correct it.",
+        "other": "{{field}}: {{reason}}",
+        "notPast": "{{field}} must be a date in the past. Choose \"Change my details\" and correct it.",
+        "tooYoung": "You must be at least {{years}} years old to register. Choose \"Change my details\" if the date is wrong.",
+        "invalidDate": "{{field}} is not a valid date. Choose \"Change my details\" and correct it.",
+        "invalidChoice": "{{field}} has a choice that is not valid. Choose \"Change my details\" and pick it again.",
+        "height": "{{field}} must be a whole number from {{min}} to {{max}} cm."
+      },
+      "dateInFuture": "Enter a date of birth in the past.",
+      "dateTooYoung": "You must be at least {{years}} years old to register."
+    },
+    "agent": {
+      "ask": "Ask my agent",
+      "sent": "Your agent will contact you.",
+      "sentShort": "Agent asked",
+      "tab": "My agent requests",
+      "empty": "You have not asked your agent about anyone yet.",
+      "status": {
+        "REQUESTED": "Requested",
+        "IN_PROGRESS": "Agent is working on it",
+        "MEETING": "Meeting scheduled",
+        "FAMILY_TALKS": "Family talks",
+        "MARRIED": "Married",
+        "CLOSED": "Closed"
+      },
+      "meeting": "Meeting on {{date}} at {{venue}}",
+      "meetingNoVenue": "Meeting on {{date}}",
+      "withdrawTitle": "Withdraw request",
+      "withdrawMessage": "Your request to your agent about {{name}} will be withdrawn.",
+      "withdrawn": "Request withdrawn.",
+      "contactToCancel": "Contact your agent to cancel",
+      "verifiedHint": "Verified by your agent. Contact your agent to change.",
+      "errors": {
+        "agentLed": "Messaging is handled by your agent. Please contact your agent.",
+        "contactInfo": "Phone numbers, e-mail addresses and links cannot be shared here. Your agent arranges introductions.",
+        "detailsLocked": "Your name, gender and date of birth are verified by your agent and cannot be changed here.",
+        "alreadyStarted": "Your agent has already started on this request. Please tell your agent."
+      }
+    },
+    "myAgent": {
+      "title": "My agent",
+      "subtitle": "Rate the agent who looks after you, or tell us about a problem.",
+      "rateTitle": "Rate your agent",
+      "rateHint": "1 is poor, 5 is excellent. Only your own agent and your franchise see this, without your name.",
+      "chooseScore": "Choose a rating from 1 to 5.",
+      "comment": "Comment (optional)",
+      "rate": "Send rating",
+      "rated": "Thank you for your rating.",
+      "complainTitle": "Tell us about a problem",
+      "complainHint": "Your franchise looks at it first. If it is not dealt with in time, it goes to head office.",
+      "category": "What is it about?",
+      "message": "What happened",
+      "complain": "Send complaint",
+      "complained": "Your complaint was sent.",
+      "mineTitle": "Your complaints",
+      "none": "You have not made any complaint.",
+      "categories": {
+        "NO_RESPONSE": "My agent does not respond",
+        "CONDUCT": "How my agent behaved",
+        "FEES": "Fees or payments",
+        "OTHER": "Something else"
+      },
+      "statuses": {
+        "OPEN": "With your franchise",
+        "ESCALATED": "With head office",
+        "RESOLVED": "Resolved"
+      },
+      "errors": {
+        "noAgent": "You do not have an agent to rate yet.",
+        "alreadyRated": "You have already rated your agent.",
+        "failed": "That did not work. Please try again.",
+        "load": "Your complaints could not be loaded."
+      }
+    },
+    "landing": {
+      "backHome": "Home",
+      "nav": {
+        "label": "Page sections",
+        "howItWorks": "How it works",
+        "whyUs": "Why us",
+        "browse": "Browse",
+        "about": "About"
+      },
+      "actions": {
+        "login": "Login",
+        "registerFree": "Register free",
+        "haveAccount": "I already have an account"
+      },
+      "hero": {
+        "title": "Find the one who feels like family",
+        "lead": "{{appName}} helps you and your family meet genuine, reviewed profiles and take the first step with confidence.",
+        "points": {
+          "reviewed": "Every profile is reviewed before it is shown",
+          "private": "Your contact details stay private",
+          "free": "Registering is free"
+        }
+      },
+      "quick": {
+        "newTitle": "New here?",
+        "newText": "Create your profile in a few minutes and start receiving matches.",
+        "closedText": "New sign-ups are closed for now. Members can sign in below.",
+        "memberTitle": "Already a member?",
+        "memberText": "Sign in to see your matches, interests and messages."
+      },
+      "steps": {
+        "title": "How it works",
+        "lead": "Three simple steps from your profile to your first conversation.",
+        "create": {
+          "title": "Create your profile",
+          "text": "Tell us about yourself, your family and the partner you are looking for."
+        },
+        "review": {
+          "title": "We review it",
+          "text": "Our team checks every new profile before other members can see it."
+        },
+        "connect": {
+          "title": "Connect",
+          "text": "Send an interest. Once it is accepted, you can message each other."
+        }
+      },
+      "features": {
+        "title": "Why families choose {{appName}}",
+        "reviewed": {
+          "title": "Reviewed profiles",
+          "text": "Profiles are checked by our team, so you meet real people."
+        },
+        "privacy": {
+          "title": "You control your privacy",
+          "text": "Choose who can see your photos and contact details."
+        },
+        "interest": {
+          "title": "Messages after an interest is accepted",
+          "text": "No unwanted messages: a conversation starts only when both of you agree."
+        },
+        "matches": {
+          "title": "Suggested matches",
+          "text": "See profiles that suit your partner preferences."
+        },
+        "languages": {
+          "title": "In your language",
+          "text": "Use the site in English, Hindi, Tamil, Telugu, Kannada, Malayalam or Arabic."
+        },
+        "stories": {
+          "title": "Success stories",
+          "text": "Read stories from couples who met here, and share your own."
+        }
+      },
+      "browse": {
+        "title": "Browse by",
+        "lead": "Create a free account to see profiles that match.",
+        "motherTongue": "Mother tongue",
+        "religion": "Religion",
+        "community": "Community"
+      },
+      "about": {
+        "title": "About {{appName}}",
+        "text": "{{appName}} is a matrimony service for people looking for a life partner, and for the families who help them. We keep it simple, private and respectful, so that you can focus on finding the right match.",
+        "note": "This website is for matrimonial purposes only. It is not a dating site."
+      },
+      "cta": {
+        "title": "Your story could start today",
+        "text": "Join now and take the first step towards your life partner."
+      },
+      "footer": {
+        "account": "Your account",
+        "information": "Information",
+        "contact": "Contact us",
+        "purpose": "Strictly for matrimonial purposes.",
+        "copyright": "© {{year}} {{appName}}. All rights reserved."
+      }
+    }
+  }
+}

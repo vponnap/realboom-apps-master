@@ -1,0 +1,151 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rider-report-service
+  labels:
+    app: rider-report-service
+spec:
+  # Baseline/initial count -- the HorizontalPodAutoscaler in hpa.yaml owns this field at runtime once applied.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rider-report-service
+  template:
+    metadata:
+      labels:
+        app: rider-report-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /api/v1/reports/actuator/prometheus
+        prometheus.io/port: "9122"
+    spec:
+      # Greater than the preStop sleep (10s) plus the shutdown phase timeout (30s).
+      terminationGracePeriodSeconds: 50
+      containers:
+        - name: rider-report-service
+          image: rider-report-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 9122
+          env:
+            - name: REPORTS_PORT
+              value: "9122"
+            # ---- Secrets: every value below comes from the rider-report-service-secrets Secret. Nothing secret is
+            # ---- baked into the image or the properties files; startup fails fast when a required one is missing.
+            - name: GATEWAY_FORWARD_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: gateway-forward-key
+            - name: RIDER_INTERNAL_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: internal-service-token
+            - name: REPORTS_MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: mongo-uri
+            - name: REPORTS_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: encryption-key
+            - name: REPORTS_AES_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: aes-encryption-key
+            - name: REPORTS_LEGACY_AES_KEY_BASE64
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: legacy-aes-key-base64
+            - name: REPORTS_REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: redis-password
+            - name: EUREKA_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: eureka-username
+            - name: EUREKA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rider-report-service-secrets
+                  key: eureka-password
+            # ---- Non-secret endpoints. Set the ones this environment uses (see README, "Environment variables").
+            # The Redis the search service (Rider_SearchAPI) reads: the reports are published to its index through it.
+            - name: REPORTS_REDIS_HOST
+              value: "redis"
+            - name: TRACING_SAMPLING_PROBABILITY
+              value: "0.1"
+            # JVM flags: the image default (Dockerfile) is percentage based (45% heap). Report generation (XLSX/PDF) is
+            # heap hungry, so the memory limit below is larger than the other services' -- validate with a real report run.
+          # Probes use the actuator base path (management.endpoints.web.base-path) and the Boot probe groups.
+          # Startup probe: up to 5s x 36 = 3 minutes for the first start (Mongo indexes, Redis
+          # stream initialisation), during which liveness and readiness are not evaluated.
+          startupProbe:
+            httpGet:
+              path: /api/v1/reports/actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /api/v1/reports/actuator/health/readiness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/v1/reports/actuator/health/liveness
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # Graceful shutdown: server.shutdown=graceful with spring.lifecycle.timeout-per-shutdown-phase=30s. The
+          # preStop sleep lets the endpoint and Eureka removal propagate before Tomcat stops accepting; the grace
+          # period must exceed preStop + 30s. In-flight report jobs are re-queued by the stale-job recovery of the
+          # queue worker (report.queue.worker.stale-in-progress-timeout-ms).
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 10"]
+          # Memory: request = limit so the scheduler reserves what the pod can really use. 1.5Gi is a conservative
+          # starting point for the 45% heap image default (about 690Mi heap), not a measured figure.
+          resources:
+            requests:
+              cpu: "500m"
+              memory: 1536Mi
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+          volumeMounts:
+            - name: report-staging
+              mountPath: /reports
+      volumes:
+        # Report files are staged here before delivery to S3/SFTP/e-mail; they are re-creatable, so an emptyDir is enough.
+        - name: report-staging
+          emptyDir:
+            sizeLimit: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rider-report-service
+  labels:
+    app: rider-report-service
+spec:
+  selector:
+    app: rider-report-service
+  ports:
+    - name: http
+      port: 9122
+      targetPort: http

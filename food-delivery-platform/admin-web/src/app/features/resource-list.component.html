@@ -1,0 +1,128 @@
+<div class="page">
+  <div class="page-head">
+    <div class="page-title-row">
+      <span class="page-icon"><mat-icon>{{ resourceIcon() }}</mat-icon></span>
+      <div><h1>{{ title() }}</h1><p class="muted">{{ description() }}</p></div>
+    </div>
+    @if (canCreate()) {
+      <button mat-flat-button color="primary" (click)="create()">
+        <mat-icon>add</mat-icon>Add new
+      </button>
+    }
+  </div>
+  <div class="card">
+    <div class="filters">
+      <mat-form-field
+        ><mat-label>Search</mat-label
+        ><input matInput [formControl]="search" /></mat-form-field
+      >@if (showStatusFilter()) {
+        <mat-form-field><mat-label>Status</mat-label><input matInput [formControl]="status" /></mat-form-field>
+      }
+      @if (showDateFilters()) {
+      <mat-form-field
+        ><mat-label>Start date</mat-label
+        ><input
+          matInput
+          type="date"
+          [formControl]="startDate" /></mat-form-field
+      ><mat-form-field
+        ><mat-label>End date</mat-label
+        ><input matInput type="date" [formControl]="endDate" /></mat-form-field
+      >}
+      @if (showAmountFilters()) {
+      <mat-form-field
+        ><mat-label>Minimum amount</mat-label
+        ><input
+          matInput
+          type="number"
+          [formControl]="minimumAmount" /></mat-form-field
+      ><mat-form-field
+        ><mat-label>Maximum amount</mat-label
+        ><input
+          matInput
+          type="number"
+          [formControl]="maximumAmount" /></mat-form-field
+      >}
+      @if (showListActions()) {
+        <button mat-stroked-button (click)="load()"><mat-icon>filter_alt</mat-icon>Apply filters</button>
+        <button mat-stroked-button (click)="exportCsv()"><mat-icon>download</mat-icon>Export CSV</button>
+      }
+    </div>
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+    @if (loading()) {
+      <p>Loading...</p>
+    } @else {
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              @for (column of columns(); track column.key) {
+                <th>{{ column.label }}</th>
+              }
+              @if (canView()) {
+                <th>Actions</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track identity(row)) {
+              <tr>
+                @for (column of columns(); track column.key) {
+                  <td>
+                    @switch (column.kind) {
+                      @case ("image") {
+                        <div class="entity-cell">
+                          @if (image(row, column)) {
+                            <img [src]="image(row, column)" [alt]="primary(row, column)" />
+                          } @else {
+                            <span class="avatar-fallback">{{ initials(row) }}</span>
+                          }
+                          <div><strong>{{ primary(row, column) }}</strong><small>{{ display(secondary(row, column)) }}</small></div>
+                        </div>
+                      }
+                      @case ("status") { <span class="status" [class.positive]="stateClass(row[column.key]) === 'positive'" [class.negative]="stateClass(row[column.key]) === 'negative'" [class.neutral]="stateClass(row[column.key]) === 'neutral'">{{ state(row[column.key]) }}</span> }
+                      @case ("boolean") { <span class="status" [class.positive]="stateClass(row[column.key]) === 'positive'" [class.negative]="stateClass(row[column.key]) === 'negative'" [class.neutral]="stateClass(row[column.key]) === 'neutral'">{{ state(row[column.key]) }}</span> }
+                      @case ("currency") { <strong>{{ currency(row[column.key]) }}</strong> }
+                      @case ("date") { <span>{{ date(row[column.key]) }}</span> }
+                      @case ("rating") { <span class="rating"><mat-icon>star</mat-icon>{{ display(row[column.key]) }}</span> }
+                      @default {
+                        <div class="text-cell"><strong>{{ primary(row, column) }}</strong>@if (secondary(row, column)) { <small>{{ display(secondary(row, column)) }}</small> }</div>
+                      }
+                    }
+                  </td>
+                }
+                @if (canView()) {
+                  <td>
+                    <button mat-icon-button (click)="edit(row)" aria-label="View record" title="View details">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                    @if (canDelete()) {
+                      <button mat-icon-button class="danger-action" (click)="remove(row)" aria-label="Delete record" title="Delete">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    }
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty" [attr.colspan]="columns().length + (canView() ? 1 : 0)">
+                  <mat-icon>inbox</mat-icon><strong>No records found</strong><span>Try changing the filters or add a new record.</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="page()"
+        [pageSize]="size()"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        (page)="changePage($event)"
+      />
+    }
+  </div>
+</div>

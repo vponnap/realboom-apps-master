@@ -1,0 +1,52 @@
+<input #fileInput hidden type="file" [id]="inputId" [accept]="accept" [multiple]="multiple"
+       (change)="onFilesSelected($event)" />
+
+<div class="rou-multi">
+  @if (!disabled) {
+    <div class="rou-multi__picker">
+      @if (allowCustomName) {
+        <mat-form-field appearance="outline" class="rou-multi__name" subscriptSizing="dynamic">
+          <mat-label>{{ texts.fileName() }}</mat-label>
+          <input matInput [(ngModel)]="customName" maxlength="64" [ngModelOptions]="{ standalone: true }" />
+          @if (customNameInvalid) {
+            <mat-hint class="rou-multi__invalid">{{ texts.fileNameInvalid() }}</mat-hint>
+          }
+        </mat-form-field>
+      }
+      <rou-file-drop
+        [label]="label" [hints]="hints" [accept]="accept" [maxSizeMB]="maxSizeMB" [isRequired]="isRequired"
+        [multiple]="multiple" [maxFiles]="maxFiles" [compact]="compact" [loading]="loading"
+        [disabled]="atLimit || customNameInvalid" [validate]="false" [chooseId]="inputId + 'Btn'"
+        (browse)="pickFile()" (picked)="onFilesPicked($event)">
+      </rou-file-drop>
+    </div>
+  }
+
+  @if (value.length) {
+    <ul class="rou-multi__list">
+      @for (doc of value; track doc.id) {
+        <li class="rou-multi__item">
+          <button type="button" class="rou-multi__chip" (click)="open(doc)" [matTooltip]="doc.originalFileName">
+            <span class="rou-multi__icon" aria-hidden="true"><mat-icon>description</mat-icon></span>
+            <span class="rou-multi__meta">
+              <span class="rou-multi__file">{{ doc.originalFileName }}</span>
+              <span class="rou-multi__size">{{ formatSize(doc.sizeBytes) }}</span>
+            </span>
+          </button>
+          @if (!disabled && removable) {
+            <button type="button" mat-icon-button class="rou-multi__remove" [attr.aria-label]="texts.removeNamed(doc.originalFileName)"
+                    [matTooltip]="texts.remove()" (click)="remove(doc)">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (disabled) {
+    <span class="rou-multi__hint">{{ texts.noDocuments() }}</span>
+  }
+
+  @if (errorMessage) {
+    <div class="rou-multi__error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ errorMessage }}</span></div>
+  }
+</div>

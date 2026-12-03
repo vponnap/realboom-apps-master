@@ -1,0 +1,9 @@
+build/
+.gradle/
+*.log
+# local secrets, never commit
+env/*.secret.properties
+.env
+qa-api/src/test/resources/features/studio/studio-cases.feature
+# local end-to-end helper scripts (hardcoded throwaway local login), kept on the developer's machine only
+e2e-local/

@@ -1,0 +1,189 @@
+<div class="item-dialog">
+
+  <!-- Dialog Header -->
+  <div class="dialog-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon">
+        <i class="bi bi-box-seam"></i>
+      </div>
+      <div>
+        <h2 class="dialog-title mb-0">Item Details</h2>
+        <p class="dialog-subtitle mb-0" *ngIf="item">{{ item.sku }}</p>
+      </div>
+    </div>
+    <button class="close-btn" (click)="close()" title="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="dialog-body d-flex align-items-center justify-content-center py-5" *ngIf="loading">
+    <div class="d-flex flex-column align-items-center gap-3">
+      <div class="spinner-border text-primary" role="status"></div>
+      <span class="text-muted">Loading item details...</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="dialog-body" *ngIf="!loading && item">
+
+    <!-- Status Row + Lifecycle Actions -->
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+      <span [ngClass]="getStatusBadgeClass(item.status)">{{ formatStatus(item.status) }}</span>
+      <div class="d-flex gap-2 flex-wrap">
+
+        <button *ngIf="canSubmit(item.status)" class="btn btn-primary-item btn-sm" [disabled]="actionLoading" (click)="submitForApproval()">
+          <i class="bi bi-send-check me-1"></i>Submit for Approval
+        </button>
+
+        <button *ngIf="canApproveOrReject(item.status)" class="btn btn-success btn-sm" [disabled]="actionLoading" (click)="approveItem()">
+          <i class="bi bi-patch-check me-1"></i>Approve
+        </button>
+        <button *ngIf="canApproveOrReject(item.status)" class="btn btn-danger btn-sm" [disabled]="actionLoading" (click)="rejectItem()">
+          <i class="bi bi-x-circle me-1"></i>Reject
+        </button>
+
+        <button *ngIf="canRestrictOrDiscontinue(item.status)" class="btn btn-warning-item btn-sm" [disabled]="actionLoading" (click)="restrictItem()">
+          <i class="bi bi-shield-exclamation me-1"></i>Restrict
+        </button>
+        <button *ngIf="canRestrictOrDiscontinue(item.status)" class="btn btn-outline-secondary btn-sm" [disabled]="actionLoading" (click)="discontinueItem()">
+          <i class="bi bi-slash-circle me-1"></i>Discontinue
+        </button>
+
+        <button *ngIf="canReinstate(item.status)" class="btn btn-success btn-sm" [disabled]="actionLoading" (click)="reinstateItem()">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reinstate
+        </button>
+
+        <button *ngIf="canMarkObsolete(item.status)" class="btn btn-danger btn-sm" [disabled]="actionLoading" (click)="markObsolete()">
+          <i class="bi bi-archive me-1"></i>Mark Obsolete
+        </button>
+
+        <span *ngIf="actionLoading" class="d-flex align-items-center gap-1 text-muted small">
+          <span class="spinner-border spinner-border-sm"></span>Working...
+        </span>
+      </div>
+    </div>
+
+    <div class="alert alert-info mb-4" *ngIf="isTerminal(item.status)">
+      <i class="bi bi-info-circle me-2"></i>
+      This item is OBSOLETE, a terminal state. No further lifecycle actions are available.
+    </div>
+
+    <!-- Item Info Section -->
+    <div class="detail-section mb-4">
+      <h6 class="section-title">
+        <i class="bi bi-info-circle me-2"></i>Item Information
+      </h6>
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">SKU</label>
+            <span class="field-value font-mono">{{ item.sku }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Item Type</label>
+            <span class="field-value">{{ item.itemType }}</span>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="detail-field">
+            <label class="field-label">Description</label>
+            <span class="field-value">{{ item.description }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Base UOM</label>
+            <span class="field-value">{{ item.baseUom }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Tracking Mode</label>
+            <span class="field-value">{{ item.trackingMode }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Perishable</label>
+            <span class="field-value">{{ item.perishable ? 'Yes' : 'No' }}</span>
+          </div>
+        </div>
+        <div class="col-6" *ngIf="item.perishable">
+          <div class="detail-field">
+            <label class="field-label">Shelf Life (Days)</label>
+            <span class="field-value">{{ item.shelfLifeDays ?? 'N/A' }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Category Id</label>
+            <span class="field-value font-mono">{{ item.categoryId || 'N/A' }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Hazmat Class</label>
+            <span class="field-value">{{ item.hazmatClass }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Temperature Band</label>
+            <span class="field-value">{{ item.temperatureBand }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Version</label>
+            <span class="field-value">{{ item.version }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit Section -->
+    <div class="detail-section">
+      <h6 class="section-title">
+        <i class="bi bi-clock-history me-2"></i>Audit Information
+      </h6>
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Created By</label>
+            <span class="field-value">{{ item.audit.createdBy || 'N/A' }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Created At</label>
+            <span class="field-value">{{ item.audit.createdAt ? (item.audit.createdAt | date:'MMM dd, yyyy HH:mm') : 'N/A' }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Updated By</label>
+            <span class="field-value">{{ item.audit.updatedBy || 'N/A' }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">Updated At</label>
+            <span class="field-value">{{ item.audit.updatedAt ? (item.audit.updatedAt | date:'MMM dd, yyyy HH:mm') : 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Dialog Footer -->
+  <div class="dialog-footer d-flex justify-content-end" *ngIf="!loading">
+    <button class="btn btn-outline-secondary btn-sm" (click)="close()">
+      <i class="bi bi-x me-1"></i>Close
+    </button>
+  </div>
+
+</div>

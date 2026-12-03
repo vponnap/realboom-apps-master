@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Matrimony photo verification. The matrimony API starts one instance (subjectType PHOTO_VERIFICATION, subjectId = photo
+      id) for each uploaded photo; one moderator decides it and the decision is posted back, where the API marks the photo
+      verified or (for a rejection, with the reason) takes it down.
+
+        Start -> "Verify photo" (offered to MATRIMONY_MODERATOR) -> (APPROVED) -> Approved
+                                                                  \-(REJECTED) -> Rejected
+
+      Allocation follows workflow.allocation.rules, for example matrimony-photo-verification=ROUND_ROBIN; unset it stays a
+      pool that moderators claim from. Complete with decision = APPROVED or REJECTED and a "reason".
+    -->
+    <process id="matrimony-photo-verification" name="Matrimony photo verification" isExecutable="true">
+
+        <startEvent id="startEvent" name="Photo uploaded"/>
+
+        <userTask id="verifyPhoto" name="Verify photo" flowable:candidateGroups="MATRIMONY_MODERATOR"/>
+
+        <exclusiveGateway id="decisionGateway" name="Approved?"/>
+
+        <endEvent id="endApproved" name="Approved">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <endEvent id="endRejected" name="Rejected">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="verifyPhoto"/>
+        <sequenceFlow id="flowVerified" sourceRef="verifyPhoto" targetRef="decisionGateway"/>
+
+        <sequenceFlow id="flowApproved" name="Approved" sourceRef="decisionGateway" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVED'}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowRejected" name="Rejected" sourceRef="decisionGateway" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'REJECTED'}]]></conditionExpression>
+        </sequenceFlow>
+
+    </process>
+</definitions>

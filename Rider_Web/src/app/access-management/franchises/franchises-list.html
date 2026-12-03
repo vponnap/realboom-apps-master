@@ -1,0 +1,83 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="'nav.items.franchises' | translate"
+  [subtitle]="'accessManagement.franchises.subtitle' | translate">
+</rou-page-header>
+
+<div *ngIf="activeInDirect > 0" class="franchise-notice franchise-notice--direct" role="alert" data-testid="direct-organization-notice">
+  <p><i class="bi bi-exclamation-triangle"></i> <strong>{{ 'accessManagement.franchises.directNotice.title' | translate }}</strong></p>
+  <p>{{ 'accessManagement.franchises.directNotice.body' | translate: { count: activeInDirect } }}</p>
+</div>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: rows.length } }}</span>
+    </div>
+    <ng-container *rouHasPrivilege="privileges.create">
+      <button type="button" class="table-create-btn" (click)="openFranchise()">
+        <i class="bi bi-plus-lg"></i> {{ 'accessManagement.franchises.openButton' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <div class="table-surface__body">
+    <rou-common-table
+      [columns]="columns"
+      [rows]="pageRows"
+      [isLoading]="isLoading"
+      [hasError]="hasError"
+      [emptyMessage]="'accessManagement.franchises.emptyMessage' | translate"
+      [errorMessage]="'accessManagement.franchises.errorMessage' | translate">
+      <ng-template rouCell="code" let-franchise><strong>{{ franchise.code }}</strong>
+        <span *ngIf="franchise.onboardingStatus === 'ONBOARDING'" class="franchise-badge franchise-badge--pending" data-testid="onboarding-badge">{{ 'franchiseOnboarding.status.ONBOARDING' | translate }}</span>
+      </ng-template>
+      <ng-template rouCell="status" let-franchise><span class="franchise-badge">{{ statusLabel(franchise.status) }}</span></ng-template>
+      <ng-template rouCell="owner" let-franchise>{{ ownerLabel(franchise) }}</ng-template>
+      <ng-template rouCell="place" let-franchise>{{ placeLabel(franchise) }}</ng-template>
+      <ng-template rouCell="createdAt" let-franchise>{{ franchise.createdAt ? (franchise.createdAt | rouDate:'medium') : '—' }}</ng-template>
+      <ng-template rouCell="applications" let-franchise>
+        <span *ngFor="let application of franchise.applications; let last = last">{{ nameOf(application.applicationCode) }}<ng-container *ngIf="!last">, </ng-container></span>
+      </ng-template>
+      <ng-template rouCell="usage" let-franchise>
+        <div class="franchise-usage">
+          {{ 'accessManagement.franchises.usage' | translate: { used: franchise.totalAgentCount, limit: franchise.totalAgentLimit } }}
+          <span class="usage-bar"><span [style.width.%]="usagePercent(franchise.totalAgentCount, franchise.totalAgentLimit)"></span></span>
+        </div>
+      </ng-template>
+      <ng-template #rowActions let-franchise>
+        <button *rouHasPrivilege="privileges.listAdminMembers" type="button" class="row-action-btn"
+                [title]="'accessManagement.franchises.viewMembers' | translate" (click)="openMembers(franchise)">
+          <i class="bi bi-people"></i>
+        </button>
+        <button *rouHasPrivilege="privileges.readOnboarding" type="button" class="row-action-btn" data-testid="open-onboarding"
+                [title]="'franchiseOnboarding.open' | translate" (click)="openOnboarding(franchise)">
+          <i class="bi bi-list-check"></i>
+        </button>
+        <button *rouHasPrivilege="privileges.readHierarchy" type="button" class="row-action-btn" data-testid="open-hierarchy"
+                [title]="'franchiseHierarchy.open' | translate" (click)="openHierarchy(franchise)">
+          <i class="bi bi-diagram-3"></i>
+        </button>
+        <button *rouHasPrivilege="privileges.readLegalProfile" type="button" class="row-action-btn" data-testid="open-legal-profile"
+                [title]="'legalProfile.open' | translate" (click)="openLegalProfile(franchise)">
+          <i class="bi bi-building-check"></i>
+        </button>
+        <button type="button" class="row-action-btn" [title]="'shared.listPage.rowActions.edit' | translate" (click)="manage(franchise)">
+          <i class="bi bi-pencil"></i>
+        </button>
+      </ng-template>
+    </rou-common-table>
+
+    <rou-table-footer
+      [page]="page"
+      [size]="pageSize"
+      [itemCount]="pageRows.length"
+      [hasMore]="page + 1 < pageCount"
+      [totalItems]="rows.length"
+      [loading]="isLoading"
+      [sizeOptions]="pageSizeOptions"
+      (pageChange)="goToPage($event)"
+      (sizeChange)="onPageSizeChange($event)">
+    </rou-table-footer>
+  </div>
+</div>

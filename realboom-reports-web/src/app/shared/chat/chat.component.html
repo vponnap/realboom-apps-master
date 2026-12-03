@@ -1,0 +1,76 @@
+<!-- Chat panel (opened by "Ask AI about this row"). The websocket is not connected, exactly as in the original. -->
+<div class="chat-popup" *ngIf="isOpen">
+    <div class="chat-header">
+        <div class="header-left">
+            <div class="header-avatar"><i class="bi bi-robot" aria-hidden="true"></i></div>
+            <div>
+                <div class="title">{{ 'reports.common.chat.assistantTitle' | translate }}</div>
+                <div class="status">{{ 'reports.common.chat.online' | translate }}</div>
+            </div>
+        </div>
+        <button type="button" class="close-btn" [attr.aria-label]="'reports.common.chat.close' | translate"
+            (click)="toggleChat()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="chat-body" #scrollContainer>
+        <div *ngFor="let msg of messages" class="message-row" [ngClass]="msg.sender === user ? 'user' : 'bot'">
+            <div class="avatar" *ngIf="msg.sender === 'bot'"><i class="bi bi-robot" aria-hidden="true"></i></div>
+            <div class="message-group" (mouseenter)="hoveredId = msg.id" (mouseleave)="hoveredId = null">
+                <div class="message-actions" *ngIf="hoveredId === msg.id && msg.sender != 'bot' ">
+                    <button type="button" class="edit-icon" [attr.aria-label]="'reports.common.chat.edit' | translate"
+                        (click)="enableEdit(msg)">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                </div>
+                <div class="message-bubble">
+                    {{ msg.text }}
+                    <!-- Suggestions -->
+                    <div *ngIf="msg.type === 'SUGGESTIONS'" class="suggestions">
+                        <button *ngFor="let s of msg.suggestions" [disabled]="s.selected"
+                            (click)="selectSuggestion(msg, s)">
+                            {{ s.label }}
+                        </button>
+                    </div>
+                    <div *ngIf="editingMessageId === msg.id" class="edit-container">
+                        <textarea #editArea [(ngModel)]="editText" (input)="autoResize(editArea)"
+                            class="edit-textarea"></textarea>
+                        <div class="edit-actions">
+                            <button type="button" class="edit-btn save" [attr.aria-label]="'reports.common.chat.save' | translate"
+                                (click)="saveEdit(msg.id)">
+                                <i class="bi bi-check-lg"></i>
+                            </button>
+                            <button type="button" class="edit-btn cancel" [attr.aria-label]="'reports.common.chat.cancel' | translate"
+                                (click)="cancelEdit()">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="timestamp">
+                        {{ msg.timestamp | rouDate: 'shortTime' }}
+                        <span *ngIf="msg.edited">{{ 'reports.common.chat.edited' | translate }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="avatar user-avatar" *ngIf="msg.sender != 'bot'">
+                {{ userInitial }}
+            </div>
+        </div>
+        <div *ngIf="typing" class="message-row bot fade-in">
+            <div class="avatar"><i class="bi bi-robot" aria-hidden="true"></i></div>
+            <div class="typing-bubble">
+                <span>{{ 'reports.common.chat.typing' | translate }}</span>
+                <div class="typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="chat-footer">
+        <div class="editor">
+            <div #editor contenteditable="true" class="editor-box" role="textbox" aria-multiline="true"
+                (keydown)="handleKeyDown($event)" (input)="onInput()"
+                [attr.placeholder]="'reports.common.chat.placeholder' | translate"></div>
+        </div>
+        <button type="button" class="send-btn" [attr.aria-label]="'reports.common.chat.send' | translate"
+            (click)="sendMessage()"><i class="bi bi-send"></i></button>
+    </div>
+</div>

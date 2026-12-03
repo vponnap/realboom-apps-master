@@ -1,0 +1,59 @@
+// Dashboard page styles
+// Primary: #003580 | Accent: #FF6600 | Font: Outfit, Poppins
+// .stat-card, .table-surface, .common-table, .empty-state, .app-state, .status-pill and
+// .skeleton-row are all defined globally (theme-shared/styles.scss) -- only the bits specific
+// to this page's stat-tile icon/value layout live here.
+
+.dashboard-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.dash-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: #fff;
+
+  &--blue   { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+  &--orange { background: linear-gradient(135deg, #FF6600, #e65c00); }
+  &--purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+}
+
+.dash-stat-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dash-stat-label {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--edu-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.dash-stat-value {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--edu-ink);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.dash-stat-error {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--danger-text, #b91c1c);
+}

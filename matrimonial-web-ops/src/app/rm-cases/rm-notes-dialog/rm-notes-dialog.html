@@ -1,0 +1,55 @@
+<div class="notes-dialog">
+  <div class="notes-header">
+    <h3>{{ 'matrimonyOps.rmCases.notes.title' | translate: { name: data.profileFullName } }}</h3>
+    <button type="button" class="row-action-btn" (click)="close()" [attr.aria-label]="'matrimonyOps.rmCases.notes.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  @if (canList) {
+  <div class="notes-list">
+    @if (loading) {
+      <div class="app-state">
+        <span class="spinner-border"></span>
+      </div>
+    } @else if (notes.length === 0) {
+      <div class="empty-state">
+        <i class="bi bi-journal"></i>
+        <p>{{ 'matrimonyOps.rmCases.notes.empty' | translate }}</p>
+      </div>
+    } @else {
+      @for (note of notes; track note.id) {
+        <div class="note-item">
+          <div class="note-meta">
+            <span>{{ note.opsUserEmail }}</span>
+            <span>{{ note.createdAt | date: 'MMM d, y, h:mm a' }}</span>
+          </div>
+          <p>{{ note.note }}</p>
+        </div>
+      }
+    }
+  </div>
+  }
+
+  <div class="notes-composer" *rouHasPrivilege="privileges.noteCreate">
+    <textarea
+      class="form-control"
+      rows="3"
+      [placeholder]="'matrimonyOps.rmCases.notes.placeholder' | translate"
+      [(ngModel)]="draft"
+    ></textarea>
+    <button
+      type="button"
+      class="btn-primary"
+      [disabled]="saving || !draft.trim()"
+      (click)="addNote()"
+    >
+      @if (saving) {
+        <span class="spinner-border spinner-border-sm"></span>
+      } @else {
+        <i class="bi bi-send"></i>
+      }
+      {{ 'matrimonyOps.rmCases.notes.add' | translate }}
+    </button>
+  </div>
+</div>

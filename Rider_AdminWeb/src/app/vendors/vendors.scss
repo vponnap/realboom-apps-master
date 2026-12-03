@@ -1,0 +1,282 @@
+$primary: var(--rou-primary);
+$accent: #D4A017;
+
+// Page title
+.page-title {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--edu-ink);
+}
+
+// Tab toggle pill
+.tab-toggle {
+  display: inline-flex;
+  background: var(--theme-soft-surface);
+  border: 1px solid var(--theme-soft-border);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.tab-btn {
+  padding: 6px 18px;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: transparent;
+  color: var(--edu-muted);
+  transition: all 0.18s ease;
+  cursor: pointer;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+
+  &:hover:not(.active) {
+    color: var(--edu-ink);
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  &.active {
+    background: var(--workspace-panel);
+    color: var(--rou-link);
+    box-shadow: 0 1px 6px color-mix(in srgb, var(--rou-primary) 14%, transparent);
+    font-weight: 700;
+  }
+}
+
+// Search box
+.search-box {
+  position: relative;
+  width: 220px;
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--edu-muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  .search-input {
+    padding-left: 32px;
+    font-size: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--field-border);
+    background: var(--field-bg);
+    color: var(--field-text);
+    font-family: 'Outfit', 'Poppins', sans-serif;
+
+    &::placeholder { color: var(--field-placeholder); }
+    &:focus {
+      border-color: color-mix(in srgb, var(--rou-primary) 55%, transparent);
+      box-shadow: 0 0 0 3px var(--field-focus-ring);
+    }
+  }
+}
+
+// Pending badge
+.pending-badge {
+  display: inline-flex;
+  align-items: center;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 8px;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+// Table card
+.table-card {
+  border-radius: 22px;
+  border: 1px solid var(--theme-soft-border);
+  box-shadow: var(--theme-soft-shadow);
+  overflow: hidden;
+  background: var(--workspace-panel);
+  backdrop-filter: blur(8px);
+}
+
+// Badge variants
+.badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-transform: capitalize;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+
+  &.badge-warning {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &.badge-success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &.badge-danger {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  &.badge-secondary {
+    background: #f1f5f9;
+    color: #475569;
+  }
+}
+
+// Tab count badge (matching drivers page)
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 99px;
+  font-size: .65rem;
+  font-weight: 700;
+  padding: 0 5px;
+  margin-left: 5px;
+  background: var(--theme-soft-surface);
+  color: var(--edu-muted);
+
+  &--orange {
+    background: #D4A017;
+    color: #fff;
+  }
+}
+
+// Sort-by control above the table
+.sort-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  .sort-label {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--edu-muted);
+    white-space: nowrap;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+  }
+
+  .sort-select {
+    width: auto;
+    border-radius: 10px;
+    border: 1px solid var(--field-border);
+    background-color: var(--field-bg);
+    color: var(--field-text);
+    font-size: .85rem;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+  }
+
+  .sort-dir-btn {
+    border: 1px solid var(--field-border);
+    background: var(--field-bg);
+    color: var(--edu-muted);
+    border-radius: 10px;
+    padding: .3rem .55rem;
+    line-height: 1;
+    cursor: pointer;
+    &:hover:not(:disabled) { color: var(--edu-ink); background: var(--theme-highlight-soft); }
+    &:disabled { opacity: .45; cursor: not-allowed; }
+  }
+}
+
+// Kebab row menu
+.row-menu-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.kebab-btn {
+  background: none;
+  border: none;
+  padding: .3rem .45rem;
+  border-radius: 7px;
+  color: var(--edu-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  transition: background .13s;
+  &:hover { background: var(--theme-highlight-soft); color: var(--edu-ink); }
+}
+
+.row-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 160px;
+  background: var(--workspace-panel);
+  border: 1px solid var(--workspace-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--rou-primary) 14%, transparent);
+  z-index: 50;
+  overflow: hidden;
+  padding: .3rem;
+}
+
+.row-menu-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .5rem .75rem;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--edu-ink);
+  font-size: .825rem;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .12s;
+  white-space: nowrap;
+
+  i { font-size: .825rem; color: var(--edu-muted); }
+
+  &:hover { background: var(--theme-highlight-soft); }
+
+  &--warn {
+    color: #dc2626;
+    i { color: #dc2626; }
+    &:hover { background: #fee2e2; }
+  }
+
+  &:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+}
+
+// Skeleton loader
+.skeleton-row {
+  height: 18px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--theme-soft-surface) 80%, transparent) 25%,
+    color-mix(in srgb, var(--workspace-border) 40%, var(--theme-soft-surface)) 50%,
+    color-mix(in srgb, var(--theme-soft-surface) 80%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 6px;
+  width: 100%;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// Empty state
+.empty-state {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}

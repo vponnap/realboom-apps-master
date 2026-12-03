@@ -1,0 +1,1407 @@
+{
+  "reports": {
+    "common": {
+      "datetimepicker": {
+        "dialog": "Date and time picker",
+        "toggleDate": "Open calendar",
+        "toggleTime": "Open time picker",
+        "toggleDateTime": "Open date and time picker",
+        "toggleMonth": "Open month picker",
+        "selectDate": "Select date",
+        "selectHour": "Select hour",
+        "selectMinute": "Select minute",
+        "hours": "Hours",
+        "minutes": "Minutes",
+        "hourOption": "{{value}} hours",
+        "minuteOption": "{{value}} minutes",
+        "am": "AM",
+        "pm": "PM",
+        "period": "AM or PM"
+      },
+      "columns": {
+        "productName": "Application Name",
+        "product": "Application",
+        "description": "Description",
+        "database": "Database",
+        "fileStorage": "Filestorage",
+        "version": "Version",
+        "active": "Active",
+        "actions": "Actions",
+        "sourceCollections": "Source collections",
+        "fileName": "File Name",
+        "reportFormat": "Report Format",
+        "frequency": "Frequency",
+        "scheduledTime": "Scheduled Time",
+        "type": "Type",
+        "status": "Status",
+        "storage": "Storage",
+        "totalRecords": "Total Records",
+        "genDate": "Gen Date",
+        "genTime": "Gen Time",
+        "merchantId": "Merchant Id",
+        "dateTime": "Date & Time",
+        "url": "URL",
+        "requestedBy": "Requested By",
+        "success": "Success",
+        "templateName": "Template Name",
+        "templateKind": "Type"
+      },
+      "toasts": {
+        "retrieve": "Retrieve",
+        "apiFailed": "API Operation Failed",
+        "delete": "Delete",
+        "recordDeleted": "Record deleted",
+        "deleteFailed": "Failed to delete",
+        "sync": "Sync",
+        "syncTriggered": "Sync triggered for collection: {{collection}}",
+        "error": "Error",
+        "invalidDownloadUrl": "Invalid download URL",
+        "downloadFailed": "Download failed",
+        "retryFailed": "Instant report generation failed",
+        "jobAccepted": "Report Job Accepted",
+        "warning": "Warning",
+        "unexpectedJobStatus": "Unexpected job status"
+      },
+      "table": {
+        "filter": "Filter",
+        "clear": "Clear",
+        "create": "Create",
+        "view": "View",
+        "edit": "Edit",
+        "preview": "Preview",
+        "delete": "Delete",
+        "download": "Download",
+        "retry": "Retry",
+        "askAi": "Ask AI about this row",
+        "noData": "No data found",
+        "showing": "Showing {{start}} to {{end}} of {{total}} entries",
+        "firstPage": "First page",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "lastPage": "Last page",
+        "pageSize": "Entries per page"
+      },
+      "search": {
+        "filterBy": "Filter By",
+        "close": "Close",
+        "productName": "Application Name",
+        "selectProduct": "Select an application",
+        "databaseProvider": "Database Provider",
+        "fileStorageProvider": "FileStorage Provider",
+        "mailProvider": "Mail Provider",
+        "reportFormat": "Report Format",
+        "fileName": "File Name",
+        "filePath": "File Path",
+        "fileStatus": "File Status",
+        "fileGeneratedDate": "File GeneratedDate",
+        "chooseDate": "Choose a date",
+        "communicationChannel": "Communication Channel",
+        "deliveryStatus": "Delivery Status",
+        "merchantId": "Merchant Id",
+        "templateName": "Template Name",
+        "description": "Description",
+        "reportType": "Report Type",
+        "clear": "Clear",
+        "apply": "Apply",
+        "any": "Any"
+      },
+      "confirmDelete": {
+        "title": "Confirm Delete",
+        "message": "Are you sure you want to delete Record?",
+        "cancel": "Cancel",
+        "delete": "Delete"
+      },
+      "chat": {
+        "explainRow": "Explain this row in simple terms and highlight anomalies:",
+        "assistantTitle": "Reports Assistant",
+        "online": "Online",
+        "close": "Close",
+        "edit": "Edit",
+        "save": "Save",
+        "cancel": "Cancel",
+        "edited": "(edited)",
+        "typing": "Assistant is typing",
+        "placeholder": "Ask anything",
+        "send": "Send",
+        "analyzeFile": "Analyze file"
+      },
+      "docUpload": {
+        "attachFile": "Attach file",
+        "removeFile": "Remove file",
+        "invalidType": "Invalid file type. Allowed: {{accept}}",
+        "tooLarge": "File size exceeds {{max}} MB",
+        "uploadFailed": "Upload failed"
+      },
+      "page": {
+        "kicker": "Reports",
+        "total": "Total: {{count}}",
+        "dashboard": {
+          "title": "Reports dashboard",
+          "subtitle": "Report generation and delivery at a glance."
+        },
+        "reports": {
+          "title": "Generated reports",
+          "subtitle": "Download, preview or retry the reports the scheduler has produced."
+        },
+        "reportConfig": {
+          "title": "Report configurations",
+          "subtitle": "Set up what each report collects, its format, schedule and delivery."
+        },
+        "templates": {
+          "title": "Report templates",
+          "subtitle": "Manage the layout templates used to render reports."
+        },
+        "customFields": {
+          "title": "Custom fields",
+          "subtitle": "Map custom metadata fields to the collections each application reports on."
+        },
+        "systemConfig": {
+          "title": "System configuration",
+          "subtitle": "Configure each application's data source, file storage and mail provider."
+        },
+        "auditLog": {
+          "title": "Trace logs",
+          "subtitle": "Review the reports service's API calls with their requests and responses."
+        },
+        "fallback": {
+          "title": "Reports",
+          "subtitle": "Browse the records of this list."
+        }
+      },
+      "upload": {
+        "dropOne": "Drop a file here, or",
+        "dropMany": "Drop files here, or",
+        "release": "Release to add",
+        "chooseOne": "Choose a file",
+        "chooseMany": "Choose files",
+        "uploading": "Uploading…",
+        "limits": "{{hints}} · up to {{max}} MB",
+        "limitsEach": "{{hints}} · up to {{max}} MB each",
+        "maxFiles": "at most {{max}} files",
+        "maxSize": "Up to {{max}} MB",
+        "noDocument": "No document",
+        "noDocuments": "No documents",
+        "change": "Change",
+        "upload": "Upload",
+        "remove": "Remove",
+        "removeDocument": "Remove document",
+        "removeNamed": "Remove {{name}}",
+        "editImage": "Edit image",
+        "fileName": "File name (optional)",
+        "fileNameInvalid": "Letters, digits, - and _ only",
+        "replaceConfirm": "Do you want to replace the current document?",
+        "deleteConfirm": "Delete this document permanently?",
+        "deleteNamedConfirm": "Delete {{name}} permanently?",
+        "invalidType": "Please upload {{hints}} files.",
+        "invalidTypeNamed": "{{name}}: please upload {{hints}} files.",
+        "invalidImage": "Please upload a JPEG, PNG or WebP image.",
+        "tooSmall": "File is too small (minimum 50 bytes).",
+        "tooSmallNamed": "{{name}} is too small (minimum 50 bytes).",
+        "tooLarge": "File exceeds the {{max}} MB limit.",
+        "tooLargeNamed": "{{name}} exceeds the {{max}} MB limit.",
+        "alreadyAttached": "{{name}} is already attached.",
+        "tooMany": "At most {{max}} documents can be attached.",
+        "noOwner": "No owner available for this document.",
+        "noOwnerMany": "No owner available for these documents.",
+        "uploadFailed": "Upload failed.",
+        "uploadFailedNamed": "Upload of {{name}} failed.",
+        "openFailed": "Unable to open the document.",
+        "deleteFailed": "Unable to delete the document."
+      }
+    },
+    "systemConfig": {
+      "steps": {
+        "systemConfig": {
+          "title": "System Configuration",
+          "subtitle": "Basic project settings"
+        },
+        "dataSource": {
+          "title": "Data Source & Collection",
+          "subtitle": "PEM with file attachment"
+        },
+        "storage": {
+          "title": "Storage Configuration",
+          "subtitle": "Cloud storage"
+        },
+        "reportFormat": {
+          "title": "Report Format",
+          "subtitle": "Report Format"
+        },
+        "review": {
+          "title": "Review & Save",
+          "subtitle": "Verify configuration"
+        }
+      },
+      "autosave": {
+        "title": "Auto-save enabled",
+        "subtitle": "Your progress is automatically saved as you work"
+      },
+      "fields": {
+        "productName": "Application Name",
+        "aesKey": "AES Key",
+        "description": "Description",
+        "databaseProvider": "Database Provider",
+        "keyStorePassword": "Key Store Password",
+        "databaseUri": "Database URI",
+        "pemCertificate": "PEM Certificate",
+        "databaseKeystore": "Database Keystore",
+        "dremioDatabaseUri": "Dremio Database URI",
+        "username": "Username",
+        "password": "Password",
+        "source": "Source",
+        "catalog": "Catalog",
+        "collectionFieldMetadata": "Collection Field Metadata",
+        "accessKey": "Access Key",
+        "secretKey": "Secret Key",
+        "region": "Region",
+        "bucketName": "Bucket Name",
+        "bucketPath": "Bucket Path",
+        "baseDirectory": "Base Directory",
+        "host": "Host",
+        "port": "Port",
+        "remoteDirectory": "Remote Directory",
+        "headerCount": "Header count",
+        "rowCount": "Row count",
+        "reportScope": "Report scope",
+        "merchantEndpoint": "Merchant Details API End Point"
+      },
+      "labels": {
+        "keyStorePassword": "Key Store Password",
+        "mongoDatabaseUri": "Mongo Database URI",
+        "storageProviders": "Storage Providers",
+        "bucketPathPrefix": "Bucket Path (prefix)",
+        "xlsxHeaderCount": "Allowed Headers Count (XLSX)",
+        "xlsxRowCount": "Allowed Rows Count (XLSX)",
+        "pdfHeaderCount": "Allowed Headers Count (PDF)",
+        "pdfRowCount": "Allowed Rows Count (PDF)",
+        "reportScope": "Report Scope",
+        "merchantEndpoint": "Merchant Details API End Point",
+        "merchantEndpointToken": "Merchant Details API End Point Token"
+      },
+      "placeholders": {
+        "dremioDatabaseUri": "Dremio Database URI",
+        "description": "Briefly describe the application and its reports",
+        "aesKey": "Paste the application's AES key",
+        "password": "Enter the password",
+        "keyStorePassword": "Enter the key store password"
+      },
+      "uploads": {
+        "pemCertificate": "Upload PEM Certificate",
+        "databaseKeystore": "Upload Database Keystore"
+      },
+      "errors": {
+        "required": "{{field}} is required",
+        "invalid": "Enter Valid {{field}}",
+        "productNameRequired": "Application Name required",
+        "productNameInvalid": "Enter Valid Application Name",
+        "mongoUriPrefix": "Must start with mongodb:// or mongodb+srv://",
+        "testDatabaseFirst": "Test Database Connection to proceed further",
+        "testCloudFirst": "Test Cloud Connection to proceed further",
+        "testSftpFirst": "Test SFTP Connection to proceed further",
+        "selectStorageProvider": "Please select storage provider before continuing.",
+        "selectReportFormat": "Please select at least one File format before continuing.",
+        "hostFormat": "Invalid host format",
+        "portRange": "Port must be between 1 and 65535",
+        "portInvalid": "Enter Valid port",
+        "minAllowed": "Minimum allowed is {{min}}",
+        "maxAllowed": "Maximum allowed is {{max}}",
+        "maxAllowedPdf": "Maximum allowed is {{max}} for PDF"
+      },
+      "buttons": {
+        "testDatabaseConnection": "Test Database Connection",
+        "reloadCollectionMetadata": "Reload Collection Field Metadata",
+        "testCloudConnection": "Test Cloud Connection",
+        "testSftpConnection": "Test SFTP Connection",
+        "fetchMerchantDetails": "Fetch Merchant Details",
+        "cancel": "Cancel",
+        "previous": "Previous",
+        "nextStep": "Next Step",
+        "reviewAndSubmit": "Review & submit",
+        "edit": "Edit",
+        "close": "Close"
+      },
+      "table": {
+        "collection": "Collection",
+        "field": "Field",
+        "failureReason": "Failure Reason",
+        "noFailures": "No failures found 🎉"
+      },
+      "storage": {
+        "selectedProviders": "Selected Storage Providers:",
+        "providers": {
+          "CLOUD": {
+            "title": "Cloud Storage",
+            "subtitle": "AWS S3 cloud storage"
+          }
+        },
+        "awsTitle": "AWS S3 Cloud Storage",
+        "awsSubtitle": "Configure your AWS S3 bucket credentials",
+        "localTitle": "Local Storage (On-Premise)",
+        "localSubtitle": "Configure local or network-mounted directory",
+        "sftpTitle": "SFTP Server Storage",
+        "sftpSubtitle": "Configure remote SFTP server credentials"
+      },
+      "reportScopes": {
+        "PRODUCT": "APPLICATION",
+        "MERCHANT": "MERCHANT",
+        "BOTH": "BOTH"
+      },
+      "reportFormats": {
+        "XLSX": "Excel spreadsheet",
+        "CSV": "Comma-separated",
+        "PDF": "PDF Documents"
+      },
+      "reportTypes": {
+        "GENERAL": {
+          "title": "General",
+          "subtitle": "Generic Report Type"
+        },
+        "SUMMARY": {
+          "title": "Summary",
+          "subtitle": "Customized Report of Switch Application"
+        },
+        "DETAILED_SUMMARY": {
+          "title": "Detailed Summary",
+          "subtitle": "Customized Report of Switch Application"
+        }
+      },
+      "review": {
+        "title": "Configuration Review",
+        "subtitle": "Please review your configuration before saving Click on any section to edit.",
+        "keystorePassword": "Keystore Password",
+        "connectionUri": "Connection URI",
+        "providersConfigured": "{{count}} provider configured",
+        "accessKeyId": "Access KeyId",
+        "localStorage": "Local Storage",
+        "user": "User",
+        "readyTitle": "Ready to Save",
+        "readyText": "Your configuration is complete and ready to be saved. Once saved, these settings will be used for all system operations.",
+        "readyInfo": "You can edit this configuration later from the System Configuration dashboard",
+        "editSection": "Edit {{section}}",
+        "connection": "Connection",
+        "connectionTested": "Connection tested",
+        "connectionNotTested": "Not tested yet",
+        "formats": "Formats"
+      },
+      "view": {
+        "title": "System Configuration Details",
+        "emailTitle": "Email Configuration",
+        "using": "Using {{provider}}",
+        "smtpHost": "SMTP Host",
+        "url": "URL",
+        "fromEmail": "From Email",
+        "userName": "User Name"
+      },
+      "toasts": {
+        "retrieve": "Retrieve",
+        "retrieveSuccessful": "Retrieve Successful",
+        "apiOperationFailed": "API Operation Failed",
+        "reloadCollectionsData": "Reload Collections Data",
+        "connectivityCollectionsData": "Connectivity Collections Data",
+        "connectivityVerification": "Connectivity Verification",
+        "rejected": "Rejected",
+        "securityError": "Security Error",
+        "encryptionKeyUnavailable": "Encryption key not available. Please retry.",
+        "unableToFetch": "Unable to fetch configuration",
+        "unexpectedError": "Unexpected error occurred",
+        "saveFailed": "Save failed",
+        "operationFailed": "Operation Failed",
+        "savedSuccessfully": "Saved Successfully",
+        "draftSaved": "Draft Saved",
+        "apiError": "API Error",
+        "unableToSave": "Unable to save configuration"
+      },
+      "page": {
+        "title": "System Configuration",
+        "subtitle": "Set up the application, its data source, file storage and report formats step by step.",
+        "back": "Back",
+        "toggleVisibility": "Show or hide the value"
+      },
+      "stepNav": {
+        "application": {
+          "title": "Application",
+          "summary": "Name, description and AES key",
+          "description": "Name the application these reports belong to and add the key for its encrypted data."
+        },
+        "dataSource": {
+          "title": "Data source",
+          "summary": "Database connection and field metadata",
+          "description": "Connect to the database that holds the report data, then load its collection field metadata."
+        },
+        "storage": {
+          "title": "File storage",
+          "summary": "Where generated reports are kept",
+          "description": "Choose where generated report files are stored and test the connection."
+        },
+        "reportFormat": {
+          "title": "Report formats",
+          "summary": "Formats, size limits and scope",
+          "description": "Pick the file formats users can generate and set their size limits."
+        },
+        "review": {
+          "title": "Review & save",
+          "summary": "Check everything, then save",
+          "description": "Check the settings below. Secret values stay hidden. Use Edit to change a section."
+        },
+        "savedAt": "Draft saved at {{time}}"
+      },
+      "hints": {
+        "aesKey": "Used to read the encrypted fields (such as card numbers) in this application's data when reports are generated. Enter the key the application itself uses and keep it secret; it is stored encrypted.",
+        "keyStorePassword": "8 to 20 characters, with at least one upper-case letter, one lower-case letter and one digit.",
+        "mongoUri": "Starts with mongodb:// or mongodb+srv://. It is stored encrypted.",
+        "collectionFieldMetadata": "An .xlsx file that lists the collections and fields reports can use. After uploading it, reload the metadata.",
+        "cloudCredentials": "Use an AWS access key that can read and write this bucket. Both keys are stored encrypted."
+      },
+      "nextBlocked": {
+        "fillIn": "Fill in: {{fields}}",
+        "fix": "Check the format of: {{fields}}",
+        "listSeparator": ", ",
+        "testDatabase": "Test the database connection",
+        "uploadMetadata": "Upload the collection field metadata",
+        "reloadMetadata": "Reload the collection field metadata",
+        "selectStorage": "Select a storage provider",
+        "testStorage": "Test the storage connection",
+        "selectFormat": "Select at least one report format",
+        "generic": "Complete the required fields"
+      },
+      "application": {
+        "placeholder": "Select an application",
+        "loading": "Loading applications...",
+        "error": "The applications could not be loaded.",
+        "retry": "Retry",
+        "emptyBefore": "No applications available. Onboard one in ",
+        "emptyLink": "Access management > Applications",
+        "emptyAfter": ".",
+        "legacyWarning": "This name does not match a UAM application code, so the readiness check cannot see this configuration.",
+        "hint": "Applications your organization uses. The application code is saved as the configuration key.",
+        "required": "Select an application"
+      }
+    },
+    "templates": {
+      "buttons": {
+        "save": "Save Configuration",
+        "cancel": "Cancel",
+        "reset": "Reset",
+        "resetTemplate": "Reset Template",
+        "edit": "Edit"
+      },
+      "labels": {
+        "productName": "Application Name",
+        "selectedProduct": "Selected Application",
+        "templateName": "Template Name",
+        "description": "Description",
+        "pdfSpecifications": "📄 PDF Specifications",
+        "excelSpecifications": "📄 Excel Specifications",
+        "pdfOptions": "18 Options",
+        "excelOptions": "13 Options",
+        "pageSettings": "Page Settings",
+        "pageSettingsHint": "Configure paper size and orientation",
+        "paperSize": "Paper Size",
+        "orientation": "Orientation",
+        "headerBranding": "Header & Branding",
+        "headerBrandingHint": "Add logo and header text",
+        "uploadLogo": "Upload Logo",
+        "headerText": "Header Text",
+        "watermarkText": "Watermark Text",
+        "footerText": "Footer Text",
+        "typography": "Typography",
+        "typographyHint": "Configure font family and size",
+        "fontFamily": "Font Family",
+        "titleFontSize": "Title Font Size",
+        "headerFontSize": "Header Font Size",
+        "bodyFontSize": "Body Font Size",
+        "displayOptions": "Display Options",
+        "displayOptionsHint": "Toggle report elements",
+        "generatedDate": "Generated Date",
+        "showHideOption": "Show/Hide option",
+        "showPageNumbers": "Show Page Numbers",
+        "showPageNumbersHint": "Add page numbers to footer section",
+        "rowStrip": "Row Strip",
+        "rowStripHint": "Add Row strip to the Table",
+        "showSummary": "Show summary",
+        "showSummaryHint": "Add Show summary of Table",
+        "livePreview": "Live Preview",
+        "live": "Live",
+        "reportContent": "Report Content",
+        "fontSample": "Verdana - 10pt",
+        "paper": "Paper",
+        "font": "Font",
+        "styleSettings": "Style Settings",
+        "styleSettingsHint": "Customize colors and borders",
+        "headerColor": "Header Color",
+        "rowStripColor": "Row Strip Color",
+        "borderColor": "Border Color",
+        "borderStyle": "Border Style",
+        "sheetSettings": "Sheet Settings",
+        "sheetSettingsHint": "Configure worksheet properties",
+        "sheetName": "Sheet Name",
+        "advancedOptions": "Advanced Options",
+        "advancedOptionsHint": "Additional Excel features",
+        "freezeHeaderRow": "Freeze Header Row",
+        "autoFitColumns": "Auto Fit Columns",
+        "wrapText": "Wrap Text",
+        "cellBorder": "Cell Border",
+        "headerBold": "Header Bold",
+        "fontPropertiesHint": "Configure font properties",
+        "headerFontFamily": "Header Font Family",
+        "bodyFontFamily": "Body Font Family"
+      },
+      "placeholders": {
+        "selectProduct": "Select an application",
+        "productExample": "e.g., syscfg-006",
+        "templateNameExample": "e.g., Reconciliation Report Template",
+        "descriptionExample": "e.g., A detailed PDF layout optimized for reconciling daily transaction data",
+        "headerTextExample": "e.g., Confidential Business Report",
+        "internalUseExample": "e.g., FOR INTERNAL USE ONLY",
+        "colorExample": "#1f2937",
+        "sheetNameExample": "e.g., Payout Summary"
+      },
+      "errors": {
+        "productRequired": "Application Name is required",
+        "templateNameRequired": "Template Name is Required",
+        "templateNameInvalid": "Template Name",
+        "descriptionRequired": "Description is required",
+        "descriptionInvalid": "Enter Valid Description",
+        "paperSizeRequired": "Paper Size is required",
+        "orientationRequired": "Orientation is required",
+        "logoRequired": "Logo is required",
+        "headerTextRequired": "Header Text is required",
+        "headerTextInvalid": "Enter Valid Header Text",
+        "watermarkRequired": "Watermark Text is required",
+        "watermarkInvalid": "Enter Valid Watermark Text",
+        "footerRequired": "Footer Text is required",
+        "footerInvalid": "Enter Valid Footer Text",
+        "fontFamilyRequired": "Font Family is required",
+        "titleFontSizeRequired": "Title Font size is required",
+        "headerFontSizeRequired": "Header Font size is required",
+        "bodyFontSizeRequired": "Body Font size is required",
+        "headerColorRequired": "Header colour is required",
+        "hexInvalid": "Use HEX like #0ea5e9",
+        "rowStripColorRequired": "Row Strip colour is required",
+        "borderColorRequired": "Border colour is required",
+        "borderStyleRequired": "Border Style is required",
+        "sheetNameRequired": "Sheet Name is required",
+        "sheetNameInvalid": "Enter Valid Sheet Name"
+      },
+      "toasts": {
+        "apiFailed": "API Operation Failed",
+        "retrieve": "Retrieve",
+        "update": "Update",
+        "productNamesFailed": "Unable to fetch application names",
+        "unexpectedError": "Unexpected error occurred",
+        "sheetReadFailed": "Failed to read sheet!"
+      },
+      "borderStyles": {
+        "none": "No border",
+        "solid": "Solid line"
+      },
+      "view": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "version": "Version {{version}}.0",
+        "pageSettingsHint": "Paper dimensions and orientation",
+        "typographyHint": "Font family and size configuration",
+        "fontSize": "Font Size",
+        "headerBrandingHint": "Logo and header text configuration",
+        "displayOptionsHint": "Page elements and metadata",
+        "showGeneratedDate": "Show Generated Date",
+        "enabled": "Enabled",
+        "sheetConfiguration": "Sheet Configuration",
+        "sheetConfigurationHint": "Workbook and sheet settings",
+        "cellFontHint": "Font configuration for cells",
+        "headerStyling": "Header Styling",
+        "headerStylingHint": "Colors and visual styling",
+        "headerBackgroundColor": "Header Background Color",
+        "rgbColorCode": "RGB Color Code",
+        "contentSettings": "Content Settings",
+        "contentSettingsHint": "Title and subtitle configuration",
+        "reportTitle": "Report Title",
+        "reportSubtitle": "Report Subtitle",
+        "close": "Close"
+      },
+      "page": {
+        "kicker": "Report templates",
+        "createTitle": "Create report template",
+        "editTitle": "Edit report template",
+        "subtitle": "Set the page layout, branding and styling used to render PDF and Excel reports.",
+        "backToList": "Back to templates",
+        "details": "Template details",
+        "detailsHint": "Choose the application and give the template a name",
+        "formatTabs": "Report format",
+        "pickColor": "Pick a colour for {{label}}"
+      },
+      "kind": {
+        "label": "Template type",
+        "hint": "Choose how this template is built. The type cannot be changed later.",
+        "locked": "The template type is fixed once the template is created.",
+        "style": "Style template",
+        "styleHint": "Pick fonts, colours and page settings for the built-in PDF and Excel layouts.",
+        "html": "HTML template",
+        "htmlHint": "Write your own page in HTML and CSS. Used for PDF reports only.",
+        "shortStyle": "Style",
+        "shortHtml": "HTML"
+      },
+      "html": {
+        "editor": {
+          "title": "Template code",
+          "hint": "HTML and CSS with placeholders such as {{example}}, filled in when the report runs.",
+          "timeZone": "Time zone",
+          "timeZoneDefault": "Report's time zone (default)",
+          "noGuide": "The starter template and the placeholder list need the template guide permission.",
+          "size": "{{size}} of {{max}}",
+          "ariaLabel": "HTML template code",
+          "keyboardHint": "Tab inserts two spaces. Press Esc, then Tab, to leave the editor.",
+          "tooLarge": "The template is larger than the {{max}} limit. Make it smaller to save it."
+        },
+        "buttons": {
+          "insertStarter": "Insert starter template",
+          "placeholders": "Placeholders",
+          "insert": "Insert",
+          "copy": "Copy",
+          "preview": "Preview",
+          "cancelPreview": "Cancel",
+          "openNewTab": "Open in new tab",
+          "download": "Download"
+        },
+        "placeholders": {
+          "hint": "Insert adds the placeholder at the cursor; Copy puts it on the clipboard. Descriptions are in English.",
+          "empty": "No placeholders are available.",
+          "anywhere": "Anywhere",
+          "inside": "Inside {{section}}",
+          "insertAria": "Insert {{name}}",
+          "copyAria": "Copy {{name}}",
+          "copied": "Copied",
+          "copyFailed": "Could not copy; select it and copy it by hand",
+          "types": {
+            "text": "Text",
+            "number": "Number",
+            "flag": "Yes/no",
+            "list": "List",
+            "map": "Values by name"
+          }
+        },
+        "orientations": {
+          "portrait": "Portrait",
+          "landscape": "Landscape"
+        },
+        "preview": {
+          "title": "Preview",
+          "hint": "Rendered with sample data. Nothing is saved.",
+          "noPrivilege": "You cannot preview HTML templates. Ask an administrator for the preview permission.",
+          "auto": "Preview as I type",
+          "pending": "The preview starts when you stop typing…",
+          "loading": "Rendering the PDF…",
+          "meta": "Pages: {{pages}} · {{size}}",
+          "frameTitle": "PDF preview of the template",
+          "empty": "Write the template or insert the starter template, then preview it."
+        },
+        "warnings": {
+          "title": "Checks",
+          "unknownPlaceholders": "Unknown placeholders (they print nothing): {{names}}",
+          "listSeparator": ", ",
+          "none": "No problems found.",
+          "removedTag": "Removed, cannot be saved",
+          "hintTag": "Hint",
+          "codes": {
+            "removedElement": "An element that is not allowed was removed",
+            "unwrappedElement": "An unknown element was replaced by its text",
+            "removedAttribute": "An attribute that is not allowed was removed",
+            "removedUrl": "A link or address outside the template was removed",
+            "removedDataUri": "An embedded image was removed (only PNG, JPEG or GIF within the size limit are allowed)",
+            "removedCssImport": "A CSS @import rule was removed",
+            "removedFontFace": "A CSS @font-face rule was removed (use one of the built-in fonts)",
+            "removedCssUrl": "A CSS url(...) was removed",
+            "removedCssExpression": "A CSS expression or script was removed",
+            "removedObfuscatedCss": "CSS hidden behind escape characters was removed",
+            "htmlParseIssue": "The HTML had a mistake and was repaired",
+            "unknownPlaceholder": "Unknown placeholder, it prints nothing",
+            "unknownField": "Unknown field, it prints nothing",
+            "unescapedPlaceholder": "Placeholder printed without HTML escaping; use double braces"
+          }
+        },
+        "fields": {
+          "htmlBody": "Template code",
+          "paperSize": "Paper size",
+          "orientation": "Orientation",
+          "reportFormat": "Report format",
+          "templateKind": "Template type",
+          "sampleRows": "Sample rows"
+        },
+        "errors": {
+          "invalid": "The template cannot be accepted. Fix the problems listed under the preview.",
+          "limitGeneric": "The template reached a rendering limit.",
+          "limitPages": "The PDF would have more than {{allowed}} pages.",
+          "limitRenderTime": "Rendering took longer than {{allowed}} seconds and was stopped.",
+          "limitRows": "There are more than {{allowed}} rows.",
+          "busy": "The PDF renderer is busy. Try again in a moment.",
+          "renderFailed": "The PDF could not be rendered. Check the template and try again.",
+          "kindMismatch": "This template is of the other type and cannot be changed here.",
+          "duplicate": "A template with this application and name already exists.",
+          "notFound": "The template no longer exists.",
+          "invalidRequest": "The request was not accepted. Check the fields and try again.",
+          "network": "The server could not be reached. Check your connection and try again.",
+          "forbidden": "You do not have permission to do this.",
+          "generic": "Something went wrong."
+        },
+        "save": {
+          "fixOne": "Fix 1 problem before saving",
+          "fixMany": "Fix {{count}} problems before saving",
+          "emptyBody": "Write the template before saving"
+        },
+        "starterConfirm": {
+          "title": "Replace the current template?",
+          "message": "The starter template replaces everything in the editor.",
+          "confirm": "Replace",
+          "cancel": "Keep mine"
+        },
+        "unsaved": {
+          "title": "Leave without saving?",
+          "message": "Your changes to this HTML template will be lost.",
+          "leave": "Leave",
+          "stay": "Stay"
+        },
+        "toasts": {
+          "saved": "HTML template saved"
+        },
+        "view": {
+          "size": "Size",
+          "hash": "SHA-256"
+        }
+      }
+    },
+    "customFields": {
+      "title": "Report Custom Fields Configuration",
+      "subtitle": "Configure report metadata fields with customized values for enhanced reporting capabilities",
+      "labels": {
+        "productName": "Application Name",
+        "selectedProduct": "Selected Application",
+        "mappings": "Custom Field Mappings",
+        "collectionsConfigured": "{{count}} Collections configured",
+        "collection": "Collection",
+        "fieldName": "Field Name",
+        "headerName": "Header Name",
+        "dataType": "Data Type",
+        "sensitive": "Sensitive",
+        "amountGroup": "Amt Grp",
+        "dateGroup": "Date Grp",
+        "actions": "Actions",
+        "readyToSave": "Ready to save?",
+        "willBeSavedFor": "{{count}} Collections will be saved for",
+        "emptyTitle": "No custom fields configured",
+        "emptyHint": "Click \"Add New Field\" to create your first custom field mapping",
+        "productNameLine": "Application Name: {{name}}"
+      },
+      "viewTitle": "Reports Cutom Field Configuration Details",
+      "buttons": {
+        "reset": "Reset",
+        "save": "save",
+        "cancel": "Cancel",
+        "saveConfiguration": "Save Configuration",
+        "edit": "Edit",
+        "back": "Back",
+        "delete": "Delete"
+      },
+      "placeholders": {
+        "selectProduct": "Select an application",
+        "productExample": "e.g., syscfg-006",
+        "selectCollection": "Select Collection"
+      },
+      "errors": {
+        "productRequired": "Application Name is required",
+        "duplicateCollections": "Duplicates Collections Found",
+        "invalidCollection": "Invalid collection name",
+        "collectionRequired": "Collection name is required",
+        "duplicateFieldNames": "Duplicates FieldNames Found",
+        "valueRequired": "Value is required",
+        "invalidKey": "Invalid key name"
+      },
+      "toasts": {
+        "apiFailed": "API Operation Failed",
+        "retrieve": "Retrieve",
+        "updateSuccessful": "Update Successful",
+        "savedSuccessfully": "Saved Successfully",
+        "productNamesFailed": "Unable to fetch application names",
+        "collectionsFailed": "Unable to fetch collections",
+        "fieldsFailed": "Unable to fetch fields",
+        "fieldsRetrieved": "Fields retrieved successfully",
+        "unexpectedError": "Unexpected error occurred"
+      }
+    },
+    "jobLogs": {
+      "title": "Report Execution",
+      "codeVersion": "{{code}} • Version {{version}}",
+      "labels": {
+        "fileName": "File Name",
+        "recordsProcessed": "Records Processed",
+        "executionTime": "Execution Time",
+        "throughput": "Throughput",
+        "milliseconds": "{{value}} ms",
+        "tps": "{{value}} TPS",
+        "bytes": "{{value}} bytes",
+        "metadata": "Report Metadata",
+        "product": "Application",
+        "triggeredBy": "Triggered By",
+        "deliveryChannel": "Delivery Channel",
+        "storageChannel": "Storage Channel",
+        "deliveryStatus": "Delivery Status",
+        "attempts": "Attempts",
+        "timeline": "Execution Timeline",
+        "stage": "Stage",
+        "status": "Status",
+        "duration": "Duration",
+        "thread": "Thread",
+        "details": "Details",
+        "fileInformation": "File Information",
+        "fileSize": "File Size"
+      },
+      "buttons": {
+        "downloadFile": "Download File"
+      },
+      "toasts": {
+        "apiFailed": "API Operation Failed",
+        "retrieve": "Retrieve"
+      }
+    },
+    "auditLog": {
+      "title": "Trace Logs",
+      "labels": {
+        "url": "URL",
+        "requestHeaders": "Request Headers",
+        "requestBody": "Request Body",
+        "responseHeaders": "Response Headers",
+        "responseBody": "Response Body",
+        "dateTime": "Date & Time",
+        "principal": "Principal",
+        "method": "Method",
+        "status": "Status",
+        "timeTaken": "Time Taken",
+        "ipAddress": "IP Address",
+        "milliseconds": "{{value}} ms"
+      },
+      "toasts": {
+        "apiFailed": "API Operation Failed",
+        "retrieve": "Retrieve"
+      }
+    },
+    "preview": {
+      "defaultTitle": "Report Preview",
+      "kickerFallback": "Report",
+      "closePreview": "Close preview",
+      "loading": "Loading preview...",
+      "notAvailable": "Preview is not available.",
+      "toasts": {
+        "previewFailed": "Preview Failed",
+        "detailsMissing": "Report details are missing",
+        "noFile": "No file received for preview",
+        "retrieve": "Retrieve",
+        "loaded": "Report preview loaded",
+        "apiFailed": "API Operation Failed",
+        "loadFailed": "Failed to load report preview",
+        "unexpectedResponse": "Unexpected response received",
+        "fetchFileFailed": "Unable to fetch report file",
+        "excelReadFailed": "Failed to read Excel sheet",
+        "csvEmpty": "CSV file is empty"
+      },
+      "sheetNames": {
+        "csv": "CSV Preview",
+        "excel": "Excel Preview"
+      }
+    },
+    "dashboard": {
+      "filters": {
+        "currentDay": "Current Day",
+        "last7Days": "Last 7 Days",
+        "currentMonth": "Current Month",
+        "last30Days": "Last 30 Days",
+        "currentYear": "Current Year"
+      },
+      "period": "Period",
+      "reportFormat": "Report format",
+      "cards": {
+        "totalReports": "Total Reports Generated",
+        "totalCount": "Total count:",
+        "successCount": "Success count:",
+        "failureCount": "Failure count:",
+        "csvReports": "CSV Reports",
+        "xlsxReports": "XLSX Reports",
+        "pdfReports": "PDF Reports"
+      },
+      "activeProducts": {
+        "title": "Active Applications",
+        "reportsCount": "{{count}} reports"
+      },
+      "activity": {
+        "title": "Recent Activity",
+        "line": "{{fileName}} {{deliveryStatus}} {{status}} Through {{channel}}",
+        "successfully": "Successfully",
+        "failed": "Failed"
+      },
+      "timeAgo": {
+        "invalidDate": "Invalid date",
+        "justNow": "Just now",
+        "minuteAgo": "{{count}} minute ago",
+        "minutesAgo": "{{count}} minutes ago",
+        "hourAgo": "{{count}} hour ago",
+        "hoursAgo": "{{count}} hours ago",
+        "dayAgo": "{{count}} day ago",
+        "daysAgo": "{{count}} days ago",
+        "monthAgo": "{{count}} month ago",
+        "monthsAgo": "{{count}} months ago",
+        "yearAgo": "{{count}} year ago",
+        "yearsAgo": "{{count}} years ago"
+      },
+      "graphs": {
+        "reportsEngine": "Reports Engine Performance",
+        "reportTypeDistribution": "Report Type Distribution",
+        "deliveryChannelPerformance": "Delivery Channel Performance"
+      },
+      "home": {
+        "kpisLabel": "Report counts at a glance",
+        "kpiCaption": "{{ok}} delivered, {{failed}} failed",
+        "formatTitle": "Reports by format",
+        "formatSubtitle": "How the generated reports split over CSV, XLSX and PDF",
+        "outcomeTitle": "Delivered and failed",
+        "outcomeSubtitle": "Outcome of the generated reports in each format",
+        "noData": "Nothing to show yet",
+        "ok": "Delivered",
+        "failed": "Failed",
+        "formats": {
+          "csv": "CSV",
+          "xlsx": "XLSX",
+          "pdf": "PDF"
+        }
+      }
+    },
+    "reportConfig": {
+      "toasts": {
+        "retrieve": "Retrieve",
+        "retrieveSuccessful": "Retrieve Successful",
+        "success": "Success",
+        "apiFailed": "API Operation Failed",
+        "error": "ERROR",
+        "dismiss": "Dismiss",
+        "productNamesLoaded": "Application names loaded",
+        "productNamesFetchFailed": "Failed to fetch application names",
+        "productNamesUnable": "Unable to fetch application names",
+        "invalidResponse": "Invalid response",
+        "reportFormatsLoaded": "Report formats loaded",
+        "reportFormatsFailed": "Failed to fetch report formats",
+        "noTemplates": "No templates found",
+        "templatesFailed": "Failed to fetch report templates",
+        "collectionsFailed": "Failed to fetch collections",
+        "fieldsFailed": "Failed to fetch fields",
+        "fieldsLoaded": "Fields loaded successfully",
+        "connectionFailed": "Connection failed",
+        "saveFailed": "Save failed",
+        "failed": "Failed",
+        "configFetchFailed": "Failed to fetch report configuration",
+        "customFieldsLoaded": "Custom fields loaded",
+        "customFieldsFailed": "Failed to fetch custom fields",
+        "noDataToGenerate": "No data available to generate report",
+        "previewGenerated": "Preview Report Generated!",
+        "reportGenerationFailed": "Report generation failed",
+        "unexpectedResponse": "Unexpected response received",
+        "sheetReadFailed": "Failed to read sheet!",
+        "noData": "No data available",
+        "instantGenerated": "Instant report generated",
+        "previewFailed": "Failed to generate report preview",
+        "instantFailed": "Instant report generation failed",
+        "deliveryChannelsLoaded": "Delivery channels loaded",
+        "deliveryChannelsFailed": "Failed to fetch delivery channels",
+        "deliveryChannelsUnable": "Unable to fetch delivery channels",
+        "duplicateCcEmail": "Duplicate ccEmail",
+        "duplicateToEmail": "Duplicate toEmail",
+        "previewUnavailable": "The spreadsheet preview component is not available"
+      },
+      "preview": {
+        "excelTitle": "Excel Preview",
+        "csvSheetName": "CSV Preview",
+        "title": "Live Preview",
+        "live": "Live"
+      },
+      "formats": {
+        "XLSX": "Excel spreadsheet",
+        "CSV": "Comma-separated",
+        "PDF": "PDF document"
+      },
+      "storage": {
+        "SFTP": "File transfer",
+        "MOUNT": "Local directory",
+        "CLOUD": "Cloud storage"
+      },
+      "schedule": {
+        "SCHEDULE_BUILDER": {
+          "title": "Schedule builder",
+          "subtitle": "Automatically run the pipeline using a job schedule."
+        },
+        "MANUAL": {
+          "title": "Manual",
+          "subtitle": "The pipeline will run when you initiate it."
+        }
+      },
+      "types": {
+        "GENERAL": {
+          "title": "General",
+          "subtitle": "Generic Report Type"
+        },
+        "SUMMARY": {
+          "title": "Summary",
+          "subtitle": "Customized Report of Switch Application"
+        },
+        "DETAILED_SUMMARY": {
+          "title": "Detailed Summary",
+          "subtitle": "Customized Report of Switch Application"
+        }
+      },
+      "frequency": {
+        "DAILY": "Daily",
+        "WEEKLY": "Weekly",
+        "MONTHLY": "Monthly"
+      },
+      "operators": {
+        "equals": "Equals",
+        "notEquals": "Not Equals",
+        "contains": "Contains",
+        "startsWith": "Starts With",
+        "endsWith": "Ends With",
+        "in": "In",
+        "notIn": "Not In",
+        "isNull": "Is Null",
+        "isNotNull": "Is Not Null",
+        "greaterThan": "Greater Than",
+        "greaterThanOrEqual": "Greater Than or Equal",
+        "lessThan": "Less Than",
+        "lessThanOrEqual": "Less Than or Equal",
+        "between": "Between",
+        "after": "After",
+        "before": "Before"
+      },
+      "steps": {
+        "format": {
+          "subtitle": "Report Format and filename"
+        },
+        "collections": {
+          "title": "Collections & columns"
+        },
+        "schedule": {
+          "title": "Scheduled",
+          "subtitle": "Schedule Report"
+        },
+        "generation": {
+          "title": "Generation",
+          "subtitle": "Frequency and channel"
+        },
+        "review": {
+          "title": "Review & Save",
+          "subtitle": "Verify configuration"
+        }
+      },
+      "autosave": {
+        "title": "Auto-save enabled",
+        "subtitle": "Your progress is automatically saved as you work"
+      },
+      "labels": {
+        "reportFormat": "Report format",
+        "fileName": "File name",
+        "productSpecific": "Application specific",
+        "merchantSpecific": "Merchant specific",
+        "merchantSelectionType": "Merchant selection",
+        "merchantNames": "Merchant names",
+        "multiSourceReport": "Multi-source (linked) report",
+        "collectionNames": "Collection names",
+        "headerColumns": "Header columns",
+        "customizedHeaderColumns": "Customized header columns",
+        "sensitiveColumns": "Sensitive columns",
+        "amountField": "Amount field",
+        "dateField": "Date field",
+        "collectionAmountField": "{{collection}} amount field",
+        "collectionDateField": "{{collection}} date field",
+        "select": "Select",
+        "viewName": "View name",
+        "paymentNetworks": "Payment networks",
+        "transactionTypes": "Transaction types",
+        "networks": "Networks",
+        "deviceChannels": "Device channels",
+        "acquiringTypes": "Acquiring types",
+        "settlementTypes": "Settlement types",
+        "baseCollectionName": "Base collection name",
+        "baseDateField": "Base date field",
+        "fromCollectionName": "From collection name",
+        "baseCollectionUniqueField": "Base collection unique field",
+        "fromCollectionForeignField": "From collection foreign field",
+        "scheduleOptions": "Schedule option",
+        "runPipelineEvery": "Run every",
+        "on": "on",
+        "at": "at",
+        "cronExpression": "Cron expression",
+        "frequency": "Frequency",
+        "condition": "Condition",
+        "fieldName": "Field name",
+        "operator": "Operator",
+        "fieldValue": "Field value",
+        "value": "Value",
+        "fileStorageChannel": "File storage channel",
+        "emailSubject": "Email subject",
+        "toEmails": "To",
+        "ccEmails": "CC",
+        "selectedEmailRecipients": "Recipients:",
+        "selectedEmailccRecipients": "CC recipients:",
+        "reportsCount": "{{count}} Reports",
+        "reportConfiguration": "Report configuration",
+        "productName": "Application Name",
+        "reportFrequency": "Report frequency",
+        "reportColumns": "Report columns",
+        "columnsSelected": "{{count}} columns selected",
+        "selectedHeaderColumns": "Selected Header Columns List:",
+        "selectedCustomizedHeaderColumns": "Selected Customized Header Columns List:",
+        "recipientToEmails": "To",
+        "recipientCcEmails": "CC",
+        "selectedEmailCcRecipients": "Selected Email CC Recipients List:",
+        "dayOfWeek": "Day of week",
+        "dayOfMonth": "Day of month",
+        "time": "Time"
+      },
+      "headings": {
+        "detailedSummary": "Select the filters for the detailed summary",
+        "schedule": "Schedule Report Configuration",
+        "generationStorage": "Generation & Storage",
+        "reviewAll": "Review & Save All Reports"
+      },
+      "hints": {
+        "reorderColumns": "Drag and drop the selected columns to define the display order of the report headers.",
+        "maxColumns": "Note: Maximum {{max}} columns allowed for {{format}} reports",
+        "reviewAll": "Review and edit all configured reports before finalizing. Click any field to edit.",
+        "noOptions": "No options available",
+        "fileName": "Letters, numbers, spaces, hyphens and underscores."
+      },
+      "tooltips": {
+        "multiSource": "Fetch and combine data from multiple collections using relational joins (lookup pipeline)"
+      },
+      "placeholders": {
+        "fileName": "e.g., Daily_Transaction_Report",
+        "selectCollection": "Select a collection",
+        "searchColumns": "Search columns…",
+        "noMatchingColumns": "No matching columns found",
+        "selectAmountField": "Select the amount field",
+        "selectDateField": "Select the date field",
+        "viewName": "Enter the view name",
+        "time": "e.g., 10:30",
+        "cron": "e.g. 0 0 19 * * *",
+        "chooseDate": "Choose Date",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "subject": "e.g., Daily transactions report",
+        "email": "Type an email address and press Enter or Add.",
+        "productName": "e.g., syscfg-006",
+        "emailShort": "e.g., name@example.com"
+      },
+      "aria": {
+        "selectedCollections": "Selected collections",
+        "remove": "remove {{name}}"
+      },
+      "titles": {
+        "remove": "Remove",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "dragToReorder": "Drag to reorder"
+      },
+      "buttons": {
+        "addJoin": "Add Join",
+        "manualReport": "Manual Report",
+        "previewReport": "Preview Report",
+        "customizedFilteredReport": "Customized Filtered Report",
+        "addFilters": "Add Filters",
+        "add": "Add",
+        "cancel": "Cancel",
+        "previous": "Previous",
+        "nextStep": "Next",
+        "reviewSubmit": "Review & submit",
+        "back": "Back",
+        "saveConfiguration": "Save configuration"
+      },
+      "cron": {
+        "formatLabel": "Format (with seconds):",
+        "exampleLabel": "Example:",
+        "exampleNote": "(Daily at 7 PM)",
+        "invalid": "Invalid cron expression. Use 6 fields separated by spaces (example: {{example}})."
+      },
+      "errors": {
+        "fileNameRequired": "File name is required",
+        "fileNameInvalid": "Use only letters, numbers, spaces, hyphens and underscores",
+        "selectFileFormat": "Select a file format.",
+        "merchantSelectionTypeRequired": "Merchant selection is required",
+        "merchantNameRequired": "Select at least one merchant",
+        "collectionRequired": "Collection name is required",
+        "collectionInvalid": "Invalid collection name",
+        "selectAtLeastOneColumn": "Select at least one column",
+        "selectAtLeastOneSensitiveColumn": "Select at least one sensitive column",
+        "amountFieldInvalid": "Invalid amount field",
+        "amountFieldRequired": "Amount field is required",
+        "dateFieldRequired": "Date field is required",
+        "dateFieldInvalid": "Invalid date field",
+        "viewNameRequired": "View name is required",
+        "paymentNetworksRequired": "Payment networks are required",
+        "transactionTypesRequired": "Transaction types are required",
+        "networksRequired": "Networks are required",
+        "acquiringTypesRequired": "Acquiring types are required",
+        "settlementTypesRequired": "Settlement types are required",
+        "selectCronSchedule": "Select a schedule option.",
+        "frequencyRequired": "Frequency is required",
+        "frequencyRequiredShort": "Frequency is required",
+        "dayOfWeekRequired": "Day of week is required",
+        "dayOfMonthRequired": "Day of month is required",
+        "timeRequiredScheduled": "Time is required for a scheduled report",
+        "cronRequired": "Cron expression is required for a scheduled report",
+        "fieldAlreadySelected": "Field already selected",
+        "valueRequired": "Value is required",
+        "fieldSelectionInvalid": "Invalid field selection",
+        "integerRequired": "Integer is required",
+        "decimalRequired": "Decimal is required",
+        "enterValidValue": "Enter a valid value",
+        "dateRequiredLower": "Date is required",
+        "dateRequired": "Date is required",
+        "dateTimeRequired": "Date and time are required",
+        "timeRequired": "Time is required",
+        "storageChannelRequired": "Select a storage channel.",
+        "subjectRequired": "Subject is required",
+        "emailInvalid": "Enter a valid email address",
+        "reportFormatRequired": "Report format is required"
+      },
+      "view": {
+        "title": "Report Configuration Details",
+        "status": "Status",
+        "active": "Active",
+        "format": "Format",
+        "basicInformation": "Basic Information",
+        "reportName": "Report Name",
+        "product": "Application",
+        "fileFormat": "File Format",
+        "collectionDataSource": "Collection & Data Source",
+        "collectionName": "Collection Name",
+        "totalColumns": "Total Columns",
+        "selectedColumns": "Selected Columns",
+        "generationDelivery": "Generation & Delivery",
+        "deliveryChannel": "Delivery Channel",
+        "emailRecipients": "Email Recipients",
+        "emailCcRecipients": "Email CC Recipients",
+        "executionHistory": "Execution History",
+        "lastExecution": "Last Execution",
+        "nextScheduledRun": "Next Scheduled Run",
+        "notScheduled": "Not scheduled",
+        "totalRuns": "Total Runs",
+        "executionsCount": "{{count}} executions",
+        "successRate": "Success Rate",
+        "edit": "Edit"
+      },
+      "select": {
+        "title": "Select Application",
+        "subtitle": "Choose an application to create a new report configuration",
+        "link": "Select",
+        "noProductsBefore": "No applications are currently available. Please configure the required applications in",
+        "systemConfiguration": "System Configuration",
+        "noProductsAfter": "to proceed.",
+        "footerHint": "Select an application to continue with report configuration"
+      },
+      "page": {
+        "subtitle": "Set up what the report contains, when it runs and who receives it.",
+        "applicationBadge": "Application: {{name}}"
+      },
+      "stepNav": {
+        "format": {
+          "title": "Report format",
+          "summary": "File name, format and scope",
+          "description": "Name the output file, pick its format and choose who the report is for."
+        },
+        "collections": {
+          "title": "Collections & columns",
+          "summary": "Data source and columns",
+          "description": "Choose the collections the report reads and the columns it shows."
+        },
+        "schedule": {
+          "title": "Schedule",
+          "summary": "When the report runs",
+          "description": "Run the report on a schedule or only when someone starts it."
+        },
+        "generation": {
+          "title": "Generation & delivery",
+          "summary": "Storage and email recipients",
+          "description": "Choose where generated files are kept and who receives them by email."
+        },
+        "review": {
+          "title": "Review & save",
+          "summary": "Check everything, then save",
+          "description": "Check the settings below. Use Edit to change a section."
+        },
+        "savedAt": "Draft saved at {{time}}",
+        "autosaveHint": "A draft is saved each time you go to the next step"
+      },
+      "nextBlocked": {
+        "fillIn": "Fill in: {{fields}}",
+        "fix": "Correct: {{fields}}",
+        "generic": "Complete the required fields to continue.",
+        "listSeparator": ", ",
+        "selectFormat": "Select a report format.",
+        "noFormats": "Set up report formats for this application in System configuration first.",
+        "selectSchedule": "Choose a schedule option.",
+        "addRecipient": "Add at least one email recipient.",
+        "selectStorage": "Choose a file storage channel."
+      },
+      "formatsState": {
+        "loading": "Loading report formats…",
+        "emptyTitle": "No report formats for {{app}}",
+        "emptyBody": "No report formats are configured for {{app}}. Set them up in System configuration first.",
+        "emptyAction": "Open System configuration",
+        "emptyNoAccess": "Ask an administrator who can open System configuration to set them up.",
+        "errorBody": "The report formats for {{app}} could not be loaded.",
+        "retry": "Try again"
+      },
+      "scope": {
+        "legend": "Report scope",
+        "hint": "Optional. Choose one, or leave both unselected if the report is not limited to either.",
+        "clear": "Clear selection",
+        "none": "Not limited",
+        "APPLICATION": "One report for the whole application.",
+        "MERCHANT": "Limited to all merchants or to the merchants you select."
+      },
+      "merchantSelection": {
+        "ALL": "All merchants",
+        "SPECIFIC": "Selected merchants"
+      },
+      "scheduleSummary": {
+        "DAILY": "Daily at {{time}}",
+        "WEEKLY": "Weekly on {{day}} at {{time}}",
+        "MONTHLY": "Monthly on day {{day}} at {{time}}",
+        "MANUAL": "Run manually ({{frequency}} data)"
+      },
+      "review": {
+        "edit": "Edit",
+        "editSection": "Edit {{section}}",
+        "reportType": "Report type",
+        "scope": "Scope",
+        "multiSource": "Multi-source (linked) report",
+        "yes": "Yes",
+        "no": "No",
+        "scheduleOption": "Schedule option",
+        "schedule": "Runs",
+        "merchants": "Merchants",
+        "readyTitle": "Ready to save",
+        "readyInfo": "Everything required is filled in. Save the configuration to finish.",
+        "removeReport": "Remove this report"
+      }
+    },
+    "stepper": {
+      "navLabel": "Configuration steps",
+      "stepOf": "Step {{current}} of {{total}}",
+      "itemLabel": "Step {{number}}: {{title}}, {{state}}",
+      "lockedHint": "Finish the earlier steps first",
+      "jumpTo": "Go to step",
+      "progress": "{{percent}}% complete",
+      "states": {
+        "done": "completed",
+        "current": "current step",
+        "upcoming": "not started",
+        "locked": "locked, finish the earlier steps first"
+      }
+    }
+  }
+}

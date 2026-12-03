@@ -1,0 +1,147 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminDrivers.page.kicker' | translate"
+    [title]="'adminDrivers.detail.title' | translate"
+    [subtitle]="view.name(driver)"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <a class="btn btn-outline-secondary d-flex align-items-center gap-2" [routerLink]="['..']">
+        <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminShared.buttons.backToList' | translate }}
+      </a>
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminDriverDetail"></rou-screen-help>
+
+  <app-loading-state *ngIf="loading && !detail" [label]="'adminDrivers.review.loading' | translate"></app-loading-state>
+  <app-empty-state *ngIf="notFound" icon="bi-search" [title]="'adminDrivers.detail.notFound' | translate"></app-empty-state>
+  <app-error-state *ngIf="errorMessage" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="driver as d">
+    <!-- Summary -->
+    <section class="wk-panel driver-hero">
+      <div class="driver-hero__main">
+        <span class="driver-hero__avatar" aria-hidden="true">{{ view.initials(d) }}</span>
+        <div class="driver-hero__text">
+          <h2 class="driver-hero__name">{{ view.name(d) }}</h2>
+          <span class="wk-sub wk-mono">{{ view.phone(d) }}</span>
+          <div class="driver-hero__badges">
+            <app-status-badge [tone]="view.tone(d.status)"
+              [label]="view.statusKey(d.status) ? (view.statusKey(d.status)! | translate) : view.formatStatus(d.status)"></app-status-badge>
+            <app-status-badge [tone]="view.bgvTone(d.bgv_status)"
+              [label]="('adminDrivers.table.bgv' | translate) + ': ' + (view.bgvKey(d.bgv_status) ? (view.bgvKey(d.bgv_status)! | translate) : (d.bgv_status || ''))"></app-status-badge>
+            <span class="wk-chip wk-chip--neutral" *ngIf="view.vehicleType(d) !== '—'">{{ view.vehicleType(d) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="wk-actions">
+        <ng-container *rouHasPrivilege="'ADMIN_DRIVER_SUSPEND'">
+          <button type="button" *ngIf="d.status === 'ACTIVE'" class="btn btn-outline-warning" [disabled]="acting" (click)="suspend()">
+            <i class="bi bi-pause-circle-fill" aria-hidden="true"></i> {{ 'adminDrivers.menu.suspend' | translate }}
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'ADMIN_DRIVER_REACTIVATE'">
+          <button type="button" *ngIf="d.status === 'SUSPENDED'" class="btn btn-outline-success" [disabled]="acting" (click)="activate()">
+            <i class="bi bi-play-circle-fill" aria-hidden="true"></i> {{ 'adminDrivers.menu.activate' | translate }}
+          </button>
+        </ng-container>
+      </div>
+    </section>
+
+    <div class="wk-cards">
+      <section class="wk-card">
+        <h4 class="wk-section__title"><i class="bi bi-person" aria-hidden="true"></i> {{ 'adminDrivers.detail.sections.profile' | translate }}</h4>
+        <app-key-value-list [items]="view.profileItems(d, detail)"></app-key-value-list>
+      </section>
+
+      <section class="wk-card">
+        <h4 class="wk-section__title"><i class="bi bi-car-front" aria-hidden="true"></i> {{ 'adminDrivers.detail.sections.vehicle' | translate }}</h4>
+        <app-key-value-list [items]="view.vehicleItems(d, detail)"></app-key-value-list>
+      </section>
+
+      <section class="wk-card">
+        <h4 class="wk-section__title"><i class="bi bi-graph-up" aria-hidden="true"></i> {{ 'adminDrivers.detail.sections.activity' | translate }}</h4>
+        <app-key-value-list [items]="view.statItems(d)"></app-key-value-list>
+      </section>
+
+      <!-- Franchise link: drivers approved before franchises existed are linked (or moved) here -->
+      <section class="wk-card" *ngIf="canLinkFranchise || canUnlinkFranchise">
+        <h4 class="wk-section__title"><i class="bi bi-diagram-3" aria-hidden="true"></i> {{ 'adminDrivers.franchiseLink.title' | translate }}</h4>
+        <p class="wk-hint">{{ 'adminDrivers.franchiseLink.hint' | translate }}</p>
+        <label class="wk-field__label" for="driver-franchise">{{ 'adminDrivers.franchiseLink.pickerLabel' | translate }}</label>
+        <select id="driver-franchise" class="form-select" [(ngModel)]="selectedFranchiseId"
+          [disabled]="franchisesLoading || acting || !franchiseOptions.length">
+          <option value="">{{ (franchisesLoading ? 'adminDrivers.franchiseLink.loading' : 'adminDrivers.franchiseLink.pickerPlaceholder') | translate }}</option>
+          <option *ngFor="let o of franchiseOptions" [value]="o.franchiseId">{{ franchiseLabel(o) }}</option>
+        </select>
+        <span class="wk-hint" *ngIf="franchisesFailed">{{ 'adminDrivers.franchiseLink.loadFailed' | translate }}</span>
+        <span class="wk-hint" *ngIf="!franchisesLoading && !franchisesFailed && !franchiseOptions.length">{{ 'adminDrivers.franchiseLink.none' | translate }}</span>
+        <div class="wk-actions mt-3">
+          <button *rouHasPrivilege="'FRANCHISE_ADMIN_DRIVER_CREATE'" type="button" class="btn btn-primary d-flex align-items-center gap-2"
+            [disabled]="acting || !selectedFranchiseId" (click)="linkToFranchise()">
+            <i class="bi bi-link-45deg" aria-hidden="true"></i> {{ 'adminDrivers.franchiseLink.link' | translate }}
+          </button>
+          <button *rouHasPrivilege="'FRANCHISE_ADMIN_DRIVER_DELETE'" type="button" class="btn btn-outline-danger d-flex align-items-center gap-2"
+            [disabled]="acting || !selectedFranchiseId" (click)="removeFromFranchise()">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> {{ 'adminDrivers.franchiseLink.unlink' | translate }}
+          </button>
+        </div>
+      </section>
+
+      <section class="wk-card wk-card--wide">
+        <h4 class="wk-section__title"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> {{ 'adminDrivers.detail.sections.documents' | translate }}</h4>
+        <ul class="doc-list" *ngIf="documents.length; else noDocs">
+          <li class="doc-list__row" *ngFor="let doc of documents">
+            <strong class="text-capitalize">{{ view.docTypeKey(doc[0]) ? (view.docTypeKey(doc[0])! | translate) : view.formatDocLabel(doc[0]) }}</strong>
+            <span class="doc-list__meta">
+              <app-status-badge [tone]="doc[1]?.status === 'uploaded' ? 'success' : 'warning'"
+                [label]="view.docStatusKey(doc[1]?.status) ? (view.docStatusKey(doc[1]?.status)! | translate) : (doc[1]?.status || '')"></app-status-badge>
+              <ng-container *ngIf="detail?.ai_check_results?.[doc[0]] as ai">
+                <app-status-badge [tone]="ai.valid ? 'success' : 'danger'" [label]="(ai.valid ? 'adminDrivers.review.aiPass' : 'adminDrivers.review.aiFlag') | translate"></app-status-badge>
+              </ng-container>
+              <a *ngIf="documentLink(doc[1]) as link" [href]="link" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary"
+                [title]="'adminDrivers.review.viewDocument' | translate">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              </a>
+            </span>
+          </li>
+        </ul>
+        <ng-template #noDocs><span class="wk-hint">{{ 'adminDrivers.review.noDocs' | translate }}</span></ng-template>
+
+        <h5 class="doc-store__title">{{ 'adminDrivers.review.dmsTitle' | translate }}</h5>
+        <div class="doc-list__row" *ngFor="let cat of dmsCategories">
+          <strong>{{ cat.labelKey | translate }}</strong>
+          <rou-doc-upload [inputId]="'driverDms_' + cat.category" [disabled]="true" [category]="cat.category" [ownerId]="driverId" [autoLoad]="true"></rou-doc-upload>
+        </div>
+      </section>
+
+      <!-- KYC decision -->
+      <section class="wk-card wk-card--wide" *ngIf="kycPending">
+        <h4 class="wk-section__title"><i class="bi bi-clipboard-check" aria-hidden="true"></i> {{ 'adminDrivers.detail.sections.review' | translate }}</h4>
+        <div class="wk-note wk-note--info">
+          <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+          <div>{{ 'adminDrivers.review.noteApprove' | translate }}</div>
+        </div>
+        <label class="wk-field__label" for="driver-notes">
+          {{ 'adminDrivers.review.notesLabel' | translate }} <span class="wk-hint">{{ 'adminDrivers.review.notesRequired' | translate }}</span>
+        </label>
+        <textarea id="driver-notes" class="form-control" rows="3" [(ngModel)]="reviewNotes"
+          [placeholder]="'adminDrivers.review.notesPlaceholder' | translate"></textarea>
+        <div class="wk-actions mt-3">
+          <button *rouHasPrivilege="'ADMIN_DRIVER_APPROVE'" type="button" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="acting" (click)="approve()">
+            <span *ngIf="acting" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <i *ngIf="!acting" class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ 'adminDrivers.review.approve' | translate }}
+          </button>
+          <button *rouHasPrivilege="'ADMIN_DRIVER_REJECT'" type="button" class="btn btn-danger d-flex align-items-center gap-2" [disabled]="acting || !reviewNotes.trim()" (click)="reject()">
+            <i class="bi bi-x-circle-fill" aria-hidden="true"></i> {{ 'adminDrivers.review.reject' | translate }}
+          </button>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+</div>

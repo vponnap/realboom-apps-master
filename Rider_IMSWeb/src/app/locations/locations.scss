@@ -1,0 +1,147 @@
+// Locations Page Styles
+// Primary: #003580 | Accent: #FF6600 | Font: Outfit, Poppins
+
+.locations-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+// ── Site chip selector ──────────────────────────────────────────────────────
+.site-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.site-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--theme-soft-border);
+  background: var(--workspace-panel);
+  color: var(--edu-ink);
+  font-size: 0.82rem;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: box-shadow .15s ease, border-color .15s ease, transform .1s ease;
+
+  i { color: var(--edu-muted); font-size: 0.9rem; }
+
+  &:hover {
+    box-shadow: 0 3px 12px rgba(0, 53, 128, 0.1);
+    transform: translateY(-1px);
+  }
+
+  &.active {
+    border-color: #003580;
+    box-shadow: 0 3px 12px rgba(0, 53, 128, 0.16);
+
+    i { color: #003580; }
+    .site-chip__code { color: #003580; }
+  }
+}
+
+.site-chip__code {
+  font-family: 'Courier New', monospace;
+  font-weight: 800;
+}
+
+.site-chip__name {
+  color: var(--edu-muted);
+}
+
+// ── Hierarchy cell ───────────────────────────────────────────────────────────
+.loc-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.loc-indent-icon {
+  color: var(--edu-muted);
+  font-size: 0.75rem;
+}
+
+.loc-root-icon {
+  color: #003580;
+  font-size: 0.85rem;
+}
+
+.loc-code {
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--edu-ink);
+}
+
+.loc-name {
+  font-size: 0.76rem;
+}
+
+.location-row {
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--theme-row-hover);
+  }
+
+  &--selected {
+    background-color: color-mix(in srgb, #FF6600 10%, transparent);
+  }
+}
+
+// ── Level chip ────────────────────────────────────────────────────────────────
+.level-chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--theme-soft-surface);
+  color: #003580;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+// ── Boolean flags ─────────────────────────────────────────────────────────────
+.flag-yes {
+  color: #16a34a;
+  margin-right: 4px;
+}
+
+.flag-no {
+  color: var(--edu-muted);
+  margin-right: 4px;
+  opacity: .5;
+}
+
+// ── Parent-target hint ────────────────────────────────────────────────────────
+.parent-target-hint {
+  font-size: 0.78rem;
+  color: var(--edu-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  i { color: #FF6600; }
+}
+
+.link-btn {
+  border: none;
+  background: transparent;
+  color: #003580;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.font-mono {
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+}

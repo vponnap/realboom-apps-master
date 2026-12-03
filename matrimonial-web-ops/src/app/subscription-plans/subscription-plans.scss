@@ -1,0 +1,449 @@
+// The plans list. The card itself is styled in plan-card.scss; colours come from the portal's theme tokens
+// (see styles/_ops-theme.scss), so every theme restyles this screen.
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+// ---- summary ----
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.summary-tile {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+
+    i {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--kumkum-soft);
+      color: var(--link);
+    }
+  }
+
+  &__value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  &__hint {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  &--warn &__value {
+    color: var(--warning);
+  }
+}
+
+// ---- view switch ----
+.view-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.view-switch {
+  display: inline-flex;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  overflow: hidden;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+
+    &.active {
+      background: var(--kumkum-soft);
+      color: var(--link);
+    }
+  }
+}
+
+// ---- cards ----
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 22px;
+  align-items: stretch;
+  padding-top: 8px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// ---- empty state ----
+.plan-empty {
+  padding: 40px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  > i {
+    font-size: 34px;
+    color: var(--kumkum);
+  }
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  p {
+    color: var(--text-secondary);
+    max-width: 440px;
+  }
+}
+
+.template-row {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+
+  &__title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary) !important;
+  }
+
+  &__buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 240px));
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+  }
+
+  &__hint {
+    font-size: 12.5px;
+    color: var(--text-muted) !important;
+  }
+}
+
+.template-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--card);
+  color: var(--text-primary);
+  border: 1px solid var(--divider);
+  border-top: 4px solid var(--gray-300);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.15s;
+
+  &:hover {
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-1px);
+  }
+
+  &[data-tier='SILVER'] {
+    border-top-color: #94a3b8;
+  }
+
+  &[data-tier='GOLD'] {
+    border-top-color: var(--pasupu);
+  }
+
+  &[data-tier='PLATINUM'] {
+    border-top-color: var(--kumkum);
+  }
+
+  &__tier {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  &__text {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+}
+
+// ---- data tables (plans table view and members history) ----
+.data-card {
+  background: var(--card);
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.data-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+
+  th {
+    position: sticky;
+    top: 0;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--divider);
+    font-size: 13.5px;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--gray-50) 55%, transparent);
+  }
+
+  tbody tr:hover td {
+    background: var(--kumkum-soft);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .col-actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .was {
+    display: inline;
+    margin-left: 6px;
+    text-decoration: line-through;
+  }
+}
+
+.cell-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+.cell-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 17px;
+  background: var(--gray-100);
+  color: var(--text-secondary);
+
+  &--round {
+    border-radius: 50%;
+    background: var(--kumkum-soft);
+    color: var(--link);
+  }
+
+  &[data-tier='SILVER'] {
+    background: color-mix(in srgb, #94a3b8 22%, transparent);
+    color: #64748b;
+  }
+
+  &[data-tier='GOLD'] {
+    background: var(--pasupu-soft);
+    color: var(--pasupu-dark);
+  }
+
+  &[data-tier='PLATINUM'] {
+    background: var(--kumkum-soft);
+    color: var(--link);
+  }
+}
+
+// The four plan-usage counters of the History row: messages sent, profile views received, profiles saved, premium searches.
+.activity-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.activity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: help;
+
+  i {
+    color: var(--text-muted);
+  }
+}
+
+.cell-icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+
+  i {
+    color: var(--text-muted);
+  }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  margin-right: 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--gray-100);
+  color: var(--text-secondary);
+  white-space: nowrap;
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &--ok {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  &--off {
+    background: var(--gray-100);
+    color: var(--text-muted);
+  }
+
+  &--info {
+    background: var(--info-soft);
+    color: var(--info);
+  }
+
+  &--accent {
+    background: var(--kumkum-soft);
+    color: var(--link);
+  }
+
+  &--tier[data-tier='SILVER'] {
+    background: color-mix(in srgb, #94a3b8 22%, transparent);
+    color: var(--text-primary);
+  }
+
+  &--tier[data-tier='GOLD'] {
+    background: var(--pasupu-soft);
+    color: var(--on-pasupu);
+  }
+
+  &--tier[data-tier='PLATINUM'] {
+    background: var(--kumkum-soft);
+    color: var(--link);
+  }
+}
+
+.icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--divider);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+
+  &:hover:not(:disabled) {
+    background: var(--kumkum-soft);
+    color: var(--link);
+    border-color: var(--kumkum);
+  }
+
+  &--warn:hover:not(:disabled) {
+    background: var(--warning-soft);
+    color: var(--warning);
+    border-color: var(--warning);
+  }
+
+  &--ok:hover:not(:disabled) {
+    background: var(--success-soft);
+    color: var(--success);
+    border-color: var(--success);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.table-empty {
+  padding: 36px 16px !important;
+  text-align: center;
+  color: var(--text-secondary) !important;
+}

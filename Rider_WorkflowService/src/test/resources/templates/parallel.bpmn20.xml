@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:rider="http://rider.com/workflow/extensions"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Two reviews at the same time ("Legal check" and "Finance check"). The request is approved only when BOTH approve;
+      if either rejects, it is rejected. Each step's decision is kept as decision_<stepId> (decision_legalCheck,
+      decision_financeCheck), and the end events say how it ended (rider:outcome), because the last step to finish
+      would otherwise decide. Give each step its own roles or people in "Step settings".
+    -->
+    <process id="tpl-parallel" name="Template parallel" isExecutable="true">
+        <startEvent id="startEvent" name="Submitted"/>
+        <parallelGateway id="fork" name="Review together"/>
+        <userTask id="legalCheck" name="Legal check"/>
+        <userTask id="financeCheck" name="Finance check"/>
+        <parallelGateway id="join" name="Both done"/>
+        <exclusiveGateway id="verdict" name="Both approved?"/>
+        <endEvent id="endApproved" name="Approved" rider:outcome="APPROVED"><extensionElements><flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/></extensionElements></endEvent>
+        <endEvent id="endRejected" name="Rejected" rider:outcome="REJECTED"><extensionElements><flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/></extensionElements></endEvent>
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="fork"/>
+        <sequenceFlow id="flowToLegal" sourceRef="fork" targetRef="legalCheck"/>
+        <sequenceFlow id="flowToFinance" sourceRef="fork" targetRef="financeCheck"/>
+        <sequenceFlow id="flowLegalDone" sourceRef="legalCheck" targetRef="join"/>
+        <sequenceFlow id="flowFinanceDone" sourceRef="financeCheck" targetRef="join"/>
+        <sequenceFlow id="flowJoined" sourceRef="join" targetRef="verdict"/>
+        <sequenceFlow id="flowAllApproved" name="Both approved" sourceRef="verdict" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision_legalCheck == 'APPROVED' && decision_financeCheck == 'APPROVED'}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowAnyRejected" name="Either rejected" sourceRef="verdict" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision_legalCheck != 'APPROVED' || decision_financeCheck != 'APPROVED'}]]></conditionExpression>
+        </sequenceFlow>
+    </process>
+</definitions>

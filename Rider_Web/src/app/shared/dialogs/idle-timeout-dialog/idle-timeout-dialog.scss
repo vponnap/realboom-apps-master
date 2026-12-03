@@ -1,0 +1,66 @@
+.idle-dialog {
+  width: min(440px, 92vw);
+  background: var(--workspace-panel, #fff);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.dialog-header {
+  display: flex;
+  gap: 14px;
+  padding: 22px 24px 14px;
+
+  h2 {
+    margin: 0 0 4px;
+    color: var(--edu-ink, #111827);
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--edu-muted, #64748b);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+}
+
+.dialog-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 1.1rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 24px 22px;
+}
+
+.btn {
+  min-width: 92px;
+  border-radius: 9px;
+  padding: 9px 16px;
+  font-weight: 700;
+}
+
+.btn-cancel {
+  border: 1px solid var(--workspace-border, #e5e7eb);
+  background: var(--workspace-panel);
+  color: var(--edu-muted);
+}
+
+.btn-confirm {
+  border: 1px solid #b45309;
+  background: #b45309;
+  color: #fff;
+}

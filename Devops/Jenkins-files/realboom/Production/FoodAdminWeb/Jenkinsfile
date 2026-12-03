@@ -1,0 +1,115 @@
+// JOB NAME: Food Admin Web
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+//
+// food-delivery-platform/admin-web: the admin portal of the food delivery product (Angular, served by nginx).
+// It is a native-federation remote (name railcab-food) mounted by Rider_Web at /food: the ops nginx serves it at /food-remote/ (port 8107)
+// and passes /api/v1/food/ to the food backend. It talks to the food backend directly, not through the realboom gateway.
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'API_ORIGIN',
+            defaultValue: 'https://ops.pasupukumkuma.net',
+            description: 'Origin of the site the food backend is reached through (no path), written into the build (src/app/core/environment.ts). The app adds the API path itself. Inside Rider_Web it must be an https address on the portal itself, or the browser blocks the calls as mixed content.'
+        )
+    }
+
+    environment {
+        // Angular build configuration of the admin web (production | development).
+        APP_PROFILE = 'production'
+        IMAGE_NAME = 'realboom-prod-food-adminweb-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-prod-food-adminweb-container'
+        HOST_PORT = '8107'
+        CONTAINER_PORT = '80'
+        // Per-service resource limits
+        MEM_LIMIT = '128m'
+        CPU_LIMIT = '0.25'
+    }
+
+    stages {
+        stage('Check Inputs') {
+            steps {
+                script {
+                    if (!(params.API_ORIGIN ==~ /https?:\/\/[A-Za-z0-9.:\-]+/)) {
+                        error("API_ORIGIN must be an http(s) origin without a path, spaces or quotes, like https://ops.example.com (got '${params.API_ORIGIN}')")
+                    }
+                }
+            }
+        }
+
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        sparseCheckoutPaths: [[path: 'food-delivery-platform/admin-web']]
+                    ]]
+                ])
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('food-delivery-platform/admin-web') {
+                    sh """
+                        docker build \
+                            --build-arg APP_PROFILE=${APP_PROFILE} \
+                            --build-arg API_ORIGIN=${params.API_ORIGIN} \
+                            -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

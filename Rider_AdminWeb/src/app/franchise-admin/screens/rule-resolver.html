@@ -1,0 +1,164 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminFranchise.kicker' | translate"
+    [title]="'adminFranchise.resolver.title' | translate"
+    [subtitle]="'adminFranchise.resolver.subtitle' | translate"
+    [loading]="loading()"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  </rou-page-header>
+
+  <form class="wk-filters" [formGroup]="form" (ngSubmit)="resolve()" novalidate>
+    <div class="wk-filter-row">
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminFranchise.resolver.kind' | translate }}</span>
+        <rou-searchable-select formControlName="kind" [allowOther]="false">
+          <rou-ss-option *ngFor="let kind of kinds" [value]="kind" [label]="kindKeys[kind] | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminFranchise.fields.franchise' | translate }}</span>
+        <app-franchise-picker formControlName="franchiseId" inputId="fa-resolve-franchise"
+                              [placeholder]="'adminFranchise.fields.franchisePlaceholder' | translate"
+                              [ariaLabel]="'adminFranchise.fields.franchise' | translate"></app-franchise-picker>
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminFranchise.fields.cityCode' | translate }}</span>
+        <rou-searchable-select formControlName="cityCode" [allowOther]="false" [items]="cityItems()" [placeholder]="'adminShared.fields.all' | translate"
+                               [ariaLabel]="'adminFranchise.fields.cityCode' | translate">
+        </rou-searchable-select>
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminFranchise.fields.vertical' | translate }}</span>
+        <rou-searchable-select formControlName="vertical" [options]="verticals" [placeholder]="'adminShared.fields.all' | translate"
+                               [ariaLabel]="'adminFranchise.fields.vertical' | translate"></rou-searchable-select>
+      </label>
+      <label class="wk-field" *ngIf="form.controls.kind.value === 'COMMISSION_PLAN'">
+        <span class="wk-field__label">{{ 'adminFranchise.resolver.placeType' | translate }}</span>
+        <rou-searchable-select formControlName="placeType" [allowOther]="false" [placeholder]="'adminFranchise.resolver.ownPlace' | translate">
+          <rou-ss-option *ngFor="let type of placeTypes" [value]="type" [label]="placeTypeKeys[type] | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label class="wk-field" *ngIf="form.controls.kind.value === 'COMMISSION_PLAN' && form.controls.placeType.value">
+        <span class="wk-field__label">{{ 'adminFranchise.fields.countryCode' | translate }}</span>
+        <input class="form-control" formControlName="countryCode" maxlength="2" />
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminFranchise.resolver.date' | translate }}</span>
+        <input class="form-control" type="date" formControlName="date" />
+      </label>
+      <div class="fa-filter-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">{{ 'adminFranchise.resolver.resolve' | translate }}</button>
+      </div>
+    </div>
+    <p class="wk-hint mb-0 mt-2">{{ 'adminFranchise.resolver.hint' | translate }}</p>
+  </form>
+
+  <div class="wk-note wk-note--warning" role="status" *ngIf="message()">{{ message() }}</div>
+
+  <section class="table-surface" *ngIf="result() as res" aria-labelledby="fa-resolve-title">
+    <div class="table-surface__header">
+      <div class="table-heading"><h2 id="fa-resolve-title">{{ kindKeys[res.kind] | translate }}</h2></div>
+    </div>
+    <div class="table-surface__body">
+      <dl class="row mb-3">
+        <dt class="col-sm-3">{{ 'adminFranchise.resolver.date' | translate }}</dt>
+        <dd class="col-sm-9">{{ res.date }}</dd>
+        <dt class="col-sm-3">{{ 'adminFranchise.resolver.foundIn' | translate }}</dt>
+        <dd class="col-sm-9">
+          <app-status-badge tone="info" [label]="enumLabel(scopeKeys, res.scope.level)"></app-status-badge>
+          <span class="ms-2">{{ scopeText() }}</span>
+          <div class="form-text" *ngIf="appliedByPlan()" data-testid="plan-applied">{{ 'adminFranchise.resolver.planApplied' | translate }}</div>
+        </dd>
+        <dt class="col-sm-3">{{ 'adminFranchise.fields.period' | translate }}</dt>
+        <dd class="col-sm-9">{{ res.rule.effectiveFrom }} → {{ res.rule.effectiveTo || '…' }}</dd>
+      </dl>
+
+      <dl class="row mb-3" *ngIf="res.tierMode" data-testid="tier-info">
+        <dt class="col-sm-3">{{ 'adminFranchise.resolver.tierMode' | translate }}</dt>
+        <dd class="col-sm-9"><app-status-badge [tone]="res.tierMode === 'ON' ? 'success' : 'info'" [label]="enumLabel(tierModeKeys, res.tierMode)"></app-status-badge></dd>
+        <dt class="col-sm-3">{{ 'adminFranchise.resolver.tierResult' | translate }}</dt>
+        <dd class="col-sm-9">
+          <ng-container *ngIf="res.tierScope; else noTier">
+            <app-status-badge [tone]="tierMatched() ? 'success' : 'neutral'" [label]="enumLabel(scopeKeys, res.tierScope.level)"></app-status-badge>
+            <span class="ms-2">{{ tierScopeText() }}</span>
+            <div class="form-text" *ngIf="tierMatched() && appliedByTier()">{{ 'adminFranchise.resolver.tierApplied' | translate }}</div>
+            <div class="form-text" *ngIf="tierMatched() && !appliedByTier()">{{ 'adminFranchise.resolver.tierShadow' | translate }}</div>
+            <div class="form-text" *ngIf="!tierMatched()">{{ 'adminFranchise.resolver.tierNotMatched' | translate }}</div>
+          </ng-container>
+          <ng-template #noTier>{{ 'adminFranchise.resolver.tierNone' | translate }}</ng-template>
+        </dd>
+      </dl>
+
+      <ng-container *ngIf="fee() as f">
+        <dl class="row mb-0">
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.fee' | translate }}</dt>
+          <dd class="col-sm-9">
+            <ng-container *ngIf="f.terms.feeType === 'FIXED'; else resolvedPct">{{ f.terms.fixedAmount | franchiseMoney }}</ng-container>
+            <ng-template #resolvedPct>{{ bp(f.terms.percentageBp) }} · {{ enumLabel(baseKeys, f.terms.percentageBase) }}</ng-template>
+          </dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.gst' | translate }}</dt>
+          <dd class="col-sm-9">{{ enumLabel(gstKeys, f.terms.gstTreatment) }} {{ bp(f.terms.gstRateBp) }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.maxAgents' | translate }}</dt><dd class="col-sm-9">{{ f.maxAgents ?? '—' }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.maxMembers' | translate }}</dt><dd class="col-sm-9">{{ f.maxMembers ?? '—' }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.version' | translate }}</dt><dd class="col-sm-9">{{ f.scheduleVersion }}</dd>
+        </dl>
+      </ng-container>
+
+      <ng-container *ngIf="plan() as p">
+        <dl class="row mb-3">
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.planVersion' | translate }}</dt><dd class="col-sm-9">{{ p.planVersion }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.gst' | translate }}</dt><dd class="col-sm-9">{{ enumLabel(gstKeys, p.gstTreatment) }} {{ bp(p.gstRateBp) }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.roundingMode' | translate }}</dt><dd class="col-sm-9">{{ enumLabel(roundingKeys, p.roundingMode) }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.remainderParty' | translate }}</dt><dd class="col-sm-9">{{ enumLabel(partyKeys, p.remainderParty) }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.cashbackCondition' | translate }}</dt><dd class="col-sm-9">{{ enumLabel(cashbackKeys, p.cashbackCondition) }}</dd>
+        </dl>
+        <table class="fa-table">
+          <thead>
+            <tr>
+              <th>{{ 'adminFranchise.fields.party' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.share' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.active' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let line of p.lines">
+              <td>{{ enumLabel(partyKeys, line.party) }}</td>
+              <td class="wk-num">
+                <ng-container *ngIf="line.valueType === 'FIXED'; else planPct">{{ line.fixedAmount | franchiseMoney }}</ng-container>
+                <ng-template #planPct>{{ bp(line.basisPoints) }}</ng-template>
+              </td>
+              <td>{{ (line.active ? 'adminShared.fields.yes' : 'adminShared.fields.no') | translate }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </ng-container>
+
+      <ng-container *ngIf="referral() as r">
+        <dl class="row mb-0">
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.rate' | translate }}</dt>
+          <dd class="col-sm-9">
+            <ng-container *ngIf="r.rate.valueType === 'FIXED'; else refPct">{{ r.rate.fixedAmount | franchiseMoney }}</ng-container>
+            <ng-template #refPct>{{ bp(r.rate.basisPoints) }}</ng-template>
+          </dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.maxReferralsPerMember' | translate }}</dt><dd class="col-sm-9">{{ r.maxReferralsPerMember ?? '—' }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.version' | translate }}</dt><dd class="col-sm-9">{{ r.ruleVersion }}</dd>
+        </dl>
+      </ng-container>
+
+      <ng-container *ngIf="payoutRule() as pr">
+        <dl class="row mb-0">
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.minimumAmount' | translate }}</dt><dd class="col-sm-9">{{ pr.minimumAmount | franchiseMoney }}</dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.payoutFee' | translate }}</dt>
+          <dd class="col-sm-9">
+            <ng-container *ngIf="pr.fee as fee">
+              <ng-container *ngIf="fee.feeType === 'FIXED'; else prPct">{{ fee.fixedAmount | franchiseMoney }}</ng-container>
+              <ng-template #prPct>{{ bp(fee.percentageBp) }}</ng-template>
+              · {{ enumLabel(gstKeys, fee.gstTreatment) }} {{ bp(fee.gstRateBp) }}
+            </ng-container>
+          </dd>
+          <dt class="col-sm-3">{{ 'adminFranchise.fields.version' | translate }}</dt><dd class="col-sm-9">{{ pr.ruleVersion }}</dd>
+        </dl>
+      </ng-container>
+    </div>
+  </section>
+</div>

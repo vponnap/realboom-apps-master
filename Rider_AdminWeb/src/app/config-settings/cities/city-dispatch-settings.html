@@ -1,0 +1,165 @@
+<section class="cds" aria-labelledby="cdsTitle">
+  <header class="cds__head">
+    <div>
+      <h4 class="wk-section__title" id="cdsTitle"><i class="bi bi-broadcast" aria-hidden="true"></i> {{ 'adminConfigCities.dispatch.title' | translate }}</h4>
+      <p class="wk-hint mb-0">{{ 'adminConfigCities.dispatch.subtitle' | translate: { city: city.name } }}</p>
+    </div>
+    <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="load()" [disabled]="loading()">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </header>
+
+  <div class="wk-note" role="status" *ngIf="pendingRequestId() as requestId">
+    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+    <strong>{{ 'adminConfigSettings.pending.sentTitle' | translate }}</strong>
+    <span>{{ 'adminConfigSettings.pending.sentBody' | translate }}</span>
+    <code class="wk-mono">{{ requestId }}</code>
+  </div>
+
+  <div class="wk-note wk-note--warning cds__confirm" role="alertdialog" aria-live="assertive" *ngIf="resetRow() as r">
+    <div class="cds__confirm-text">
+      <strong>{{ 'adminConfigCities.dispatch.useGlobalTitle' | translate }}</strong>
+      <span>{{ 'adminConfigCities.dispatch.useGlobalBody' | translate: { setting: label(r), city: city.name } }}</span>
+      <label class="form-label mb-0 mt-2" for="cdsResetReason">{{ 'adminShared.fields.reason' | translate }}</label>
+      <input id="cdsResetReason" class="form-control form-control-sm" [formControl]="resetReason" [maxlength]="reasonMax"
+             [class.is-invalid]="resetReason.touched && resetReason.invalid" />
+      <div class="invalid-feedback d-block" *ngIf="resetReason.touched && resetReason.invalid">
+        {{ 'adminShared.validation.required' | translate: { field: ('adminShared.fields.reason' | translate) } }}
+      </div>
+    </div>
+    <div class="wk-actions">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelUseGlobal()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+      <button type="button" class="btn btn-warning btn-sm" (click)="confirmUseGlobal()">{{ 'adminConfigCities.dispatch.useGlobal' | translate }}</button>
+    </div>
+  </div>
+
+  <app-loading-state *ngIf="loading() && !rows().length"></app-loading-state>
+  <app-error-state *ngIf="loadError() && !loading()" [message]="loadError()" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="!loadError()">
+    <div class="cds__group" *ngFor="let group of groups">
+      <h5 class="cds__group-title" *ngIf="rowsOf(group).length">{{ groupLabelKeys[group] | translate }}</h5>
+      <div class="cds__row" *ngFor="let row of rowsOf(group)" [class.cds__row--editing]="isEditing(row)">
+        <div class="cds__main">
+          <div class="cds__name">
+            <strong>{{ label(row) }}</strong>
+            <code class="wk-mono cds__key">{{ row.def.key }}</code>
+            <span class="wk-chip wk-chip--danger" *ngIf="row.definition?.risk === 'HIGH'">{{ riskLabel('HIGH') }}</span>
+          </div>
+          <div class="cds__value">
+            <span class="cds__effective" dir="ltr">{{ valueText(row) }}</span>
+            <app-status-badge [tone]="sourceTone(row)" [label]="sourceLabel(row)"></app-status-badge>
+            <span class="wk-chip wk-chip--warning" *ngIf="row.pending">
+              <i class="bi bi-hourglass-split" aria-hidden="true"></i> {{ 'adminConfigSettings.pending.awaitingApproval' | translate }}
+            </span>
+          </div>
+          <div class="wk-hint" *ngIf="!row.definition">{{ 'adminConfigCities.dispatch.notInCatalogue' | translate }}</div>
+          <div class="wk-hint" *ngIf="row.definition && !row.definition.cityOverridable">{{ 'adminConfigCities.dispatch.notCityOverridable' | translate }}</div>
+        </div>
+        <div class="wk-actions wk-nowrap" *ngIf="!isEditing(row)">
+          <ng-container *rouHasPrivilege="'CONFIG_SETTING_UPDATE'">
+            <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="!editable(row)" (click)="startEdit(row)">
+              {{ 'adminConfigCities.dispatch.setForCity' | translate }}
+            </button>
+          </ng-container>
+          <ng-container *rouHasPrivilege="'CONFIG_SETTING_OVERRIDE_DELETE'">
+            <button type="button" class="btn btn-sm btn-outline-warning" *ngIf="row.source === 'CITY'" (click)="askUseGlobal(row)">
+              {{ 'adminConfigCities.dispatch.useGlobal' | translate }}
+            </button>
+          </ng-container>
+        </div>
+
+        <div class="cds__editor" *ngIf="isEditing(row)">
+          <div class="wk-note wk-note--danger" role="note" *ngIf="row.definition?.risk === 'HIGH'">
+            <i class="bi bi-shield-exclamation" aria-hidden="true"></i> {{ 'adminConfigSettings.edit.highWarning' | translate }}
+          </div>
+
+          <ng-container [ngSwitch]="row.def.editor">
+            <div *ngSwitchCase="'steps'">
+              <span class="form-label d-block">{{ 'adminConfigCities.dispatch.stepsLabel' | translate }}</span>
+              <div class="cds__steps">
+                <div class="cds__step" *ngFor="let step of stepsDraft; let i = index">
+                  <input type="number" class="form-control form-control-sm" min="0.5" max="50" step="0.5" [value]="step"
+                         [attr.aria-label]="'adminConfigCities.dispatch.stepN' | translate: { n: i + 1 }"
+                         (input)="setStep(i, $any($event.target).value)" />
+                  <button type="button" class="btn btn-sm btn-link text-danger p-0" (click)="removeStep(i)"
+                          [attr.aria-label]="'adminConfigCities.dispatch.removeStep' | translate: { n: i + 1 }">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addStep()" [disabled]="stepsDraft.length >= maxSteps">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'adminConfigCities.dispatch.addStep' | translate }}
+                </button>
+              </div>
+              <div class="wk-hint mt-1">
+                {{ 'adminConfigCities.dispatch.stepsHint' | translate: { max: maxSteps } }}
+                <ng-container *ngIf="maxPickupKm !== null"> {{ 'adminConfigCities.dispatch.stepsCap' | translate: { max: maxPickupKm } }}</ng-container>
+              </div>
+              <button type="button" class="btn btn-sm btn-link px-0" *ngIf="tierSuggestion as s" (click)="applyTierSuggestion()">
+                {{ 'adminConfigCities.dispatch.useTierSuggestion' | translate: { steps: s.steps.join(', '), tier: city.tier } }}
+              </button>
+            </div>
+
+            <div *ngSwitchCase="'vehicleSteps'">
+              <span class="form-label d-block">{{ 'adminConfigCities.dispatch.vehicleStepsLabel' | translate }}</span>
+              <p class="wk-hint">{{ 'adminConfigCities.dispatch.vehicleStepsHint' | translate }}</p>
+              <div class="cds__vrow" *ngFor="let vr of vehicleDraft; let i = index">
+                <select class="form-select form-select-sm" [value]="vr.vehicleType" (change)="setVehicleRow(i, 'vehicleType', $any($event.target).value)"
+                        [attr.aria-label]="'adminConfigCities.dispatch.vehicleType' | translate">
+                  <option value="">{{ 'adminConfigCities.dispatch.chooseVehicle' | translate }}</option>
+                  <option *ngFor="let v of vehicleTypes" [value]="v.value" [selected]="v.value === vr.vehicleType">{{ v.labelKey | translate }}</option>
+                </select>
+                <input class="form-control form-control-sm" [value]="vr.steps" dir="ltr"
+                       [placeholder]="'adminConfigCities.dispatch.vehicleStepsPlaceholder' | translate"
+                       [attr.aria-label]="'adminConfigCities.dispatch.stepsLabel' | translate"
+                       (input)="setVehicleRow(i, 'steps', $any($event.target).value)" />
+                <button type="button" class="btn btn-sm btn-link text-danger p-0" (click)="removeVehicleRow(i)"
+                        [attr.aria-label]="'adminConfigCities.dispatch.removeVehicleRow' | translate: { n: i + 1 }">
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addVehicleRow()">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'adminConfigCities.dispatch.addVehicleRow' | translate }}
+              </button>
+            </div>
+
+            <div *ngSwitchDefault>
+              <label class="form-label" [for]="'cdsValue'">{{ 'adminConfigCities.dispatch.cityValue' | translate }}</label>
+              <ng-container [ngSwitch]="row.definition?.valueType">
+                <select *ngSwitchCase="'BOOLEAN'" id="cdsValue" class="form-select form-select-sm" [formControl]="valueControl">
+                  <option value="true">{{ 'adminConfigSettings.value.enabled' | translate }}</option>
+                  <option value="false">{{ 'adminConfigSettings.value.disabled' | translate }}</option>
+                </select>
+                <select *ngSwitchCase="'ENUM'" id="cdsValue" class="form-select form-select-sm" [formControl]="valueControl">
+                  <option *ngFor="let o of enumOptions(row)" [value]="o.value">{{ o.label }}</option>
+                </select>
+                <input *ngSwitchDefault id="cdsValue" class="form-control form-control-sm" [formControl]="valueControl" inputmode="decimal" dir="ltr" />
+              </ng-container>
+              <div class="wk-hint" *ngIf="row.definition?.unit">{{ row.definition?.unit }}</div>
+            </div>
+          </ng-container>
+
+          <div class="invalid-feedback d-block" *ngIf="draftError(row) as e">{{ e.key | translate: e.params }}</div>
+
+          <label class="form-label mt-2" for="cdsReason">{{ 'adminShared.fields.reason' | translate }}</label>
+          <input id="cdsReason" class="form-control form-control-sm" [formControl]="reasonControl" [maxlength]="reasonMax"
+                 [class.is-invalid]="reasonControl.touched && reasonControl.invalid" />
+          <div class="invalid-feedback d-block" *ngIf="reasonControl.touched && reasonControl.invalid">
+            {{ 'adminShared.validation.required' | translate: { field: ('adminShared.fields.reason' | translate) } }}
+          </div>
+          <div class="wk-error mt-2" role="alert" *ngIf="formError()">{{ formError() }}</div>
+
+          <div class="wk-actions mt-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelEdit()" [disabled]="saving()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+            <ng-container *rouHasPrivilege="'CONFIG_SETTING_UPDATE'">
+              <button type="button" class="btn btn-primary btn-sm" (click)="save(row)" [disabled]="saving() || !!draftError(row)">
+                <span class="spinner-border spinner-border-sm me-1" *ngIf="saving()" aria-hidden="true"></span>
+                {{ 'adminShared.buttons.save' | translate }}
+              </button>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</section>

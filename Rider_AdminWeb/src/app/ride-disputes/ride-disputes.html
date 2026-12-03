@@ -1,0 +1,91 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminRideDisputes.kicker' | translate"
+  [title]="'adminRideDisputes.title' | translate"
+  [subtitle]="'adminRideDisputes.subtitle' | translate"
+  [lastUpdated]="lastUpdated"
+  [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+  [loading]="loading"
+  [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  <div actions class="wk-actions">
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+<rou-screen-help screen="adminRideDisputes"></rou-screen-help>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <rou-searchable-select
+    class="w-auto"
+    [(ngModel)]="status"
+    (ngModelChange)="onFilter()"
+    [ariaLabel]="'adminRideDisputes.filters.status' | translate"
+    [allowOther]="false"
+    [placeholder]="'adminRideDisputes.filters.status' | translate">
+    <rou-ss-option *ngFor="let s of statuses" [value]="s" [label]="statusLabel(s)"></rou-ss-option>
+  </rou-searchable-select>
+</div>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <h3 class="wk-panel__title">
+      {{ 'adminRideDisputes.title' | translate }}
+      <span class="wk-chip wk-chip--brand">{{ 'adminRideDisputes.count' | translate: { count: total } }}</span>
+    </h3>
+  </div>
+  <div class="table-surface__body">
+    <app-loading-state *ngIf="loading && !rows.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+    <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+    <rou-common-table *ngIf="!errorMessage" [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+      [emptyMessage]="'adminRideDisputes.empty' | translate" [showActionsColumn]="true">
+      <ng-template #rowActions let-r>
+        <button type="button" class="btn btn-sm btn-outline-secondary me-1" (click)="open(r)"
+          [attr.aria-label]="'adminRideDisputes.actions.viewAria' | translate: { ride: r.id }">
+          {{ 'adminRideDisputes.actions.view' | translate }}
+        </button>
+        <a *ngIf="mapUrl(r) as url" class="btn btn-sm btn-outline-secondary" [href]="url" target="_blank" rel="noopener noreferrer">
+          {{ 'adminRideDisputes.openMap' | translate }}
+        </a>
+      </ng-template>
+    </rou-common-table>
+    <rou-table-footer *ngIf="!errorMessage" [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="page * pageSize < total"
+      [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizeOptions" (pageChange)="onPage($event + 1)"
+      (sizeChange)="onPageSize($event)"></rou-table-footer>
+  </div>
+</div>
+
+<app-side-drawer [open]="!!selected" [title]="'adminRideDisputes.detail.title' | translate"
+  [subtitle]="selected?.id ?? ''" (closed)="closeDrawer()">
+  <ng-container *ngIf="selected as ride">
+    <app-key-value-list [items]="detailItems(ride)"></app-key-value-list>
+
+    <h4 class="ride-disputes__section">{{ 'adminRideDisputes.detail.timeline' | translate }}</h4>
+    <ol class="ride-disputes__timeline">
+      <li *ngFor="let step of timeline(ride)">
+        <span class="ride-disputes__timeline-label">{{ step.labelKey | translate }}</span>
+        <span class="ride-disputes__timeline-time">{{ formatDate(step.at) }}</span>
+      </li>
+    </ol>
+    <p *ngIf="!timeline(ride).length" class="text-muted">{{ 'adminRideDisputes.detail.noTimeline' | translate }}</p>
+
+    <a *ngIf="mapUrl(ride) as url" class="btn btn-sm btn-outline-secondary mt-2" [href]="url" target="_blank" rel="noopener noreferrer">
+      <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ 'adminRideDisputes.detail.mapLink' | translate }}
+    </a>
+  </ng-container>
+
+  <ng-container drawer-footer>
+    <ng-container *ngIf="selected as ride">
+      <ng-container *ngIf="canResolve && isOpen(ride)">
+        <ng-container *rouHasPrivilege="updatePrivilege">
+          <button *ngFor="let c of resolutions" type="button" class="btn btn-sm me-1" [ngClass]="c.buttonClass"
+            [disabled]="saving || busy" (click)="resolve(ride, c)">
+            <i class="bi" [ngClass]="c.icon" aria-hidden="true"></i> {{ c.actionKey | translate }}
+          </button>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</app-side-drawer>
+</div>

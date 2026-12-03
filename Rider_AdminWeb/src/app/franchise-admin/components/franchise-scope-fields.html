@@ -1,0 +1,113 @@
+<h3 class="fa-section__title"><i class="bi bi-diagram-3" aria-hidden="true"></i> {{ 'adminFranchise.sections.scope' | translate }}</h3>
+<div class="row g-3" [formGroup]="scope">
+  <div class="col-md-3">
+    <label class="form-label" for="fa-scope-level">{{ 'adminFranchise.fields.appliesTo' | translate }} *</label>
+    <rou-searchable-select inputId="fa-scope-level" formControlName="scopeLevel" [allowOther]="false">
+      <rou-ss-option *ngFor="let level of levels" [value]="level" [label]="levelKeys[level] | translate"></rou-ss-option>
+    </rou-searchable-select>
+  </div>
+  <div class="col-md-3" *ngIf="showFranchise">
+    <label class="form-label" for="fa-scope-franchise">{{ 'adminFranchise.fields.franchise' | translate }} *</label>
+    <app-franchise-picker formControlName="franchiseId" inputId="fa-scope-franchise"
+                          [placeholder]="'adminFranchise.fields.franchisePlaceholder' | translate" [ariaLabel]="'adminFranchise.fields.franchise' | translate"></app-franchise-picker>
+    <div class="invalid-feedback d-block" *ngIf="scope.errors?.['franchiseRequired'] && scope.touched">
+      {{ 'adminShared.validation.required' | translate: { field: ('adminFranchise.fields.franchise' | translate) } }}
+    </div>
+  </div>
+  <div class="col-md-3" *ngIf="showCity">
+    <label class="form-label" for="fa-scope-city">{{ 'adminFranchise.fields.cityCode' | translate }} *</label>
+    <input id="fa-scope-city" class="form-control" formControlName="cityCode" />
+    <div class="invalid-feedback d-block" *ngIf="scope.errors?.['cityRequired'] && scope.touched">
+      {{ 'adminShared.validation.required' | translate: { field: ('adminFranchise.fields.cityCode' | translate) } }}
+    </div>
+  </div>
+  <div class="col-md-3" *ngIf="showPlaceType">
+    <label class="form-label" for="fa-scope-place-type">{{ 'adminFranchise.fields.placeType' | translate }} *</label>
+    <rou-searchable-select inputId="fa-scope-place-type" formControlName="placeType" [allowOther]="false"
+                           [placeholder]="'adminFranchise.fields.placeTypePlaceholder' | translate">
+      <rou-ss-option *ngFor="let type of placeTypes" [value]="type" [label]="placeTypeKeys[type] | translate"></rou-ss-option>
+    </rou-searchable-select>
+    <div class="form-text">{{ 'adminFranchise.hints.placeType' | translate }}</div>
+    <div class="invalid-feedback d-block" *ngIf="scope.errors?.['placeTypeRequired'] && scope.touched">
+      {{ 'adminShared.validation.required' | translate: { field: ('adminFranchise.fields.placeType' | translate) } }}
+    </div>
+  </div>
+  <div class="col-md-3" *ngIf="showPlaceType">
+    <label class="form-label" for="fa-scope-country">{{ 'adminFranchise.fields.countryCode' | translate }}</label>
+    <input id="fa-scope-country" class="form-control" formControlName="countryCode" maxlength="2" />
+    <div class="form-text">{{ 'adminFranchise.hints.countryCode' | translate }}</div>
+    <div class="invalid-feedback d-block" *ngIf="scope.controls.countryCode.invalid">{{ 'adminFranchise.validation.countryCode' | translate }}</div>
+  </div>
+  <div class="col-md-3" *ngIf="showEventType">
+    <label class="form-label" for="fa-scope-event-type">{{ 'adminFranchise.fields.eventType' | translate }}<span *ngIf="eventTypeRequired"> *</span></label>
+    <rou-searchable-select *ngIf="eventTypeOptions.length; else eventTypeText" inputId="fa-scope-event-type" formControlName="eventType"
+                           [ariaLabel]="'adminFranchise.fields.eventType' | translate"
+                           [placeholder]="'adminFranchise.fields.eventType' | translate">
+      <rou-ss-option *ngFor="let code of eventTypeOptions" [value]="code" [label]="eventTypeLabel(code) | translate"></rou-ss-option>
+    </rou-searchable-select>
+    <ng-template #eventTypeText>
+      <input id="fa-scope-event-type" class="form-control" formControlName="eventType" maxlength="60" />
+    </ng-template>
+    <div class="form-text" *ngIf="eventTypeRequired; else eventTypeOptionalHint">{{ 'adminFranchise.hints.eventType' | translate }}</div>
+    <ng-template #eventTypeOptionalHint>
+      <div class="form-text" data-testid="event-type-optional-hint">{{ 'adminFranchise.hints.eventTypeOptional' | translate }}</div>
+    </ng-template>
+    <div class="form-text" *ngIf="eventTypeOptions.length">{{ 'adminFranchise.hints.eventTypeCatalog' | translate }}</div>
+    <div class="invalid-feedback d-block" *ngIf="scope.errors?.['eventTypeRequired'] && scope.touched">
+      {{ 'adminShared.validation.required' | translate: { field: ('adminFranchise.fields.eventType' | translate) } }}
+    </div>
+    <div class="invalid-feedback d-block" *ngIf="scope.controls.eventType.invalid">{{ 'adminFranchise.validation.eventType' | translate }}</div>
+  </div>
+  <div class="col-md-3" *ngIf="showVertical">
+    <label class="form-label" for="fa-scope-vertical">
+      {{ 'adminFranchise.fields.vertical' | translate }}<span *ngIf="level !== 'FRANCHISE'"> *</span>
+    </label>
+    <rou-searchable-select formControlName="vertical" inputId="fa-scope-vertical" [options]="verticals"
+                           [ariaLabel]="'adminFranchise.fields.vertical' | translate" [placeholder]="'adminFranchise.fields.vertical' | translate"></rou-searchable-select>
+    <div class="form-text" *ngIf="level === 'FRANCHISE'">{{ 'adminFranchise.hints.franchiseVertical' | translate }}</div>
+    <div class="invalid-feedback d-block" *ngIf="scope.errors?.['verticalRequired'] && scope.touched">
+      {{ 'adminShared.validation.required' | translate: { field: ('adminFranchise.fields.vertical' | translate) } }}
+    </div>
+  </div>
+  <div class="col-md-3" *ngIf="showPlan">
+    <label class="form-label" for="fa-scope-plan">{{ 'adminFranchise.plan.existing' | translate }}</label>
+    <rou-searchable-select inputId="fa-scope-plan" formControlName="planCode" [items]="planItems" [allowOther]="false" [loading]="planLoading"
+                           [ariaLabel]="'adminFranchise.plan.existing' | translate" [placeholder]="'adminFranchise.plan.newPlan' | translate"></rou-searchable-select>
+    <div class="form-text">{{ 'adminFranchise.plan.existingHint' | translate }}</div>
+  </div>
+  <div class="col-md-3" *ngIf="showPlan">
+    <label class="form-label" for="fa-scope-plan-name">
+      <ng-container *ngIf="planPicked; else newPlanLabel">{{ 'adminFranchise.plan.rename' | translate }}</ng-container>
+      <ng-template #newPlanLabel>{{ 'adminFranchise.plan.name' | translate }} *</ng-template>
+    </label>
+    <input id="fa-scope-plan-name" class="form-control" formControlName="planName" [attr.maxlength]="maxPlanName"
+           [placeholder]="'adminFranchise.plan.namePlaceholder' | translate" />
+    <div class="form-text" *ngIf="planPicked">{{ 'adminFranchise.plan.renameHint' | translate }}</div>
+    <div class="invalid-feedback d-block" *ngIf="scope.errors?.['planRequired'] && scope.touched">
+      {{ 'adminFranchise.plan.required' | translate }}
+    </div>
+    <div class="invalid-feedback d-block" *ngIf="scope.controls.planName.invalid">
+      {{ 'adminFranchise.plan.nameTooLong' | translate: { max: maxPlanName } }}
+    </div>
+  </div>
+  <div class="col-12" *ngIf="showPlan">
+    <div class="wk-note" role="note" data-testid="named-plan-hint">
+      <i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'adminFranchise.plan.hint' | translate }}
+    </div>
+  </div>
+</div>
+<h3 class="fa-section__title"><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ 'adminFranchise.sections.period' | translate }}</h3>
+<div class="row g-3" [formGroup]="period">
+  <div class="col-md-3">
+    <label class="form-label" for="fa-from">{{ 'adminFranchise.fields.effectiveFrom' | translate }} *</label>
+    <input id="fa-from" class="form-control" type="date" formControlName="effectiveFrom" />
+    <div class="invalid-feedback d-block" *ngIf="period.controls.effectiveFrom.invalid && period.controls.effectiveFrom.touched">
+      {{ 'adminShared.validation.required' | translate: { field: ('adminFranchise.fields.effectiveFrom' | translate) } }}
+    </div>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="fa-to">{{ 'adminFranchise.fields.effectiveTo' | translate }}</label>
+    <input id="fa-to" class="form-control" type="date" formControlName="effectiveTo" />
+    <div class="invalid-feedback d-block" *ngIf="period.errors?.['dateOrder']">{{ 'adminShared.validation.dateOrder' | translate }}</div>
+  </div>
+</div>

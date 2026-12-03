@@ -1,0 +1,2 @@
+rootProject.name = 'realboom-qa'
+include 'qa-core', 'qa-api', 'qa-ui'

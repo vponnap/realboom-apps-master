@@ -1,0 +1,157 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminConfigCities.kicker' | translate"
+    [title]="'adminServiceability.title' | translate"
+    [subtitle]="'adminServiceability.subtitle' | translate"
+    [loading]="checking()"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  </rou-page-header>
+
+  <div class="row g-4">
+    <div class="col-xl-7">
+      <section class="wk-panel">
+        <div class="svc-tools">
+          <div class="btn-group btn-group-sm" role="group" [attr.aria-label]="'adminServiceability.modeLabel' | translate">
+            <button type="button" class="btn" [ngClass]="mode() === 'pickup' ? 'btn-success' : 'btn-outline-success'"
+                    [attr.aria-pressed]="mode() === 'pickup'" (click)="setMode('pickup')">
+              <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> {{ 'adminServiceability.pickPickup' | translate }}
+            </button>
+            <button type="button" class="btn" [ngClass]="mode() === 'drop' ? 'btn-danger' : 'btn-outline-danger'"
+                    [attr.aria-pressed]="mode() === 'drop'" (click)="setMode('drop')" [disabled]="!pickup()">
+              <i class="bi bi-flag-fill" aria-hidden="true"></i> {{ 'adminServiceability.pickDrop' | translate }}
+            </button>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="drop()" (click)="clearDrop()">
+            {{ 'adminServiceability.clearDrop' | translate }}
+          </button>
+        </div>
+        <p class="wk-hint">{{ (mode() === 'pickup' ? 'adminServiceability.pickupHint' : 'adminServiceability.dropHint') | translate }}</p>
+        <app-area-map [center]="mapCenter" [shapes]="shapes()" [fitPoints]="mapFit()" [height]="mapHeight"
+                      [ariaLabel]="'adminServiceability.mapLabel' | translate" (pointClick)="onMapClick($event)"></app-area-map>
+
+        <form class="svc-point" [formGroup]="pointForm" (ngSubmit)="checkTyped()" novalidate>
+          <label class="wk-field">
+            <span class="wk-field__label">{{ 'adminServiceability.lat' | translate }}</span>
+            <input type="number" step="0.000001" class="form-control form-control-sm" formControlName="lat" dir="ltr"
+                   [class.is-invalid]="pointForm.controls.lat.touched && pointForm.controls.lat.invalid" />
+          </label>
+          <label class="wk-field">
+            <span class="wk-field__label">{{ 'adminServiceability.lng' | translate }}</span>
+            <input type="number" step="0.000001" class="form-control form-control-sm" formControlName="lng" dir="ltr"
+                   [class.is-invalid]="pointForm.controls.lng.touched && pointForm.controls.lng.invalid" />
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="checking()">
+            <i class="bi bi-search" aria-hidden="true"></i> {{ 'adminServiceability.check' | translate }}
+          </button>
+        </form>
+        <div class="invalid-feedback d-block" *ngIf="pointForm.touched && pointForm.invalid">{{ 'adminServiceability.pointInvalid' | translate }}</div>
+      </section>
+    </div>
+
+    <div class="col-xl-5">
+      <section class="wk-panel" aria-live="polite">
+        <h2 class="wk-panel__title"><i class="bi bi-geo" aria-hidden="true"></i> {{ 'adminServiceability.resultTitle' | translate }}</h2>
+        <p class="wk-hint" *ngIf="!pickup() && !checking()">{{ 'adminServiceability.empty' | translate }}</p>
+        <app-loading-state *ngIf="checking()"></app-loading-state>
+        <div class="wk-note wk-note--danger" role="alert" *ngIf="checkError()">{{ checkError() }}</div>
+
+        <ng-container *ngIf="result() as r">
+          <div class="wk-note" [class.wk-note--danger]="!r.serviceable" role="status">
+            <i class="bi" [ngClass]="r.serviceable ? 'bi-check-circle-fill' : 'bi-x-octagon-fill'" aria-hidden="true"></i>
+            <strong>{{ (r.serviceable ? 'adminServiceability.serviceable' : 'adminServiceability.notServiceable') | translate }}</strong>
+          </div>
+          <dl class="svc-dl">
+            <dt>{{ 'adminServiceability.city' | translate }}</dt>
+            <dd>{{ r.cityName ? (r.cityName + ' · ' + r.cityCode) : ('adminServiceability.noCity' | translate) }}</dd>
+            <dt>{{ 'adminConfigCities.serviceStatus' | translate }}</dt>
+            <dd><app-status-badge *ngIf="r.serviceStatus; else noStatus" [tone]="statusTone(r.serviceStatus)" [label]="statusLabel(r.serviceStatus)"></app-status-badge>
+              <ng-template #noStatus>{{ 'adminShared.fields.none' | translate }}</ng-template></dd>
+            <dt>{{ 'adminConfigCities.tier' | translate }}</dt>
+            <dd>{{ tierLabel(r.tier) }}</dd>
+            <dt>{{ 'adminConfigCities.timezone' | translate }}</dt>
+            <dd>{{ r.timezone || ('adminShared.fields.none' | translate) }}</dd>
+          </dl>
+
+          <h3 class="svc-subtitle">{{ 'adminServiceability.settingsTitle' | translate }}</h3>
+          <p class="wk-hint" *ngIf="!settingRows().length">{{ 'adminServiceability.noSettings' | translate }}</p>
+          <div class="table-responsive" *ngIf="settingRows().length">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'adminServiceability.cols.setting' | translate }}</th>
+                  <th scope="col">{{ 'adminServiceability.cols.value' | translate }}</th>
+                  <th scope="col">{{ 'adminServiceability.cols.source' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of settingRows()">
+                  <td><span class="d-block">{{ row.label }}</span><code class="wk-mono svc-key">{{ row.key }}</code></td>
+                  <td dir="ltr">{{ row.value }}</td>
+                  <td><app-status-badge [tone]="sourceTone(row.source)" [label]="row.sourceLabel"></app-status-badge></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+      </section>
+
+      <section class="wk-panel mt-4" *rouHasPrivilege="estimatePrivilege">
+        <h2 class="wk-panel__title"><i class="bi bi-cash-coin" aria-hidden="true"></i> {{ 'adminServiceability.estimate.title' | translate }}</h2>
+        <form class="svc-estimate" [formGroup]="estimateForm" (ngSubmit)="runEstimate()" novalidate>
+          <label class="wk-field">
+            <span class="wk-field__label">{{ 'adminServiceability.estimate.vehicle' | translate }}</span>
+            <select class="form-select form-select-sm" formControlName="vehicleType">
+              <option *ngFor="let v of vehicleTypes" [value]="v.value">{{ v.labelKey | translate }}</option>
+            </select>
+          </label>
+          <label class="wk-field">
+            <span class="wk-field__label">{{ 'adminServiceability.estimate.distanceKm' | translate }}</span>
+            <input type="number" min="0" step="0.5" class="form-control form-control-sm" formControlName="distanceKm" dir="ltr"
+                   [class.is-invalid]="estimateForm.controls.distanceKm.touched && estimateForm.controls.distanceKm.invalid" />
+          </label>
+          <label class="wk-field">
+            <span class="wk-field__label">{{ 'adminServiceability.estimate.durationMinutes' | translate }}</span>
+            <input type="number" min="0" step="1" class="form-control form-control-sm" formControlName="durationMinutes" dir="ltr"
+                   [class.is-invalid]="estimateForm.controls.durationMinutes.touched && estimateForm.controls.durationMinutes.invalid" />
+          </label>
+          <button type="submit" class="btn btn-outline-primary btn-sm" [disabled]="!pickup() || estimating()">
+            {{ 'adminServiceability.estimate.run' | translate }}
+          </button>
+        </form>
+        <p class="wk-hint" *ngIf="!pickup()">{{ 'adminServiceability.estimate.needPickup' | translate }}</p>
+        <app-loading-state *ngIf="estimating()"></app-loading-state>
+        <div class="wk-note wk-note--danger" role="alert" *ngIf="estimateError()">{{ estimateError() }}</div>
+
+        <ng-container *ngIf="estimate() as e">
+          <div class="wk-note wk-note--warning" role="status" *ngIf="e.pickupAllowed === false">
+            <i class="bi bi-sign-stop-fill" aria-hidden="true"></i> {{ 'adminServiceability.estimate.pickupRestricted' | translate }}
+          </div>
+          <dl class="svc-dl">
+            <dt>{{ 'adminServiceability.estimate.rateCard' | translate }}</dt>
+            <dd>{{ rateCardLabel(e) }}</dd>
+            <dt>{{ 'adminServiceability.estimate.pickupZone' | translate }}</dt>
+            <dd>{{ e.pickupZoneName ? (e.pickupZoneName + (e.pickupZoneType ? ' · ' + zoneTypeLabel(e.pickupZoneType) : '')) : ('adminServiceability.estimate.noZone' | translate) }}</dd>
+            <dt>{{ 'adminServiceability.estimate.dropZone' | translate }}</dt>
+            <dd>{{ e.dropZoneName ? (e.dropZoneName + (e.dropZoneType ? ' · ' + zoneTypeLabel(e.dropZoneType) : '')) : ('adminServiceability.estimate.noZone' | translate) }}</dd>
+            <dt>{{ 'adminServiceability.estimate.pickupAllowed' | translate }}</dt>
+            <dd>{{ flagLabel(e.pickupAllowed) }}</dd>
+            <dt>{{ 'adminServiceability.estimate.dropInsideArea' | translate }}</dt>
+            <dd>{{ flagLabel(e.dropInsideArea) }}</dd>
+            <dt>{{ 'adminServiceability.estimate.zonePickupFee' | translate }}</dt>
+            <dd>{{ (e.zonePickupFee ?? 0) | rouMoney: e.total?.code }}</dd>
+            <dt>{{ 'adminServiceability.estimate.zoneDropFee' | translate }}</dt>
+            <dd>{{ (e.zoneDropFee ?? 0) | rouMoney: e.total?.code }}</dd>
+            <dt>{{ 'adminServiceability.estimate.outsideArea' | translate }}</dt>
+            <dd>{{ 'adminServiceability.estimate.outsideAreaValue' | translate: { km: (e.outsideAreaKm ?? 0), fee: ((e.outsideAreaFee ?? 0) | rouMoney: e.total?.code) } }}</dd>
+            <dt *ngIf="e.longPickupFeeMax !== null && e.longPickupFeeMax !== undefined">{{ 'adminServiceability.estimate.longPickupFeeMax' | translate }}</dt>
+            <dd *ngIf="e.longPickupFeeMax !== null && e.longPickupFeeMax !== undefined">{{ e.longPickupFeeMax | rouMoney: e.total?.code }}</dd>
+            <dt>{{ 'adminServiceability.estimate.surge' | translate }}</dt>
+            <dd dir="ltr">x{{ e.surgeMultiplier ?? 1 }}</dd>
+            <dt>{{ 'adminServiceability.estimate.total' | translate }}</dt>
+            <dd><strong>{{ (e.total ?? 0) | rouMoney: e.total?.code }}</strong></dd>
+          </dl>
+        </ng-container>
+      </section>
+    </div>
+  </div>
+</div>

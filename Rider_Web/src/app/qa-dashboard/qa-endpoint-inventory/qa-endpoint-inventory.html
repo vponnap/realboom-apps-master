@@ -1,0 +1,169 @@
+<app-qa-header [title]="'qaDashboard.endpointInventory.title' | translate" [subtitle]="'qaDashboard.endpointInventory.subtitle' | translate"
+               [workspace]="workspace" [loading]="isLoading" (workspaceChange)="setWorkspace($event)" (refresh)="reload()">
+</app-qa-header>
+
+<ng-container *rouHasPrivilege="privileges.endpointList">
+  <section class="qa-card qa-ui-empty" *ngIf="!isApiWorkspace">
+    <p class="qa-state">{{ 'qaDashboard.endpointInventory.apiOnly' | translate }}</p>
+    <button type="button" class="btn-secondary qa-switch-api" (click)="setWorkspace('API')">{{ 'qaDashboard.endpointInventory.switchToApi' | translate }}</button>
+  </section>
+
+  <ng-container *ngIf="isApiWorkspace">
+    <p class="qa-state qa-state--error" role="alert" *ngIf="hasError">{{ 'qaDashboard.loadFailed' | translate }}</p>
+    <p class="qa-state" *ngIf="isLoading && !result && !hasError">{{ 'qaDashboard.loading' | translate }}</p>
+
+    <ng-container *ngIf="result && coverage as cov">
+      <section class="qa-card qa-banner">
+        <div class="qa-banner__main">
+          <h3>{{ 'qaDashboard.endpointInventory.coverageTitle' | translate }}</h3>
+          <p class="qa-banner__pct">{{ 'qaDashboard.endpointInventory.coveragePct' | translate: { percent: pct(cov.coveragePct) } }}</p>
+          <div class="qa-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress"
+               [attr.aria-label]="'qaDashboard.endpointInventory.progressLabel' | translate: { tested: cov.tested, documented: cov.documented }">
+            <span class="qa-progress__fill" [style.inline-size.%]="progress"></span>
+          </div>
+          <p class="qa-card__sub qa-banner__progress">{{ 'qaDashboard.endpointInventory.progressLabel' | translate: { tested: cov.tested, documented: cov.documented } }}</p>
+        </div>
+        <dl class="qa-banner__facts">
+          <div><dt>{{ 'qaDashboard.endpointInventory.untested' | translate }}</dt><dd class="qa-banner__untested">{{ cov.untested }}</dd></div>
+          <div><dt>{{ 'qaDashboard.endpointInventory.undocumentedTested' | translate }}</dt><dd class="qa-banner__undocumented">{{ cov.undocumentedTested }}</dd></div>
+          <div><dt>{{ 'qaDashboard.endpointInventory.lastSynced' | translate }}</dt>
+            <dd class="qa-banner__synced">{{ cov.lastSyncedAt ? (cov.lastSyncedAt | rouDate:'medium') : ('qaDashboard.endpointInventory.neverSynced' | translate) }}</dd></div>
+        </dl>
+      </section>
+
+      <div class="qa-tiles">
+        <div class="qa-tile qa-tile--total"><div class="qa-tile__label">{{ 'qaDashboard.endpointInventory.totalEndpoints' | translate }}</div><div class="qa-tile__value">{{ cov.totalEndpoints }}</div></div>
+        <div class="qa-tile"><div class="qa-tile__label">{{ 'qaDashboard.endpointInventory.modulesCovered' | translate }}</div><div class="qa-tile__value">{{ cov.modulesCovered }}</div></div>
+        <div class="qa-tile"><div class="qa-tile__label">{{ 'qaDashboard.endpointInventory.subModulesCovered' | translate }}</div><div class="qa-tile__value">{{ cov.subModulesCovered }}</div></div>
+        <div class="qa-tile"><div class="qa-tile__label">{{ 'qaDashboard.endpointInventory.mappedScenarios' | translate }}</div><div class="qa-tile__value">{{ cov.mappedScenarios }}</div></div>
+      </div>
+
+      <div class="qa-filters qa-no-print">
+        <label class="qa-filter qa-filter--search">
+          <span class="qa-visually-hidden">{{ 'qaDashboard.endpointInventory.search' | translate }}</span>
+          <input type="search" class="input qa-search" [ngModel]="searchText" (ngModelChange)="onSearchInput($event)"
+                 [placeholder]="'qaDashboard.endpointInventory.search' | translate" [attr.aria-label]="'qaDashboard.endpointInventory.search' | translate" />
+        </label>
+        <label class="qa-filter">
+          <span class="qa-filter__label">{{ 'qaDashboard.filters.module' | translate }}</span>
+          <rou-searchable-select
+            class="qa-module"
+            [ngModel]="query.module"
+            (ngModelChange)="onModuleChange($event)"
+            [allowOther]="false"
+            [placeholder]="'qaDashboard.filters.all' | translate">
+            <rou-ss-option *ngFor="let m of options?.modules ?? []" [value]="m.module" [label]="m.module"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+        <label class="qa-filter">
+          <span class="qa-filter__label">{{ 'qaDashboard.filters.subModule' | translate }}</span>
+          <rou-searchable-select
+            class="qa-sub-module"
+            [ngModel]="query.subModule"
+            (ngModelChange)="update({ subModule: $event })"
+            [disabled]="!query.module"
+            [allowOther]="false"
+            [placeholder]="'qaDashboard.filters.all' | translate">
+            <rou-ss-option *ngFor="let s of subModules" [value]="s" [label]="s"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+        <label class="qa-filter">
+          <span class="qa-filter__label">{{ 'qaDashboard.endpointInventory.method' | translate }}</span>
+          <rou-searchable-select
+            class="qa-method-filter"
+            [ngModel]="query.method"
+            (ngModelChange)="update({ method: $event })"
+            [allowOther]="false"
+            [placeholder]="'qaDashboard.filters.all' | translate">
+            <rou-ss-option *ngFor="let m of options?.methods ?? []" [value]="m" [label]="m"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+        <div class="qa-quick" role="radiogroup" [attr.aria-label]="'qaDashboard.endpointInventory.quick.label' | translate">
+          <button type="button" *ngFor="let f of quickFilters" class="qa-quick__option" [class.qa-quick__option--active]="f.value === query.quick"
+                  role="radio" [attr.aria-checked]="f.value === query.quick" [attr.data-quick]="f.value || 'all'" (click)="setQuick(f.value)">
+            {{ f.labelKey | translate }}
+          </button>
+        </div>
+        <button type="button" class="btn-secondary qa-clear" *ngIf="isFiltered" (click)="clear()">{{ 'qaDashboard.filters.clear' | translate }}</button>
+      </div>
+
+      <div class="qa-toolbar qa-no-print">
+        <span class="qa-count">{{ 'qaDashboard.endpointInventory.recordCount' | translate: { count: result.totalElements } }}</span>
+        <span class="qa-actions">
+          <ng-container *rouHasPrivilege="privileges.endpointExport">
+            <button type="button" class="btn-secondary qa-export-csv" (click)="export()">
+              <i class="bi bi-download"></i> {{ 'qaDashboard.endpointInventory.exportCsv' | translate }}
+            </button>
+          </ng-container>
+          <label class="qa-filter qa-filter--inline">
+            <span class="qa-filter__label">{{ 'qaDashboard.endpointInventory.pageSize' | translate }}</span>
+            <rou-searchable-select class="qa-page-size" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" [allowOther]="false">
+              <rou-ss-option *ngFor="let s of pageSizes" [value]="s" [label]="s"></rou-ss-option>
+            </rou-searchable-select>
+          </label>
+        </span>
+      </div>
+
+      <p class="qa-state qa-empty" *ngIf="!isLoading && result.items.length === 0">
+        {{ (isCatalogEmpty ? 'qaDashboard.endpointInventory.emptyCatalog' : 'qaDashboard.endpointInventory.emptyFiltered') | translate }}
+      </p>
+
+      <div class="table-surface" *ngIf="result.items.length > 0">
+        <div class="table-surface__body">
+          <div class="qa-table-wrap">
+            <table class="common-table qa-table qa-endpoints">
+              <thead>
+                <tr>
+                  <th>{{ 'qaDashboard.endpointInventory.method' | translate }}</th>
+                  <th>{{ 'qaDashboard.endpointInventory.endpoint' | translate }}</th>
+                  <th>{{ 'qaDashboard.columns.module' | translate }}</th>
+                  <th>{{ 'qaDashboard.columns.subModule' | translate }}</th>
+                  <th>{{ 'qaDashboard.endpointInventory.hits' | translate }}</th>
+                  <th>{{ 'qaDashboard.endpointInventory.mappedScenariosColumn' | translate }}</th>
+                  <th class="qa-no-print">{{ 'qaDashboard.columns.actions' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of result.items; trackBy: trackByEndpoint" class="qa-endpoint-row">
+                  <td><span class="qa-method" [ngClass]="methodClass(row.method)">{{ row.method }}</span></td>
+                  <td>
+                    <span class="qa-mono qa-endpoint-path">{{ row.path }}</span>
+                    <span class="qa-pill qa-pill--warning qa-undocumented" *ngIf="!row.documented">{{ 'qaDashboard.endpointInventory.undocumented' | translate }}</span>
+                  </td>
+                  <td>{{ row.module || '—' }}</td>
+                  <td class="qa-mono">{{ row.subModule || '—' }}</td>
+                  <td>
+                    <span class="qa-hits" *ngIf="row.hitCount > 0">{{ (row.hitCount === 1 ? 'qaDashboard.endpointInventory.executionOne' : 'qaDashboard.endpointInventory.executionOther') | translate: { count: row.hitCount } }}</span>
+                    <span class="qa-pill qa-pill--neutral qa-not-tested" *ngIf="row.hitCount === 0">{{ 'qaDashboard.endpointInventory.notTested' | translate }}</span>
+                  </td>
+                  <td>
+                    <span class="qa-chips" *ngIf="chips(row) as c">
+                      <span class="qa-chip qa-mono" *ngFor="let key of c.visible" [attr.title]="key">{{ key }}</span>
+                      <span class="qa-chip qa-chip--more" *ngIf="c.extra > 0">{{ 'qaDashboard.endpointInventory.moreScenarios' | translate: { count: c.extra } }}</span>
+                    </span>
+                  </td>
+                  <td class="qa-no-print">
+                    <ng-container *rouHasPrivilege="privileges.endpointRead">
+                      <button type="button" class="btn-secondary qa-details" (click)="openDetails(row)" [attr.aria-label]="'qaDashboard.endpointInventory.details' | translate">
+                        <i class="bi bi-info-circle"></i>
+                      </button>
+                    </ng-container>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="qa-pager qa-no-print" *ngIf="result.totalPages > 1">
+            <button type="button" class="btn-secondary qa-prev" (click)="previousPage()" [disabled]="result.page === 0 || isLoading">
+              <i class="bi bi-chevron-left"></i> {{ 'qaDashboard.previous' | translate }}
+            </button>
+            <span>{{ 'shared.listPage.pageOf' | translate: { page: result.page + 1, total: result.totalPages } }}</span>
+            <button type="button" class="btn-secondary qa-next" (click)="nextPage()" [disabled]="result.page + 1 >= result.totalPages || isLoading">
+              {{ 'qaDashboard.next' | translate }} <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+</ng-container>

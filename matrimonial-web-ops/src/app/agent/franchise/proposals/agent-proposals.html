@@ -1,0 +1,155 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.franchise.proposals.kicker' | translate"
+  [title]="'matrimonyOps.agent.franchise.proposals.title' | translate"
+  [subtitle]="'matrimonyOps.agent.franchise.proposals.subtitle' | translate"
+  [loading]="loading"
+>
+</rou-page-header>
+
+<div class="card" *rouHasPrivilege="privileges.createProposal">
+  <h4><i class="bi bi-people"></i> {{ 'matrimonyOps.agent.franchise.proposals.newTitle' | translate }}</h4>
+  <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.proposals.newHint' | translate }}</p>
+  <div class="form-group">
+    <label for="proposal-a">{{ 'matrimonyOps.agent.franchise.proposals.sideA' | translate }}</label>
+    <rou-searchable-select
+     
+      inputId="proposal-a"
+      [(ngModel)]="profileAId"
+      name="profileA"
+      [allowOther]="false"
+      [placeholder]="'matrimonyOps.agent.franchise.proposals.chooseCustomer' | translate">
+      @for (customer of customers; track customer.profileId) {
+      <rou-ss-option [value]="customer.profileId" [label]="customerLabel(customer)"></rou-ss-option>
+      }
+    </rou-searchable-select>
+  </div>
+  <div class="form-group">
+    <label for="proposal-b">{{ 'matrimonyOps.agent.franchise.proposals.sideB' | translate }}</label>
+    @if (canLookup) {
+      <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.proposals.lookup.hint' | translate }}</p>
+      @if (selectedB; as picked) {
+        <p>
+          <strong>{{ lookupLabel(picked) }}</strong>
+          <button type="button" class="btn-secondary" (click)="clearLookupPick()">
+            {{ 'matrimonyOps.agent.franchise.proposals.lookup.change' | translate }}
+          </button>
+        </p>
+      } @else {
+        <input
+          id="proposal-b-search"
+          type="search"
+          class="form-control"
+          autocomplete="off"
+          [ngModel]="lookupQuery"
+          (ngModelChange)="onLookupInput($event)"
+          name="lookupB"
+          [placeholder]="'matrimonyOps.agent.franchise.proposals.lookup.placeholder' | translate" />
+        @if (lookupLoading) {
+          <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.proposals.lookup.searching' | translate }}</p>
+        } @else if (lookupQuery.trim().length >= 2 && lookupResults.length === 0) {
+          <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.proposals.lookup.none' | translate }}</p>
+        }
+        @for (result of lookupResults; track result.profileId) {
+          <div class="card">
+            <strong>{{ lookupLabel(result) }}</strong>
+            <span class="stat-hint">
+              {{ (result.consentGiven ? 'matrimonyOps.agent.franchise.proposals.lookup.consentYes' : 'matrimonyOps.agent.franchise.proposals.lookup.consentNo') | translate }}
+            </span>
+            @if (result.agent; as agent) {
+              <div class="stat-hint">
+                {{ 'matrimonyOps.agent.franchise.proposals.lookup.agent' | translate }}:
+                {{ agent.email }} {{ agent.phoneNumber }}
+              </div>
+            }
+            <button type="button" class="btn-secondary" (click)="pickLookup(result)">
+              {{ 'matrimonyOps.agent.franchise.proposals.lookup.choose' | translate }}
+            </button>
+          </div>
+        }
+      }
+    } @else {
+    <rou-searchable-select
+     
+      inputId="proposal-b"
+      [(ngModel)]="profileBId"
+      name="profileB"
+      [allowOther]="false"
+      [placeholder]="'matrimonyOps.agent.franchise.proposals.chooseCustomer' | translate">
+      @for (customer of customers; track customer.profileId) {
+      <rou-ss-option [value]="customer.profileId" [label]="customerLabel(customer)"></rou-ss-option>
+      }
+    </rou-searchable-select>
+    }
+  </div>
+  <div class="actions">
+    <button type="button" class="btn-primary" [disabled]="creating" (click)="create()">
+      @if (creating) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      {{ 'matrimonyOps.agent.franchise.proposals.start' | translate }}
+    </button>
+  </div>
+</div>
+
+<div class="card list-card">
+  <div class="form-group">
+    <label for="proposal-stage">{{ 'matrimonyOps.agent.franchise.proposals.stageFilter' | translate }}</label>
+    <rou-searchable-select
+     
+      inputId="proposal-stage"
+      [(ngModel)]="stage"
+      name="stage"
+      (ngModelChange)="load()"
+      [allowOther]="false"
+      [placeholder]="'matrimonyOps.agent.franchise.proposals.allStages' | translate">
+      @for (option of stages; track option) {
+      <rou-ss-option [value]="option" [label]="stageLabel(option)"></rou-ss-option>
+      }
+    </rou-searchable-select>
+  </div>
+
+  @if (!loading && proposals.length === 0) {
+    <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.proposals.empty' | translate }}</p>
+  }
+  @if (proposals.length > 0) {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'matrimonyOps.agent.franchise.proposals.columns.sides' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.franchise.proposals.columns.stage' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.franchise.proposals.columns.meeting' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.franchise.proposals.columns.updated' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (proposal of proposals; track proposal.id) {
+          <tr>
+            <td>{{ sideLabel(proposal.sideA) }} &harr; {{ sideLabel(proposal.sideB) }}</td>
+            <td>
+              {{ stageLabel(proposal.stage) }}
+              @if (proposal.stage === 'REQUESTED') {
+                <span class="badge">{{ 'matrimonyOps.agent.franchise.proposals.customerRequest' | translate }}</span>
+              }
+            </td>
+            <td>{{ proposal.meetingAt ? (proposal.meetingAt | date: 'medium') : '' }}</td>
+            <td>{{ proposal.updatedAt | date: 'medium' }}</td>
+            <td>
+              <a *rouHasPrivilege="privileges.readProposal" class="btn-secondary" [routerLink]="[proposal.id]">
+                {{ 'matrimonyOps.agent.franchise.proposals.open' | translate }}
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="actions">
+      <button type="button" class="btn-secondary" [disabled]="!hasPrevious || loading" (click)="load(page - 1)">
+        {{ 'matrimonyOps.agent.franchise.common.previous' | translate }}
+      </button>
+      <button type="button" class="btn-secondary" [disabled]="!hasNext || loading" (click)="load(page + 1)">
+        {{ 'matrimonyOps.agent.franchise.common.next' | translate }}
+      </button>
+    </div>
+  }
+</div>

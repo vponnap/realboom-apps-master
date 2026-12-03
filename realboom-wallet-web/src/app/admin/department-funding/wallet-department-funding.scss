@@ -1,0 +1,13 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// Narrow check-box column and the per-row amount column of the funding table.
+.wk-check {
+  width: 2.5rem;
+}
+
+.wk-amount {
+  width: 12rem;
+  text-align: end;
+}

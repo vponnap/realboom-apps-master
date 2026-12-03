@@ -1,0 +1,392 @@
+<div class="rt-view-page">
+    <app-loader *ngIf="isLoading"></app-loader>
+    <div class="dialog-container">
+        <div class="header-card">
+            <div class="d-flex align-items-start gap-3 report-header p-3">
+                <div class="icon-box rounded-4 border d-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true">
+                    <i class="bi bi-file-text fs-2"></i>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                    <h3 class="rt-view-title mb-1">{{ templateConfig?.templateName }}</h3>
+                    <p class="mb-2 text-white-80">{{ templateConfig?.description }}</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span class="badge rounded-pill status-chip"
+                            [ngClass]="templateConfig?.active ? 'chip-active' : 'chip-inactive'">
+                            {{ (templateConfig?.active ? 'reports.templates.view.active' : 'reports.templates.view.inactive') | translate }}
+                        </span>
+                        <span class="badge rounded-pill chip-neutral">{{ templateConfig?.productName }}</span>
+                        @if (templateConfig.templateKind) {
+                        <span class="badge rounded-pill chip-neutral rtv-kind-chip">{{ (kindLabelKeys[templateConfig.templateKind] ?? templateConfig.templateKind) | translate }}</span>
+                        }
+                        <span class="badge rounded-pill chip-neutral">
+                            {{ 'reports.templates.view.version' | translate: { version: templateConfig?.version } }}
+                        </span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white close-icon flex-shrink-0"
+                    [attr.aria-label]="'reports.templates.view.close' | translate" [title]="'reports.templates.view.close' | translate"
+                    (click)="cancel()"></button>
+            </div>
+        </div>
+        <div class="dialog-content">
+            <div class="p-3">
+                @if (isHtml) {
+                <div class="card panel-card mb-3 rtv-html">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-code-slash"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">{{ 'reports.templates.kind.html' | translate }}</span>
+                            <span class="font-md weight-regular text-subheader2">{{ 'reports.templates.kind.htmlHint' | translate }}</span>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6 col-md-3">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.paperSize' | translate }}</label>
+                                <label class="font-lg weight-semibold text-title">{{ templateConfig.paperSize }}</label>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.orientation' | translate }}</label>
+                                <label class="font-lg weight-semibold text-title">{{ (orientationKeys[templateConfig.orientation] ?? templateConfig.orientation) | translate }}</label>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.html.view.size' | translate }}</label>
+                                <label class="font-lg weight-semibold text-title">{{ sizeText }}</label>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.html.view.hash' | translate }}</label>
+                                <label class="font-lg weight-semibold text-title rtv-html__hash" dir="ltr" [title]="templateConfig.htmlBodySha256 ?? ''">{{ hashText }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    <label class="font-md weight-regular text-label" for="rtv-html-code">{{ 'reports.templates.html.editor.title' | translate }}</label>
+                    <pre class="rtv-html__code" id="rtv-html-code" dir="ltr" tabindex="0"><code>{{ templateConfig.htmlBody }}</code></pre>
+                    <div class="rtv-html__preview-bar" *rouHasPrivilege="privileges.htmlTemplatePreviewCreate">
+                        <button type="button" class="btn btn-accent btn-sm rtv-html__preview-btn" (click)="previewHtml()"
+                            [disabled]="!templateConfig.htmlBody || preview.status() === 'loading'">
+                            <i class="bi bi-play-fill me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.preview' | translate }}
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rtv-html__open-btn" (click)="preview.openInNewTab()"
+                            [disabled]="!preview.objectUrl()">
+                            <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ 'reports.templates.html.buttons.openNewTab' | translate }}
+                        </button>
+                        <span class="rtv-html__status" role="status" aria-live="polite">
+                            @if (preview.status() === 'loading') { {{ 'reports.templates.html.preview.loading' | translate }} }
+                            @if (preview.result(); as r) { {{ 'reports.templates.html.preview.meta' | translate: { pages: r.pageCount, size: bytesText(r.sizeBytes) } }} }
+                        </span>
+                    </div>
+                    @if (preview.error(); as err) {
+                    <div class="alert alert-danger rtv-html__error mt-2" role="alert">{{ err.messageKey | translate: err.params }}</div>
+                    }
+                    @if (preview.frameUrl(); as url) {
+                    <iframe class="rtv-html__frame mt-2" [src]="url" [title]="'reports.templates.html.preview.frameTitle' | translate"></iframe>
+                    }
+                </div>
+                </div>
+                } @else {
+                <ul class="nav nav-tabs rt-view-tabs mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link tab-item" role="tab" [disabled]="templateConfig.reportFormat !== 'PDF'"
+                            [class.active]="activeTab() === 'pdf'" [attr.aria-selected]="activeTab() === 'pdf'" (click)="activeTab.set('pdf')">
+                            {{ 'reports.templates.labels.pdfSpecifications' | translate }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button type="button" class="nav-link tab-item" role="tab" [disabled]="templateConfig.reportFormat !== 'XLSX'"
+                            [class.active]="activeTab() === 'excel'" [attr.aria-selected]="activeTab() === 'excel'" (click)="activeTab.set('excel')">
+                            {{ 'reports.templates.labels.excelSpecifications' | translate }}
+                        </button>
+                    </li>
+                </ul>
+                @if (activeTab() === 'pdf') {
+                <div class="card panel-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-file-earmark-ruled"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">
+                                {{ 'reports.templates.labels.pageSettings' | translate }}
+                            </span>
+                            <span class="font-md weight-regular text-subheader2">
+                                {{ 'reports.templates.view.pageSettingsHint' | translate }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.paperSize' | translate }}</label>
+                                <label class="font-lg weight-semibold text-title">{{templateConfig.paperSize}}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.orientation' | translate }}</label>
+                                <label class="font-lg weight-semibold text-title">{{templateConfig.orientation}}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div class="card panel-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-fonts"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">
+                                {{ 'reports.templates.labels.typography' | translate }}
+                            </span>
+                            <span class="font-md weight-regular text-subheader2">
+                                {{ 'reports.templates.view.typographyHint' | translate }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.fontFamily' | translate }}</label>
+                                <label class="font-lg weight-semibold text-title">{{templateConfig.fontFamily}}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.view.fontSize' | translate }}</label>
+                                <label
+                                    class="font-lg weight-semibold text-title">{{templateConfig.bodyFontSize}}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div class="card panel-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-card-heading"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">
+                                {{ 'reports.templates.labels.headerBranding' | translate }}
+                            </span>
+                            <span class="font-md weight-regular text-subheader2">
+                                {{ 'reports.templates.view.headerBrandingHint' | translate }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column gap-3">
+
+                        <div class="spec-box">
+                            <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.headerText' | translate }}</label>
+                            <label class="font-lg weight-semibold text-title">
+                                {{templateConfig.headerText}}
+                            </label>
+                        </div>
+
+                        <div class="spec-box">
+                            <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.watermarkText' | translate }}</label>
+                            <label class="font-lg weight-semibold text-title">
+                                {{templateConfig.watermarkText}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div class="card panel-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-toggles"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">
+                                {{ 'reports.templates.labels.displayOptions' | translate }}
+                            </span>
+                            <span class="font-md weight-regular text-subheader2">
+                                {{ 'reports.templates.view.displayOptionsHint' | translate }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="toggle-box">
+                                <div class="toggle-left">
+                                    <span class="dot-icon"></span>
+                                    <div class="toggle-text">
+                                        <label class="font-lg weight-medium #314158">{{ 'reports.templates.view.showGeneratedDate' | translate }}</label>
+                                    </div>
+                                </div>
+                                <span class="badge-enabled">{{ 'reports.templates.view.enabled' | translate }}</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <div class="toggle-box">
+                                <div class="toggle-left">
+                                    <span class="dot-icon"></span>
+                                    <div class="toggle-text">
+                                        <label class="font-lg weight-medium #314158">{{ 'reports.templates.labels.showPageNumbers' | translate }}</label>
+                                    </div>
+                                </div>
+                                <span class="badge-enabled">{{ 'reports.templates.view.enabled' | translate }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                }
+                @if (activeTab() === 'excel') {
+                <div class="card panel-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-table"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">
+                                {{ 'reports.templates.view.sheetConfiguration' | translate }}
+                            </span>
+                            <span class="font-md weight-regular text-subheader2">
+                                {{ 'reports.templates.view.sheetConfigurationHint' | translate }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.sheetName' | translate }}
+                                </label>
+                                <label class="font-lg weight-semibold text-title">{{templateConfig.sheetName}}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.borderStyle' | translate }}</label>
+                                <label class="font-lg weight-semibold text-title">{{templateConfig.borderStyle ||
+                                    'Double'}}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div class="card panel-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-fonts"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">
+                                {{ 'reports.templates.labels.typography' | translate }}
+                            </span>
+                            <span class="font-md weight-regular text-subheader2">
+                                {{ 'reports.templates.view.cellFontHint' | translate }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.labels.fontFamily' | translate }}</label>
+                                <label
+                                    class="font-lg weight-semibold text-title">{{templateConfig.xlsBodyFontFamily}}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label">{{ 'reports.templates.view.fontSize' | translate }}</label>
+                                <label
+                                    class="font-lg weight-semibold text-title">{{templateConfig.xlsBodyFontSize}}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div class="card panel-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-palette"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">
+                                {{ 'reports.templates.view.headerStyling' | translate }}
+                            </span>
+                            <span class="font-md weight-regular text-subheader2">
+                                {{ 'reports.templates.view.headerStylingHint' | translate }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="d-flex flex-column">
+                            <div class="spec-box">
+                                <label class="font-md weight-regular text-label mb-2">{{ 'reports.templates.view.headerBackgroundColor' | translate }}</label>
+                                <div class="color-row">
+                                    <div class="color-box"></div>
+
+                                    <div class="color-text">
+                                        <label class="font-lg weight-semibold text-title mb-2">#1E293B</label>
+                                        <label class="font-md weight-regular text-label">{{ 'reports.templates.view.rgbColorCode' | translate }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div class="card panel-card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="rt-icon" aria-hidden="true"><i class="bi bi-sliders"></i></span>
+                        <div class="d-flex flex-column">
+                            <span class="font-lg weight-semibold">
+                                {{ 'reports.templates.view.contentSettings' | translate }}
+                            </span>
+                            <span class="font-md weight-regular text-subheader2">
+                                {{ 'reports.templates.view.contentSettingsHint' | translate }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="spec-box">
+                            <label class="font-md weight-regular text-label">{{ 'reports.templates.view.reportTitle' | translate }}</label>
+                            <label class="font-lg weight-semibold text-title">
+                                VISA Card Report
+                            </label>
+                        </div>
+
+                        <div class="spec-box">
+                            <label class="font-md weight-regular text-label">{{ 'reports.templates.view.reportSubtitle' | translate }}</label>
+                            <label class="font-lg weight-semibold text-title">
+                                Executive Summary
+                            </label>
+                        </div>
+                        <div class="toggle-box">
+                            <div class="toggle-left">
+                                <span class="dot-icon"></span>
+                                <div class="toggle-text">
+                                    <label class="font-lg weight-medium #314158">{{ 'reports.templates.labels.freezeHeaderRow' | translate }}</label>
+                                </div>
+                            </div>
+                            <span class="badge-enabled">{{ 'reports.templates.view.enabled' | translate }}</span>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                }
+                }
+            </div>
+        </div>
+        <div class="rt-view-actions">
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel()">
+                <i class="bi bi-x-lg me-1"></i>{{ 'reports.templates.buttons.cancel' | translate }}
+            </button>
+            <button type="button" class="btn btn-accent edit-btn" (click)="edit()" *rouHasPrivilege="editPrivilege">
+                <i class="bi bi-pencil me-1"></i>{{ 'reports.templates.buttons.edit' | translate }}
+            </button>
+        </div>
+    </div>
+</div>

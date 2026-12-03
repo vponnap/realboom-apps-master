@@ -1,0 +1,80 @@
+// Grafana Alloy: collects the logs of every realboom-* container through the Docker API and ships them to Loki.
+
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "30s"
+}
+
+// Keep only realboom containers and give each stream a readable "container" label (realboom-prod-uam-container, ...).
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/realboom-.*"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(realboom-.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.process.logs.receiver]
+}
+
+loki.process "logs" {
+  forward_to = [loki.write.local.receiver]
+
+  // The Java services (Spring Boot): join stack traces into one entry and extract the log level.
+  stage.match {
+    selector = "{container=~\"realboom-prod-(admin|audit|config|customer|dispatch|dms|driverearnings|location|matrimony-api|nms|onboarding|payment|pricing|ride|search|train|uam|wallet|workflow|gateway|registry)-container\"}"
+
+    // Every log entry starts with an ISO timestamp; lines that do not (stack trace frames) belong to the previous entry.
+    stage.multiline {
+      firstline     = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
+      max_wait_time = "3s"
+      max_lines     = 200
+    }
+
+    // DEBUG / TRACE lines are dropped before they reach the store (they were the bulk of the gateway's volume).
+    stage.drop {
+      expression          = "^\\S+\\s+(DEBUG|TRACE)\\s"
+      drop_counter_reason = "debug_or_trace"
+    }
+
+    stage.regex {
+      expression = "^\\S+\\s+(?P<level>TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\\s"
+    }
+
+    stage.labels {
+      values = {
+        level = "",
+      }
+    }
+  }
+}
+
+// nginx on the host (the web entry point): the JSON access log defined in nginx-realboom.conf and the error log.
+local.file_match "nginx" {
+  path_targets = [
+    {__path__ = "/var/log/nginx/realboom-access.log", job = "nginx", stream = "access"},
+    {__path__ = "/var/log/nginx/error.log", job = "nginx", stream = "error"},
+  ]
+}
+
+loki.source.file "nginx" {
+  targets    = local.file_match.nginx.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://realboom-prod-loki:3100/loki/api/v1/push"
+  }
+}

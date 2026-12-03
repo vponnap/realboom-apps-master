@@ -1,0 +1,1407 @@
+{
+  "reports": {
+    "common": {
+      "datetimepicker": {
+        "dialog": "منتقي التاريخ والوقت",
+        "toggleDate": "فتح التقويم",
+        "toggleTime": "فتح منتقي الوقت",
+        "toggleDateTime": "فتح منتقي التاريخ والوقت",
+        "toggleMonth": "فتح منتقي الشهر",
+        "selectDate": "اختيار التاريخ",
+        "selectHour": "اختيار الساعة",
+        "selectMinute": "اختيار الدقيقة",
+        "hours": "الساعات",
+        "minutes": "الدقائق",
+        "hourOption": "الساعة {{value}}",
+        "minuteOption": "{{value}} دقيقة",
+        "am": "ص",
+        "pm": "م",
+        "period": "صباحًا أو مساءً"
+      },
+      "columns": {
+        "productName": "اسم التطبيق",
+        "product": "التطبيق",
+        "description": "الوصف",
+        "database": "قاعدة البيانات",
+        "fileStorage": "تخزين الملفات",
+        "version": "الإصدار",
+        "active": "نشط",
+        "actions": "الإجراءات",
+        "sourceCollections": "مجموعات المصدر",
+        "fileName": "اسم الملف",
+        "reportFormat": "تنسيق التقرير",
+        "frequency": "التكرار",
+        "scheduledTime": "الوقت المجدول",
+        "type": "النوع",
+        "status": "الحالة",
+        "storage": "التخزين",
+        "totalRecords": "إجمالي السجلات",
+        "genDate": "تاريخ الإنشاء",
+        "genTime": "وقت الإنشاء",
+        "merchantId": "معرّف التاجر",
+        "dateTime": "التاريخ والوقت",
+        "url": "الرابط",
+        "requestedBy": "طلب بواسطة",
+        "success": "ناجح",
+        "templateName": "اسم القالب",
+        "templateKind": "النوع"
+      },
+      "toasts": {
+        "retrieve": "تم الاسترجاع",
+        "apiFailed": "فشلت عملية API",
+        "delete": "حذف",
+        "recordDeleted": "تم حذف السجل",
+        "deleteFailed": "فشل الحذف",
+        "sync": "مزامنة",
+        "syncTriggered": "تم بدء المزامنة للمجموعة: {{collection}}",
+        "error": "خطأ",
+        "invalidDownloadUrl": "رابط التنزيل غير صالح",
+        "downloadFailed": "فشل التنزيل",
+        "retryFailed": "فشل إنشاء التقرير الفوري",
+        "jobAccepted": "تم قبول مهمة التقرير",
+        "warning": "تحذير",
+        "unexpectedJobStatus": "حالة مهمة غير متوقعة"
+      },
+      "table": {
+        "filter": "تصفية",
+        "clear": "مسح",
+        "create": "إنشاء",
+        "view": "عرض",
+        "edit": "تعديل",
+        "preview": "معاينة",
+        "delete": "حذف",
+        "download": "تنزيل",
+        "retry": "إعادة المحاولة",
+        "askAi": "اسأل الذكاء الاصطناعي عن هذا الصف",
+        "noData": "لم يتم العثور على بيانات",
+        "showing": "عرض {{start}} إلى {{end}} من أصل {{total}} إدخال",
+        "firstPage": "الصفحة الأولى",
+        "previousPage": "الصفحة السابقة",
+        "nextPage": "الصفحة التالية",
+        "lastPage": "الصفحة الأخيرة",
+        "pageSize": "عدد الإدخالات في الصفحة"
+      },
+      "search": {
+        "filterBy": "تصفية حسب",
+        "close": "إغلاق",
+        "productName": "اسم التطبيق",
+        "selectProduct": "اختر تطبيقًا",
+        "databaseProvider": "مزود قاعدة البيانات",
+        "fileStorageProvider": "مزود تخزين الملفات",
+        "mailProvider": "مزود البريد",
+        "reportFormat": "تنسيق التقرير",
+        "fileName": "اسم الملف",
+        "filePath": "مسار الملف",
+        "fileStatus": "حالة الملف",
+        "fileGeneratedDate": "تاريخ إنشاء الملف",
+        "chooseDate": "اختر تاريخًا",
+        "communicationChannel": "قناة الاتصال",
+        "deliveryStatus": "حالة التسليم",
+        "merchantId": "معرّف التاجر",
+        "templateName": "اسم القالب",
+        "description": "الوصف",
+        "reportType": "نوع التقرير",
+        "clear": "مسح",
+        "apply": "تطبيق",
+        "any": "أي قيمة"
+      },
+      "confirmDelete": {
+        "title": "تأكيد الحذف",
+        "message": "هل أنت متأكد أنك تريد حذف السجل؟",
+        "cancel": "إلغاء",
+        "delete": "حذف"
+      },
+      "chat": {
+        "explainRow": "اشرح هذا الصف بعبارات بسيطة وأبرز أي حالات شاذة:",
+        "assistantTitle": "مساعد التقارير",
+        "online": "متصل",
+        "close": "إغلاق",
+        "edit": "تعديل",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "edited": "(تم التعديل)",
+        "typing": "المساعد يكتب",
+        "placeholder": "اسأل أي شيء",
+        "send": "إرسال",
+        "analyzeFile": "تحليل الملف"
+      },
+      "docUpload": {
+        "attachFile": "إرفاق ملف",
+        "removeFile": "إزالة الملف",
+        "invalidType": "نوع الملف غير صالح. المسموح: {{accept}}",
+        "tooLarge": "حجم الملف يتجاوز {{max}} ميغابايت",
+        "uploadFailed": "فشل الرفع"
+      },
+      "page": {
+        "kicker": "التقارير",
+        "total": "الإجمالي: {{count}}",
+        "dashboard": {
+          "title": "لوحة التقارير",
+          "subtitle": "نظرة سريعة على إنشاء التقارير وتسليمها."
+        },
+        "reports": {
+          "title": "التقارير المُنشأة",
+          "subtitle": "نزّل التقارير التي أنشأها المُجدوِل أو عاينها أو أعد المحاولة."
+        },
+        "reportConfig": {
+          "title": "إعدادات التقارير",
+          "subtitle": "حدّد البيانات التي يجمعها كل تقرير وتنسيقه وجدوله وطريقة تسليمه."
+        },
+        "templates": {
+          "title": "قوالب التقارير",
+          "subtitle": "أدر قوالب التخطيط المستخدمة لإنشاء التقارير."
+        },
+        "customFields": {
+          "title": "الحقول المخصصة",
+          "subtitle": "اربط حقول البيانات الوصفية المخصصة بالمجموعات التي يُبلّغ عنها كل تطبيق."
+        },
+        "systemConfig": {
+          "title": "إعدادات النظام",
+          "subtitle": "اضبط مصدر البيانات وتخزين الملفات ومزوّد البريد لكل تطبيق."
+        },
+        "auditLog": {
+          "title": "سجلات التتبع",
+          "subtitle": "راجع استدعاءات واجهة API لخدمة التقارير مع طلباتها واستجاباتها."
+        },
+        "fallback": {
+          "title": "التقارير",
+          "subtitle": "تصفّح سجلات هذه القائمة."
+        }
+      },
+      "upload": {
+        "dropOne": "أفلت ملفًا هنا، أو",
+        "dropMany": "أفلت الملفات هنا، أو",
+        "release": "أفلت للإضافة",
+        "chooseOne": "اختر ملفًا",
+        "chooseMany": "اختر ملفات",
+        "uploading": "جارٍ الرفع…",
+        "limits": "{{hints}} · حتى {{max}} ميغابايت",
+        "limitsEach": "{{hints}} · حتى {{max}} ميغابايت لكل ملف",
+        "maxFiles": "{{max}} ملفات كحد أقصى",
+        "maxSize": "حتى {{max}} ميغابايت",
+        "noDocument": "لا يوجد مستند",
+        "noDocuments": "لا توجد مستندات",
+        "change": "تغيير",
+        "upload": "رفع",
+        "remove": "إزالة",
+        "removeDocument": "إزالة المستند",
+        "removeNamed": "إزالة {{name}}",
+        "editImage": "تعديل الصورة",
+        "fileName": "اسم الملف (اختياري)",
+        "fileNameInvalid": "أحرف وأرقام و - و _ فقط",
+        "replaceConfirm": "هل تريد استبدال المستند الحالي؟",
+        "deleteConfirm": "حذف هذا المستند نهائيًا؟",
+        "deleteNamedConfirm": "حذف {{name}} نهائيًا؟",
+        "invalidType": "يرجى رفع ملفات {{hints}}.",
+        "invalidTypeNamed": "{{name}}: يرجى رفع ملفات {{hints}}.",
+        "invalidImage": "يرجى رفع صورة JPEG أو PNG أو WebP.",
+        "tooSmall": "الملف صغير جدًا (50 بايت على الأقل).",
+        "tooSmallNamed": "{{name}} صغير جدًا (50 بايت على الأقل).",
+        "tooLarge": "يتجاوز الملف حد {{max}} ميغابايت.",
+        "tooLargeNamed": "يتجاوز {{name}} حد {{max}} ميغابايت.",
+        "alreadyAttached": "{{name}} مرفق بالفعل.",
+        "tooMany": "يمكن إرفاق {{max}} مستندات كحد أقصى.",
+        "noOwner": "لا يوجد مالك لهذا المستند.",
+        "noOwnerMany": "لا يوجد مالك لهذه المستندات.",
+        "uploadFailed": "فشل الرفع.",
+        "uploadFailedNamed": "فشل رفع {{name}}.",
+        "openFailed": "تعذر فتح المستند.",
+        "deleteFailed": "تعذر حذف المستند."
+      }
+    },
+    "systemConfig": {
+      "steps": {
+        "systemConfig": {
+          "title": "إعدادات النظام",
+          "subtitle": "الإعدادات الأساسية للمشروع"
+        },
+        "dataSource": {
+          "title": "مصدر البيانات والمجموعات",
+          "subtitle": "PEM مع مرفق ملف"
+        },
+        "storage": {
+          "title": "إعدادات التخزين",
+          "subtitle": "التخزين السحابي"
+        },
+        "reportFormat": {
+          "title": "تنسيق التقرير",
+          "subtitle": "تنسيق التقرير"
+        },
+        "review": {
+          "title": "المراجعة والحفظ",
+          "subtitle": "تحقق من الإعدادات"
+        }
+      },
+      "autosave": {
+        "title": "الحفظ التلقائي مفعّل",
+        "subtitle": "يتم حفظ تقدمك تلقائيًا أثناء العمل"
+      },
+      "fields": {
+        "productName": "اسم التطبيق",
+        "aesKey": "مفتاح AES",
+        "description": "الوصف",
+        "databaseProvider": "مزوّد قاعدة البيانات",
+        "keyStorePassword": "كلمة مرور مخزن المفاتيح",
+        "databaseUri": "عنوان URI لقاعدة البيانات",
+        "pemCertificate": "شهادة PEM",
+        "databaseKeystore": "مخزن مفاتيح قاعدة البيانات",
+        "dremioDatabaseUri": "عنوان URI لقاعدة بيانات Dremio",
+        "username": "اسم المستخدم",
+        "password": "كلمة المرور",
+        "source": "المصدر",
+        "catalog": "الكتالوج",
+        "collectionFieldMetadata": "بيانات وصفية لحقول المجموعة",
+        "accessKey": "مفتاح الوصول",
+        "secretKey": "المفتاح السري",
+        "region": "المنطقة",
+        "bucketName": "اسم الحاوية (Bucket)",
+        "bucketPath": "مسار الحاوية",
+        "baseDirectory": "الدليل الأساسي",
+        "host": "المضيف",
+        "port": "المنفذ",
+        "remoteDirectory": "الدليل البعيد",
+        "headerCount": "عدد الترويسات",
+        "rowCount": "عدد الصفوف",
+        "reportScope": "نطاق التقرير",
+        "merchantEndpoint": "نقطة نهاية API لتفاصيل التاجر"
+      },
+      "labels": {
+        "keyStorePassword": "كلمة مرور مخزن المفاتيح",
+        "mongoDatabaseUri": "عنوان URI لقاعدة بيانات Mongo",
+        "storageProviders": "مزوّدو التخزين",
+        "bucketPathPrefix": "مسار الحاوية (بادئة)",
+        "xlsxHeaderCount": "عدد الترويسات المسموح به (XLSX)",
+        "xlsxRowCount": "عدد الصفوف المسموح به (XLSX)",
+        "pdfHeaderCount": "عدد الترويسات المسموح به (PDF)",
+        "pdfRowCount": "عدد الصفوف المسموح به (PDF)",
+        "reportScope": "نطاق التقرير",
+        "merchantEndpoint": "نقطة نهاية API لتفاصيل التاجر",
+        "merchantEndpointToken": "رمز نقطة نهاية API لتفاصيل التاجر"
+      },
+      "placeholders": {
+        "dremioDatabaseUri": "عنوان URI لقاعدة بيانات Dremio",
+        "description": "صف التطبيق وتقاريره باختصار",
+        "aesKey": "الصق مفتاح AES الخاص بالتطبيق",
+        "password": "أدخل كلمة المرور",
+        "keyStorePassword": "أدخل كلمة مرور مخزن المفاتيح"
+      },
+      "uploads": {
+        "pemCertificate": "تحميل شهادة PEM",
+        "databaseKeystore": "تحميل مخزن مفاتيح قاعدة البيانات"
+      },
+      "errors": {
+        "required": "{{field}} مطلوب",
+        "invalid": "أدخل {{field}} صالحًا",
+        "productNameRequired": "اسم التطبيق مطلوب",
+        "productNameInvalid": "أدخل اسم تطبيق صالحًا",
+        "mongoUriPrefix": "يجب أن يبدأ بـ mongodb:// أو mongodb+srv://",
+        "testDatabaseFirst": "اختبر اتصال قاعدة البيانات للمتابعة",
+        "testCloudFirst": "اختبر الاتصال السحابي للمتابعة",
+        "testSftpFirst": "اختبر اتصال SFTP للمتابعة",
+        "selectStorageProvider": "يرجى اختيار مزوّد التخزين قبل المتابعة.",
+        "selectReportFormat": "يرجى اختيار تنسيق ملف واحد على الأقل قبل المتابعة.",
+        "hostFormat": "تنسيق المضيف غير صالح",
+        "portRange": "يجب أن يكون المنفذ بين 1 و65535",
+        "portInvalid": "أدخل منفذًا صالحًا",
+        "minAllowed": "الحد الأدنى المسموح هو {{min}}",
+        "maxAllowed": "الحد الأقصى المسموح هو {{max}}",
+        "maxAllowedPdf": "الحد الأقصى المسموح لملف PDF هو {{max}}"
+      },
+      "buttons": {
+        "testDatabaseConnection": "اختبار اتصال قاعدة البيانات",
+        "reloadCollectionMetadata": "إعادة تحميل البيانات الوصفية لحقول المجموعة",
+        "testCloudConnection": "اختبار الاتصال السحابي",
+        "testSftpConnection": "اختبار اتصال SFTP",
+        "fetchMerchantDetails": "جلب تفاصيل التاجر",
+        "cancel": "إلغاء",
+        "previous": "السابق",
+        "nextStep": "الخطوة التالية",
+        "reviewAndSubmit": "مراجعة وإرسال",
+        "edit": "تعديل",
+        "close": "إغلاق"
+      },
+      "table": {
+        "collection": "المجموعة",
+        "field": "الحقل",
+        "failureReason": "سبب الفشل",
+        "noFailures": "لم يتم العثور على أي إخفاقات 🎉"
+      },
+      "storage": {
+        "selectedProviders": "مزوّدو التخزين المحدّدون:",
+        "providers": {
+          "CLOUD": {
+            "title": "التخزين السحابي",
+            "subtitle": "تخزين AWS S3 السحابي"
+          }
+        },
+        "awsTitle": "تخزين AWS S3 السحابي",
+        "awsSubtitle": "قم بتهيئة بيانات اعتماد حاوية AWS S3 الخاصة بك",
+        "localTitle": "التخزين المحلي (داخل المقر)",
+        "localSubtitle": "قم بتهيئة دليل محلي أو مثبّت على الشبكة",
+        "sftpTitle": "تخزين خادم SFTP",
+        "sftpSubtitle": "قم بتهيئة بيانات اعتماد خادم SFTP البعيد"
+      },
+      "reportScopes": {
+        "PRODUCT": "التطبيق",
+        "MERCHANT": "التاجر",
+        "BOTH": "كلاهما"
+      },
+      "reportFormats": {
+        "XLSX": "جدول بيانات Excel",
+        "CSV": "مفصول بفواصل",
+        "PDF": "مستندات PDF"
+      },
+      "reportTypes": {
+        "GENERAL": {
+          "title": "عام",
+          "subtitle": "نوع تقرير عام"
+        },
+        "SUMMARY": {
+          "title": "ملخص",
+          "subtitle": "تقرير مخصص لتطبيق Switch"
+        },
+        "DETAILED_SUMMARY": {
+          "title": "ملخص مفصّل",
+          "subtitle": "تقرير مخصص لتطبيق Switch"
+        }
+      },
+      "review": {
+        "title": "مراجعة الإعدادات",
+        "subtitle": "يرجى مراجعة إعداداتك قبل الحفظ. انقر على أي قسم للتعديل.",
+        "keystorePassword": "كلمة مرور مخزن المفاتيح",
+        "connectionUri": "عنوان URI للاتصال",
+        "providersConfigured": "تم تهيئة {{count}} من المزوّدين",
+        "accessKeyId": "معرّف مفتاح الوصول",
+        "localStorage": "التخزين المحلي",
+        "user": "المستخدم",
+        "readyTitle": "جاهز للحفظ",
+        "readyText": "إعداداتك مكتملة وجاهزة للحفظ. بعد الحفظ، ستُستخدم هذه الإعدادات في جميع عمليات النظام.",
+        "readyInfo": "يمكنك تعديل هذه الإعدادات لاحقًا من لوحة إعدادات النظام",
+        "editSection": "تعديل {{section}}",
+        "connection": "الاتصال",
+        "connectionTested": "تم اختبار الاتصال",
+        "connectionNotTested": "لم يُختبر بعد",
+        "formats": "الصيغ"
+      },
+      "view": {
+        "title": "تفاصيل إعدادات النظام",
+        "emailTitle": "إعدادات البريد الإلكتروني",
+        "using": "استخدام {{provider}}",
+        "smtpHost": "مضيف SMTP",
+        "url": "عنوان URL",
+        "fromEmail": "البريد الإلكتروني للمرسل",
+        "userName": "اسم المستخدم"
+      },
+      "toasts": {
+        "retrieve": "استرجاع",
+        "retrieveSuccessful": "تم الاسترجاع بنجاح",
+        "apiOperationFailed": "فشلت عملية API",
+        "reloadCollectionsData": "إعادة تحميل بيانات المجموعات",
+        "connectivityCollectionsData": "بيانات اتصال المجموعات",
+        "connectivityVerification": "التحقق من الاتصال",
+        "rejected": "مرفوض",
+        "securityError": "خطأ أمني",
+        "encryptionKeyUnavailable": "مفتاح التشفير غير متاح. يرجى إعادة المحاولة.",
+        "unableToFetch": "تعذّر جلب الإعدادات",
+        "unexpectedError": "حدث خطأ غير متوقع",
+        "saveFailed": "فشل الحفظ",
+        "operationFailed": "فشلت العملية",
+        "savedSuccessfully": "تم الحفظ بنجاح",
+        "draftSaved": "تم حفظ المسودة",
+        "apiError": "خطأ في API",
+        "unableToSave": "تعذّر حفظ الإعدادات"
+      },
+      "page": {
+        "title": "إعدادات النظام",
+        "subtitle": "اضبط التطبيق ومصدر بياناته وتخزين الملفات وتنسيقات التقارير خطوة بخطوة.",
+        "back": "رجوع",
+        "toggleVisibility": "إظهار القيمة أو إخفاؤها"
+      },
+      "stepNav": {
+        "application": {
+          "title": "التطبيق",
+          "summary": "الاسم والوصف ومفتاح AES",
+          "description": "سمِّ التطبيق الذي تتبع له هذه التقارير، وأضف مفتاح بياناته المشفّرة."
+        },
+        "dataSource": {
+          "title": "مصدر البيانات",
+          "summary": "اتصال قاعدة البيانات والبيانات الوصفية للحقول",
+          "description": "اتصل بقاعدة البيانات التي تحتوي على بيانات التقارير، ثم حمّل البيانات الوصفية لحقول مجموعاتها."
+        },
+        "storage": {
+          "title": "تخزين الملفات",
+          "summary": "مكان حفظ التقارير المُنشأة",
+          "description": "اختر مكان تخزين ملفات التقارير المُنشأة، واختبر الاتصال."
+        },
+        "reportFormat": {
+          "title": "صيغ التقارير",
+          "summary": "الصيغ وحدود الحجم والنطاق",
+          "description": "اختر صيغ الملفات التي يمكن للمستخدمين إنشاؤها، وحدّد حدود حجمها."
+        },
+        "review": {
+          "title": "المراجعة والحفظ",
+          "summary": "راجع كل شيء ثم احفظ",
+          "description": "راجع الإعدادات أدناه. تبقى القيم السرية مخفية. استخدم زر التعديل لتغيير أي قسم."
+        },
+        "savedAt": "حُفظت المسودة في {{time}}"
+      },
+      "hints": {
+        "aesKey": "يُستخدم لقراءة الحقول المشفّرة (مثل أرقام البطاقات) في بيانات هذا التطبيق عند إنشاء التقارير. أدخل المفتاح نفسه الذي يستخدمه التطبيق واحتفظ به سراً؛ إذ يُخزَّن مشفّراً.",
+        "keyStorePassword": "من 8 إلى 20 حرفاً، تتضمن حرفاً كبيراً واحداً على الأقل وحرفاً صغيراً ورقماً.",
+        "mongoUri": "يبدأ بـ mongodb:// أو mongodb+srv://. ويُخزَّن مشفّراً.",
+        "collectionFieldMetadata": "ملف بصيغة xlsx يسرد المجموعات والحقول التي يمكن للتقارير استخدامها. بعد رفعه، أعد تحميل البيانات الوصفية.",
+        "cloudCredentials": "استخدم مفتاح وصول AWS يمكنه القراءة من هذه الحاوية والكتابة فيها. يُخزَّن المفتاحان مشفّرين."
+      },
+      "nextBlocked": {
+        "fillIn": "املأ: {{fields}}",
+        "fix": "تحقق من صيغة: {{fields}}",
+        "listSeparator": "، ",
+        "testDatabase": "اختبر اتصال قاعدة البيانات",
+        "uploadMetadata": "ارفع البيانات الوصفية لحقول المجموعات",
+        "reloadMetadata": "أعد تحميل البيانات الوصفية لحقول المجموعات",
+        "selectStorage": "اختر مزوّد تخزين",
+        "testStorage": "اختبر اتصال التخزين",
+        "selectFormat": "اختر صيغة تقرير واحدة على الأقل",
+        "generic": "أكمل الحقول المطلوبة"
+      },
+      "application": {
+        "placeholder": "اختر تطبيقًا",
+        "loading": "جارٍ تحميل التطبيقات...",
+        "error": "تعذّر تحميل التطبيقات.",
+        "retry": "إعادة المحاولة",
+        "emptyBefore": "لا توجد تطبيقات متاحة. أضف تطبيقًا من ",
+        "emptyLink": "إدارة الوصول > التطبيقات",
+        "emptyAfter": ".",
+        "legacyWarning": "هذا الاسم لا يطابق رمز أي تطبيق في UAM، لذلك لا يستطيع فحص الجاهزية رؤية هذا الإعداد.",
+        "hint": "التطبيقات التي تستخدمها مؤسستك. يُحفظ رمز التطبيق كمفتاح للإعداد.",
+        "required": "اختر تطبيقًا"
+      }
+    },
+    "templates": {
+      "buttons": {
+        "save": "حفظ الإعدادات",
+        "cancel": "إلغاء",
+        "reset": "إعادة تعيين",
+        "resetTemplate": "إعادة تعيين القالب",
+        "edit": "تعديل"
+      },
+      "labels": {
+        "productName": "اسم التطبيق",
+        "selectedProduct": "التطبيق المحدد",
+        "templateName": "اسم القالب",
+        "description": "الوصف",
+        "pdfSpecifications": "📄 مواصفات PDF",
+        "excelSpecifications": "📄 مواصفات Excel",
+        "pdfOptions": "18 خيارًا",
+        "excelOptions": "13 خيارًا",
+        "pageSettings": "إعدادات الصفحة",
+        "pageSettingsHint": "اضبط حجم الورق والاتجاه",
+        "paperSize": "حجم الورق",
+        "orientation": "الاتجاه",
+        "headerBranding": "الترويسة والعلامة التجارية",
+        "headerBrandingHint": "أضف الشعار ونص الترويسة",
+        "uploadLogo": "رفع الشعار",
+        "headerText": "نص الترويسة",
+        "watermarkText": "نص العلامة المائية",
+        "footerText": "نص التذييل",
+        "typography": "الخطوط",
+        "typographyHint": "اضبط نوع الخط وحجمه",
+        "fontFamily": "نوع الخط",
+        "titleFontSize": "حجم خط العنوان",
+        "headerFontSize": "حجم خط الترويسة",
+        "bodyFontSize": "حجم خط المحتوى",
+        "displayOptions": "خيارات العرض",
+        "displayOptionsHint": "تبديل عناصر التقرير",
+        "generatedDate": "تاريخ الإنشاء",
+        "showHideOption": "خيار الإظهار/الإخفاء",
+        "showPageNumbers": "إظهار أرقام الصفحات",
+        "showPageNumbersHint": "إضافة أرقام الصفحات إلى التذييل",
+        "rowStrip": "تلوين الصفوف بالتناوب",
+        "rowStripHint": "إضافة تلوين متناوب للصفوف في الجدول",
+        "showSummary": "إظهار الملخص",
+        "showSummaryHint": "إضافة عرض ملخص الجدول",
+        "livePreview": "معاينة مباشرة",
+        "live": "مباشر",
+        "reportContent": "محتوى التقرير",
+        "fontSample": "Verdana - 10pt",
+        "paper": "الورق",
+        "font": "الخط",
+        "styleSettings": "إعدادات النمط",
+        "styleSettingsHint": "خصّص الألوان والحدود",
+        "headerColor": "لون الترويسة",
+        "rowStripColor": "لون تلوين الصفوف",
+        "borderColor": "لون الحدود",
+        "borderStyle": "نمط الحدود",
+        "sheetSettings": "إعدادات الورقة",
+        "sheetSettingsHint": "اضبط خصائص ورقة العمل",
+        "sheetName": "اسم الورقة",
+        "advancedOptions": "خيارات متقدمة",
+        "advancedOptionsHint": "ميزات Excel إضافية",
+        "freezeHeaderRow": "تثبيت صف الترويسة",
+        "autoFitColumns": "ضبط عرض الأعمدة تلقائيًا",
+        "wrapText": "التفاف النص",
+        "cellBorder": "حدود الخلية",
+        "headerBold": "ترويسة بخط عريض",
+        "fontPropertiesHint": "اضبط خصائص الخط",
+        "headerFontFamily": "نوع خط الترويسة",
+        "bodyFontFamily": "نوع خط المحتوى"
+      },
+      "placeholders": {
+        "selectProduct": "اختر تطبيقًا",
+        "productExample": "مثال: syscfg-006",
+        "templateNameExample": "مثال: Reconciliation Report Template",
+        "descriptionExample": "مثال: A detailed PDF layout optimized for reconciling daily transaction data",
+        "headerTextExample": "مثال: Confidential Business Report",
+        "internalUseExample": "مثال: FOR INTERNAL USE ONLY",
+        "colorExample": "#1f2937",
+        "sheetNameExample": "مثال: Payout Summary"
+      },
+      "errors": {
+        "productRequired": "اسم التطبيق مطلوب",
+        "templateNameRequired": "اسم القالب مطلوب",
+        "templateNameInvalid": "اسم القالب",
+        "descriptionRequired": "الوصف مطلوب",
+        "descriptionInvalid": "أدخل وصفًا صالحًا",
+        "paperSizeRequired": "حجم الورق مطلوب",
+        "orientationRequired": "الاتجاه مطلوب",
+        "logoRequired": "الشعار مطلوب",
+        "headerTextRequired": "نص الترويسة مطلوب",
+        "headerTextInvalid": "أدخل نص ترويسة صالحًا",
+        "watermarkRequired": "نص العلامة المائية مطلوب",
+        "watermarkInvalid": "أدخل نص علامة مائية صالحًا",
+        "footerRequired": "نص التذييل مطلوب",
+        "footerInvalid": "أدخل نص تذييل صالحًا",
+        "fontFamilyRequired": "نوع الخط مطلوب",
+        "titleFontSizeRequired": "حجم خط العنوان مطلوب",
+        "headerFontSizeRequired": "حجم خط الترويسة مطلوب",
+        "bodyFontSizeRequired": "حجم خط المحتوى مطلوب",
+        "headerColorRequired": "لون الترويسة مطلوب",
+        "hexInvalid": "استخدم رمز HEX مثل #0ea5e9",
+        "rowStripColorRequired": "لون تلوين الصفوف مطلوب",
+        "borderColorRequired": "لون الحدود مطلوب",
+        "borderStyleRequired": "نمط الحدود مطلوب",
+        "sheetNameRequired": "اسم الورقة مطلوب",
+        "sheetNameInvalid": "أدخل اسم ورقة صالحًا"
+      },
+      "toasts": {
+        "apiFailed": "فشلت عملية API",
+        "retrieve": "استرجاع",
+        "update": "تحديث",
+        "productNamesFailed": "تعذر جلب أسماء التطبيقات",
+        "unexpectedError": "حدث خطأ غير متوقع",
+        "sheetReadFailed": "فشلت قراءة الورقة!"
+      },
+      "borderStyles": {
+        "none": "بدون حدود",
+        "solid": "خط متصل"
+      },
+      "view": {
+        "active": "نشط",
+        "inactive": "غير نشط",
+        "version": "الإصدار {{version}}.0",
+        "pageSettingsHint": "أبعاد الورق والاتجاه",
+        "typographyHint": "إعداد نوع الخط وحجمه",
+        "fontSize": "حجم الخط",
+        "headerBrandingHint": "إعداد الشعار ونص الترويسة",
+        "displayOptionsHint": "عناصر الصفحة والبيانات الوصفية",
+        "showGeneratedDate": "إظهار تاريخ الإنشاء",
+        "enabled": "ممكّن",
+        "sheetConfiguration": "إعداد الورقة",
+        "sheetConfigurationHint": "إعدادات المصنف والورقة",
+        "cellFontHint": "إعداد الخط للخلايا",
+        "headerStyling": "تنسيق الترويسة",
+        "headerStylingHint": "الألوان والتنسيق المرئي",
+        "headerBackgroundColor": "لون خلفية الترويسة",
+        "rgbColorCode": "رمز لون RGB",
+        "contentSettings": "إعدادات المحتوى",
+        "contentSettingsHint": "إعداد العنوان والعنوان الفرعي",
+        "reportTitle": "عنوان التقرير",
+        "reportSubtitle": "العنوان الفرعي للتقرير",
+        "close": "إغلاق"
+      },
+      "page": {
+        "kicker": "قوالب التقارير",
+        "createTitle": "إنشاء قالب تقرير",
+        "editTitle": "تعديل قالب التقرير",
+        "subtitle": "اضبط تخطيط الصفحة والعلامة التجارية والتنسيق المستخدمة لإنشاء تقارير PDF وExcel.",
+        "backToList": "العودة إلى القوالب",
+        "details": "تفاصيل القالب",
+        "detailsHint": "اختر التطبيق وأدخل اسمًا للقالب",
+        "formatTabs": "تنسيق التقرير",
+        "pickColor": "اختر لونًا لـ {{label}}"
+      },
+      "kind": {
+        "label": "نوع القالب",
+        "hint": "اختر طريقة إنشاء هذا القالب. لا يمكن تغيير النوع لاحقًا.",
+        "locked": "لا يمكن تغيير نوع القالب بعد إنشائه.",
+        "style": "قالب تنسيق",
+        "styleHint": "اختر الخطوط والألوان وإعدادات الصفحة لتخطيطات PDF وExcel المدمجة.",
+        "html": "قالب HTML",
+        "htmlHint": "اكتب صفحتك الخاصة بلغتي HTML وCSS. لتقارير PDF فقط.",
+        "shortStyle": "تنسيق",
+        "shortHtml": "HTML"
+      },
+      "html": {
+        "editor": {
+          "title": "شيفرة القالب",
+          "hint": "شيفرة HTML وCSS تحتوي على عناصر نائبة مثل {{example}}، تُملأ بالقيم عند تشغيل التقرير.",
+          "timeZone": "المنطقة الزمنية",
+          "timeZoneDefault": "المنطقة الزمنية للتقرير (الافتراضية)",
+          "noGuide": "يتطلب القالب المبدئي وقائمة العناصر النائبة صلاحية دليل القوالب.",
+          "size": "{{size}} من {{max}}",
+          "ariaLabel": "شيفرة قالب HTML",
+          "keyboardHint": "يضيف مفتاح Tab مسافتين. للخروج من المحرر اضغط Esc ثم Tab.",
+          "tooLarge": "حجم القالب أكبر من الحد المسموح ({{max}}). صغّره لتتمكن من حفظه."
+        },
+        "buttons": {
+          "insertStarter": "إدراج القالب المبدئي",
+          "placeholders": "العناصر النائبة",
+          "insert": "إدراج",
+          "copy": "نسخ",
+          "preview": "معاينة",
+          "cancelPreview": "إلغاء",
+          "openNewTab": "فتح في علامة تبويب جديدة",
+          "download": "تنزيل"
+        },
+        "placeholders": {
+          "hint": "يضيف «إدراج» العنصر النائب في موضع المؤشر، ويضعه «نسخ» في الحافظة. الأوصاف باللغة الإنجليزية.",
+          "empty": "لا توجد عناصر نائبة متاحة.",
+          "anywhere": "في أي مكان",
+          "inside": "داخل {{section}}",
+          "insertAria": "إدراج {{name}}",
+          "copyAria": "نسخ {{name}}",
+          "copied": "تم النسخ",
+          "copyFailed": "تعذّر النسخ؛ حدّده وانسخه يدويًا",
+          "types": {
+            "text": "نص",
+            "number": "رقم",
+            "flag": "نعم/لا",
+            "list": "قائمة",
+            "map": "قيم حسب الاسم"
+          }
+        },
+        "orientations": {
+          "portrait": "عمودي",
+          "landscape": "أفقي"
+        },
+        "preview": {
+          "title": "معاينة",
+          "hint": "تُنشأ ببيانات تجريبية. لا يُحفظ أي شيء.",
+          "noPrivilege": "لا يمكنك معاينة قوالب HTML. اطلب صلاحية المعاينة من المسؤول.",
+          "auto": "المعاينة أثناء الكتابة",
+          "pending": "تبدأ المعاينة عندما تتوقف عن الكتابة…",
+          "loading": "جارٍ إنشاء ملف PDF…",
+          "meta": "الصفحات: {{pages}} · {{size}}",
+          "frameTitle": "معاينة PDF للقالب",
+          "empty": "اكتب القالب أو أدرج القالب المبدئي، ثم اعرض المعاينة."
+        },
+        "warnings": {
+          "title": "عمليات التحقق",
+          "unknownPlaceholders": "عناصر نائبة غير معروفة (لا تطبع شيئًا): {{names}}",
+          "listSeparator": "، ",
+          "none": "لم يتم العثور على أي مشكلات.",
+          "removedTag": "أُزيل، لا يمكن الحفظ",
+          "hintTag": "تلميح",
+          "codes": {
+            "removedElement": "أُزيل عنصر غير مسموح به",
+            "unwrappedElement": "استُبدل عنصر غير معروف بنصّه",
+            "removedAttribute": "أُزيلت سمة غير مسموح بها",
+            "removedUrl": "أُزيل رابط أو عنوان خارج القالب",
+            "removedDataUri": "أُزيلت صورة مضمّنة (يُسمح فقط بصور PNG أو JPEG أو GIF ضمن حد الحجم)",
+            "removedCssImport": "أُزيلت قاعدة CSS @import",
+            "removedFontFace": "أُزيلت قاعدة CSS @font-face (استخدم أحد الخطوط المدمجة)",
+            "removedCssUrl": "أُزيل CSS url(...)",
+            "removedCssExpression": "أُزيل تعبير أو نص برمجي في CSS",
+            "removedObfuscatedCss": "أُزيلت شيفرة CSS مخفية خلف أحرف الهروب",
+            "htmlParseIssue": "كان في HTML خطأ وتم إصلاحه",
+            "unknownPlaceholder": "عنصر نائب غير معروف، لا يطبع شيئًا",
+            "unknownField": "حقل غير معروف، لا يطبع شيئًا",
+            "unescapedPlaceholder": "يُطبع العنصر النائب دون تهريب HTML؛ استخدم الأقواس المزدوجة"
+          }
+        },
+        "fields": {
+          "htmlBody": "شيفرة القالب",
+          "paperSize": "حجم الورق",
+          "orientation": "الاتجاه",
+          "reportFormat": "تنسيق التقرير",
+          "templateKind": "نوع القالب",
+          "sampleRows": "صفوف تجريبية"
+        },
+        "errors": {
+          "invalid": "لا يمكن قبول هذا القالب. أصلح المشكلات المذكورة أسفل المعاينة.",
+          "limitGeneric": "بلغ القالب أحد حدود الإنشاء.",
+          "limitPages": "سيحتوي ملف PDF على أكثر من {{allowed}} صفحة.",
+          "limitRenderTime": "استغرق الإنشاء أكثر من {{allowed}} ثانية فتم إيقافه.",
+          "limitRows": "عدد الصفوف أكثر من {{allowed}}.",
+          "busy": "أداة إنشاء PDF مشغولة حاليًا. حاول مرة أخرى بعد قليل.",
+          "renderFailed": "تعذّر إنشاء ملف PDF. تحقّق من القالب وحاول مرة أخرى.",
+          "kindMismatch": "هذا القالب من النوع الآخر ولا يمكن تغييره هنا.",
+          "duplicate": "يوجد قالب بهذا التطبيق وهذا الاسم بالفعل.",
+          "notFound": "هذا القالب لم يعد موجودًا.",
+          "invalidRequest": "لم يُقبل الطلب. تحقّق من الحقول وحاول مرة أخرى.",
+          "network": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.",
+          "forbidden": "ليست لديك صلاحية للقيام بذلك.",
+          "generic": "حدث خطأ ما."
+        },
+        "save": {
+          "fixOne": "أصلح مشكلة واحدة قبل الحفظ",
+          "fixMany": "أصلح {{count}} من المشكلات قبل الحفظ",
+          "emptyBody": "اكتب القالب قبل الحفظ"
+        },
+        "starterConfirm": {
+          "title": "استبدال القالب الحالي؟",
+          "message": "سيستبدل القالب المبدئي كل ما في المحرر.",
+          "confirm": "استبدال",
+          "cancel": "الإبقاء على قالبي"
+        },
+        "unsaved": {
+          "title": "المغادرة دون حفظ؟",
+          "message": "ستفقد التغييرات التي أجريتها على قالب HTML هذا.",
+          "leave": "مغادرة",
+          "stay": "البقاء"
+        },
+        "toasts": {
+          "saved": "تم حفظ قالب HTML"
+        },
+        "view": {
+          "size": "الحجم",
+          "hash": "SHA-256"
+        }
+      }
+    },
+    "customFields": {
+      "title": "إعداد الحقول المخصصة للتقارير",
+      "subtitle": "اضبط حقول بيانات التقرير الوصفية بقيم مخصصة لتحسين قدرات إعداد التقارير",
+      "labels": {
+        "productName": "اسم التطبيق",
+        "selectedProduct": "التطبيق المحدد",
+        "mappings": "ربط الحقول المخصصة",
+        "collectionsConfigured": "تم إعداد {{count}} مجموعات",
+        "collection": "المجموعة",
+        "fieldName": "اسم الحقل",
+        "headerName": "اسم الترويسة",
+        "dataType": "نوع البيانات",
+        "sensitive": "حساس",
+        "amountGroup": "مجموعة المبلغ",
+        "dateGroup": "مجموعة التاريخ",
+        "actions": "الإجراءات",
+        "readyToSave": "هل أنت مستعد للحفظ؟",
+        "willBeSavedFor": "سيتم حفظ {{count}} مجموعات لـ",
+        "emptyTitle": "لم يتم إعداد أي حقول مخصصة",
+        "emptyHint": "انقر على \"إضافة حقل جديد\" لإنشاء أول ربط للحقول المخصصة",
+        "productNameLine": "اسم التطبيق: {{name}}"
+      },
+      "viewTitle": "تفاصيل إعداد الحقول المخصصة للتقارير",
+      "buttons": {
+        "reset": "إعادة تعيين",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "saveConfiguration": "حفظ الإعدادات",
+        "edit": "تعديل",
+        "back": "رجوع",
+        "delete": "حذف"
+      },
+      "placeholders": {
+        "selectProduct": "اختر تطبيقًا",
+        "productExample": "مثال: syscfg-006",
+        "selectCollection": "اختر مجموعة"
+      },
+      "errors": {
+        "productRequired": "اسم التطبيق مطلوب",
+        "duplicateCollections": "تم العثور على مجموعات مكررة",
+        "invalidCollection": "اسم مجموعة غير صالح",
+        "collectionRequired": "اسم المجموعة مطلوب",
+        "duplicateFieldNames": "تم العثور على أسماء حقول مكررة",
+        "valueRequired": "القيمة مطلوبة",
+        "invalidKey": "اسم مفتاح غير صالح"
+      },
+      "toasts": {
+        "apiFailed": "فشلت عملية API",
+        "retrieve": "استرجاع",
+        "updateSuccessful": "تم التحديث بنجاح",
+        "savedSuccessfully": "تم الحفظ بنجاح",
+        "productNamesFailed": "تعذر جلب أسماء التطبيقات",
+        "collectionsFailed": "تعذر جلب المجموعات",
+        "fieldsFailed": "تعذر جلب الحقول",
+        "fieldsRetrieved": "تم جلب الحقول بنجاح",
+        "unexpectedError": "حدث خطأ غير متوقع"
+      }
+    },
+    "jobLogs": {
+      "title": "تنفيذ التقرير",
+      "codeVersion": "{{code}} • الإصدار {{version}}",
+      "labels": {
+        "fileName": "اسم الملف",
+        "recordsProcessed": "السجلات المعالجة",
+        "executionTime": "وقت التنفيذ",
+        "throughput": "معدل الإنتاجية",
+        "milliseconds": "{{value}} مللي ثانية",
+        "tps": "{{value}} TPS",
+        "bytes": "{{value}} بايت",
+        "metadata": "البيانات الوصفية للتقرير",
+        "product": "التطبيق",
+        "triggeredBy": "تم التشغيل بواسطة",
+        "deliveryChannel": "قناة التسليم",
+        "storageChannel": "قناة التخزين",
+        "deliveryStatus": "حالة التسليم",
+        "attempts": "المحاولات",
+        "timeline": "الجدول الزمني للتنفيذ",
+        "stage": "المرحلة",
+        "status": "الحالة",
+        "duration": "المدة",
+        "thread": "المسار",
+        "details": "التفاصيل",
+        "fileInformation": "معلومات الملف",
+        "fileSize": "حجم الملف"
+      },
+      "buttons": {
+        "downloadFile": "تنزيل الملف"
+      },
+      "toasts": {
+        "apiFailed": "فشلت عملية API",
+        "retrieve": "استرجاع"
+      }
+    },
+    "auditLog": {
+      "title": "سجلات التتبع",
+      "labels": {
+        "url": "URL",
+        "requestHeaders": "ترويسات الطلب",
+        "requestBody": "محتوى الطلب",
+        "responseHeaders": "ترويسات الاستجابة",
+        "responseBody": "محتوى الاستجابة",
+        "dateTime": "التاريخ والوقت",
+        "principal": "المستخدم",
+        "method": "الطريقة",
+        "status": "الحالة",
+        "timeTaken": "الوقت المستغرق",
+        "ipAddress": "عنوان IP",
+        "milliseconds": "{{value}} مللي ثانية"
+      },
+      "toasts": {
+        "apiFailed": "فشلت عملية API",
+        "retrieve": "استرجاع"
+      }
+    },
+    "preview": {
+      "defaultTitle": "معاينة التقرير",
+      "kickerFallback": "تقرير",
+      "closePreview": "إغلاق المعاينة",
+      "loading": "جارٍ تحميل المعاينة...",
+      "notAvailable": "المعاينة غير متاحة.",
+      "toasts": {
+        "previewFailed": "فشلت المعاينة",
+        "detailsMissing": "تفاصيل التقرير مفقودة",
+        "noFile": "لم يتم استلام ملف للمعاينة",
+        "retrieve": "استرجاع",
+        "loaded": "تم تحميل معاينة التقرير",
+        "apiFailed": "فشلت عملية API",
+        "loadFailed": "فشل تحميل معاينة التقرير",
+        "unexpectedResponse": "تم استلام استجابة غير متوقعة",
+        "fetchFileFailed": "تعذر جلب ملف التقرير",
+        "excelReadFailed": "فشلت قراءة ورقة Excel",
+        "csvEmpty": "ملف CSV فارغ"
+      },
+      "sheetNames": {
+        "csv": "معاينة CSV",
+        "excel": "معاينة Excel"
+      }
+    },
+    "dashboard": {
+      "filters": {
+        "currentDay": "اليوم الحالي",
+        "last7Days": "آخر 7 أيام",
+        "currentMonth": "الشهر الحالي",
+        "last30Days": "آخر 30 يومًا",
+        "currentYear": "السنة الحالية"
+      },
+      "period": "الفترة",
+      "reportFormat": "تنسيق التقرير",
+      "cards": {
+        "totalReports": "إجمالي التقارير المُنشأة",
+        "totalCount": "العدد الإجمالي:",
+        "successCount": "عدد الناجح:",
+        "failureCount": "عدد الفاشل:",
+        "csvReports": "تقارير CSV",
+        "xlsxReports": "تقارير XLSX",
+        "pdfReports": "تقارير PDF"
+      },
+      "activeProducts": {
+        "title": "التطبيقات النشطة",
+        "reportsCount": "{{count}} تقرير"
+      },
+      "activity": {
+        "title": "النشاط الأخير",
+        "line": "{{fileName}} {{deliveryStatus}} {{status}} عبر {{channel}}",
+        "successfully": "بنجاح",
+        "failed": "فشل"
+      },
+      "timeAgo": {
+        "invalidDate": "تاريخ غير صالح",
+        "justNow": "الآن",
+        "minuteAgo": "منذ {{count}} دقيقة",
+        "minutesAgo": "منذ {{count}} دقائق",
+        "hourAgo": "منذ {{count}} ساعة",
+        "hoursAgo": "منذ {{count}} ساعات",
+        "dayAgo": "منذ {{count}} يوم",
+        "daysAgo": "منذ {{count}} أيام",
+        "monthAgo": "منذ {{count}} شهر",
+        "monthsAgo": "منذ {{count}} أشهر",
+        "yearAgo": "منذ {{count}} سنة",
+        "yearsAgo": "منذ {{count}} سنوات"
+      },
+      "graphs": {
+        "reportsEngine": "أداء محرك التقارير",
+        "reportTypeDistribution": "توزيع أنواع التقارير",
+        "deliveryChannelPerformance": "أداء قناة التسليم"
+      },
+      "home": {
+        "kpisLabel": "أعداد التقارير في لمحة",
+        "kpiCaption": "{{ok}} تم تسليمها، {{failed}} فشلت",
+        "formatTitle": "التقارير حسب الصيغة",
+        "formatSubtitle": "كيف تتوزع التقارير المُنشأة بين CSV وXLSX وPDF",
+        "outcomeTitle": "المُسلَّمة والفاشلة",
+        "outcomeSubtitle": "نتيجة التقارير المُنشأة في كل صيغة",
+        "noData": "لا شيء لعرضه بعد",
+        "ok": "تم التسليم",
+        "failed": "فشل",
+        "formats": {
+          "csv": "CSV",
+          "xlsx": "XLSX",
+          "pdf": "PDF"
+        }
+      }
+    },
+    "reportConfig": {
+      "toasts": {
+        "retrieve": "استرجاع",
+        "retrieveSuccessful": "تم الاسترجاع بنجاح",
+        "success": "نجاح",
+        "apiFailed": "فشلت عملية API",
+        "error": "خطأ",
+        "dismiss": "إغلاق",
+        "productNamesLoaded": "تم تحميل أسماء التطبيقات",
+        "productNamesFetchFailed": "فشل جلب أسماء التطبيقات",
+        "productNamesUnable": "تعذر جلب أسماء التطبيقات",
+        "invalidResponse": "استجابة غير صالحة",
+        "reportFormatsLoaded": "تم تحميل تنسيقات التقرير",
+        "reportFormatsFailed": "فشل جلب تنسيقات التقرير",
+        "noTemplates": "لم يتم العثور على قوالب",
+        "templatesFailed": "فشل جلب قوالب التقارير",
+        "collectionsFailed": "فشل جلب المجموعات",
+        "fieldsFailed": "فشل جلب الحقول",
+        "fieldsLoaded": "تم تحميل الحقول بنجاح",
+        "connectionFailed": "فشل الاتصال",
+        "saveFailed": "فشل الحفظ",
+        "failed": "فشل",
+        "configFetchFailed": "فشل جلب إعدادات التقرير",
+        "customFieldsLoaded": "تم تحميل الحقول المخصصة",
+        "customFieldsFailed": "فشل جلب الحقول المخصصة",
+        "noDataToGenerate": "لا توجد بيانات متاحة لإنشاء التقرير",
+        "previewGenerated": "تم إنشاء تقرير المعاينة!",
+        "reportGenerationFailed": "فشل إنشاء التقرير",
+        "unexpectedResponse": "تم استلام استجابة غير متوقعة",
+        "sheetReadFailed": "فشلت قراءة الورقة!",
+        "noData": "لا توجد بيانات متاحة",
+        "instantGenerated": "تم إنشاء التقرير الفوري",
+        "previewFailed": "فشل إنشاء معاينة التقرير",
+        "instantFailed": "فشل إنشاء التقرير الفوري",
+        "deliveryChannelsLoaded": "تم تحميل قنوات التسليم",
+        "deliveryChannelsFailed": "فشل جلب قنوات التسليم",
+        "deliveryChannelsUnable": "تعذر جلب قنوات التسليم",
+        "duplicateCcEmail": "عنوان ccEmail مكرر",
+        "duplicateToEmail": "عنوان toEmail مكرر",
+        "previewUnavailable": "مكوّن معاينة جدول البيانات غير متاح"
+      },
+      "preview": {
+        "excelTitle": "معاينة Excel",
+        "csvSheetName": "معاينة CSV",
+        "title": "معاينة مباشرة",
+        "live": "مباشر"
+      },
+      "formats": {
+        "XLSX": "جدول بيانات Excel",
+        "CSV": "مفصول بفواصل",
+        "PDF": "مستندات PDF"
+      },
+      "storage": {
+        "SFTP": "نقل الملفات",
+        "MOUNT": "دليل محلي",
+        "CLOUD": "التخزين السحابي"
+      },
+      "schedule": {
+        "SCHEDULE_BUILDER": {
+          "title": "منشئ الجدولة",
+          "subtitle": "تشغيل خط المعالجة تلقائيًا باستخدام جدول زمني للمهمة."
+        },
+        "MANUAL": {
+          "title": "يدوي",
+          "subtitle": "سيعمل خط المعالجة عند بدئه يدويًا."
+        }
+      },
+      "types": {
+        "GENERAL": {
+          "title": "عام",
+          "subtitle": "نوع تقرير عام"
+        },
+        "SUMMARY": {
+          "title": "ملخص",
+          "subtitle": "تقرير مخصص لتطبيق Switch"
+        },
+        "DETAILED_SUMMARY": {
+          "title": "ملخص تفصيلي",
+          "subtitle": "تقرير مخصص لتطبيق Switch"
+        }
+      },
+      "frequency": {
+        "DAILY": "يوميًا",
+        "WEEKLY": "أسبوعيًا",
+        "MONTHLY": "شهريًا"
+      },
+      "operators": {
+        "equals": "يساوي",
+        "notEquals": "لا يساوي",
+        "contains": "يحتوي على",
+        "startsWith": "يبدأ بـ",
+        "endsWith": "ينتهي بـ",
+        "in": "ضمن",
+        "notIn": "ليس ضمن",
+        "isNull": "فارغ",
+        "isNotNull": "غير فارغ",
+        "greaterThan": "أكبر من",
+        "greaterThanOrEqual": "أكبر من أو يساوي",
+        "lessThan": "أصغر من",
+        "lessThanOrEqual": "أصغر من أو يساوي",
+        "between": "بين",
+        "after": "بعد",
+        "before": "قبل"
+      },
+      "steps": {
+        "format": {
+          "subtitle": "تنسيق التقرير واسم الملف"
+        },
+        "collections": {
+          "title": "المجموعات والأعمدة"
+        },
+        "schedule": {
+          "title": "مجدول",
+          "subtitle": "جدولة التقرير"
+        },
+        "generation": {
+          "title": "الإنشاء",
+          "subtitle": "التكرار والقناة"
+        },
+        "review": {
+          "title": "مراجعة وحفظ",
+          "subtitle": "التحقق من الإعدادات"
+        }
+      },
+      "autosave": {
+        "title": "الحفظ التلقائي مفعّل",
+        "subtitle": "يتم حفظ تقدمك تلقائيًا أثناء العمل"
+      },
+      "labels": {
+        "reportFormat": "تنسيق التقرير",
+        "fileName": "اسم الملف",
+        "productSpecific": "خاص بالتطبيق",
+        "merchantSpecific": "خاص بالتاجر",
+        "merchantSelectionType": "نوع اختيار التاجر",
+        "merchantNames": "أسماء التجار",
+        "multiSourceReport": "تقرير متعدد المصادر (مرتبط)",
+        "collectionNames": "أسماء المجموعات",
+        "headerColumns": "أعمدة الرأس",
+        "customizedHeaderColumns": "أعمدة الرأس المخصصة",
+        "sensitiveColumns": "الأعمدة الحساسة",
+        "amountField": "حقل المبلغ",
+        "dateField": "حقل التاريخ",
+        "collectionAmountField": "حقل المبلغ في {{collection}}",
+        "collectionDateField": "حقل التاريخ في {{collection}}",
+        "select": "اختيار",
+        "viewName": "اسم العرض",
+        "paymentNetworks": "شبكات الدفع",
+        "transactionTypes": "أنواع المعاملات",
+        "networks": "الشبكات",
+        "deviceChannels": "قنوات الجهاز",
+        "acquiringTypes": "أنواع الاستحواذ",
+        "settlementTypes": "أنواع التسوية",
+        "baseCollectionName": "اسم المجموعة الأساسية",
+        "baseDateField": "حقل التاريخ الأساسي",
+        "fromCollectionName": "اسم المجموعة المصدر",
+        "baseCollectionUniqueField": "الحقل الفريد للمجموعة الأساسية",
+        "fromCollectionForeignField": "الحقل الأجنبي للمجموعة المصدر",
+        "scheduleOptions": "خيارات الجدولة",
+        "runPipelineEvery": "تشغيل خط المعالجة كل",
+        "on": "في",
+        "at": "عند",
+        "cronExpression": "تعبير Cron",
+        "frequency": "التكرار",
+        "condition": "الشرط",
+        "fieldName": "اسم الحقل",
+        "operator": "العامل",
+        "fieldValue": "قيمة الحقل",
+        "value": "القيمة",
+        "fileStorageChannel": "قناة تخزين الملفات",
+        "emailSubject": "موضوع البريد الإلكتروني",
+        "toEmails": "عناوين المستلمين",
+        "ccEmails": "عناوين النسخة (CC)",
+        "selectedEmailRecipients": "قائمة مستلمي البريد الإلكتروني المحددين:",
+        "selectedEmailccRecipients": "قائمة مستلمي Emailcc المحددين:",
+        "reportsCount": "{{count}} تقارير",
+        "reportConfiguration": "إعدادات التقرير",
+        "productName": "اسم التطبيق",
+        "reportFrequency": "تكرار التقرير",
+        "reportColumns": "أعمدة التقرير",
+        "columnsSelected": "تم تحديد {{count}} أعمدة",
+        "selectedHeaderColumns": "قائمة أعمدة الرأس المحددة:",
+        "selectedCustomizedHeaderColumns": "قائمة أعمدة الرأس المخصصة المحددة:",
+        "recipientToEmails": "عناوين المستلمين (To)",
+        "recipientCcEmails": "عناوين المستلمين (CC)",
+        "selectedEmailCcRecipients": "قائمة مستلمي نسخة البريد الإلكتروني (CC) المحددين:",
+        "dayOfWeek": "يوم الأسبوع",
+        "dayOfMonth": "يوم الشهر",
+        "time": "الوقت"
+      },
+      "headings": {
+        "detailedSummary": "اختر عوامل التصفية للحصول على بيانات الملخص التفصيلي!",
+        "schedule": "إعدادات جدولة التقرير",
+        "generationStorage": "الإنشاء والتخزين",
+        "reviewAll": "مراجعة جميع التقارير وحفظها"
+      },
+      "hints": {
+        "reorderColumns": "اسحب وأفلت الأعمدة المحددة لتحديد ترتيب عرض رؤوس التقرير.",
+        "maxColumns": "ملاحظة: الحد الأقصى المسموح به لتقارير {{format}} هو {{max}} أعمدة",
+        "reviewAll": "راجع جميع التقارير المُعدّة وعدّلها قبل الإنهاء. انقر على أي حقل لتعديله.",
+        "noOptions": "لا توجد خيارات متاحة",
+        "fileName": "أحرف وأرقام ومسافات وشرطات وشرطات سفلية."
+      },
+      "tooltips": {
+        "multiSource": "جلب البيانات من عدة مجموعات ودمجها باستخدام الربط العلائقي (خط البحث)"
+      },
+      "placeholders": {
+        "fileName": "مثال: Daily_Transaction_Report",
+        "selectCollection": "اختر مجموعة",
+        "searchColumns": "ابحث في الأعمدة...",
+        "noMatchingColumns": "لم يتم العثور على أعمدة مطابقة",
+        "selectAmountField": "اختر حقل المبلغ",
+        "selectDateField": "اختر حقل التاريخ",
+        "viewName": "الرجاء إدخال اسم العرض",
+        "time": "مثال: 10:30",
+        "cron": "مثال: 0 0 19 * * *",
+        "chooseDate": "اختر التاريخ",
+        "startDate": "تاريخ البدء",
+        "endDate": "تاريخ الانتهاء",
+        "subject": "مثال: الموضوع",
+        "email": "اكتب البريد الإلكتروني (مثال: johndoe@gmail.com) ثم اضغط Enter لإضافته.",
+        "productName": "مثال: syscfg-006",
+        "emailShort": "مثال: name@example.com"
+      },
+      "aria": {
+        "selectedCollections": "المجموعات المحددة",
+        "remove": "إزالة {{name}}"
+      },
+      "titles": {
+        "remove": "إزالة",
+        "moveUp": "نقل لأعلى",
+        "moveDown": "نقل لأسفل",
+        "dragToReorder": "اسحب لإعادة الترتيب"
+      },
+      "buttons": {
+        "addJoin": "إضافة ربط",
+        "manualReport": "تقرير يدوي",
+        "previewReport": "معاينة التقرير",
+        "customizedFilteredReport": "تقرير مُصفّى مخصص",
+        "addFilters": "إضافة عوامل تصفية",
+        "add": "إضافة",
+        "cancel": "إلغاء",
+        "previous": "السابق",
+        "nextStep": "الخطوة التالية",
+        "reviewSubmit": "مراجعة وإرسال",
+        "back": "رجوع",
+        "saveConfiguration": "حفظ الإعدادات"
+      },
+      "cron": {
+        "formatLabel": "الصيغة (مع الثواني):",
+        "exampleLabel": "مثال:",
+        "exampleNote": "(يوميًا الساعة 7 مساءً)",
+        "invalid": "تعبير Cron غير صالح. استخدم 6 حقول مفصولة بمسافات (مثال: {{example}})."
+      },
+      "errors": {
+        "fileNameRequired": "اسم الملف مطلوب",
+        "fileNameInvalid": "أدخل اسم ملف صالحًا",
+        "selectFileFormat": "الرجاء اختيار تنسيق الملف.",
+        "merchantSelectionTypeRequired": "نوع اختيار التاجر مطلوب",
+        "merchantNameRequired": "اسم التاجر مطلوب",
+        "collectionRequired": "اسم المجموعة مطلوب",
+        "collectionInvalid": "اسم مجموعة غير صالح",
+        "selectAtLeastOneColumn": "اختر عمودًا واحدًا على الأقل",
+        "selectAtLeastOneSensitiveColumn": "اختر عمودًا حساسًا واحدًا على الأقل",
+        "amountFieldInvalid": "حقل مبلغ غير صالح",
+        "amountFieldRequired": "حقل المبلغ مطلوب",
+        "dateFieldRequired": "حقل التاريخ مطلوب",
+        "dateFieldInvalid": "حقل تاريخ غير صالح",
+        "viewNameRequired": "اسم العرض مطلوب",
+        "paymentNetworksRequired": "شبكات الدفع مطلوبة",
+        "transactionTypesRequired": "أنواع المعاملات مطلوبة",
+        "networksRequired": "الشبكات مطلوبة",
+        "acquiringTypesRequired": "أنواع الاستحواذ مطلوبة",
+        "settlementTypesRequired": "أنواع التسوية مطلوبة",
+        "selectCronSchedule": "الرجاء اختيار جدول Cron",
+        "frequencyRequired": "التكرار مطلوب",
+        "frequencyRequiredShort": "التكرار مطلوب",
+        "dayOfWeekRequired": "يوم الأسبوع مطلوب",
+        "dayOfMonthRequired": "يوم الشهر مطلوب",
+        "timeRequiredScheduled": "الوقت مطلوب للجدولة",
+        "cronRequired": "Cron مطلوب للجدولة",
+        "fieldAlreadySelected": "الحقل محدد بالفعل",
+        "valueRequired": "القيمة مطلوبة",
+        "fieldSelectionInvalid": "اختيار حقل غير صالح",
+        "integerRequired": "العدد الصحيح مطلوب",
+        "decimalRequired": "العدد العشري مطلوب",
+        "enterValidValue": "أدخل قيمة صالحة",
+        "dateRequiredLower": "التاريخ مطلوب",
+        "dateRequired": "التاريخ مطلوب",
+        "dateTimeRequired": "التاريخ والوقت مطلوبان",
+        "timeRequired": "الوقت مطلوب",
+        "storageChannelRequired": "الرجاء اختيار قناة التخزين",
+        "subjectRequired": "الموضوع مطلوب",
+        "emailInvalid": "أدخل بريدًا إلكترونيًا صالحًا",
+        "reportFormatRequired": "تنسيق التقرير مطلوب"
+      },
+      "view": {
+        "title": "تفاصيل إعدادات التقرير",
+        "status": "الحالة",
+        "active": "نشط",
+        "format": "التنسيق",
+        "basicInformation": "المعلومات الأساسية",
+        "reportName": "اسم التقرير",
+        "product": "التطبيق",
+        "fileFormat": "تنسيق الملف",
+        "collectionDataSource": "المجموعة ومصدر البيانات",
+        "collectionName": "اسم المجموعة",
+        "totalColumns": "إجمالي الأعمدة",
+        "selectedColumns": "الأعمدة المحددة",
+        "generationDelivery": "الإنشاء والتسليم",
+        "deliveryChannel": "قناة التسليم",
+        "emailRecipients": "مستلمو البريد الإلكتروني",
+        "emailCcRecipients": "مستلمو نسخة البريد الإلكتروني (CC)",
+        "executionHistory": "سجل التنفيذ",
+        "lastExecution": "آخر تنفيذ",
+        "nextScheduledRun": "التشغيل المجدول التالي",
+        "notScheduled": "غير مجدول",
+        "totalRuns": "إجمالي مرات التشغيل",
+        "executionsCount": "{{count}} عمليات تنفيذ",
+        "successRate": "معدل النجاح",
+        "edit": "تعديل"
+      },
+      "select": {
+        "title": "اختيار التطبيق",
+        "subtitle": "اختر تطبيقًا لإنشاء إعدادات تقرير جديدة",
+        "link": "اختيار",
+        "noProductsBefore": "لا توجد تطبيقات متاحة حاليًا. يرجى إعداد التطبيقات المطلوبة في",
+        "systemConfiguration": "إعدادات النظام",
+        "noProductsAfter": "للمتابعة.",
+        "footerHint": "اختر تطبيقًا لمتابعة إعداد التقرير"
+      },
+      "page": {
+        "subtitle": "حدّد محتوى التقرير وموعد تشغيله ومن يستلمه.",
+        "applicationBadge": "التطبيق: {{name}}"
+      },
+      "stepNav": {
+        "format": {
+          "title": "تنسيق التقرير",
+          "summary": "اسم الملف والتنسيق والنطاق",
+          "description": "سمِّ ملف الإخراج واختر تنسيقه وحدّد لمن هذا التقرير."
+        },
+        "collections": {
+          "title": "المجموعات والأعمدة",
+          "summary": "مصدر البيانات والأعمدة",
+          "description": "اختر المجموعات التي يقرأ منها التقرير والأعمدة التي يعرضها."
+        },
+        "schedule": {
+          "title": "الجدولة",
+          "summary": "متى يعمل التقرير",
+          "description": "شغّل التقرير وفق جدول أو فقط عندما يبدؤه أحد."
+        },
+        "generation": {
+          "title": "الإنشاء والتسليم",
+          "summary": "التخزين ومستلمو البريد الإلكتروني",
+          "description": "اختر مكان حفظ الملفات المُنشأة ومن يستلمها عبر البريد الإلكتروني."
+        },
+        "review": {
+          "title": "المراجعة والحفظ",
+          "summary": "تحقّق من كل شيء ثم احفظ",
+          "description": "تحقّق من الإعدادات أدناه. استخدم «تعديل» لتغيير أي قسم."
+        },
+        "savedAt": "حُفظت المسودة في {{time}}",
+        "autosaveHint": "تُحفظ مسودة في كل مرة تنتقل فيها إلى الخطوة التالية"
+      },
+      "nextBlocked": {
+        "fillIn": "املأ: {{fields}}",
+        "fix": "صحّح: {{fields}}",
+        "generic": "أكمل الحقول المطلوبة للمتابعة.",
+        "listSeparator": "، ",
+        "selectFormat": "اختر تنسيقًا للتقرير.",
+        "noFormats": "اضبط تنسيقات التقارير لهذا التطبيق في إعدادات النظام أولًا.",
+        "selectSchedule": "اختر خيار جدولة.",
+        "addRecipient": "أضف مستلمًا واحدًا على الأقل للبريد الإلكتروني.",
+        "selectStorage": "اختر قناة لتخزين الملفات."
+      },
+      "formatsState": {
+        "loading": "جارٍ تحميل تنسيقات التقارير…",
+        "emptyTitle": "لا توجد تنسيقات تقارير لـ {{app}}",
+        "emptyBody": "لم تُضبط أي تنسيقات تقارير لـ {{app}}. اضبطها في إعدادات النظام أولًا.",
+        "emptyAction": "فتح إعدادات النظام",
+        "emptyNoAccess": "اطلب من مسؤول يمكنه فتح إعدادات النظام أن يضبطها.",
+        "errorBody": "تعذّر تحميل تنسيقات التقارير لـ {{app}}.",
+        "retry": "إعادة المحاولة"
+      },
+      "scope": {
+        "legend": "نطاق التقرير",
+        "hint": "اختياري. اختر واحدًا، أو اترك الخيارين دون تحديد إذا لم يكن التقرير مقتصرًا على أيٍّ منهما.",
+        "clear": "مسح التحديد",
+        "none": "غير مقيّد",
+        "APPLICATION": "تقرير واحد للتطبيق بأكمله.",
+        "MERCHANT": "مقتصر على جميع التجّار أو على التجّار الذين تختارهم."
+      },
+      "merchantSelection": {
+        "ALL": "جميع التجّار",
+        "SPECIFIC": "تجّار محدّدون"
+      },
+      "scheduleSummary": {
+        "DAILY": "يوميًا في {{time}}",
+        "WEEKLY": "أسبوعيًا يوم {{day}} في {{time}}",
+        "MONTHLY": "شهريًا في اليوم {{day}} في {{time}}",
+        "MANUAL": "تشغيل يدوي (بيانات {{frequency}})"
+      },
+      "review": {
+        "edit": "تعديل",
+        "editSection": "تعديل {{section}}",
+        "reportType": "نوع التقرير",
+        "scope": "النطاق",
+        "multiSource": "تقرير متعدد المصادر (مرتبط)",
+        "yes": "نعم",
+        "no": "لا",
+        "scheduleOption": "خيار الجدولة",
+        "schedule": "يعمل",
+        "merchants": "التجّار",
+        "readyTitle": "جاهز للحفظ",
+        "readyInfo": "تم ملء كل الحقول المطلوبة. احفظ الإعدادات للإنهاء.",
+        "removeReport": "إزالة هذا التقرير"
+      }
+    },
+    "stepper": {
+      "navLabel": "خطوات الإعداد",
+      "stepOf": "الخطوة {{current}} من {{total}}",
+      "itemLabel": "الخطوة {{number}}: {{title}}، {{state}}",
+      "lockedHint": "أكمل الخطوات السابقة أولاً",
+      "jumpTo": "الانتقال إلى خطوة",
+      "progress": "اكتمل {{percent}}%",
+      "states": {
+        "done": "مكتملة",
+        "current": "الخطوة الحالية",
+        "upcoming": "لم تبدأ",
+        "locked": "مقفلة، أكمل الخطوات السابقة أولاً"
+      }
+    }
+  }
+}

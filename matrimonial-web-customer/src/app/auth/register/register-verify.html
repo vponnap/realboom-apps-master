@@ -1,0 +1,123 @@
+<main class="login-page">
+  <rou-language-switcher></rou-language-switcher>
+
+  <section class="login-card" [attr.aria-label]="i18n.ariaLabel | translate: { appName: branding.appName }">
+    <div class="login-brand">
+      <div class="login-logo-box">
+        <img [src]="branding.logoImagePath" [alt]="i18n.logoAlt | translate: { appName: branding.appName }" class="login-logo" />
+      </div>
+      <div class="login-brand-text">
+        <h1>{{ branding.appName }}</h1>
+        <p>{{ branding.tagline }}</p>
+      </div>
+    </div>
+
+    <div class="login-heading">
+      <p class="register-step" data-testid="register-step">{{ i18n.stepOf | translate: { step: 2, total: 2 } }}</p>
+      <h2>{{ (phase === 'email' ? i18n.verifyTitle : i18n.passwordTitle) | translate }}</h2>
+      <p>{{ (phase === 'email' ? i18n.verifyText : i18n.passwordText) | translate: { email: email } }}</p>
+    </div>
+
+    <form *ngIf="phase === 'email'" [formGroup]="emailForm" (ngSubmit)="verifyEmail()" novalidate data-testid="verify-email-form">
+      <div class="field-group">
+        <label class="label" for="verify-code">{{ i18n.codeLabel | translate }} <span aria-hidden="true">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-key input-icon" aria-hidden="true"></i>
+          <input id="verify-code" type="text" formControlName="code" class="input with-icon totp-input" inputmode="numeric" autocomplete="one-time-code"
+            placeholder="123456" [attr.maxlength]="codeLength" [attr.aria-invalid]="emailForm.controls.code.touched && emailForm.controls.code.invalid" />
+        </div>
+        <p class="field-error" *ngIf="emailForm.controls.code.touched && emailForm.controls.code.invalid" data-testid="verify-code-error">
+          {{ i18n.codeInvalid | translate: { count: codeLength } }}
+        </p>
+        <button type="button" class="text-button resend-button" data-testid="verify-resend" [disabled]="loading || resendIn > 0" (click)="resend()">
+          {{ (resendIn > 0 ? i18n.resendIn : i18n.resend) | translate: { seconds: resendIn } }}
+        </button>
+      </div>
+
+      <div *ngIf="errorMessage" class="login-error" role="alert" data-testid="verify-error">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <div *ngIf="issues.length > 0" class="login-error" role="alert" data-testid="verify-issues">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <ul class="register-issues">
+          <li *ngFor="let issue of issues">{{ issue }}</li>
+        </ul>
+      </div>
+
+      <button *ngIf="issues.length > 0" type="button" class="login-submit register-fix" [disabled]="loading" (click)="changeEmail()" data-testid="verify-fix-details">
+        <i class="bi bi-pencil" aria-hidden="true"></i> {{ i18n.changeEmail | translate }}
+      </button>
+
+      <button *ngIf="issues.length === 0" type="submit" class="login-submit" [disabled]="loading" [attr.aria-busy]="loading" data-testid="verify-submit">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ (loading ? i18n.verifying : i18n.verifyAction) | translate }}
+      </button>
+      <button *ngIf="issues.length === 0" type="button" class="text-button back-button" [disabled]="loading" (click)="changeEmail()" data-testid="verify-change-email">
+        <i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i> {{ i18n.changeEmail | translate }}
+      </button>
+    </form>
+
+    <form *ngIf="phase === 'password'" [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate data-testid="set-password-form">
+      <div class="field-group">
+        <label class="label" for="set-code">{{ i18n.passwordCodeLabel | translate }} <span aria-hidden="true">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-key input-icon" aria-hidden="true"></i>
+          <input id="set-code" type="text" formControlName="code" class="input with-icon totp-input" inputmode="numeric" autocomplete="one-time-code"
+            placeholder="123456" [attr.maxlength]="codeLength" [attr.aria-invalid]="passwordForm.controls.code.touched && passwordForm.controls.code.invalid" />
+        </div>
+        <p class="field-error" *ngIf="passwordForm.controls.code.touched && passwordForm.controls.code.invalid" data-testid="set-code-error">
+          {{ i18n.codeInvalid | translate: { count: codeLength } }}
+        </p>
+        <button type="button" class="text-button resend-button" data-testid="set-resend" [disabled]="loading || resendIn > 0" (click)="resend()">
+          {{ (resendIn > 0 ? i18n.resendIn : i18n.resend) | translate: { seconds: resendIn } }}
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label class="label" for="set-password">{{ i18n.passwordLabel | translate }} <span aria-hidden="true">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-lock input-icon" aria-hidden="true"></i>
+          <input id="set-password" [type]="visible.newPassword ? 'text' : 'password'" formControlName="newPassword" class="input with-icon with-suffix" autocomplete="new-password"
+            [placeholder]="i18n.passwordPlaceholder | translate: { count: minPasswordLength }" [attr.aria-invalid]="passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid" />
+          <button type="button" class="input-suffix-btn" data-testid="toggle-new-password" (click)="toggleVisible('newPassword')"
+            [attr.aria-label]="(visible.newPassword ? i18n.hide : i18n.show) | translate" [attr.aria-pressed]="visible.newPassword">
+            <i class="bi" [class.bi-eye]="!visible.newPassword" [class.bi-eye-slash]="visible.newPassword" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p class="field-error" *ngIf="passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid" data-testid="set-password-error">
+          {{ i18n.passwordInvalid | translate: { count: minPasswordLength } }}
+        </p>
+      </div>
+
+      <div class="field-group">
+        <label class="label" for="set-confirm">{{ i18n.confirmLabel | translate }} <span aria-hidden="true">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-lock input-icon" aria-hidden="true"></i>
+          <input id="set-confirm" [type]="visible.confirm ? 'text' : 'password'" formControlName="confirm" class="input with-icon with-suffix" autocomplete="new-password"
+            [attr.aria-invalid]="passwordForm.controls.confirm.touched && (passwordForm.controls.confirm.invalid || passwordsDiffer)" />
+          <button type="button" class="input-suffix-btn" data-testid="toggle-confirm" (click)="toggleVisible('confirm')"
+            [attr.aria-label]="(visible.confirm ? i18n.hide : i18n.show) | translate" [attr.aria-pressed]="visible.confirm">
+            <i class="bi" [class.bi-eye]="!visible.confirm" [class.bi-eye-slash]="visible.confirm" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p class="field-error" *ngIf="passwordForm.controls.confirm.touched && (passwordForm.controls.confirm.invalid || passwordsDiffer)" data-testid="set-confirm-error">
+          {{ i18n.confirmInvalid | translate }}
+        </p>
+      </div>
+
+      <div *ngIf="errorMessage" class="login-error" role="alert" data-testid="set-error">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <button type="submit" class="login-submit" [disabled]="loading" [attr.aria-busy]="loading" data-testid="set-submit">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ (loading ? i18n.passwordSaving : i18n.passwordAction) | translate }}
+      </button>
+    </form>
+  </section>
+
+  <span class="powered-by">{{ branding.poweredBy }}</span>
+</main>

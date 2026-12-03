@@ -1,0 +1,21 @@
+<div class="location-picker">
+  <p class="franchise-hint" *ngIf="!countryCode">{{ 'accessManagement.franchiseLocations.picker.chooseCountry' | translate }}</p>
+  <p class="franchise-state franchise-state--error" *ngIf="failed">{{ 'accessManagement.franchiseLocations.picker.loadFailed' | translate }}</p>
+  <div class="location-picker__level" *ngFor="let level of levels; let i = index">
+    <rou-searchable-select
+      [ngModel]="level.selectedId"
+      (ngModelChange)="choose(i, $event)"
+      [name]="'pickerLevel' + i"
+      [disabled]="disabled"
+      [allowOther]="false"
+      [placeholder]="(i === 0 ? 'accessManagement.franchiseLocations.picker.chooseFirst' : 'accessManagement.franchiseLocations.picker.chooseNext') | translate">
+      <rou-ss-option *ngFor="let place of level.options" [value]="place.id" [label]="place.name + ' (' + typeLabel(place.type) + ')'"></rou-ss-option>
+    </rou-searchable-select>
+    <input class="input location-picker__search" type="search" *ngIf="level.total > level.options.length || level.q" [value]="level.q" [disabled]="disabled"
+           [placeholder]="'accessManagement.franchiseLocations.picker.search' | translate" (change)="onSearch(i, $event)" />
+    <small class="franchise-hint" *ngIf="level.total > level.options.length">
+      {{ 'accessManagement.franchiseLocations.picker.more' | translate: { shown: level.options.length, total: level.total } }}
+    </small>
+  </div>
+  <small class="franchise-hint" *ngIf="loading">{{ 'accessManagement.franchises.loading' | translate }}</small>
+</div>

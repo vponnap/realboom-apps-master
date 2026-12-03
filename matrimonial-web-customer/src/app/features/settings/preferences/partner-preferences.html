@@ -1,0 +1,101 @@
+<section class="prefs">
+  <rou-page-header
+    [kicker]="'customerApp.settings.title' | translate"
+    [title]="'customerApp.preferences.title' | translate"
+    [subtitle]="'customerApp.preferences.subtitle' | translate"
+    [loading]="loading"
+    [showBack]="true"
+    [backLabel]="'customerApp.preferences.back' | translate">
+  </rou-page-header>
+  <rou-screen-help screen="partnerPreferences"></rou-screen-help>
+
+  <app-account-centre-tabs active="preferences"></app-account-centre-tabs>
+
+  <p class="prefs__state prefs__state--error" *ngIf="failed && !loading" role="alert">{{ 'customerApp.preferences.errors.load' | translate }}</p>
+
+  <form *ngIf="!loading && !failed" [formGroup]="form" (ngSubmit)="save()" class="prefs-form" novalidate>
+    <p class="prefs__state prefs__state--error" *ngIf="rangeError" role="alert">{{ 'customerApp.preferences.errors.range' | translate }}</p>
+
+    <fieldset class="prefs-card">
+      <legend>{{ 'customerApp.preferences.ranges' | translate }}</legend>
+      <div class="prefs-grid">
+        <div class="prefs-field"><label for="pp-minAge">{{ 'customerApp.preferences.minAge' | translate }}</label><input id="pp-minAge" type="number" formControlName="minAge" class="form-control" min="18" inputmode="numeric" /></div>
+        <div class="prefs-field"><label for="pp-maxAge">{{ 'customerApp.preferences.maxAge' | translate }}</label><input id="pp-maxAge" type="number" formControlName="maxAge" class="form-control" min="18" inputmode="numeric" /></div>
+        <div class="prefs-field"><label for="pp-minH">{{ 'customerApp.preferences.minHeight' | translate }}</label><input id="pp-minH" type="number" formControlName="minHeightCm" class="form-control" min="50" inputmode="numeric" /></div>
+        <div class="prefs-field"><label for="pp-maxH">{{ 'customerApp.preferences.maxHeight' | translate }}</label><input id="pp-maxH" type="number" formControlName="maxHeightCm" class="form-control" min="50" inputmode="numeric" /></div>
+        <div class="prefs-field"><label for="pp-minI">{{ 'customerApp.preferences.minIncome' | translate }}</label><rou-amount-input inputId="pp-minI" formControlName="minAnnualIncome" valueMode="amount" [min]="0" [showLabel]="false"></rou-amount-input></div>
+        <div class="prefs-field"><label for="pp-maxI">{{ 'customerApp.preferences.maxIncome' | translate }}</label><rou-amount-input inputId="pp-maxI" formControlName="maxAnnualIncome" valueMode="amount" [min]="0" [showLabel]="false"></rou-amount-input></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="prefs-card">
+      <legend>{{ 'customerApp.preferences.lists' | translate }}</legend>
+      <p class="prefs__hint">{{ 'customerApp.preferences.listsHint' | translate }}</p>
+      <div class="prefs-grid">
+        <div class="prefs-field"><label for="pp-communities">{{ 'customerApp.preferences.communities' | translate }}</label><input id="pp-communities" type="text" formControlName="communities" class="form-control" />
+        <ng-container *ngIf="listFor('communities') | async as list">
+          <rou-searchable-select [formControl]="pickers['communities']" [inputId]="'pp-pick-communities'"
+            [placeholder]="'customerApp.preferences.pickFromList' | translate" [allowOther]="false" [options]="list.values"
+            [loading]="list.status === 'loading'" [loadFailed]="list.status === 'failed'" [showUnavailableNotice]="false"
+            (retry)="retryList('communities')"></rou-searchable-select>
+        </ng-container>
+      </div>
+        <div class="prefs-field"><label for="pp-locations">{{ 'customerApp.preferences.locations' | translate }}</label><input id="pp-locations" type="text" formControlName="locations" class="form-control" />
+        <ng-container *ngIf="listFor('locationStates') | async as list">
+          <rou-searchable-select [formControl]="pickers['locationStates']" [inputId]="'pp-pick-locationStates'"
+            [placeholder]="'customerApp.preferences.pickFromList' | translate" [allowOther]="false" [options]="list.values"
+            [loading]="list.status === 'loading'" [loadFailed]="list.status === 'failed'" [showUnavailableNotice]="false"
+            (retry)="retryList('locationStates')"></rou-searchable-select>
+        </ng-container>
+        <ng-container *ngIf="listFor('locationCities') | async as list">
+          <rou-searchable-select [formControl]="pickers['locationCities']" [inputId]="'pp-pick-locationCities'"
+            [placeholder]="'customerApp.preferences.pickFromList' | translate" [allowOther]="false" [options]="list.values"
+            [loading]="list.status === 'loading'" [loadFailed]="list.status === 'failed'" [showUnavailableNotice]="false"
+            (retry)="retryList('locationCities')"></rou-searchable-select>
+        </ng-container>
+      </div>
+        <div class="prefs-field"><label for="pp-education">{{ 'customerApp.preferences.education' | translate }}</label><input id="pp-education" type="text" formControlName="education" class="form-control" />
+        <ng-container *ngIf="listFor('education') | async as list">
+          <rou-searchable-select [formControl]="pickers['education']" [inputId]="'pp-pick-education'"
+            [placeholder]="'customerApp.preferences.pickFromList' | translate" [allowOther]="false" [options]="list.values"
+            [loading]="list.status === 'loading'" [loadFailed]="list.status === 'failed'" [showUnavailableNotice]="false"
+            (retry)="retryList('education')"></rou-searchable-select>
+        </ng-container>
+      </div>
+        <div class="prefs-field"><label for="pp-professions">{{ 'customerApp.preferences.professions' | translate }}</label><input id="pp-professions" type="text" formControlName="professions" class="form-control" />
+        <ng-container *ngIf="listFor('professions') | async as list">
+          <rou-searchable-select [formControl]="pickers['professions']" [inputId]="'pp-pick-professions'"
+            [placeholder]="'customerApp.preferences.pickFromList' | translate" [allowOther]="false" [options]="list.values"
+            [loading]="list.status === 'loading'" [loadFailed]="list.status === 'failed'" [showUnavailableNotice]="false"
+            (retry)="retryList('professions')"></rou-searchable-select>
+        </ng-container>
+      </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="prefs-card">
+      <legend>{{ 'customerApp.profile.fields.diet' | translate }}</legend>
+      <div class="prefs-chips">
+        <label class="prefs-chip" *ngFor="let d of diets" [class.on]="isChosen('diets', d)">
+          <input type="checkbox" class="visually-hidden" [checked]="isChosen('diets', d)" (change)="choose('diets', d, $any($event.target).checked)" />
+          {{ enumKey('Diet', d) | translate }}
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="prefs-card">
+      <legend>{{ 'customerApp.profile.fields.maritalStatus' | translate }}</legend>
+      <div class="prefs-chips">
+        <label class="prefs-chip" *ngFor="let m of maritalStatuses" [class.on]="isChosen('maritalStatuses', m)">
+          <input type="checkbox" class="visually-hidden" [checked]="isChosen('maritalStatuses', m)" (change)="choose('maritalStatuses', m, $any($event.target).checked)" />
+          {{ enumKey('MaritalStatus', m) | translate }}
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="prefs-actions">
+      <a class="btn-secondary" [routerLink]="backPath">{{ 'customerApp.profile.actions.cancel' | translate }}</a>
+      <button type="submit" class="btn-primary" [disabled]="saving">{{ 'customerApp.profile.actions.save' | translate }}</button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,115 @@
+<div class="ffp">
+  <div class="ffp__header">
+    <button type="button" class="ffp__back" [title]="'shared.adminCrud.backToList' | translate" (click)="cancel()">
+      <i class="bi bi-arrow-left-short"></i>
+    </button>
+    <div class="ffp__heading">
+      <h1>{{ titleKey | translate }}</h1>
+      <nav class="ffp__crumbs">
+        <span>{{ 'nav.sections.accessManagement' | translate }}</span>
+        <i class="bi bi-chevron-right"></i>
+        <a (click)="cancel()">{{ 'nav.items.franchisePackages' | translate }}</a>
+        <i class="bi bi-chevron-right"></i>
+        <span class="ffp__crumbs-current">{{ titleKey | translate }}</span>
+      </nav>
+    </div>
+    <span class="ffp__dirty" *ngIf="hasPendingChanges()">{{ 'shared.adminCrud.unsavedChanges' | translate }}</span>
+  </div>
+
+  <section class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'shared.adminCrud.details' | translate: { entity: ('accessManagement.franchisePackages.entity' | translate) } }}</span>
+      </div>
+    </div>
+
+    <div class="table-surface__body">
+      <p class="ffp__muted" *ngIf="isLoading">{{ 'accessManagement.franchisePackages.loading' | translate }}</p>
+      <p class="ffp__error" *ngIf="loadFailed" role="alert">{{ 'accessManagement.franchisePackages.messages.loadFailed' | translate }}</p>
+
+      <form class="ffp__grid" *ngIf="!isLoading && !loadFailed" (ngSubmit)="save()" autocomplete="off">
+        <div class="ffp__field">
+          <label for="pkg-name">{{ 'accessManagement.franchisePackages.name' | translate }}<em class="ffp__req">*</em></label>
+          <input id="pkg-name" class="input" type="text" maxlength="120" [(ngModel)]="form.name" name="pkgName" />
+        </div>
+
+        <div class="ffp__field">
+          <label for="pkg-app">{{ 'accessManagement.franchises.application' | translate }}<em class="ffp__req">*</em></label>
+          <rou-searchable-select
+            [(ngModel)]="form.applicationCode"
+            (ngModelChange)="onApplicationChange()"
+            name="pkgApplication"
+            inputId="pkg-app"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchises.chooseApplication' | translate">
+            <rou-ss-option *ngFor="let application of applications" [value]="application.code" [label]="application.name || application.code"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+
+        <div class="ffp__field">
+          <label for="pkg-place-type">{{ 'accessManagement.franchisePackages.placeType' | translate }}</label>
+          <rou-searchable-select
+            [(ngModel)]="form.placeType"
+            name="pkgPlaceType"
+            inputId="pkg-place-type"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchisePackages.placeTypeAny' | translate">
+            <rou-ss-option value="" [label]="'accessManagement.franchisePackages.placeTypeAny' | translate"></rou-ss-option>
+            <rou-ss-option *ngFor="let type of placeTypes" [value]="type" [label]="placeTypeLabel(type)"></rou-ss-option>
+          </rou-searchable-select>
+          <p class="ffp__hint">{{ (form.placeType ? 'accessManagement.franchisePackages.placeTypeSetHint' : 'accessManagement.franchisePackages.placeTypeHint') | translate }}</p>
+        </div>
+
+        <div class="ffp__field ffp__field--wide">
+          <label for="pkg-description">{{ 'accessManagement.franchisePackages.description' | translate }}</label>
+          <input id="pkg-description" class="input" type="text" maxlength="500" [(ngModel)]="form.description" name="pkgDescription" />
+        </div>
+
+        <h2 class="ffp__section ffp__field--wide">{{ 'accessManagement.franchisePackages.plans.title' | translate }}</h2>
+        <p class="ffp__hint ffp__field--wide">{{ 'accessManagement.franchisePackages.plans.intro' | translate }}</p>
+
+        <div class="ffp__field" *ngFor="let kind of planKinds">
+          <label [for]="'pkg-plan-' + kind">{{ planLabelKeys[kind] | translate }}</label>
+          <rou-searchable-select
+            [ngModel]="planCode(kind)"
+            (ngModelChange)="pickPlan(kind, $event)"
+            [name]="'pkgPlan-' + kind"
+            [inputId]="'pkg-plan-' + kind"
+            [allowOther]="false"
+            [disabled]="!canList(kind)"
+            [loading]="pickers[kind].loading"
+            [loadFailed]="pickers[kind].loadFailed"
+            [blockedHint]="form.applicationCode ? null : ('accessManagement.franchises.regionChooseApplication' | translate)"
+            [showUnavailableNotice]="false"
+            [placeholder]="followRulesKey | translate">
+            <rou-ss-option value="" [label]="followRulesKey | translate"></rou-ss-option>
+            <rou-ss-option *ngFor="let option of pickers[kind].options" [value]="option.code" [label]="option.name"></rou-ss-option>
+          </rou-searchable-select>
+          <p class="ffp__hint ffp__plan-summary" *ngIf="planSummaryText(kind) as summary">{{ summary }}</p>
+          <p class="ffp__hint" [class.ffp__plan-no-access]="!canList(kind)">{{ (canList(kind) ? planHintKeys[kind] : noAccessKey) | translate }}</p>
+        </div>
+
+        <p class="ffp__hint ffp__field--wide ffp__plan-screens">
+          {{ 'accessManagement.franchisePackages.plans.whereMade' | translate }}
+          <ng-container *ngFor="let kind of planKinds">
+            <a *rouHasPrivilege="planListPrivileges[kind]" class="ffp__plan-link" [routerLink]="planScreenPaths[kind]">{{ planScreenLabelKeys[kind] | translate }}</a>
+          </ng-container>
+        </p>
+
+        <div class="ffp__field">
+          <label>{{ 'accessManagement.franchisePackages.status' | translate }}</label>
+          <label class="ffp__check">
+            <input type="checkbox" [(ngModel)]="form.active" name="pkgActive" /> {{ 'accessManagement.franchisePackages.active' | translate }}
+          </label>
+        </div>
+
+        <div class="ffp__actions">
+          <ng-container *rouHasPrivilege="editingId ? privileges.update : privileges.create">
+            <button type="submit" class="btn-accent" [disabled]="saving">{{ 'accessManagement.franchises.save' | translate }}</button>
+          </ng-container>
+          <button type="button" class="btn-secondary" [disabled]="saving" (click)="cancel()">{{ 'accessManagement.franchises.cancel' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>

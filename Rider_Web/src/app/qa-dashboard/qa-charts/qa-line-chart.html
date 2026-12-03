@@ -1,0 +1,46 @@
+<div class="qa-chart">
+  <div class="qa-chart__head">
+    <ul class="qa-legend">
+      <li *ngFor="let line of lines; trackBy: trackByKey"><span class="qa-legend__swatch" [style.background]="line.series.color"></span>{{ line.series.labelKey | translate }}</li>
+    </ul>
+    <button type="button" class="btn-secondary qa-chart__toggle" *ngIf="!isEmpty" (click)="showTable = !showTable" [attr.aria-pressed]="showTable">
+      {{ (showTable ? 'qaDashboard.charts.showChart' : 'qaDashboard.charts.showTable') | translate }}
+    </button>
+  </div>
+
+  <p class="qa-state" *ngIf="isEmpty">{{ 'qaDashboard.charts.empty' | translate }}</p>
+
+  <ng-container *ngIf="!isEmpty && !showTable">
+    <svg class="qa-chart__svg" role="img" [attr.viewBox]="'0 0 ' + view.width + ' ' + view.height" preserveAspectRatio="none"
+         [attr.aria-label]="labelKey | translate">
+      <line class="qa-chart__axis" [attr.x1]="view.padding" [attr.x2]="view.width - view.padding"
+            [attr.y1]="view.height - view.padding" [attr.y2]="view.height - view.padding"></line>
+      <g *ngFor="let line of lines; trackBy: trackByKey">
+        <polyline fill="none" [attr.stroke]="line.series.color" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+                  vector-effect="non-scaling-stroke" [attr.points]="line.polyline"></polyline>
+        <circle *ngFor="let p of line.points" [attr.cx]="p.x" [attr.cy]="p.y" r="3" [attr.fill]="line.series.color" class="qa-line__point"
+                (mouseenter)="hovered = { line: line, point: p }" (mouseleave)="hovered = null"
+                (focus)="hovered = { line: line, point: p }" (blur)="hovered = null" tabindex="0"></circle>
+      </g>
+    </svg>
+    <p class="qa-chart__tooltip" aria-live="polite">
+      <ng-container *ngIf="hovered as h; else hint"><strong>{{ h.point.label }}</strong> {{ h.line.series.labelKey | translate }}: {{ h.point.value }}</ng-container>
+      <ng-template #hint>{{ 'qaDashboard.charts.hoverHint' | translate }}</ng-template>
+    </p>
+  </ng-container>
+
+  <table class="common-table qa-chart__table" *ngIf="!isEmpty && showTable">
+    <thead>
+      <tr>
+        <th>{{ 'qaDashboard.columns.date' | translate }}</th>
+        <th class="qa-num" *ngFor="let line of lines; trackBy: trackByKey">{{ line.series.labelKey | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let label of labels; let i = index">
+        <td>{{ label }}</td>
+        <td class="qa-num" *ngFor="let line of lines; trackBy: trackByKey">{{ valueAt(line, i) }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

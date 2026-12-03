@@ -1,0 +1,15 @@
+<header class="fa-page-head">
+  <button type="button" class="fa-page-head__back" [title]="backLabel" [attr.aria-label]="backLabel" (click)="back.emit()">
+    <i class="bi bi-arrow-left-short" aria-hidden="true"></i>
+  </button>
+  <div class="fa-page-head__text">
+    <h1>{{ title }}</h1>
+    <nav class="fa-page-head__crumbs" aria-label="breadcrumb">
+      <span *ngIf="kicker">{{ kicker }}</span>
+      <i class="bi bi-chevron-right" aria-hidden="true" *ngIf="kicker"></i>
+      <a href="" (click)="$event.preventDefault(); back.emit()">{{ listTitle }}</a>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      <span class="fa-page-head__current" aria-current="page">{{ title }}</span>
+    </nav>
+  </div>
+</header>

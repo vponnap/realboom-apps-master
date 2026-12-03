@@ -1,0 +1,148 @@
+// Transfer Detail Page Styles
+// Primary: #003580 | Accent: #FF6600 | Font: Outfit, Poppins
+
+$primary: #003580;
+
+.transfer-detail-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--edu-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+
+  i { color: $primary; }
+}
+
+.detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .field-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--edu-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+
+  .field-value {
+    font-size: 0.85rem;
+    color: var(--edu-ink);
+    font-weight: 500;
+  }
+}
+
+.font-mono {
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+}
+
+// ── Movement (source / destination) blocks ─────────────────────────────────
+.movement-block {
+  border: 1px solid var(--theme-soft-border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.movement-block__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: $primary;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+// ── Despatch panel (inline, expandable) ─────────────────────────────────────
+.despatch-panel {
+  border: 1px dashed var(--theme-soft-border);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--theme-soft-surface);
+  animation: despatch-panel-in 0.15s ease;
+}
+
+@keyframes despatch-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-text-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--edu-muted);
+  margin-top: 2px;
+}
+
+// ── Discrepancy badge ────────────────────────────────────────────────────────
+.badge-discrepancy {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+// ── Lifecycle action buttons ────────────────────────────────────────────────
+.btn-primary-transfer {
+  background-color: $primary;
+  border-color: $primary;
+  color: #fff;
+  font-size: 0.82rem;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  border-radius: 8px;
+  padding: 6px 16px;
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, $primary 85%, black);
+    border-color: color-mix(in srgb, $primary 85%, black);
+  }
+
+  &:disabled { opacity: 0.65; }
+}
+
+.btn-success {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  font-size: 0.82rem;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  border-radius: 8px;
+  padding: 6px 16px;
+
+  &:hover:not(:disabled) {
+    background-color: #15803d;
+    border-color: #15803d;
+  }
+
+  &:disabled { opacity: 0.65; }
+}
+
+.btn-danger {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  font-size: 0.82rem;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  border-radius: 8px;
+  padding: 6px 16px;
+
+  &:hover:not(:disabled) {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+  }
+
+  &:disabled { opacity: 0.65; }
+}

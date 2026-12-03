@@ -1,0 +1,23 @@
+<div class="wk-note ic" [class.wk-note--danger]="variant === 'danger'" [class.wk-note--warning]="variant === 'warning'"
+     role="alert" aria-live="assertive" (keydown.escape)="cancel()">
+  <i class="bi" [ngClass]="variant === 'danger' ? 'bi-exclamation-octagon-fill' : 'bi-exclamation-triangle-fill'" aria-hidden="true"></i>
+  <div class="ic__body">
+    <strong class="ic__title" *ngIf="title">{{ title }}</strong>
+    <p class="ic__message" *ngIf="message">{{ message }}</p>
+    <ng-content></ng-content>
+    <div class="ic__reason" *ngIf="withReason">
+      <label class="form-label mb-1" [for]="uid">{{ reasonLabel }}<span *ngIf="reasonRequired" aria-hidden="true"> *</span></label>
+      <textarea #firstControl class="form-control" rows="2" [id]="uid" [maxLength]="maxLength"
+                [(ngModel)]="reason" [disabled]="busy" [attr.aria-invalid]="touched && reasonInvalid"></textarea>
+      <div class="invalid-feedback d-block" *ngIf="touched && reasonInvalid" role="alert">
+        {{ 'adminShared.validation.required' | translate: { field: reasonLabel } }}
+      </div>
+    </div>
+    <div class="ic__actions">
+      <button type="button" class="btn btn-sm" [ngClass]="variant === 'danger' ? 'btn-danger' : 'btn-primary'"
+              [disabled]="busy || confirmDisabled" (click)="submit()">{{ confirmLabel || ('adminShared.buttons.confirm' | translate) }}</button>
+      <button #firstControl *ngIf="!withReason" type="button" class="btn btn-outline-secondary btn-sm" [disabled]="busy" (click)="cancel()">{{ cancelLabel || ('adminShared.buttons.cancel' | translate) }}</button>
+      <button *ngIf="withReason" type="button" class="btn btn-outline-secondary btn-sm" [disabled]="busy" (click)="cancel()">{{ cancelLabel || ('adminShared.buttons.cancel' | translate) }}</button>
+    </div>
+  </div>
+</div>

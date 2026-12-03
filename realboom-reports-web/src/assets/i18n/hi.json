@@ -1,0 +1,1407 @@
+{
+  "reports": {
+    "common": {
+      "datetimepicker": {
+        "dialog": "दिनांक और समय चयनकर्ता",
+        "toggleDate": "कैलेंडर खोलें",
+        "toggleTime": "समय चयनकर्ता खोलें",
+        "toggleDateTime": "दिनांक और समय चयनकर्ता खोलें",
+        "toggleMonth": "माह चयनकर्ता खोलें",
+        "selectDate": "दिनांक चुनें",
+        "selectHour": "घंटा चुनें",
+        "selectMinute": "मिनट चुनें",
+        "hours": "घंटे",
+        "minutes": "मिनट",
+        "hourOption": "{{value}} बजे",
+        "minuteOption": "{{value}} मिनट",
+        "am": "पूर्वाह्न",
+        "pm": "अपराह्न",
+        "period": "पूर्वाह्न या अपराह्न"
+      },
+      "columns": {
+        "productName": "एप्लिकेशन का नाम",
+        "product": "एप्लिकेशन",
+        "description": "विवरण",
+        "database": "डेटाबेस",
+        "fileStorage": "फ़ाइल स्टोरेज",
+        "version": "संस्करण",
+        "active": "सक्रिय",
+        "actions": "कार्रवाइयाँ",
+        "sourceCollections": "स्रोत संग्रह",
+        "fileName": "फ़ाइल का नाम",
+        "reportFormat": "रिपोर्ट प्रारूप",
+        "frequency": "आवृत्ति",
+        "scheduledTime": "निर्धारित समय",
+        "type": "प्रकार",
+        "status": "स्थिति",
+        "storage": "स्टोरेज",
+        "totalRecords": "कुल रिकॉर्ड",
+        "genDate": "निर्माण तिथि",
+        "genTime": "निर्माण समय",
+        "merchantId": "व्यापारी आईडी",
+        "dateTime": "दिनांक और समय",
+        "url": "यूआरएल",
+        "requestedBy": "अनुरोधकर्ता",
+        "success": "सफल",
+        "templateName": "टेम्पलेट का नाम",
+        "templateKind": "प्रकार"
+      },
+      "toasts": {
+        "retrieve": "प्राप्त किया गया",
+        "apiFailed": "API ऑपरेशन विफल",
+        "delete": "हटाएँ",
+        "recordDeleted": "रिकॉर्ड हटा दिया गया",
+        "deleteFailed": "हटाने में विफल",
+        "sync": "सिंक",
+        "syncTriggered": "संग्रह के लिए सिंक शुरू किया गया: {{collection}}",
+        "error": "त्रुटि",
+        "invalidDownloadUrl": "अमान्य डाउनलोड URL",
+        "downloadFailed": "डाउनलोड विफल",
+        "retryFailed": "तत्काल रिपोर्ट निर्माण विफल",
+        "jobAccepted": "रिपोर्ट जॉब स्वीकार किया गया",
+        "warning": "चेतावनी",
+        "unexpectedJobStatus": "अप्रत्याशित जॉब स्थिति"
+      },
+      "table": {
+        "filter": "फ़िल्टर",
+        "clear": "साफ़ करें",
+        "create": "बनाएँ",
+        "view": "देखें",
+        "edit": "संपादित करें",
+        "preview": "पूर्वावलोकन",
+        "delete": "हटाएँ",
+        "download": "डाउनलोड",
+        "retry": "पुनः प्रयास करें",
+        "askAi": "इस पंक्ति के बारे में AI से पूछें",
+        "noData": "कोई डेटा नहीं मिला",
+        "showing": "{{total}} में से {{start}} से {{end}} तक प्रविष्टियाँ दिखाई जा रही हैं",
+        "firstPage": "पहला पृष्ठ",
+        "previousPage": "पिछला पृष्ठ",
+        "nextPage": "अगला पृष्ठ",
+        "lastPage": "अंतिम पृष्ठ",
+        "pageSize": "प्रति पृष्ठ प्रविष्टियाँ"
+      },
+      "search": {
+        "filterBy": "इसके आधार पर फ़िल्टर करें",
+        "close": "बंद करें",
+        "productName": "एप्लिकेशन का नाम",
+        "selectProduct": "एप्लिकेशन चुनें",
+        "databaseProvider": "डेटाबेस प्रदाता",
+        "fileStorageProvider": "फ़ाइल स्टोरेज प्रदाता",
+        "mailProvider": "मेल प्रदाता",
+        "reportFormat": "रिपोर्ट प्रारूप",
+        "fileName": "फ़ाइल का नाम",
+        "filePath": "फ़ाइल पथ",
+        "fileStatus": "फ़ाइल स्थिति",
+        "fileGeneratedDate": "फ़ाइल निर्माण तिथि",
+        "chooseDate": "तिथि चुनें",
+        "communicationChannel": "संचार चैनल",
+        "deliveryStatus": "डिलीवरी स्थिति",
+        "merchantId": "व्यापारी आईडी",
+        "templateName": "टेम्पलेट का नाम",
+        "description": "विवरण",
+        "reportType": "रिपोर्ट प्रकार",
+        "clear": "साफ़ करें",
+        "apply": "लागू करें",
+        "any": "कोई भी"
+      },
+      "confirmDelete": {
+        "title": "हटाने की पुष्टि करें",
+        "message": "क्या आप वाकई इस रिकॉर्ड को हटाना चाहते हैं?",
+        "cancel": "रद्द करें",
+        "delete": "हटाएँ"
+      },
+      "chat": {
+        "explainRow": "इस पंक्ति को सरल शब्दों में समझाएँ और असामान्यताओं को उजागर करें:",
+        "assistantTitle": "रिपोर्ट सहायक",
+        "online": "ऑनलाइन",
+        "close": "बंद करें",
+        "edit": "संपादित करें",
+        "save": "सहेजें",
+        "cancel": "रद्द करें",
+        "edited": "(संपादित)",
+        "typing": "सहायक टाइप कर रहा है",
+        "placeholder": "कुछ भी पूछें",
+        "send": "भेजें",
+        "analyzeFile": "फ़ाइल का विश्लेषण करें"
+      },
+      "docUpload": {
+        "attachFile": "फ़ाइल संलग्न करें",
+        "removeFile": "फ़ाइल हटाएँ",
+        "invalidType": "अमान्य फ़ाइल प्रकार। अनुमत: {{accept}}",
+        "tooLarge": "फ़ाइल का आकार {{max}} MB से अधिक है",
+        "uploadFailed": "अपलोड विफल"
+      },
+      "page": {
+        "kicker": "रिपोर्ट",
+        "total": "कुल: {{count}}",
+        "dashboard": {
+          "title": "रिपोर्ट डैशबोर्ड",
+          "subtitle": "रिपोर्ट निर्माण और डिलीवरी की एक झलक।"
+        },
+        "reports": {
+          "title": "निर्मित रिपोर्ट",
+          "subtitle": "शेड्यूलर द्वारा बनाई गई रिपोर्ट डाउनलोड करें, उनका पूर्वावलोकन देखें या दोबारा प्रयास करें।"
+        },
+        "reportConfig": {
+          "title": "रिपोर्ट कॉन्फ़िगरेशन",
+          "subtitle": "तय करें कि हर रिपोर्ट कौन-सा डेटा लेती है, उसका फ़ॉर्मेट, शेड्यूल और डिलीवरी।"
+        },
+        "templates": {
+          "title": "रिपोर्ट टेम्पलेट",
+          "subtitle": "रिपोर्ट बनाने में उपयोग होने वाले लेआउट टेम्पलेट प्रबंधित करें।"
+        },
+        "customFields": {
+          "title": "कस्टम फ़ील्ड",
+          "subtitle": "कस्टम मेटाडेटा फ़ील्ड को उन कलेक्शन से जोड़ें जिन पर हर एप्लिकेशन रिपोर्ट करता है।"
+        },
+        "systemConfig": {
+          "title": "सिस्टम कॉन्फ़िगरेशन",
+          "subtitle": "हर एप्लिकेशन का डेटा स्रोत, फ़ाइल स्टोरेज और मेल प्रदाता कॉन्फ़िगर करें।"
+        },
+        "auditLog": {
+          "title": "ट्रेस लॉग",
+          "subtitle": "रिपोर्ट सेवा के API कॉल उनके अनुरोध और प्रतिक्रिया सहित देखें।"
+        },
+        "fallback": {
+          "title": "रिपोर्ट",
+          "subtitle": "इस सूची के रिकॉर्ड देखें।"
+        }
+      },
+      "upload": {
+        "dropOne": "फ़ाइल यहाँ छोड़ें, या",
+        "dropMany": "फ़ाइलें यहाँ छोड़ें, या",
+        "release": "जोड़ने के लिए छोड़ें",
+        "chooseOne": "फ़ाइल चुनें",
+        "chooseMany": "फ़ाइलें चुनें",
+        "uploading": "अपलोड हो रहा है…",
+        "limits": "{{hints}} · अधिकतम {{max}} MB",
+        "limitsEach": "{{hints}} · हर फ़ाइल अधिकतम {{max}} MB",
+        "maxFiles": "अधिकतम {{max}} फ़ाइलें",
+        "maxSize": "अधिकतम {{max}} MB",
+        "noDocument": "कोई दस्तावेज़ नहीं",
+        "noDocuments": "कोई दस्तावेज़ नहीं",
+        "change": "बदलें",
+        "upload": "अपलोड करें",
+        "remove": "हटाएँ",
+        "removeDocument": "दस्तावेज़ हटाएँ",
+        "removeNamed": "{{name}} हटाएँ",
+        "editImage": "छवि संपादित करें",
+        "fileName": "फ़ाइल का नाम (वैकल्पिक)",
+        "fileNameInvalid": "केवल अक्षर, अंक, - और _",
+        "replaceConfirm": "क्या आप मौजूदा दस्तावेज़ को बदलना चाहते हैं?",
+        "deleteConfirm": "इस दस्तावेज़ को स्थायी रूप से हटाएँ?",
+        "deleteNamedConfirm": "{{name}} को स्थायी रूप से हटाएँ?",
+        "invalidType": "कृपया {{hints}} फ़ाइलें अपलोड करें।",
+        "invalidTypeNamed": "{{name}}: कृपया {{hints}} फ़ाइलें अपलोड करें।",
+        "invalidImage": "कृपया JPEG, PNG या WebP छवि अपलोड करें।",
+        "tooSmall": "फ़ाइल बहुत छोटी है (न्यूनतम 50 बाइट)।",
+        "tooSmallNamed": "{{name}} बहुत छोटी है (न्यूनतम 50 बाइट)।",
+        "tooLarge": "फ़ाइल {{max}} MB की सीमा से बड़ी है।",
+        "tooLargeNamed": "{{name}} {{max}} MB की सीमा से बड़ी है।",
+        "alreadyAttached": "{{name}} पहले से संलग्न है।",
+        "tooMany": "अधिकतम {{max}} दस्तावेज़ संलग्न किए जा सकते हैं।",
+        "noOwner": "इस दस्तावेज़ के लिए कोई स्वामी उपलब्ध नहीं है।",
+        "noOwnerMany": "इन दस्तावेज़ों के लिए कोई स्वामी उपलब्ध नहीं है।",
+        "uploadFailed": "अपलोड विफल रहा।",
+        "uploadFailedNamed": "{{name}} का अपलोड विफल रहा।",
+        "openFailed": "दस्तावेज़ खोला नहीं जा सका।",
+        "deleteFailed": "दस्तावेज़ हटाया नहीं जा सका।"
+      }
+    },
+    "systemConfig": {
+      "steps": {
+        "systemConfig": {
+          "title": "सिस्टम कॉन्फ़िगरेशन",
+          "subtitle": "प्रोजेक्ट की बुनियादी सेटिंग्स"
+        },
+        "dataSource": {
+          "title": "डेटा स्रोत और कलेक्शन",
+          "subtitle": "फ़ाइल अटैचमेंट के साथ PEM"
+        },
+        "storage": {
+          "title": "स्टोरेज कॉन्फ़िगरेशन",
+          "subtitle": "क्लाउड स्टोरेज"
+        },
+        "reportFormat": {
+          "title": "रिपोर्ट प्रारूप",
+          "subtitle": "रिपोर्ट प्रारूप"
+        },
+        "review": {
+          "title": "समीक्षा करें और सहेजें",
+          "subtitle": "कॉन्फ़िगरेशन सत्यापित करें"
+        }
+      },
+      "autosave": {
+        "title": "ऑटो-सेव सक्षम है",
+        "subtitle": "काम करते समय आपकी प्रगति अपने आप सहेज ली जाती है"
+      },
+      "fields": {
+        "productName": "एप्लिकेशन का नाम",
+        "aesKey": "AES कुंजी",
+        "description": "विवरण",
+        "databaseProvider": "डेटाबेस प्रदाता",
+        "keyStorePassword": "कीस्टोर पासवर्ड",
+        "databaseUri": "डेटाबेस URI",
+        "pemCertificate": "PEM प्रमाणपत्र",
+        "databaseKeystore": "डेटाबेस कीस्टोर",
+        "dremioDatabaseUri": "Dremio डेटाबेस URI",
+        "username": "उपयोगकर्ता नाम",
+        "password": "पासवर्ड",
+        "source": "स्रोत",
+        "catalog": "कैटलॉग",
+        "collectionFieldMetadata": "कलेक्शन फ़ील्ड मेटाडेटा",
+        "accessKey": "एक्सेस कुंजी",
+        "secretKey": "सीक्रेट कुंजी",
+        "region": "क्षेत्र",
+        "bucketName": "बकेट का नाम",
+        "bucketPath": "बकेट पथ",
+        "baseDirectory": "मूल निर्देशिका",
+        "host": "होस्ट",
+        "port": "पोर्ट",
+        "remoteDirectory": "रिमोट निर्देशिका",
+        "headerCount": "हेडर की संख्या",
+        "rowCount": "पंक्तियों की संख्या",
+        "reportScope": "रिपोर्ट का दायरा",
+        "merchantEndpoint": "मर्चेंट विवरण API एंडपॉइंट"
+      },
+      "labels": {
+        "keyStorePassword": "कीस्टोर पासवर्ड",
+        "mongoDatabaseUri": "Mongo डेटाबेस URI",
+        "storageProviders": "स्टोरेज प्रदाता",
+        "bucketPathPrefix": "बकेट पथ (उपसर्ग)",
+        "xlsxHeaderCount": "अनुमत हेडर की संख्या (XLSX)",
+        "xlsxRowCount": "अनुमत पंक्तियों की संख्या (XLSX)",
+        "pdfHeaderCount": "अनुमत हेडर की संख्या (PDF)",
+        "pdfRowCount": "अनुमत पंक्तियों की संख्या (PDF)",
+        "reportScope": "रिपोर्ट का दायरा",
+        "merchantEndpoint": "मर्चेंट विवरण API एंडपॉइंट",
+        "merchantEndpointToken": "मर्चेंट विवरण API एंडपॉइंट टोकन"
+      },
+      "placeholders": {
+        "dremioDatabaseUri": "Dremio डेटाबेस URI",
+        "description": "एप्लिकेशन और उसकी रिपोर्ट के बारे में संक्षेप में लिखें",
+        "aesKey": "एप्लिकेशन की AES कुंजी पेस्ट करें",
+        "password": "पासवर्ड डालें",
+        "keyStorePassword": "की स्टोर पासवर्ड डालें"
+      },
+      "uploads": {
+        "pemCertificate": "PEM प्रमाणपत्र अपलोड करें",
+        "databaseKeystore": "डेटाबेस कीस्टोर अपलोड करें"
+      },
+      "errors": {
+        "required": "{{field}} आवश्यक है",
+        "invalid": "मान्य {{field}} दर्ज करें",
+        "productNameRequired": "एप्लिकेशन का नाम आवश्यक है",
+        "productNameInvalid": "मान्य एप्लिकेशन नाम दर्ज करें",
+        "mongoUriPrefix": "mongodb:// या mongodb+srv:// से शुरू होना चाहिए",
+        "testDatabaseFirst": "आगे बढ़ने के लिए डेटाबेस कनेक्शन का परीक्षण करें",
+        "testCloudFirst": "आगे बढ़ने के लिए क्लाउड कनेक्शन का परीक्षण करें",
+        "testSftpFirst": "आगे बढ़ने के लिए SFTP कनेक्शन का परीक्षण करें",
+        "selectStorageProvider": "जारी रखने से पहले कृपया स्टोरेज प्रदाता चुनें।",
+        "selectReportFormat": "जारी रखने से पहले कृपया कम से कम एक फ़ाइल प्रारूप चुनें।",
+        "hostFormat": "अमान्य होस्ट प्रारूप",
+        "portRange": "पोर्ट 1 और 65535 के बीच होना चाहिए",
+        "portInvalid": "मान्य पोर्ट दर्ज करें",
+        "minAllowed": "न्यूनतम अनुमत मान {{min}} है",
+        "maxAllowed": "अधिकतम अनुमत मान {{max}} है",
+        "maxAllowedPdf": "PDF के लिए अधिकतम अनुमत मान {{max}} है"
+      },
+      "buttons": {
+        "testDatabaseConnection": "डेटाबेस कनेक्शन का परीक्षण करें",
+        "reloadCollectionMetadata": "कलेक्शन फ़ील्ड मेटाडेटा पुनः लोड करें",
+        "testCloudConnection": "क्लाउड कनेक्शन का परीक्षण करें",
+        "testSftpConnection": "SFTP कनेक्शन का परीक्षण करें",
+        "fetchMerchantDetails": "मर्चेंट विवरण प्राप्त करें",
+        "cancel": "रद्द करें",
+        "previous": "पिछला",
+        "nextStep": "अगला चरण",
+        "reviewAndSubmit": "समीक्षा करें और सबमिट करें",
+        "edit": "संपादित करें",
+        "close": "बंद करें"
+      },
+      "table": {
+        "collection": "कलेक्शन",
+        "field": "फ़ील्ड",
+        "failureReason": "विफलता का कारण",
+        "noFailures": "कोई विफलता नहीं मिली 🎉"
+      },
+      "storage": {
+        "selectedProviders": "चयनित स्टोरेज प्रदाता:",
+        "providers": {
+          "CLOUD": {
+            "title": "क्लाउड स्टोरेज",
+            "subtitle": "AWS S3 क्लाउड स्टोरेज"
+          }
+        },
+        "awsTitle": "AWS S3 क्लाउड स्टोरेज",
+        "awsSubtitle": "अपने AWS S3 बकेट के क्रेडेंशियल कॉन्फ़िगर करें",
+        "localTitle": "लोकल स्टोरेज (ऑन-प्रेमाइसेस)",
+        "localSubtitle": "लोकल या नेटवर्क-माउंटेड निर्देशिका कॉन्फ़िगर करें",
+        "sftpTitle": "SFTP सर्वर स्टोरेज",
+        "sftpSubtitle": "रिमोट SFTP सर्वर के क्रेडेंशियल कॉन्फ़िगर करें"
+      },
+      "reportScopes": {
+        "PRODUCT": "एप्लिकेशन",
+        "MERCHANT": "मर्चेंट",
+        "BOTH": "दोनों"
+      },
+      "reportFormats": {
+        "XLSX": "एक्सेल स्प्रेडशीट",
+        "CSV": "अल्पविराम से अलग",
+        "PDF": "PDF दस्तावेज़"
+      },
+      "reportTypes": {
+        "GENERAL": {
+          "title": "सामान्य",
+          "subtitle": "सामान्य रिपोर्ट प्रकार"
+        },
+        "SUMMARY": {
+          "title": "सारांश",
+          "subtitle": "स्विच एप्लिकेशन की अनुकूलित रिपोर्ट"
+        },
+        "DETAILED_SUMMARY": {
+          "title": "विस्तृत सारांश",
+          "subtitle": "स्विच एप्लिकेशन की अनुकूलित रिपोर्ट"
+        }
+      },
+      "review": {
+        "title": "कॉन्फ़िगरेशन समीक्षा",
+        "subtitle": "सहेजने से पहले कृपया अपने कॉन्फ़िगरेशन की समीक्षा करें। संपादित करने के लिए किसी भी अनुभाग पर क्लिक करें।",
+        "keystorePassword": "कीस्टोर पासवर्ड",
+        "connectionUri": "कनेक्शन URI",
+        "providersConfigured": "{{count}} प्रदाता कॉन्फ़िगर किया गया",
+        "accessKeyId": "एक्सेस कुंजी ID",
+        "localStorage": "लोकल स्टोरेज",
+        "user": "उपयोगकर्ता",
+        "readyTitle": "सहेजने के लिए तैयार",
+        "readyText": "आपका कॉन्फ़िगरेशन पूर्ण है और सहेजने के लिए तैयार है। सहेजने के बाद ये सेटिंग्स सभी सिस्टम संचालनों के लिए उपयोग की जाएँगी।",
+        "readyInfo": "आप इस कॉन्फ़िगरेशन को बाद में सिस्टम कॉन्फ़िगरेशन डैशबोर्ड से संपादित कर सकते हैं",
+        "editSection": "{{section}} संपादित करें",
+        "connection": "कनेक्शन",
+        "connectionTested": "कनेक्शन की जाँच हो गई",
+        "connectionNotTested": "अभी जाँच नहीं हुई",
+        "formats": "फ़ॉर्मेट"
+      },
+      "view": {
+        "title": "सिस्टम कॉन्फ़िगरेशन विवरण",
+        "emailTitle": "ईमेल कॉन्फ़िगरेशन",
+        "using": "{{provider}} का उपयोग",
+        "smtpHost": "SMTP होस्ट",
+        "url": "URL",
+        "fromEmail": "प्रेषक ईमेल",
+        "userName": "उपयोगकर्ता नाम"
+      },
+      "toasts": {
+        "retrieve": "प्राप्त करें",
+        "retrieveSuccessful": "सफलतापूर्वक प्राप्त किया गया",
+        "apiOperationFailed": "API संचालन विफल रहा",
+        "reloadCollectionsData": "कलेक्शन डेटा पुनः लोड करें",
+        "connectivityCollectionsData": "कनेक्टिविटी कलेक्शन डेटा",
+        "connectivityVerification": "कनेक्टिविटी सत्यापन",
+        "rejected": "अस्वीकृत",
+        "securityError": "सुरक्षा त्रुटि",
+        "encryptionKeyUnavailable": "एन्क्रिप्शन कुंजी उपलब्ध नहीं है। कृपया पुनः प्रयास करें।",
+        "unableToFetch": "कॉन्फ़िगरेशन प्राप्त करने में असमर्थ",
+        "unexpectedError": "अप्रत्याशित त्रुटि हुई",
+        "saveFailed": "सहेजना विफल रहा",
+        "operationFailed": "संचालन विफल रहा",
+        "savedSuccessfully": "सफलतापूर्वक सहेजा गया",
+        "draftSaved": "ड्राफ़्ट सहेजा गया",
+        "apiError": "API त्रुटि",
+        "unableToSave": "कॉन्फ़िगरेशन सहेजने में असमर्थ"
+      },
+      "page": {
+        "title": "सिस्टम कॉन्फ़िगरेशन",
+        "subtitle": "प्रोडक्ट, उसका डेटा स्रोत, फ़ाइल स्टोरेज और रिपोर्ट फ़ॉर्मैट चरण-दर-चरण सेट करें।",
+        "back": "वापस",
+        "toggleVisibility": "मान दिखाएँ या छिपाएँ"
+      },
+      "stepNav": {
+        "application": {
+          "title": "एप्लिकेशन",
+          "summary": "नाम, विवरण और AES कुंजी",
+          "description": "उस एप्लिकेशन का नाम दें जिसकी ये रिपोर्ट हैं, और उसके एन्क्रिप्टेड डेटा की कुंजी जोड़ें।"
+        },
+        "dataSource": {
+          "title": "डेटा स्रोत",
+          "summary": "डेटाबेस कनेक्शन और फ़ील्ड मेटाडेटा",
+          "description": "रिपोर्ट डेटा वाले डेटाबेस से कनेक्ट करें, फिर उसका कलेक्शन फ़ील्ड मेटाडेटा लोड करें।"
+        },
+        "storage": {
+          "title": "फ़ाइल स्टोरेज",
+          "summary": "बनी हुई रिपोर्ट कहाँ रखी जाएँ",
+          "description": "चुनें कि बनी हुई रिपोर्ट फ़ाइलें कहाँ सहेजी जाएँ, और कनेक्शन की जाँच करें।"
+        },
+        "reportFormat": {
+          "title": "रिपोर्ट फ़ॉर्मेट",
+          "summary": "फ़ॉर्मेट, आकार सीमा और दायरा",
+          "description": "वे फ़ाइल फ़ॉर्मेट चुनें जिनमें उपयोगकर्ता रिपोर्ट बना सकें, और उनकी आकार सीमा तय करें।"
+        },
+        "review": {
+          "title": "जाँचें और सहेजें",
+          "summary": "सब कुछ जाँचें, फिर सहेजें",
+          "description": "नीचे दी गई सेटिंग जाँचें। गोपनीय मान छिपे रहते हैं। किसी हिस्से को बदलने के लिए उसका संपादन बटन चुनें।"
+        },
+        "savedAt": "ड्राफ़्ट {{time}} बजे सहेजा गया"
+      },
+      "hints": {
+        "aesKey": "रिपोर्ट बनाते समय इस एप्लिकेशन के डेटा में एन्क्रिप्टेड फ़ील्ड (जैसे कार्ड नंबर) पढ़ने के लिए इसका उपयोग होता है। वही कुंजी डालें जो एप्लिकेशन खुद उपयोग करता है और इसे गोपनीय रखें; यह एन्क्रिप्ट करके सहेजी जाती है।",
+        "keyStorePassword": "8 से 20 अक्षर, जिनमें कम से कम एक बड़ा अक्षर, एक छोटा अक्षर और एक अंक हो।",
+        "mongoUri": "mongodb:// या mongodb+srv:// से शुरू होता है। यह एन्क्रिप्ट करके सहेजा जाता है।",
+        "collectionFieldMetadata": "एक .xlsx फ़ाइल, जिसमें वे कलेक्शन और फ़ील्ड हों जिनका रिपोर्ट उपयोग कर सकती हैं। अपलोड करने के बाद मेटाडेटा फिर से लोड करें।",
+        "cloudCredentials": "ऐसी AWS एक्सेस कुंजी उपयोग करें जो इस बकेट को पढ़ और लिख सके। दोनों कुंजियाँ एन्क्रिप्ट करके सहेजी जाती हैं।"
+      },
+      "nextBlocked": {
+        "fillIn": "भरें: {{fields}}",
+        "fix": "इनका फ़ॉर्मेट जाँचें: {{fields}}",
+        "listSeparator": ", ",
+        "testDatabase": "डेटाबेस कनेक्शन की जाँच करें",
+        "uploadMetadata": "कलेक्शन फ़ील्ड मेटाडेटा अपलोड करें",
+        "reloadMetadata": "कलेक्शन फ़ील्ड मेटाडेटा फिर से लोड करें",
+        "selectStorage": "कोई स्टोरेज प्रदाता चुनें",
+        "testStorage": "स्टोरेज कनेक्शन की जाँच करें",
+        "selectFormat": "कम से कम एक रिपोर्ट फ़ॉर्मेट चुनें",
+        "generic": "ज़रूरी फ़ील्ड भरें"
+      },
+      "application": {
+        "placeholder": "एक एप्लिकेशन चुनें",
+        "loading": "एप्लिकेशन लोड हो रहे हैं...",
+        "error": "एप्लिकेशन लोड नहीं हो सके।",
+        "retry": "पुनः प्रयास करें",
+        "emptyBefore": "कोई एप्लिकेशन उपलब्ध नहीं है। एक जोड़ें: ",
+        "emptyLink": "एक्सेस प्रबंधन > एप्लिकेशन",
+        "emptyAfter": ".",
+        "legacyWarning": "यह नाम किसी UAM एप्लिकेशन कोड से मेल नहीं खाता, इसलिए रेडीनेस जांच इस कॉन्फ़िगरेशन को नहीं देख सकती।",
+        "hint": "आपके संगठन द्वारा उपयोग किए जाने वाले एप्लिकेशन। एप्लिकेशन कोड कॉन्फ़िगरेशन की कुंजी के रूप में सहेजा जाता है।",
+        "required": "एक एप्लिकेशन चुनें"
+      }
+    },
+    "templates": {
+      "buttons": {
+        "save": "कॉन्फ़िगरेशन सहेजें",
+        "cancel": "रद्द करें",
+        "reset": "रीसेट करें",
+        "resetTemplate": "टेम्पलेट रीसेट करें",
+        "edit": "संपादित करें"
+      },
+      "labels": {
+        "productName": "एप्लिकेशन का नाम",
+        "selectedProduct": "चयनित एप्लिकेशन",
+        "templateName": "टेम्पलेट का नाम",
+        "description": "विवरण",
+        "pdfSpecifications": "📄 PDF विनिर्देश",
+        "excelSpecifications": "📄 Excel विनिर्देश",
+        "pdfOptions": "18 विकल्प",
+        "excelOptions": "13 विकल्प",
+        "pageSettings": "पृष्ठ सेटिंग्स",
+        "pageSettingsHint": "कागज़ का आकार और ओरिएंटेशन कॉन्फ़िगर करें",
+        "paperSize": "कागज़ का आकार",
+        "orientation": "ओरिएंटेशन",
+        "headerBranding": "हेडर और ब्रांडिंग",
+        "headerBrandingHint": "लोगो और हेडर टेक्स्ट जोड़ें",
+        "uploadLogo": "लोगो अपलोड करें",
+        "headerText": "हेडर टेक्स्ट",
+        "watermarkText": "वॉटरमार्क टेक्स्ट",
+        "footerText": "फ़ुटर टेक्स्ट",
+        "typography": "टाइपोग्राफ़ी",
+        "typographyHint": "फ़ॉन्ट परिवार और आकार कॉन्फ़िगर करें",
+        "fontFamily": "फ़ॉन्ट परिवार",
+        "titleFontSize": "शीर्षक फ़ॉन्ट आकार",
+        "headerFontSize": "हेडर फ़ॉन्ट आकार",
+        "bodyFontSize": "मुख्य भाग फ़ॉन्ट आकार",
+        "displayOptions": "प्रदर्शन विकल्प",
+        "displayOptionsHint": "रिपोर्ट के तत्व चालू/बंद करें",
+        "generatedDate": "निर्माण तिथि",
+        "showHideOption": "दिखाएँ/छिपाएँ विकल्प",
+        "showPageNumbers": "पृष्ठ संख्या दिखाएँ",
+        "showPageNumbersHint": "फ़ुटर में पृष्ठ संख्या जोड़ें",
+        "rowStrip": "पंक्ति धारी",
+        "rowStripHint": "तालिका में पंक्ति धारी जोड़ें",
+        "showSummary": "सारांश दिखाएँ",
+        "showSummaryHint": "तालिका का सारांश दिखाना जोड़ें",
+        "livePreview": "लाइव पूर्वावलोकन",
+        "live": "लाइव",
+        "reportContent": "रिपोर्ट सामग्री",
+        "fontSample": "Verdana - 10pt",
+        "paper": "कागज़",
+        "font": "फ़ॉन्ट",
+        "styleSettings": "शैली सेटिंग्स",
+        "styleSettingsHint": "रंग और बॉर्डर अनुकूलित करें",
+        "headerColor": "हेडर रंग",
+        "rowStripColor": "पंक्ति धारी का रंग",
+        "borderColor": "बॉर्डर का रंग",
+        "borderStyle": "बॉर्डर शैली",
+        "sheetSettings": "शीट सेटिंग्स",
+        "sheetSettingsHint": "वर्कशीट के गुण कॉन्फ़िगर करें",
+        "sheetName": "शीट का नाम",
+        "advancedOptions": "उन्नत विकल्प",
+        "advancedOptionsHint": "अतिरिक्त Excel सुविधाएँ",
+        "freezeHeaderRow": "हेडर पंक्ति फ़्रीज़ करें",
+        "autoFitColumns": "कॉलम स्वतः फ़िट करें",
+        "wrapText": "टेक्स्ट रैप करें",
+        "cellBorder": "सेल बॉर्डर",
+        "headerBold": "हेडर बोल्ड",
+        "fontPropertiesHint": "फ़ॉन्ट गुण कॉन्फ़िगर करें",
+        "headerFontFamily": "हेडर फ़ॉन्ट परिवार",
+        "bodyFontFamily": "मुख्य भाग फ़ॉन्ट परिवार"
+      },
+      "placeholders": {
+        "selectProduct": "एप्लिकेशन चुनें",
+        "productExample": "उदा., syscfg-006",
+        "templateNameExample": "उदा., Reconciliation Report Template",
+        "descriptionExample": "उदा., A detailed PDF layout optimized for reconciling daily transaction data",
+        "headerTextExample": "उदा., Confidential Business Report",
+        "internalUseExample": "उदा., FOR INTERNAL USE ONLY",
+        "colorExample": "#1f2937",
+        "sheetNameExample": "उदा., Payout Summary"
+      },
+      "errors": {
+        "productRequired": "एप्लिकेशन का नाम आवश्यक है",
+        "templateNameRequired": "टेम्पलेट का नाम आवश्यक है",
+        "templateNameInvalid": "टेम्पलेट का नाम",
+        "descriptionRequired": "विवरण आवश्यक है",
+        "descriptionInvalid": "मान्य विवरण दर्ज करें",
+        "paperSizeRequired": "कागज़ का आकार आवश्यक है",
+        "orientationRequired": "ओरिएंटेशन आवश्यक है",
+        "logoRequired": "लोगो आवश्यक है",
+        "headerTextRequired": "हेडर टेक्स्ट आवश्यक है",
+        "headerTextInvalid": "मान्य हेडर टेक्स्ट दर्ज करें",
+        "watermarkRequired": "वॉटरमार्क टेक्स्ट आवश्यक है",
+        "watermarkInvalid": "मान्य वॉटरमार्क टेक्स्ट दर्ज करें",
+        "footerRequired": "फ़ुटर टेक्स्ट आवश्यक है",
+        "footerInvalid": "मान्य फ़ुटर टेक्स्ट दर्ज करें",
+        "fontFamilyRequired": "फ़ॉन्ट परिवार आवश्यक है",
+        "titleFontSizeRequired": "शीर्षक फ़ॉन्ट आकार आवश्यक है",
+        "headerFontSizeRequired": "हेडर फ़ॉन्ट आकार आवश्यक है",
+        "bodyFontSizeRequired": "मुख्य भाग फ़ॉन्ट आकार आवश्यक है",
+        "headerColorRequired": "हेडर रंग आवश्यक है",
+        "hexInvalid": "#0ea5e9 जैसा HEX कोड उपयोग करें",
+        "rowStripColorRequired": "पंक्ति धारी का रंग आवश्यक है",
+        "borderColorRequired": "बॉर्डर का रंग आवश्यक है",
+        "borderStyleRequired": "बॉर्डर शैली आवश्यक है",
+        "sheetNameRequired": "शीट का नाम आवश्यक है",
+        "sheetNameInvalid": "मान्य शीट नाम दर्ज करें"
+      },
+      "toasts": {
+        "apiFailed": "API ऑपरेशन विफल रहा",
+        "retrieve": "प्राप्त करें",
+        "update": "अपडेट करें",
+        "productNamesFailed": "एप्लिकेशन नाम प्राप्त नहीं किए जा सके",
+        "unexpectedError": "अप्रत्याशित त्रुटि हुई",
+        "sheetReadFailed": "शीट पढ़ने में विफल!"
+      },
+      "borderStyles": {
+        "none": "कोई बॉर्डर नहीं",
+        "solid": "ठोस रेखा"
+      },
+      "view": {
+        "active": "सक्रिय",
+        "inactive": "निष्क्रिय",
+        "version": "संस्करण {{version}}.0",
+        "pageSettingsHint": "कागज़ के आयाम और ओरिएंटेशन",
+        "typographyHint": "फ़ॉन्ट परिवार और आकार का कॉन्फ़िगरेशन",
+        "fontSize": "फ़ॉन्ट आकार",
+        "headerBrandingHint": "लोगो और हेडर टेक्स्ट का कॉन्फ़िगरेशन",
+        "displayOptionsHint": "पृष्ठ तत्व और मेटाडेटा",
+        "showGeneratedDate": "निर्माण तिथि दिखाएँ",
+        "enabled": "सक्षम",
+        "sheetConfiguration": "शीट कॉन्फ़िगरेशन",
+        "sheetConfigurationHint": "वर्कबुक और शीट सेटिंग्स",
+        "cellFontHint": "सेल के लिए फ़ॉन्ट कॉन्फ़िगरेशन",
+        "headerStyling": "हेडर शैली",
+        "headerStylingHint": "रंग और दृश्य शैली",
+        "headerBackgroundColor": "हेडर पृष्ठभूमि रंग",
+        "rgbColorCode": "RGB रंग कोड",
+        "contentSettings": "सामग्री सेटिंग्स",
+        "contentSettingsHint": "शीर्षक और उपशीर्षक का कॉन्फ़िगरेशन",
+        "reportTitle": "रिपोर्ट शीर्षक",
+        "reportSubtitle": "रिपोर्ट उपशीर्षक",
+        "close": "बंद करें"
+      },
+      "page": {
+        "kicker": "रिपोर्ट टेम्पलेट",
+        "createTitle": "रिपोर्ट टेम्पलेट बनाएँ",
+        "editTitle": "रिपोर्ट टेम्पलेट संपादित करें",
+        "subtitle": "PDF और Excel रिपोर्ट बनाने में उपयोग होने वाला पेज लेआउट, ब्रांडिंग और स्टाइल सेट करें।",
+        "backToList": "टेम्पलेट सूची पर वापस जाएँ",
+        "details": "टेम्पलेट विवरण",
+        "detailsHint": "एप्लिकेशन चुनें और टेम्पलेट को नाम दें",
+        "formatTabs": "रिपोर्ट प्रारूप",
+        "pickColor": "{{label}} के लिए रंग चुनें"
+      },
+      "kind": {
+        "label": "टेम्पलेट का प्रकार",
+        "hint": "चुनें कि यह टेम्पलेट कैसे बनेगा। बाद में प्रकार बदला नहीं जा सकता।",
+        "locked": "टेम्पलेट बन जाने के बाद उसका प्रकार नहीं बदला जा सकता।",
+        "style": "स्टाइल टेम्पलेट",
+        "styleHint": "बने-बनाए PDF और Excel लेआउट के लिए फ़ॉन्ट, रंग और पेज सेटिंग चुनें।",
+        "html": "HTML टेम्पलेट",
+        "htmlHint": "HTML और CSS में अपना पेज खुद लिखें। केवल PDF रिपोर्ट के लिए।",
+        "shortStyle": "स्टाइल",
+        "shortHtml": "HTML"
+      },
+      "html": {
+        "editor": {
+          "title": "टेम्पलेट कोड",
+          "hint": "{{example}} जैसे प्लेसहोल्डर वाला HTML और CSS; रिपोर्ट चलने पर इनमें मान भरे जाते हैं।",
+          "timeZone": "समय क्षेत्र",
+          "timeZoneDefault": "रिपोर्ट का समय क्षेत्र (डिफ़ॉल्ट)",
+          "noGuide": "स्टार्टर टेम्पलेट और प्लेसहोल्डर सूची के लिए टेम्पलेट गाइड की अनुमति चाहिए।",
+          "size": "{{max}} में से {{size}}",
+          "ariaLabel": "HTML टेम्पलेट कोड",
+          "keyboardHint": "Tab दबाने पर दो स्पेस जुड़ते हैं। एडिटर से बाहर जाने के लिए Esc और फिर Tab दबाएँ।",
+          "tooLarge": "टेम्पलेट {{max}} की सीमा से बड़ा है। सेव करने के लिए इसे छोटा करें।"
+        },
+        "buttons": {
+          "insertStarter": "स्टार्टर टेम्पलेट डालें",
+          "placeholders": "प्लेसहोल्डर",
+          "insert": "डालें",
+          "copy": "कॉपी करें",
+          "preview": "प्रीव्यू",
+          "cancelPreview": "रद्द करें",
+          "openNewTab": "नए टैब में खोलें",
+          "download": "डाउनलोड करें"
+        },
+        "placeholders": {
+          "hint": "'डालें' प्लेसहोल्डर को कर्सर की जगह जोड़ता है; 'कॉपी करें' उसे क्लिपबोर्ड पर रखता है। विवरण अंग्रेज़ी में हैं।",
+          "empty": "कोई प्लेसहोल्डर उपलब्ध नहीं है।",
+          "anywhere": "कहीं भी",
+          "inside": "{{section}} के अंदर",
+          "insertAria": "{{name}} डालें",
+          "copyAria": "{{name}} कॉपी करें",
+          "copied": "कॉपी हो गया",
+          "copyFailed": "कॉपी नहीं हो सका; इसे चुनकर खुद कॉपी करें",
+          "types": {
+            "text": "टेक्स्ट",
+            "number": "संख्या",
+            "flag": "हाँ/नहीं",
+            "list": "सूची",
+            "map": "नाम के अनुसार मान"
+          }
+        },
+        "orientations": {
+          "portrait": "पोर्ट्रेट (खड़ा)",
+          "landscape": "लैंडस्केप (आड़ा)"
+        },
+        "preview": {
+          "title": "प्रीव्यू",
+          "hint": "नमूना डेटा से बनाया गया। कुछ भी सेव नहीं होता।",
+          "noPrivilege": "आप HTML टेम्पलेट का प्रीव्यू नहीं देख सकते। प्रीव्यू की अनुमति के लिए एडमिनिस्ट्रेटर से कहें।",
+          "auto": "टाइप करते समय प्रीव्यू",
+          "pending": "टाइप करना रोकते ही प्रीव्यू शुरू होगा…",
+          "loading": "PDF बनाया जा रहा है…",
+          "meta": "पेज: {{pages}} · {{size}}",
+          "frameTitle": "टेम्पलेट का PDF प्रीव्यू",
+          "empty": "टेम्पलेट लिखें या स्टार्टर टेम्पलेट डालें, फिर प्रीव्यू देखें।"
+        },
+        "warnings": {
+          "title": "जाँच",
+          "unknownPlaceholders": "अज्ञात प्लेसहोल्डर (इनसे कुछ नहीं छपता): {{names}}",
+          "listSeparator": ", ",
+          "none": "कोई समस्या नहीं मिली।",
+          "removedTag": "हटाया गया, सेव नहीं हो सकता",
+          "hintTag": "सुझाव",
+          "codes": {
+            "removedElement": "एक अनुमति-रहित एलिमेंट हटाया गया",
+            "unwrappedElement": "एक अनजान एलिमेंट की जगह उसका टेक्स्ट रखा गया",
+            "removedAttribute": "एक अनुमति-रहित एट्रिब्यूट हटाया गया",
+            "removedUrl": "टेम्पलेट के बाहर का एक लिंक या पता हटाया गया",
+            "removedDataUri": "एक एम्बेड की गई इमेज हटाई गई (सिर्फ़ सीमा के भीतर PNG, JPEG या GIF की अनुमति है)",
+            "removedCssImport": "एक CSS @import नियम हटाया गया",
+            "removedFontFace": "एक CSS @font-face नियम हटाया गया (बिल्ट-इन फ़ॉन्ट में से कोई इस्तेमाल करें)",
+            "removedCssUrl": "एक CSS url(...) हटाया गया",
+            "removedCssExpression": "एक CSS एक्सप्रेशन या स्क्रिप्ट हटाई गई",
+            "removedObfuscatedCss": "एस्केप कैरेक्टर के पीछे छिपी CSS हटाई गई",
+            "htmlParseIssue": "HTML में गलती थी, उसे ठीक कर दिया गया",
+            "unknownPlaceholder": "अज्ञात प्लेसहोल्डर, इससे कुछ नहीं छपता",
+            "unknownField": "अज्ञात फ़ील्ड, इससे कुछ नहीं छपता",
+            "unescapedPlaceholder": "प्लेसहोल्डर बिना HTML एस्केपिंग के छपता है; दोहरे ब्रैकेट इस्तेमाल करें"
+          }
+        },
+        "fields": {
+          "htmlBody": "टेम्पलेट कोड",
+          "paperSize": "पेपर साइज़",
+          "orientation": "ओरिएंटेशन",
+          "reportFormat": "रिपोर्ट फ़ॉर्मैट",
+          "templateKind": "टेम्पलेट का प्रकार",
+          "sampleRows": "नमूना पंक्तियाँ"
+        },
+        "errors": {
+          "invalid": "यह टेम्पलेट स्वीकार नहीं किया जा सकता। प्रीव्यू के नीचे दी गई समस्याएँ ठीक करें।",
+          "limitGeneric": "टेम्पलेट रेंडरिंग की एक सीमा तक पहुँच गया।",
+          "limitPages": "PDF में {{allowed}} से ज़्यादा पेज हो जाएँगे।",
+          "limitRenderTime": "रेंडरिंग में {{allowed}} सेकंड से ज़्यादा लगे, इसलिए उसे रोक दिया गया।",
+          "limitRows": "{{allowed}} से ज़्यादा पंक्तियाँ हैं।",
+          "busy": "PDF रेंडरर अभी व्यस्त है। थोड़ी देर में फिर कोशिश करें।",
+          "renderFailed": "PDF नहीं बन सका। टेम्पलेट जाँचें और फिर कोशिश करें।",
+          "kindMismatch": "यह टेम्पलेट दूसरे प्रकार का है, इसे यहाँ नहीं बदला जा सकता।",
+          "duplicate": "इस एप्लिकेशन और नाम का टेम्पलेट पहले से मौजूद है।",
+          "notFound": "यह टेम्पलेट अब मौजूद नहीं है।",
+          "invalidRequest": "अनुरोध स्वीकार नहीं हुआ। फ़ील्ड जाँचकर फिर कोशिश करें।",
+          "network": "सर्वर से संपर्क नहीं हो सका। अपना कनेक्शन जाँचकर फिर कोशिश करें।",
+          "forbidden": "आपको यह करने की अनुमति नहीं है।",
+          "generic": "कुछ गलत हो गया।"
+        },
+        "save": {
+          "fixOne": "सेव करने से पहले 1 समस्या ठीक करें",
+          "fixMany": "सेव करने से पहले {{count}} समस्याएँ ठीक करें",
+          "emptyBody": "सेव करने से पहले टेम्पलेट लिखें"
+        },
+        "starterConfirm": {
+          "title": "मौजूदा टेम्पलेट बदल दें?",
+          "message": "स्टार्टर टेम्पलेट एडिटर में मौजूद सब कुछ बदल देगा।",
+          "confirm": "बदलें",
+          "cancel": "मेरा रखें"
+        },
+        "unsaved": {
+          "title": "बिना सेव किए बाहर जाएँ?",
+          "message": "इस HTML टेम्पलेट में किए गए आपके बदलाव खो जाएँगे।",
+          "leave": "बाहर जाएँ",
+          "stay": "रुकें"
+        },
+        "toasts": {
+          "saved": "HTML टेम्पलेट सेव हो गया"
+        },
+        "view": {
+          "size": "साइज़",
+          "hash": "SHA-256"
+        }
+      }
+    },
+    "customFields": {
+      "title": "रिपोर्ट कस्टम फ़ील्ड कॉन्फ़िगरेशन",
+      "subtitle": "बेहतर रिपोर्टिंग क्षमताओं के लिए रिपोर्ट मेटाडेटा फ़ील्ड को अनुकूलित मानों के साथ कॉन्फ़िगर करें",
+      "labels": {
+        "productName": "एप्लिकेशन का नाम",
+        "selectedProduct": "चयनित एप्लिकेशन",
+        "mappings": "कस्टम फ़ील्ड मैपिंग",
+        "collectionsConfigured": "{{count}} संग्रह कॉन्फ़िगर किए गए",
+        "collection": "संग्रह",
+        "fieldName": "फ़ील्ड का नाम",
+        "headerName": "हेडर का नाम",
+        "dataType": "डेटा प्रकार",
+        "sensitive": "संवेदनशील",
+        "amountGroup": "राशि समूह",
+        "dateGroup": "तिथि समूह",
+        "actions": "कार्रवाइयाँ",
+        "readyToSave": "सहेजने के लिए तैयार?",
+        "willBeSavedFor": "{{count}} संग्रह इसके लिए सहेजे जाएँगे:",
+        "emptyTitle": "कोई कस्टम फ़ील्ड कॉन्फ़िगर नहीं किया गया",
+        "emptyHint": "\"नया फ़ील्ड जोड़ें\" पर क्लिक करके अपनी पहली कस्टम फ़ील्ड मैपिंग बनाएँ",
+        "productNameLine": "एप्लिकेशन का नाम: {{name}}"
+      },
+      "viewTitle": "रिपोर्ट कस्टम फ़ील्ड कॉन्फ़िगरेशन विवरण",
+      "buttons": {
+        "reset": "रीसेट करें",
+        "save": "सहेजें",
+        "cancel": "रद्द करें",
+        "saveConfiguration": "कॉन्फ़िगरेशन सहेजें",
+        "edit": "संपादित करें",
+        "back": "वापस",
+        "delete": "हटाएँ"
+      },
+      "placeholders": {
+        "selectProduct": "एप्लिकेशन चुनें",
+        "productExample": "उदा., syscfg-006",
+        "selectCollection": "संग्रह चुनें"
+      },
+      "errors": {
+        "productRequired": "एप्लिकेशन का नाम आवश्यक है",
+        "duplicateCollections": "डुप्लिकेट संग्रह मिले",
+        "invalidCollection": "अमान्य संग्रह नाम",
+        "collectionRequired": "संग्रह का नाम आवश्यक है",
+        "duplicateFieldNames": "डुप्लिकेट फ़ील्ड नाम मिले",
+        "valueRequired": "मान आवश्यक है",
+        "invalidKey": "अमान्य कुंजी नाम"
+      },
+      "toasts": {
+        "apiFailed": "API ऑपरेशन विफल रहा",
+        "retrieve": "प्राप्त करें",
+        "updateSuccessful": "अपडेट सफल रहा",
+        "savedSuccessfully": "सफलतापूर्वक सहेजा गया",
+        "productNamesFailed": "एप्लिकेशन नाम प्राप्त नहीं किए जा सके",
+        "collectionsFailed": "संग्रह प्राप्त नहीं किए जा सके",
+        "fieldsFailed": "फ़ील्ड प्राप्त नहीं किए जा सके",
+        "fieldsRetrieved": "फ़ील्ड सफलतापूर्वक प्राप्त किए गए",
+        "unexpectedError": "अप्रत्याशित त्रुटि हुई"
+      }
+    },
+    "jobLogs": {
+      "title": "रिपोर्ट निष्पादन",
+      "codeVersion": "{{code}} • संस्करण {{version}}",
+      "labels": {
+        "fileName": "फ़ाइल का नाम",
+        "recordsProcessed": "संसाधित रिकॉर्ड",
+        "executionTime": "निष्पादन समय",
+        "throughput": "थ्रूपुट",
+        "milliseconds": "{{value}} मि.से.",
+        "tps": "{{value}} TPS",
+        "bytes": "{{value}} बाइट",
+        "metadata": "रिपोर्ट मेटाडेटा",
+        "product": "एप्लिकेशन",
+        "triggeredBy": "ट्रिगर करने वाला",
+        "deliveryChannel": "डिलीवरी चैनल",
+        "storageChannel": "स्टोरेज चैनल",
+        "deliveryStatus": "डिलीवरी स्थिति",
+        "attempts": "प्रयास",
+        "timeline": "निष्पादन समयरेखा",
+        "stage": "चरण",
+        "status": "स्थिति",
+        "duration": "अवधि",
+        "thread": "थ्रेड",
+        "details": "विवरण",
+        "fileInformation": "फ़ाइल जानकारी",
+        "fileSize": "फ़ाइल आकार"
+      },
+      "buttons": {
+        "downloadFile": "फ़ाइल डाउनलोड करें"
+      },
+      "toasts": {
+        "apiFailed": "API ऑपरेशन विफल रहा",
+        "retrieve": "प्राप्त करें"
+      }
+    },
+    "auditLog": {
+      "title": "ट्रेस लॉग",
+      "labels": {
+        "url": "URL",
+        "requestHeaders": "अनुरोध हेडर",
+        "requestBody": "अनुरोध बॉडी",
+        "responseHeaders": "प्रतिक्रिया हेडर",
+        "responseBody": "प्रतिक्रिया बॉडी",
+        "dateTime": "दिनांक और समय",
+        "principal": "प्रिंसिपल",
+        "method": "विधि",
+        "status": "स्थिति",
+        "timeTaken": "लगा समय",
+        "ipAddress": "आईपी पता",
+        "milliseconds": "{{value}} मि.से."
+      },
+      "toasts": {
+        "apiFailed": "API ऑपरेशन विफल रहा",
+        "retrieve": "प्राप्त करें"
+      }
+    },
+    "preview": {
+      "defaultTitle": "रिपोर्ट पूर्वावलोकन",
+      "kickerFallback": "रिपोर्ट",
+      "closePreview": "पूर्वावलोकन बंद करें",
+      "loading": "पूर्वावलोकन लोड हो रहा है...",
+      "notAvailable": "पूर्वावलोकन उपलब्ध नहीं है।",
+      "toasts": {
+        "previewFailed": "पूर्वावलोकन विफल रहा",
+        "detailsMissing": "रिपोर्ट विवरण उपलब्ध नहीं हैं",
+        "noFile": "पूर्वावलोकन के लिए कोई फ़ाइल प्राप्त नहीं हुई",
+        "retrieve": "प्राप्त करें",
+        "loaded": "रिपोर्ट पूर्वावलोकन लोड हो गया",
+        "apiFailed": "API ऑपरेशन विफल रहा",
+        "loadFailed": "रिपोर्ट पूर्वावलोकन लोड करने में विफल",
+        "unexpectedResponse": "अप्रत्याशित प्रतिक्रिया प्राप्त हुई",
+        "fetchFileFailed": "रिपोर्ट फ़ाइल प्राप्त नहीं की जा सकी",
+        "excelReadFailed": "Excel शीट पढ़ने में विफल",
+        "csvEmpty": "CSV फ़ाइल खाली है"
+      },
+      "sheetNames": {
+        "csv": "CSV पूर्वावलोकन",
+        "excel": "Excel पूर्वावलोकन"
+      }
+    },
+    "dashboard": {
+      "filters": {
+        "currentDay": "वर्तमान दिन",
+        "last7Days": "पिछले 7 दिन",
+        "currentMonth": "वर्तमान माह",
+        "last30Days": "पिछले 30 दिन",
+        "currentYear": "वर्तमान वर्ष"
+      },
+      "period": "अवधि",
+      "reportFormat": "रिपोर्ट प्रारूप",
+      "cards": {
+        "totalReports": "कुल निर्मित रिपोर्ट",
+        "totalCount": "कुल संख्या:",
+        "successCount": "सफल संख्या:",
+        "failureCount": "विफल संख्या:",
+        "csvReports": "CSV रिपोर्ट",
+        "xlsxReports": "XLSX रिपोर्ट",
+        "pdfReports": "PDF रिपोर्ट"
+      },
+      "activeProducts": {
+        "title": "सक्रिय एप्लिकेशन",
+        "reportsCount": "{{count}} रिपोर्ट"
+      },
+      "activity": {
+        "title": "हाल की गतिविधि",
+        "line": "{{fileName}} {{deliveryStatus}} {{channel}} के माध्यम से {{status}}",
+        "successfully": "सफलतापूर्वक",
+        "failed": "विफल"
+      },
+      "timeAgo": {
+        "invalidDate": "अमान्य तिथि",
+        "justNow": "अभी-अभी",
+        "minuteAgo": "{{count}} मिनट पहले",
+        "minutesAgo": "{{count}} मिनट पहले",
+        "hourAgo": "{{count}} घंटे पहले",
+        "hoursAgo": "{{count}} घंटे पहले",
+        "dayAgo": "{{count}} दिन पहले",
+        "daysAgo": "{{count}} दिन पहले",
+        "monthAgo": "{{count}} महीने पहले",
+        "monthsAgo": "{{count}} महीने पहले",
+        "yearAgo": "{{count}} वर्ष पहले",
+        "yearsAgo": "{{count}} वर्ष पहले"
+      },
+      "graphs": {
+        "reportsEngine": "रिपोर्ट इंजन प्रदर्शन",
+        "reportTypeDistribution": "रिपोर्ट प्रकार वितरण",
+        "deliveryChannelPerformance": "डिलीवरी चैनल प्रदर्शन"
+      },
+      "home": {
+        "kpisLabel": "रिपोर्ट की संख्या एक नज़र में",
+        "kpiCaption": "{{ok}} वितरित, {{failed}} विफल",
+        "formatTitle": "फ़ॉर्मैट के अनुसार रिपोर्ट",
+        "formatSubtitle": "बनाई गई रिपोर्ट CSV, XLSX और PDF में कैसे बँटी हैं",
+        "outcomeTitle": "वितरित और विफल",
+        "outcomeSubtitle": "हर फ़ॉर्मैट में बनाई गई रिपोर्ट का परिणाम",
+        "noData": "अभी दिखाने के लिए कुछ नहीं",
+        "ok": "वितरित",
+        "failed": "विफल",
+        "formats": {
+          "csv": "CSV",
+          "xlsx": "XLSX",
+          "pdf": "PDF"
+        }
+      }
+    },
+    "reportConfig": {
+      "toasts": {
+        "retrieve": "प्राप्त करें",
+        "retrieveSuccessful": "सफलतापूर्वक प्राप्त हुआ",
+        "success": "सफलता",
+        "apiFailed": "API ऑपरेशन विफल रहा",
+        "error": "त्रुटि",
+        "dismiss": "बंद करें",
+        "productNamesLoaded": "एप्लिकेशन नाम लोड हो गए",
+        "productNamesFetchFailed": "एप्लिकेशन नाम प्राप्त करने में विफल",
+        "productNamesUnable": "एप्लिकेशन नाम प्राप्त करने में असमर्थ",
+        "invalidResponse": "अमान्य प्रतिक्रिया",
+        "reportFormatsLoaded": "रिपोर्ट प्रारूप लोड हो गए",
+        "reportFormatsFailed": "रिपोर्ट प्रारूप प्राप्त करने में विफल",
+        "noTemplates": "कोई टेम्पलेट नहीं मिला",
+        "templatesFailed": "रिपोर्ट टेम्पलेट प्राप्त करने में विफल",
+        "collectionsFailed": "संग्रह प्राप्त करने में विफल",
+        "fieldsFailed": "फ़ील्ड प्राप्त करने में विफल",
+        "fieldsLoaded": "फ़ील्ड सफलतापूर्वक लोड हुए",
+        "connectionFailed": "कनेक्शन विफल रहा",
+        "saveFailed": "सहेजना विफल रहा",
+        "failed": "विफल",
+        "configFetchFailed": "रिपोर्ट कॉन्फ़िगरेशन प्राप्त करने में विफल",
+        "customFieldsLoaded": "कस्टम फ़ील्ड लोड हो गए",
+        "customFieldsFailed": "कस्टम फ़ील्ड प्राप्त करने में विफल",
+        "noDataToGenerate": "रिपोर्ट बनाने के लिए कोई डेटा उपलब्ध नहीं है",
+        "previewGenerated": "पूर्वावलोकन रिपोर्ट तैयार हो गई!",
+        "reportGenerationFailed": "रिपोर्ट बनाना विफल रहा",
+        "unexpectedResponse": "अप्रत्याशित प्रतिक्रिया प्राप्त हुई",
+        "sheetReadFailed": "शीट पढ़ने में विफल!",
+        "noData": "कोई डेटा उपलब्ध नहीं",
+        "instantGenerated": "तत्काल रिपोर्ट तैयार हो गई",
+        "previewFailed": "रिपोर्ट पूर्वावलोकन बनाने में विफल",
+        "instantFailed": "तत्काल रिपोर्ट बनाना विफल रहा",
+        "deliveryChannelsLoaded": "डिलीवरी चैनल लोड हो गए",
+        "deliveryChannelsFailed": "डिलीवरी चैनल प्राप्त करने में विफल",
+        "deliveryChannelsUnable": "डिलीवरी चैनल प्राप्त करने में असमर्थ",
+        "duplicateCcEmail": "ccEmail पहले से मौजूद है",
+        "duplicateToEmail": "toEmail पहले से मौजूद है",
+        "previewUnavailable": "स्प्रेडशीट पूर्वावलोकन घटक उपलब्ध नहीं है"
+      },
+      "preview": {
+        "excelTitle": "एक्सेल पूर्वावलोकन",
+        "csvSheetName": "CSV पूर्वावलोकन",
+        "title": "लाइव पूर्वावलोकन",
+        "live": "लाइव"
+      },
+      "formats": {
+        "XLSX": "एक्सेल स्प्रेडशीट",
+        "CSV": "अल्पविराम से अलग",
+        "PDF": "PDF दस्तावेज़"
+      },
+      "storage": {
+        "SFTP": "फ़ाइल स्थानांतरण",
+        "MOUNT": "स्थानीय निर्देशिका",
+        "CLOUD": "क्लाउड स्टोरेज"
+      },
+      "schedule": {
+        "SCHEDULE_BUILDER": {
+          "title": "शेड्यूल बिल्डर",
+          "subtitle": "जॉब शेड्यूल का उपयोग करके पाइपलाइन को स्वचालित रूप से चलाएँ।"
+        },
+        "MANUAL": {
+          "title": "मैन्युअल",
+          "subtitle": "पाइपलाइन तब चलेगी जब आप इसे शुरू करेंगे।"
+        }
+      },
+      "types": {
+        "GENERAL": {
+          "title": "सामान्य",
+          "subtitle": "सामान्य रिपोर्ट प्रकार"
+        },
+        "SUMMARY": {
+          "title": "सारांश",
+          "subtitle": "स्विच एप्लिकेशन की अनुकूलित रिपोर्ट"
+        },
+        "DETAILED_SUMMARY": {
+          "title": "विस्तृत सारांश",
+          "subtitle": "स्विच एप्लिकेशन की अनुकूलित रिपोर्ट"
+        }
+      },
+      "frequency": {
+        "DAILY": "दैनिक",
+        "WEEKLY": "साप्ताहिक",
+        "MONTHLY": "मासिक"
+      },
+      "operators": {
+        "equals": "बराबर",
+        "notEquals": "बराबर नहीं",
+        "contains": "शामिल है",
+        "startsWith": "से शुरू होता है",
+        "endsWith": "पर समाप्त होता है",
+        "in": "में",
+        "notIn": "में नहीं",
+        "isNull": "शून्य है",
+        "isNotNull": "शून्य नहीं है",
+        "greaterThan": "से अधिक",
+        "greaterThanOrEqual": "से अधिक या बराबर",
+        "lessThan": "से कम",
+        "lessThanOrEqual": "से कम या बराबर",
+        "between": "के बीच",
+        "after": "के बाद",
+        "before": "से पहले"
+      },
+      "steps": {
+        "format": {
+          "subtitle": "रिपोर्ट प्रारूप और फ़ाइल नाम"
+        },
+        "collections": {
+          "title": "संग्रह और कॉलम"
+        },
+        "schedule": {
+          "title": "निर्धारित",
+          "subtitle": "रिपोर्ट शेड्यूल करें"
+        },
+        "generation": {
+          "title": "निर्माण",
+          "subtitle": "आवृत्ति और चैनल"
+        },
+        "review": {
+          "title": "समीक्षा करें और सहेजें",
+          "subtitle": "कॉन्फ़िगरेशन सत्यापित करें"
+        }
+      },
+      "autosave": {
+        "title": "ऑटो-सेव सक्षम है",
+        "subtitle": "आपके काम करते समय आपकी प्रगति अपने-आप सहेजी जाती है"
+      },
+      "labels": {
+        "reportFormat": "रिपोर्ट प्रारूप",
+        "fileName": "फ़ाइल नाम",
+        "productSpecific": "एप्लिकेशन विशिष्ट",
+        "merchantSpecific": "व्यापारी विशिष्ट",
+        "merchantSelectionType": "व्यापारी चयन प्रकार",
+        "merchantNames": "व्यापारी के नाम",
+        "multiSourceReport": "बहु-स्रोत (लिंक्ड) रिपोर्ट",
+        "collectionNames": "संग्रह के नाम",
+        "headerColumns": "हेडर कॉलम",
+        "customizedHeaderColumns": "अनुकूलित हेडर कॉलम",
+        "sensitiveColumns": "संवेदनशील कॉलम",
+        "amountField": "राशि फ़ील्ड",
+        "dateField": "दिनांक फ़ील्ड",
+        "collectionAmountField": "{{collection}} राशि फ़ील्ड",
+        "collectionDateField": "{{collection}} दिनांक फ़ील्ड",
+        "select": "चुनें",
+        "viewName": "व्यू नाम",
+        "paymentNetworks": "भुगतान नेटवर्क",
+        "transactionTypes": "लेन-देन प्रकार",
+        "networks": "नेटवर्क",
+        "deviceChannels": "डिवाइस चैनल",
+        "acquiringTypes": "अधिग्रहण प्रकार",
+        "settlementTypes": "निपटान प्रकार",
+        "baseCollectionName": "आधार संग्रह का नाम",
+        "baseDateField": "आधार दिनांक फ़ील्ड",
+        "fromCollectionName": "स्रोत संग्रह का नाम",
+        "baseCollectionUniqueField": "आधार संग्रह का अद्वितीय फ़ील्ड",
+        "fromCollectionForeignField": "स्रोत संग्रह का विदेशी फ़ील्ड",
+        "scheduleOptions": "शेड्यूल विकल्प",
+        "runPipelineEvery": "पाइपलाइन हर बार चलाएँ",
+        "on": "को",
+        "at": "बजे",
+        "cronExpression": "क्रॉन एक्सप्रेशन",
+        "frequency": "आवृत्ति",
+        "condition": "शर्त",
+        "fieldName": "फ़ील्ड नाम",
+        "operator": "ऑपरेटर",
+        "fieldValue": "फ़ील्ड मान",
+        "value": "मान",
+        "fileStorageChannel": "फ़ाइल भंडारण चैनल",
+        "emailSubject": "ईमेल विषय",
+        "toEmails": "प्राप्तकर्ता ईमेल",
+        "ccEmails": "CC ईमेल",
+        "selectedEmailRecipients": "चयनित ईमेल प्राप्तकर्ताओं की सूची:",
+        "selectedEmailccRecipients": "चयनित Emailcc प्राप्तकर्ताओं की सूची:",
+        "reportsCount": "{{count}} रिपोर्ट",
+        "reportConfiguration": "रिपोर्ट कॉन्फ़िगरेशन",
+        "productName": "एप्लिकेशन का नाम",
+        "reportFrequency": "रिपोर्ट आवृत्ति",
+        "reportColumns": "रिपोर्ट कॉलम",
+        "columnsSelected": "{{count}} कॉलम चयनित",
+        "selectedHeaderColumns": "चयनित हेडर कॉलम की सूची:",
+        "selectedCustomizedHeaderColumns": "चयनित अनुकूलित हेडर कॉलम की सूची:",
+        "recipientToEmails": "प्राप्तकर्ता ईमेल (To)",
+        "recipientCcEmails": "प्राप्तकर्ता CC ईमेल",
+        "selectedEmailCcRecipients": "चयनित ईमेल CC प्राप्तकर्ताओं की सूची:",
+        "dayOfWeek": "सप्ताह का दिन",
+        "dayOfMonth": "महीने का दिन",
+        "time": "समय"
+      },
+      "headings": {
+        "detailedSummary": "विस्तृत सारांश का डेटा पाने के लिए फ़िल्टर चुनें!",
+        "schedule": "रिपोर्ट शेड्यूल कॉन्फ़िगरेशन",
+        "generationStorage": "निर्माण और भंडारण",
+        "reviewAll": "सभी रिपोर्ट की समीक्षा करें और सहेजें"
+      },
+      "hints": {
+        "reorderColumns": "रिपोर्ट हेडर का प्रदर्शन क्रम तय करने के लिए चयनित कॉलम को खींचकर छोड़ें।",
+        "maxColumns": "ध्यान दें: {{format}} रिपोर्ट के लिए अधिकतम {{max}} कॉलम की अनुमति है",
+        "reviewAll": "अंतिम रूप देने से पहले सभी कॉन्फ़िगर की गई रिपोर्ट की समीक्षा करें और संपादित करें। संपादित करने के लिए किसी भी फ़ील्ड पर क्लिक करें।",
+        "noOptions": "कोई विकल्प उपलब्ध नहीं है",
+        "fileName": "अक्षर, अंक, स्पेस, हाइफ़न और अंडरस्कोर।"
+      },
+      "tooltips": {
+        "multiSource": "रिलेशनल जॉइन (लुकअप पाइपलाइन) का उपयोग करके कई संग्रहों से डेटा प्राप्त करें और जोड़ें"
+      },
+      "placeholders": {
+        "fileName": "उदा., Daily_Transaction_Report",
+        "selectCollection": "संग्रह चुनें",
+        "searchColumns": "कॉलम खोजें...",
+        "noMatchingColumns": "कोई मिलता-जुलता कॉलम नहीं मिला",
+        "selectAmountField": "राशि फ़ील्ड चुनें",
+        "selectDateField": "दिनांक फ़ील्ड चुनें",
+        "viewName": "कृपया व्यू नाम दर्ज करें",
+        "time": "उदा., 10:30",
+        "cron": "उदा. 0 0 19 * * *",
+        "chooseDate": "दिनांक चुनें",
+        "startDate": "आरंभ तिथि",
+        "endDate": "समाप्ति तिथि",
+        "subject": "उदा., विषय",
+        "email": "ईमेल टाइप करें (उदा., johndoe@gmail.com) और जोड़ने के लिए Enter दबाएँ।",
+        "productName": "उदा., syscfg-006",
+        "emailShort": "उदा., name@example.com"
+      },
+      "aria": {
+        "selectedCollections": "चयनित संग्रह",
+        "remove": "{{name}} हटाएँ"
+      },
+      "titles": {
+        "remove": "हटाएँ",
+        "moveUp": "ऊपर ले जाएँ",
+        "moveDown": "नीचे ले जाएँ",
+        "dragToReorder": "क्रम बदलने के लिए खींचें"
+      },
+      "buttons": {
+        "addJoin": "जॉइन जोड़ें",
+        "manualReport": "मैन्युअल रिपोर्ट",
+        "previewReport": "रिपोर्ट का पूर्वावलोकन",
+        "customizedFilteredReport": "अनुकूलित फ़िल्टर की गई रिपोर्ट",
+        "addFilters": "फ़िल्टर जोड़ें",
+        "add": "जोड़ें",
+        "cancel": "रद्द करें",
+        "previous": "पिछला",
+        "nextStep": "अगला चरण",
+        "reviewSubmit": "समीक्षा करें और सबमिट करें",
+        "back": "वापस",
+        "saveConfiguration": "कॉन्फ़िगरेशन सहेजें"
+      },
+      "cron": {
+        "formatLabel": "प्रारूप (सेकंड सहित):",
+        "exampleLabel": "उदाहरण:",
+        "exampleNote": "(प्रतिदिन शाम 7 बजे)",
+        "invalid": "अमान्य क्रॉन एक्सप्रेशन। स्पेस से अलग किए गए 6 फ़ील्ड का उपयोग करें (उदाहरण: {{example}})।"
+      },
+      "errors": {
+        "fileNameRequired": "फ़ाइल नाम आवश्यक है",
+        "fileNameInvalid": "मान्य फ़ाइल नाम दर्ज करें",
+        "selectFileFormat": "कृपया फ़ाइल प्रारूप चुनें।",
+        "merchantSelectionTypeRequired": "व्यापारी चयन प्रकार आवश्यक है",
+        "merchantNameRequired": "व्यापारी का नाम आवश्यक है",
+        "collectionRequired": "संग्रह का नाम आवश्यक है",
+        "collectionInvalid": "अमान्य संग्रह नाम",
+        "selectAtLeastOneColumn": "कम से कम एक कॉलम चुनें",
+        "selectAtLeastOneSensitiveColumn": "कम से कम एक संवेदनशील कॉलम चुनें",
+        "amountFieldInvalid": "अमान्य राशि फ़ील्ड",
+        "amountFieldRequired": "राशि फ़ील्ड आवश्यक है",
+        "dateFieldRequired": "दिनांक फ़ील्ड आवश्यक है",
+        "dateFieldInvalid": "अमान्य दिनांक फ़ील्ड",
+        "viewNameRequired": "व्यू नाम आवश्यक है",
+        "paymentNetworksRequired": "भुगतान नेटवर्क आवश्यक है",
+        "transactionTypesRequired": "लेन-देन प्रकार आवश्यक है",
+        "networksRequired": "नेटवर्क आवश्यक है",
+        "acquiringTypesRequired": "अधिग्रहण प्रकार आवश्यक है",
+        "settlementTypesRequired": "निपटान प्रकार आवश्यक है",
+        "selectCronSchedule": "कृपया क्रॉन शेड्यूल चुनें",
+        "frequencyRequired": "आवृत्ति आवश्यक है",
+        "frequencyRequiredShort": "आवृत्ति आवश्यक है",
+        "dayOfWeekRequired": "सप्ताह का दिन आवश्यक है",
+        "dayOfMonthRequired": "महीने का दिन आवश्यक है",
+        "timeRequiredScheduled": "निर्धारित के लिए समय आवश्यक है",
+        "cronRequired": "निर्धारित के लिए क्रॉन आवश्यक है",
+        "fieldAlreadySelected": "फ़ील्ड पहले से चयनित है",
+        "valueRequired": "मान आवश्यक है",
+        "fieldSelectionInvalid": "अमान्य फ़ील्ड चयन",
+        "integerRequired": "पूर्णांक आवश्यक है",
+        "decimalRequired": "दशमलव आवश्यक है",
+        "enterValidValue": "मान्य मान दर्ज करें",
+        "dateRequiredLower": "दिनांक आवश्यक है",
+        "dateRequired": "दिनांक आवश्यक है",
+        "dateTimeRequired": "दिनांक और समय आवश्यक है",
+        "timeRequired": "समय आवश्यक है",
+        "storageChannelRequired": "कृपया भंडारण चैनल चुनें",
+        "subjectRequired": "विषय आवश्यक है",
+        "emailInvalid": "मान्य ईमेल दर्ज करें",
+        "reportFormatRequired": "रिपोर्ट प्रारूप आवश्यक है"
+      },
+      "view": {
+        "title": "रिपोर्ट कॉन्फ़िगरेशन विवरण",
+        "status": "स्थिति",
+        "active": "सक्रिय",
+        "format": "प्रारूप",
+        "basicInformation": "बुनियादी जानकारी",
+        "reportName": "रिपोर्ट का नाम",
+        "product": "एप्लिकेशन",
+        "fileFormat": "फ़ाइल प्रारूप",
+        "collectionDataSource": "संग्रह और डेटा स्रोत",
+        "collectionName": "संग्रह का नाम",
+        "totalColumns": "कुल कॉलम",
+        "selectedColumns": "चयनित कॉलम",
+        "generationDelivery": "निर्माण और वितरण",
+        "deliveryChannel": "डिलीवरी चैनल",
+        "emailRecipients": "ईमेल प्राप्तकर्ता",
+        "emailCcRecipients": "ईमेल CC प्राप्तकर्ता",
+        "executionHistory": "निष्पादन इतिहास",
+        "lastExecution": "अंतिम निष्पादन",
+        "nextScheduledRun": "अगला निर्धारित रन",
+        "notScheduled": "निर्धारित नहीं",
+        "totalRuns": "कुल रन",
+        "executionsCount": "{{count}} निष्पादन",
+        "successRate": "सफलता दर",
+        "edit": "संपादित करें"
+      },
+      "select": {
+        "title": "एप्लिकेशन चुनें",
+        "subtitle": "नई रिपोर्ट कॉन्फ़िगरेशन बनाने के लिए कोई एप्लिकेशन चुनें",
+        "link": "चुनें",
+        "noProductsBefore": "वर्तमान में कोई एप्लिकेशन उपलब्ध नहीं है। कृपया आवश्यक एप्लिकेशनों को यहाँ कॉन्फ़िगर करें:",
+        "systemConfiguration": "सिस्टम कॉन्फ़िगरेशन",
+        "noProductsAfter": "जारी रखने के लिए।",
+        "footerHint": "रिपोर्ट कॉन्फ़िगरेशन जारी रखने के लिए कोई एप्लिकेशन चुनें"
+      },
+      "page": {
+        "subtitle": "तय करें कि रिपोर्ट में क्या होगा, यह कब चलेगी और इसे कौन प्राप्त करेगा।",
+        "applicationBadge": "एप्लिकेशन: {{name}}"
+      },
+      "stepNav": {
+        "format": {
+          "title": "रिपोर्ट प्रारूप",
+          "summary": "फ़ाइल नाम, प्रारूप और दायरा",
+          "description": "आउटपुट फ़ाइल का नाम दें, उसका प्रारूप चुनें और तय करें कि रिपोर्ट किसके लिए है।"
+        },
+        "collections": {
+          "title": "संग्रह और कॉलम",
+          "summary": "डेटा स्रोत और कॉलम",
+          "description": "वे संग्रह चुनें जिनसे रिपोर्ट डेटा पढ़ती है और वे कॉलम जो यह दिखाती है।"
+        },
+        "schedule": {
+          "title": "शेड्यूल",
+          "summary": "रिपोर्ट कब चलती है",
+          "description": "रिपोर्ट को शेड्यूल पर चलाएँ या केवल तब जब कोई इसे शुरू करे।"
+        },
+        "generation": {
+          "title": "निर्माण और वितरण",
+          "summary": "भंडारण और ईमेल प्राप्तकर्ता",
+          "description": "चुनें कि बनी हुई फ़ाइलें कहाँ रखी जाएँ और ईमेल से उन्हें कौन प्राप्त करे।"
+        },
+        "review": {
+          "title": "समीक्षा करें और सहेजें",
+          "summary": "सब कुछ जाँचें, फिर सहेजें",
+          "description": "नीचे दी गई सेटिंग्स जाँचें। किसी अनुभाग को बदलने के लिए संपादित करें का उपयोग करें।"
+        },
+        "savedAt": "ड्राफ़्ट {{time}} पर सहेजा गया",
+        "autosaveHint": "हर बार अगले चरण पर जाने पर ड्राफ़्ट सहेजा जाता है"
+      },
+      "nextBlocked": {
+        "fillIn": "भरें: {{fields}}",
+        "fix": "सुधारें: {{fields}}",
+        "generic": "आगे बढ़ने के लिए आवश्यक फ़ील्ड पूरे करें।",
+        "listSeparator": ", ",
+        "selectFormat": "एक रिपोर्ट प्रारूप चुनें।",
+        "noFormats": "पहले सिस्टम कॉन्फ़िगरेशन में इस एप्लिकेशन के लिए रिपोर्ट प्रारूप सेट करें।",
+        "selectSchedule": "एक शेड्यूल विकल्प चुनें।",
+        "addRecipient": "कम से कम एक ईमेल प्राप्तकर्ता जोड़ें।",
+        "selectStorage": "एक फ़ाइल भंडारण चैनल चुनें।"
+      },
+      "formatsState": {
+        "loading": "रिपोर्ट प्रारूप लोड हो रहे हैं…",
+        "emptyTitle": "{{app}} के लिए कोई रिपोर्ट प्रारूप नहीं",
+        "emptyBody": "{{app}} के लिए कोई रिपोर्ट प्रारूप कॉन्फ़िगर नहीं है। पहले उन्हें सिस्टम कॉन्फ़िगरेशन में सेट करें।",
+        "emptyAction": "सिस्टम कॉन्फ़िगरेशन खोलें",
+        "emptyNoAccess": "किसी ऐसे व्यवस्थापक से इन्हें सेट करने को कहें जो सिस्टम कॉन्फ़िगरेशन खोल सकता है।",
+        "errorBody": "{{app}} के रिपोर्ट प्रारूप लोड नहीं हो सके।",
+        "retry": "फिर से प्रयास करें"
+      },
+      "scope": {
+        "legend": "रिपोर्ट का दायरा",
+        "hint": "वैकल्पिक। एक चुनें, या यदि रिपोर्ट किसी तक सीमित नहीं है तो दोनों को अचयनित छोड़ दें।",
+        "clear": "चयन हटाएँ",
+        "none": "सीमित नहीं",
+        "APPLICATION": "पूरे एप्लिकेशन के लिए एक रिपोर्ट।",
+        "MERCHANT": "सभी व्यापारियों या आपके चुने हुए व्यापारियों तक सीमित।"
+      },
+      "merchantSelection": {
+        "ALL": "सभी व्यापारी",
+        "SPECIFIC": "चयनित व्यापारी"
+      },
+      "scheduleSummary": {
+        "DAILY": "प्रतिदिन {{time}} बजे",
+        "WEEKLY": "साप्ताहिक, {{day}} को {{time}} बजे",
+        "MONTHLY": "मासिक, {{day}} तारीख को {{time}} बजे",
+        "MANUAL": "मैन्युअल रूप से चलाएँ ({{frequency}} डेटा)"
+      },
+      "review": {
+        "edit": "संपादित करें",
+        "editSection": "{{section}} संपादित करें",
+        "reportType": "रिपोर्ट प्रकार",
+        "scope": "दायरा",
+        "multiSource": "बहु-स्रोत (लिंक्ड) रिपोर्ट",
+        "yes": "हाँ",
+        "no": "नहीं",
+        "scheduleOption": "शेड्यूल विकल्प",
+        "schedule": "चलती है",
+        "merchants": "व्यापारी",
+        "readyTitle": "सहेजने के लिए तैयार",
+        "readyInfo": "सभी आवश्यक जानकारी भरी गई है। पूरा करने के लिए कॉन्फ़िगरேशन सहेजें।",
+        "removeReport": "यह रिपोर्ट हटाएँ"
+      }
+    },
+    "stepper": {
+      "navLabel": "कॉन्फ़िगरेशन के चरण",
+      "stepOf": "{{total}} में से चरण {{current}}",
+      "itemLabel": "चरण {{number}}: {{title}}, {{state}}",
+      "lockedHint": "पहले पिछले चरण पूरे करें",
+      "jumpTo": "चरण पर जाएँ",
+      "progress": "{{percent}}% पूरा",
+      "states": {
+        "done": "पूरा हुआ",
+        "current": "मौजूदा चरण",
+        "upcoming": "शुरू नहीं हुआ",
+        "locked": "लॉक है, पहले पिछले चरण पूरे करें"
+      }
+    }
+  }
+}

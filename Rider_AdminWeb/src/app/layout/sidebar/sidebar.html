@@ -1,0 +1,73 @@
+<!-- <aside
+  class="sidebar"
+  [class.collapsed]="collapsed && !mobileOpen"
+  [class.mobile-open]="mobileOpen"
+  aria-label="Admin navigation"
+>
+  <div class="brand">
+    <ng-container *ngIf="collapsed && !mobileOpen">
+      <div class="brand-icon-collapsed brand-icon-btn"
+        role="button" tabindex="0"
+        aria-label="Expand navigation"
+        (click)="onToggle()"
+        (keyup.enter)="onToggle()"
+        (keyup.space)="onToggle()">
+        <div class="brand-logo-pill">
+          <img src="assets/bestride-logo.svg" alt="BEST RIDE" class="brand-icon-collapsed__img" />
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!collapsed || mobileOpen">
+      <div class="brand-logo-wrap">
+        <img src="assets/bestride-wordmark-white.svg" alt="BEST RIDE" class="brand-logo-img" />
+        <span class="brand-admin-badge">Admin</span>
+      </div>
+      <button class="collapse-btn d-none d-md-flex" type="button" aria-label="Collapse navigation" (click)="onToggle()">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button class="collapse-btn mobile-close-btn d-md-none" type="button" aria-label="Close navigation" (click)="onCloseMobile()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </ng-container>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ng-container *ngFor="let item of visibleNavItems; let i = index">
+      <div *ngIf="showSectionLabel(i)" class="nav-section-label">{{ item.section }}</div>
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        class="nav-item"
+        [attr.aria-label]="item.label"
+        [title]="(collapsed && !mobileOpen) ? item.label : null"
+        (click)="onCloseMobile()"
+      >
+        <i class="bi" [ngClass]="item.icon"></i>
+        <span class="nav-label" *ngIf="!collapsed || mobileOpen">{{ item.label }}</span>
+
+        <span
+          *ngIf="item.path === '/fleet' && maintenanceAlertCount > 0"
+          class="alert-badge"
+          [class.badge-dot]="collapsed && !mobileOpen"
+          [attr.aria-label]="maintenanceAlertCount + ' maintenance alerts'"
+        >
+          {{ (!collapsed || mobileOpen) ? maintenanceAlertCount : '' }}
+        </span>
+      </a>
+    </ng-container>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-block" [class.centered]="collapsed && !mobileOpen">
+      <div class="user-avatar">{{ userInitial }}</div>
+      <div class="user-info" *ngIf="!collapsed || mobileOpen">
+        <div class="user-name" *ngIf="userName">{{ userName }}</div>
+        <div class="user-role text-capitalize">{{ userRole }}</div>
+      </div>
+      <button class="logout-btn" type="button" (click)="logout()" title="Logout" aria-label="Logout">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</aside> -->

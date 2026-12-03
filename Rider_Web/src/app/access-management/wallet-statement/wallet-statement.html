@@ -1,0 +1,239 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="(isAdmin ? 'nav.items.accountStatement' : 'nav.items.myWalletStatement') | translate"
+  [subtitle]="(isAdmin ? 'walletStatement.subtitleAdmin' : 'walletStatement.subtitle') | translate">
+</rou-page-header>
+
+<div class="table-surface">
+  <div class="table-surface__body statement">
+
+    <!-- Administrator: pick the account or person. -->
+    <form class="statement-search" *ngIf="isAdmin" (ngSubmit)="search()" role="search" [attr.aria-label]="'walletStatement.search.label' | translate">
+      <label>{{ 'walletStatement.search.by' | translate }}
+        <select class="input" [(ngModel)]="searchBy" name="searchBy">
+          <option value="account">{{ 'walletStatement.search.byAccount' | translate }}</option>
+          <option value="user" *rouHasPrivilege="privileges.userRead!">{{ 'walletStatement.search.byUser' | translate }}</option>
+        </select>
+      </label>
+      <label class="statement-search__term">{{ 'walletStatement.search.term' | translate }}
+        <input class="input" type="search" [(ngModel)]="searchTerm" name="searchTerm" autocomplete="off"
+          [placeholder]="(searchBy === 'user' ? 'walletStatement.search.userPlaceholder' : 'walletStatement.search.accountPlaceholder') | translate" />
+      </label>
+      <button type="submit" class="btn-accent" [disabled]="!searchTerm.trim()">{{ 'walletStatement.search.button' | translate }}</button>
+    </form>
+    <p class="franchise-state" *ngIf="isAdmin && !hasTarget">{{ 'walletStatement.search.hint' | translate }}</p>
+
+    <ng-container *ngIf="hasTarget">
+      <!-- Filters -->
+      <div class="statement-filters">
+        <label *ngIf="showAccountPicker">{{ 'walletStatement.filters.account' | translate }}
+          <rou-searchable-select [(ngModel)]="account" name="account" (ngModelChange)="onAccountChange()" [allowOther]="false">
+            <rou-ss-option *ngFor="let type of ownAccounts" [value]="type" [label]="accountLabel(type)"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+        <label>{{ 'walletStatement.filters.month' | translate }}
+          <rou-searchable-select
+            [(ngModel)]="month"
+            name="month"
+            (ngModelChange)="onMonthChange()"
+            [disabled]="view === 'year'"
+            [allowOther]="false">
+            <rou-ss-option *ngFor="let option of monthOptions" [value]="option.month" [label]="option.month"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+        <label *ngIf="showAppFilter">{{ 'walletStatement.filters.app' | translate }}
+          <input class="input" type="text" [(ngModel)]="app" name="app" maxlength="40" (change)="onFilterChange()"
+            [placeholder]="'walletStatement.filters.appPlaceholder' | translate" />
+        </label>
+        <div class="statement-downloads" *rouHasPrivilege="privileges.exportFile">
+          <button type="button" class="btn-secondary" [disabled]="!canExport" (click)="download('csv')"
+            [attr.aria-label]="'walletStatement.export.csvLabel' | translate">
+            <i class="bi bi-filetype-csv" aria-hidden="true"></i> {{ (exporting === 'csv' ? 'walletStatement.export.working' : 'walletStatement.export.csv') | translate }}
+          </button>
+          <button type="button" class="btn-secondary" [disabled]="!canExport" (click)="download('pdf')"
+            [attr.aria-label]="'walletStatement.export.pdfLabel' | translate">
+            <i class="bi bi-filetype-pdf" aria-hidden="true"></i> {{ (exporting === 'pdf' ? 'walletStatement.export.working' : 'walletStatement.export.pdf') | translate }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Month / year tabs -->
+      <div class="statement-tabs" role="tablist" [attr.aria-label]="'walletStatement.tabs.label' | translate">
+        <button type="button" role="tab" id="statement-tab-month" class="statement-tab" [class.is-active]="view === 'month'"
+          [attr.aria-selected]="view === 'month'" aria-controls="statement-panel" (click)="setView('month')">
+          {{ 'walletStatement.tabs.month' | translate }}
+        </button>
+        <button type="button" role="tab" id="statement-tab-year" class="statement-tab" [class.is-active]="view === 'year'"
+          *rouHasPrivilege="privileges.summary" [attr.aria-selected]="view === 'year'" aria-controls="statement-panel" (click)="setView('year')">
+          {{ 'walletStatement.tabs.year' | translate }}
+        </button>
+      </div>
+
+      <div id="statement-panel" role="tabpanel" [attr.aria-labelledby]="view === 'year' ? 'statement-tab-year' : 'statement-tab-month'">
+
+        <!-- MONTH VIEW -->
+        <ng-container *ngIf="view === 'month'">
+          <p class="franchise-state" *ngIf="isLoading" role="status">{{ 'walletStatement.loading' | translate }}</p>
+          <p class="franchise-state franchise-state--error" *ngIf="hasError" role="alert">{{ 'walletStatement.errorMessage' | translate }}</p>
+
+          <ng-container *ngIf="statement as st">
+            <div class="statement-chip statement-chip--bad" role="alert" *ngIf="!st.reconciled">
+              <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+              {{ 'walletStatement.unreconciled' | translate }}
+            </div>
+
+            <dl class="statement-cards">
+              <div class="statement-card">
+                <dt>{{ 'walletStatement.cards.opening' | translate }}</dt>
+                <dd>{{ st.openingBalance | rouMoney: st.account.currency }}</dd>
+              </div>
+              <div class="statement-card">
+                <dt>{{ 'walletStatement.cards.credits' | translate }}</dt>
+                <dd class="amount--credit">+ {{ st.totals.credits | rouMoney: st.account.currency }}</dd>
+              </div>
+              <div class="statement-card">
+                <dt>{{ 'walletStatement.cards.debits' | translate }}</dt>
+                <dd class="amount--debit">&minus; {{ st.totals.debits | rouMoney: st.account.currency }}</dd>
+              </div>
+              <div class="statement-card">
+                <dt>{{ 'walletStatement.cards.closing' | translate }}</dt>
+                <dd>{{ st.closingBalance | rouMoney: st.account.currency }}</dd>
+              </div>
+              <div class="statement-card">
+                <dt>{{ 'walletStatement.cards.status' | translate }}</dt>
+                <dd>
+                  <span class="statement-chip" [class.statement-chip--ok]="st.reconciled" [class.statement-chip--bad]="!st.reconciled">
+                    <i class="bi" [class.bi-check-circle-fill]="st.reconciled" [class.bi-exclamation-triangle-fill]="!st.reconciled" aria-hidden="true"></i>
+                    {{ (st.reconciled ? 'walletStatement.reconciled' : 'walletStatement.notReconciled') | translate }}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+
+            <p class="franchise-hint" *ngIf="st.account.accountNo">
+              {{ 'walletStatement.accountLine' | translate: { account: st.account.accountNo, timezone: st.period.timezone } }}
+            </p>
+
+            <p class="franchise-state" *ngIf="!isLoading && st.lines.length === 0">{{ 'walletStatement.noLines' | translate }}</p>
+
+            <rou-common-table *ngIf="st.lines.length > 0" [columns]="lineColumns" [rows]="st.lines" [isLoading]="isLoading" class="statement-table">
+              <ng-template rouCell="postedAt" let-line>{{ line.postedAt | rouDate:'medium' }}</ng-template>
+              <ng-template rouCell="description" let-line>
+                {{ line.description }}
+                <span class="statement-tag" *ngIf="isReversed(line)">{{ 'walletStatement.reversed' | translate }}</span>
+                <span class="statement-tag" *ngIf="line.reference?.reversalOfJournalId">{{ 'walletStatement.reversalOf' | translate: { id: line.reference?.reversalOfJournalId } }}</span>
+                <div class="statement-sub" *ngIf="line.franchise as fr">
+                  {{ 'walletStatement.franchise.event' | translate: { id: fr.eventId } }}
+                  <ng-container *ngIf="fr.shares.length > 0">
+                    <span class="statement-sub__share" *ngFor="let share of fr.shares">
+                      {{ 'walletStatement.franchise.share' | translate: { party: partyLabel(share.party), amount: (share.amount | rouMoney: st.account.currency) } }}
+                    </span>
+                  </ng-container>
+                </div>
+              </ng-template>
+              <ng-template rouCell="reference" let-line>
+                <span class="statement-ref" *ngIf="referenceOf(line) as ref">
+                  <span class="statement-ref__text">{{ ref }}</span>
+                  <button type="button" class="statement-copy" (click)="copyReference(ref)"
+                    [attr.aria-label]="'walletStatement.copyReference' | translate: { reference: ref }"
+                    [title]="'walletStatement.copy' | translate">
+                    <i class="bi bi-clipboard" aria-hidden="true"></i>
+                  </button>
+                </span>
+              </ng-template>
+              <ng-template rouCell="category" let-line><span class="statement-badge">{{ categoryLabel(line.category) }}</span></ng-template>
+              <ng-template rouCell="credit" let-line>
+                <span class="statement-num amount--credit" *ngIf="!isDebit(line) && line.credit">
+                  <span aria-hidden="true">+ </span><span class="visually-hidden">{{ 'walletStatement.table.credit' | translate }}: </span>{{ line.credit | rouMoney: st.account.currency }}
+                </span>
+              </ng-template>
+              <ng-template rouCell="debit" let-line>
+                <span class="statement-num amount--debit" *ngIf="isDebit(line)">
+                  <span aria-hidden="true">&minus; </span><span class="visually-hidden">{{ 'walletStatement.table.debit' | translate }}: </span>{{ line.debit | rouMoney: st.account.currency }}
+                </span>
+              </ng-template>
+              <ng-template rouCell="balanceAfter" let-line><span class="statement-num">{{ line.balanceAfter | rouMoney: st.account.currency }}</span></ng-template>
+            </rou-common-table>
+
+            <rou-table-footer
+              *ngIf="st.lines.length > 0"
+              [page]="page"
+              [size]="size"
+              [itemCount]="st.lines.length"
+              [hasMore]="!isLastPage"
+              [totalItems]="st.totalLines"
+              [loading]="isLoading"
+              [sizeOptions]="pageSizes"
+              (pageChange)="goToPage($event)"
+              (sizeChange)="onPageSizeChange($event)">
+            </rou-table-footer>
+
+            <section class="statement-categories" *ngIf="st.categories.length > 0">
+              <h4>{{ 'walletStatement.categoriesTitle' | translate }}</h4>
+              <rou-common-table [columns]="categoryColumns" [rows]="st.categories">
+                <ng-template rouCell="category" let-row><span class="statement-badge">{{ categoryLabel(row.category) }}</span></ng-template>
+                <ng-template rouCell="credits" let-row><span class="amount--credit">+ {{ row.credits | rouMoney: st.account.currency }}</span></ng-template>
+                <ng-template rouCell="debits" let-row><span class="amount--debit">&minus; {{ row.debits | rouMoney: st.account.currency }}</span></ng-template>
+              </rou-common-table>
+            </section>
+          </ng-container>
+        </ng-container>
+
+        <!-- YEAR VIEW -->
+        <ng-container *ngIf="view === 'year'">
+          <div class="franchise-actions">
+            <button type="button" class="btn-secondary" (click)="shiftYear(-1)" [attr.aria-label]="'walletStatement.year.previous' | translate">&lsaquo;</button>
+            <strong aria-live="polite">{{ year }}</strong>
+            <button type="button" class="btn-secondary" (click)="shiftYear(1)" [attr.aria-label]="'walletStatement.year.next' | translate">&rsaquo;</button>
+          </div>
+          <p class="franchise-state" *ngIf="isSummaryLoading" role="status">{{ 'walletStatement.loading' | translate }}</p>
+          <p class="franchise-state franchise-state--error" *ngIf="hasSummaryError" role="alert">{{ 'walletStatement.errorMessage' | translate }}</p>
+          <ng-container *ngIf="summary as ys">
+            <div class="statement-chip statement-chip--bad" role="alert" *ngIf="!ys.reconciled">
+              <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+              {{ 'walletStatement.unreconciled' | translate }}
+            </div>
+            <div class="statement-scroll">
+              <table class="franchise-table">
+                <caption class="visually-hidden">{{ 'walletStatement.year.caption' | translate: { year: ys.year } }}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'walletStatement.filters.month' | translate }}</th>
+                    <th scope="col" class="statement-num">{{ 'walletStatement.cards.opening' | translate }}</th>
+                    <th scope="col" class="statement-num">{{ 'walletStatement.table.credit' | translate }}</th>
+                    <th scope="col" class="statement-num">{{ 'walletStatement.table.debit' | translate }}</th>
+                    <th scope="col" class="statement-num">{{ 'walletStatement.cards.closing' | translate }}</th>
+                    <th scope="col" class="statement-num">{{ 'walletStatement.table.count' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of ys.months">
+                    <th scope="row">
+                      <button type="button" class="statement-link" (click)="openMonth(row.month)"
+                        [attr.aria-label]="'walletStatement.year.open' | translate: { month: row.month }">{{ row.month }}</button>
+                    </th>
+                    <td class="statement-num">{{ row.openingBalance | rouMoney }}</td>
+                    <td class="statement-num amount--credit">+ {{ row.credits | rouMoney }}</td>
+                    <td class="statement-num amount--debit">&minus; {{ row.debits | rouMoney }}</td>
+                    <td class="statement-num">{{ row.closingBalance | rouMoney }}</td>
+                    <td class="statement-num">{{ row.count }}</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">{{ 'walletStatement.year.total' | translate }}</th>
+                    <td class="statement-num">{{ ys.openingBalance | rouMoney }}</td>
+                    <td></td>
+                    <td></td>
+                    <td class="statement-num">{{ ys.closingBalance | rouMoney }}</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+    </ng-container>
+  </div>
+</div>

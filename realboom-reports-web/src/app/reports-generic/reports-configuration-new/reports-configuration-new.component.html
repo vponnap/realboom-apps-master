@@ -1,0 +1,1208 @@
+<div class="rc-page">
+  <app-loader *ngIf="isLoading"></app-loader>
+
+  <rou-page-header
+    [title]="'reports.reportConfig.labels.reportConfiguration' | translate"
+    [subtitle]="wizardText.pageSubtitle | translate"
+    [showBack]="true"
+    [backLabel]="'reports.reportConfig.buttons.back' | translate"
+    (backClick)="cancel()">
+    <span actions class="rc-app-badge" *ngIf="config.productName">
+      <i class="bi bi-app-indicator" aria-hidden="true"></i>
+      <span>{{ wizardText.applicationBadge | translate: { name: config.productName } }}</span>
+    </span>
+  </rou-page-header>
+
+  <form #configForm="ngForm" class="rc-form" autocomplete="off" (keydown.enter)="$event.preventDefault()">
+    <div class="rc-layout">
+      <rpt-stepper class="rc-stepper" [steps]="steps" [activeIndex]="step" [completedKeys]="completedStepKeys"
+        [lockedKeys]="lockedStepKeys"
+        [statusText]="lastSavedAt
+          ? (wizardText.savedAt | translate: { time: (lastSavedAt | rouDate: savedAtFormat) })
+          : (wizardText.autosaveHint | translate)"
+        (stepSelect)="onStepSelect($event)"></rpt-stepper>
+
+      <section class="rc-card rc-panel" aria-labelledby="rc-step-heading">
+        <header class="rc-panel-head">
+          <h2 id="rc-step-heading" class="rc-step-title">{{ currentStep.title | translate }}</h2>
+          <p class="rc-step-desc">{{ currentStep.description | translate }}</p>
+        </header>
+
+        <div class="rc-panel-body">
+          <ng-container *ngFor="let rc of config.reportSpecifications; let i = index">
+            <ng-container *ngIf="i === activeReportIndex">
+
+              <!-- STEP 1: report format, file name and scope -->
+              <div class="rc-step" *ngIf="step === 0">
+                <div class="rc-grid">
+                  <div class="rc-field">
+                    <label class="form-label rc-label required-label" for="outputFileName_{{i}}">{{ 'reports.reportConfig.labels.fileName' | translate }}</label>
+                    <input class="form-control" id="outputFileName_{{i}}" name="outputFileName_{{i}}" attr.name="outputFileName_{{i}}" [(ngModel)]="rc.outputFileName"
+                      #outputFileName="ngModel" [placeholder]="'reports.reportConfig.placeholders.fileName' | translate" required
+                      pattern="^[A-Za-z0-9_\- ]+$" [class.is-invalid]="showErrors(outputFileName)" [attr.aria-invalid]="showErrors(outputFileName)"
+                      [attr.aria-describedby]="'rc-fileName-hint-' + i" />
+                    <p class="rc-hint" [id]="'rc-fileName-hint-' + i">{{ 'reports.reportConfig.hints.fileName' | translate }}</p>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(outputFileName) && outputFileName.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.fileNameRequired' | translate }}</div>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(outputFileName) && outputFileName.errors?.['pattern']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.fileNameInvalid' | translate }}</div>
+                  </div>
+                </div>
+
+                <!-- Report format: options come from the application's System configuration -->
+                <div class="rc-field" role="group" aria-labelledby="rc-format-label">
+                  <span class="form-label rc-label required-label" id="rc-format-label">{{ 'reports.reportConfig.labels.reportFormat' | translate }}</span>
+
+                  <p class="rc-hint rc-formats-loading" *ngIf="formatsStatus === 'loading'" role="status">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    {{ formatsStateKeys.loading | translate }}
+                  </p>
+
+                  <div class="rc-empty" *ngIf="formatsStatus === 'empty'" role="status">
+                    <i class="bi bi-sliders rc-empty-icon" aria-hidden="true"></i>
+                    <div class="rc-empty-text">
+                      <p class="rc-empty-title">{{ formatsStateKeys.emptyTitle | translate: { app: config.productName } }}</p>
+                      <p class="rc-empty-body">{{ formatsStateKeys.emptyBody | translate: { app: config.productName } }}</p>
+                      <button type="button" class="btn btn-primary rc-btn rc-empty-action" *rouHasPrivilege="privileges.systemConfigQuery"
+                        (click)="openSystemConfiguration()">
+                        <i class="bi bi-gear" aria-hidden="true"></i>
+                        <span>{{ formatsStateKeys.emptyAction | translate }}</span>
+                      </button>
+                      <p class="rc-empty-body rc-empty-noaccess" *ngIf="!canOpenSystemConfig">{{ formatsStateKeys.emptyNoAccess | translate }}</p>
+                    </div>
+                  </div>
+
+                  <div class="rc-empty rc-empty--error" *ngIf="formatsStatus === 'error'" role="alert">
+                    <i class="bi bi-exclamation-triangle rc-empty-icon" aria-hidden="true"></i>
+                    <div class="rc-empty-text">
+                      <p class="rc-empty-body">{{ formatsStateKeys.errorBody | translate: { app: config.productName } }}</p>
+                      <button type="button" class="btn btn-outline-secondary rc-btn rc-retry" (click)="getReportFormats()">
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                        <span>{{ formatsStateKeys.retry | translate }}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="rc-choice-grid file-format-container" *ngIf="filteredreportFomats.length">
+                    <button type="button" class="report-format-card" *ngFor="let format of filteredreportFomats" [ngClass]="getReportFormatClasses(format,i)"
+                      [attr.aria-pressed]="selectedReportFormat[i] === format.key" (click)="selectReportFormats(format.key,i); touchChoice('format')">
+                      <i [class]="format.icon + ' rc-card-icon'" aria-hidden="true"></i>
+                      <i class="bi bi-check-circle-fill checkmark-icon" aria-hidden="true" *ngIf="isSelected(format.key)"></i>
+                      <span class="section-title">{{ format.title }}</span>
+                      <span class="section-subtitle">{{ format.subtitleKey | translate }}</span>
+                    </button>
+                  </div>
+                  <div *ngIf="showChoiceError(isReportFormat[i], 'format') && filteredreportFomats.length" class="invalid-feedback d-block">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.selectFileFormat' | translate }}
+                  </div>
+                </div>
+
+                <!-- Report scope: one choice over the two mutually exclusive flags (neither is allowed) -->
+                <fieldset class="rc-field rc-fieldset">
+                  <legend class="form-label rc-label">{{ scopeKeys.legend | translate }}</legend>
+                  <p class="rc-hint rc-hint-top" [id]="'rc-scope-hint-' + i">{{ scopeKeys.hint | translate }}</p>
+                  <div class="rc-scope-grid" role="radiogroup" [attr.aria-describedby]="'rc-scope-hint-' + i">
+                    <label class="rc-scope-card" *ngFor="let opt of scopeOptions" [class.active]="scopeOf(rc) === opt.value">
+                      <input class="form-check-input rc-scope-input" type="radio" [name]="'rcScope_' + i" [value]="opt.value"
+                        [checked]="scopeOf(rc) === opt.value" (change)="setScope(i, opt.value)" />
+                      <i class="bi rc-scope-icon" [ngClass]="opt.icon" aria-hidden="true"></i>
+                      <span class="rc-scope-text">
+                        <span class="rc-scope-title">{{ opt.titleKey | translate }}</span>
+                        <span class="rc-scope-desc">{{ opt.descriptionKey | translate }}</span>
+                      </span>
+                    </label>
+                  </div>
+                  <button type="button" class="btn btn-link rc-link-btn rc-scope-clear" *ngIf="scopeOf(rc)" (click)="clearScope(i)">
+                    {{ scopeKeys.clear | translate }}
+                  </button>
+                </fieldset>
+
+                <div class="rc-grid" *ngIf="rc.merchantSpecific">
+                  <div class="rc-field">
+                    <label class="form-label rc-label required-label" for="merchantSelectTyp_{{i}}">{{ 'reports.reportConfig.labels.merchantSelectionType' | translate }}</label>
+                    <rou-searchable-select
+                     
+                      inputId="merchantSelectTyp_{{i}}"
+                      name="merchantSelectTyp_{{i}}"
+                      attr.name="merchantSelectTyp_{{i}}"
+                      [(ngModel)]="rc.merchantSelectionType"
+                      #merchantSelectTyp="ngModel"
+                      required
+                      (ngModelChange)="merchantData(rc.merchantSelectionType,i)"
+                      [hasError]="!!(showErrors(merchantSelectTyp))"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let option of merchantSelectionType" [value]="option" [label]="labelOf(merchantSelectionLabelKeys, option)"></rou-ss-option>
+                    </rou-searchable-select>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(merchantSelectTyp) && merchantSelectTyp.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.merchantSelectionTypeRequired' | translate }}</div>
+                  </div>
+                </div>
+
+                <div class="rc-field" *ngIf="rc.merchantSelectionType === 'SPECIFIC'">
+                  <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.merchantNames' | translate }}</span>
+                  <ng-container *ngTemplateOutlet="checkList; context: {
+                    model: rc, key: 'merchantIds', options: merchantDetails, valueKey: 'merchantId', labelKey: 'merchantName',
+                    name: 'merchantIds_' + i, required: true, index: i,
+                    label: ('reports.reportConfig.labels.merchantNames' | translate),
+                    errorKey: 'reports.reportConfig.errors.merchantNameRequired' }"></ng-container>
+                </div>
+
+                <div class="rc-field rc-switch-row">
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="relatJoin_{{i}}" name="relatJoin_{{i}}" attr.name="relatJoin_{{i}}"
+                      [(ngModel)]="rc.relationalJoin" (change)="customColumns(i)" [attr.aria-describedby]="'rc-multiSource-hint-' + i" />
+                    <label class="form-check-label rc-label" for="relatJoin_{{i}}">{{ 'reports.reportConfig.labels.multiSourceReport' | translate }}</label>
+                  </div>
+                  <p class="rc-hint" [id]="'rc-multiSource-hint-' + i">{{ 'reports.reportConfig.tooltips.multiSource' | translate }}</p>
+                </div>
+              </div>
+
+              <!-- STEP 2: collections and columns -->
+              <div class="rc-step" *ngIf="step === 1">
+                <!-- Shared suggestion lists of the free-text pickers -->
+                <datalist [id]="'rcCollections_' + i">
+                  <option *ngFor="let option of filteredCollections[i]" [value]="option"></option>
+                </datalist>
+                <datalist [id]="'rcAmountFields_' + i">
+                  <option *ngFor="let option of filteredFieldNames[i]" [value]="option"></option>
+                </datalist>
+                <datalist [id]="'rcDateFields_' + i">
+                  <option *ngFor="let option of filteredDateFields[i]" [value]="option"></option>
+                </datalist>
+
+                <div class="rc-grid" *ngIf="!rc.isMultiCollection && !rc.relationalJoin">
+                  <div class="rc-field">
+                    <label class="form-label rc-label required-label" for="sourceCollection_{{i}}">{{ 'reports.reportConfig.labels.collectionNames' | translate }}</label>
+                    <input class="form-control" id="sourceCollection_{{i}}" name="sourceCollection_{{i}}" attr.name="sourceCollection_{{i}}" [attr.list]="'rcCollections_' + i"
+                      [placeholder]="'reports.reportConfig.placeholders.selectCollection' | translate"
+                      [(ngModel)]="rc.sourceCollection" #sourceCollection="ngModel" required
+                      (input)="filterCollections(rc.sourceCollection,i)"
+                      (change)="isKnownCollection(rc.sourceCollection, i) && getFieldNames(rc.sourceCollection, i)"
+                      (blur)="validateSourceCollection(rc.sourceCollection, i, sourceCollection)"
+                      [class.is-invalid]="showErrors(sourceCollection)" />
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(sourceCollection) && sourceCollection.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.collectionRequired' | translate }}</div>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(sourceCollection) && sourceCollection.errors?.['invalidCollection']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.collectionInvalid' | translate }}</div>
+                  </div>
+
+                  <div class="rc-field" *ngIf="!rc.customizedColumns">
+                    <label class="form-label rc-label" for="amtFeld_{{i}}">{{ 'reports.reportConfig.labels.amountField' | translate }}</label>
+                    <input class="form-control" id="amtFeld_{{i}}" name="amtFeld_{{i}}" attr.name="amtFeld_{{i}}" [attr.list]="'rcAmountFields_' + i"
+                      [placeholder]="'reports.reportConfig.placeholders.selectAmountField' | translate"
+                      [(ngModel)]="rc.amountFieldName" #amtFeld="ngModel"
+                      (input)="filterAmountFields(rc.amountFieldName,i)"
+                      (blur)="validateAmountField(rc.amountFieldName, i, amtFeld)"
+                      [class.is-invalid]="showErrors(amtFeld)" />
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(amtFeld) && amtFeld.errors?.['invalidAmountField']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.amountFieldInvalid' | translate }}</div>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(amtFeld) && amtFeld.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.amountFieldRequired' | translate }}</div>
+                  </div>
+
+                  <div class="rc-field" *ngIf="!rc.customizedColumns">
+                    <label class="form-label rc-label required-label" for="dtFeld_{{i}}">{{ 'reports.reportConfig.labels.dateField' | translate }}</label>
+                    <input class="form-control" id="dtFeld_{{i}}" name="dtFeld_{{i}}" attr.name="dtFeld_{{i}}" [attr.list]="'rcDateFields_' + i"
+                      [placeholder]="'reports.reportConfig.placeholders.selectDateField' | translate"
+                      [(ngModel)]="rc.dateFieldName" #dtFeld="ngModel" required
+                      (input)="filterDateFields(rc.dateFieldName,i)"
+                      (blur)="validateDateField(rc.dateFieldName, i, dtFeld)"
+                      [class.is-invalid]="showErrors(dtFeld)" />
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(dtFeld) && dtFeld.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.dateFieldRequired' | translate }}</div>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(dtFeld) && dtFeld.errors?.['invalidDateField']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.dateFieldInvalid' | translate }}</div>
+                  </div>
+
+                  <div class="rc-field" *ngIf="rc.customizedColumns && customizedFieldNames">
+                    <label class="form-label rc-label" for="amtFeldCustom_{{i}}">{{ 'reports.reportConfig.labels.amountField' | translate }}</label>
+                    <rou-searchable-select
+                     
+                      inputId="amtFeldCustom_{{i}}"
+                      name="amtFeld_{{i}}"
+                      attr.name="amtFeld_{{i}}"
+                      [(ngModel)]="rc.amountFieldName"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let option of customizedColumnsWithDecimal[i] | keyvalue" [value]="option.key" [label]="option.value"></rou-ss-option>
+                    </rou-searchable-select>
+                  </div>
+
+                  <div class="rc-field" *ngIf="rc.customizedColumns && customizedFieldNames">
+                    <label class="form-label rc-label required-label" for="dtFeldCustom_{{i}}">{{ 'reports.reportConfig.labels.dateField' | translate }}</label>
+                    <rou-searchable-select
+                     
+                      inputId="dtFeldCustom_{{i}}"
+                      name="dtFeld_{{i}}"
+                      attr.name="dtFeld_{{i}}"
+                      [(ngModel)]="rc.dateFieldName"
+                      #dtFeldCustom="ngModel"
+                      required
+                      [hasError]="!!(showErrors(dtFeldCustom))"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let option of customizedColumnsWithDate[i] | keyvalue" [value]="option.key" [label]="option.value"></rou-ss-option>
+                    </rou-searchable-select>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(dtFeldCustom) && dtFeldCustom.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.dateFieldRequired' | translate }}</div>
+                  </div>
+
+                  <div class="rc-field" *ngIf="rc.customizedColumns && rc.isViewEnabled">
+                    <label class="form-label rc-label required-label" for="viewName_{{i}}">{{ 'reports.reportConfig.labels.viewName' | translate }}</label>
+                    <input class="form-control" id="viewName_{{i}}" name="dtFeld_{{i}}" attr.name="dtFeld_{{i}}" [(ngModel)]="rc.viewName" #viewName="ngModel" required
+                      [placeholder]="'reports.reportConfig.placeholders.viewName' | translate"
+                      [class.is-invalid]="showErrors(viewName)" />
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(viewName) && viewName.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.viewNameRequired' | translate }}</div>
+                  </div>
+                </div>
+
+                <div class="rc-field" *ngIf="selectedReportType[i] === 'GENERAL' && !rc.customizedColumns && !rc.isMultiCollection && !rc.relationalJoin">
+                  <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.headerColumns' | translate }}</span>
+                  <ng-container *ngTemplateOutlet="checkList; context: {
+                    model: rc, key: 'headerColumns', options: fieldNames[i], name: 'reportColumn_' + i, required: true, index: i,
+                    label: ('reports.reportConfig.labels.headerColumns' | translate),
+                    errorKey: 'reports.reportConfig.errors.selectAtLeastOneColumn' }"></ng-container>
+                  <p class="rc-hint">{{ 'reports.reportConfig.hints.reorderColumns' | translate }}</p>
+                  <div class="selected-columns" cdkDropList cdkDropListOrientation="mixed"
+                    (cdkDropListDropped)="reorderHeaderColumns($event, rc)" *ngIf="rc.headerColumns?.length">
+                    <span class="rc-chip" *ngFor="let col of rc.headerColumns" cdkDrag>
+                      <i class="bi bi-grip-vertical rc-chip__handle" cdkDragHandle [title]="'reports.reportConfig.titles.dragToReorder' | translate"></i>
+                      {{ col }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="rc-field" *ngIf="rc.customizedColumns && customizedFieldNames && !rc.isMultiCollection && !rc.relationalJoin">
+                  <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.customizedHeaderColumns' | translate }}</span>
+                  <input class="form-control form-control-sm rc-search" type="search" name="search_{{i}}" attr.name="search_{{i}}" [(ngModel)]="searchText[i]"
+                    (ngModelChange)="filterCustomFields(i)" [placeholder]="'reports.reportConfig.placeholders.searchColumns' | translate"
+                    [attr.aria-label]="'reports.reportConfig.placeholders.searchColumns' | translate" />
+                  <ng-container *ngTemplateOutlet="checkList; context: {
+                    model: rc, key: 'customizedHeaderColumns', options: (filteredCustomFields[i] | keyvalue), valueKey: 'key', labelKey: 'value',
+                    name: 'reportColumn_' + i, required: true, index: i, max: getMaxAllowedHeaders(i),
+                    label: ('reports.reportConfig.labels.customizedHeaderColumns' | translate),
+                    emptyKey: 'reports.reportConfig.placeholders.noMatchingColumns' }"></ng-container>
+                  <p class="rc-hint" *ngIf="rc.customizedHeaderColumns?.length >= getMaxAllowedHeaders(i)">
+                    {{ 'reports.reportConfig.hints.maxColumns' | translate: { max: getMaxAllowedHeaders(i), format: (selectedReportFormat[i]?.includes('PDF') ? 'PDF' : 'XLSX') } }}
+                  </p>
+                  <div class="selected-columns rc-ordered-list" *ngIf="rc.customizedHeaderColumns?.length">
+                    <div *ngFor="let col of rc.customizedHeaderColumns; let idx = index" class="rc-ordered-list__row">
+                      <span class="rc-ordered-list__index">{{ idx + 1 }}</span>
+                      <span class="rc-ordered-list__label">{{ customizedFieldNames[i][col] }}</span>
+                      <button type="button" class="row-action-btn" (click)="moveUp(idx, rc, idx)" [disabled]="idx === 0"
+                        [title]="'reports.reportConfig.titles.moveUp' | translate" [attr.aria-label]="'reports.reportConfig.titles.moveUp' | translate">
+                        <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="row-action-btn" (click)="moveDown(idx, rc, idx)"
+                        [disabled]="idx === rc.customizedHeaderColumns.length - 1"
+                        [title]="'reports.reportConfig.titles.moveDown' | translate" [attr.aria-label]="'reports.reportConfig.titles.moveDown' | translate">
+                        <i class="bi bi-arrow-down" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="row-action-btn row-action-btn--danger" (click)="removeCustomHeader(col, rc, idx)"
+                        [title]="'reports.reportConfig.titles.remove' | translate" [attr.aria-label]="'reports.reportConfig.titles.remove' | translate">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rc-field" *ngIf="selectedReportType[i] === 'GENERAL' && !rc.customizedColumns && !rc.isMultiCollection && !rc.relationalJoin">
+                  <span class="form-label rc-label">{{ 'reports.reportConfig.labels.sensitiveColumns' | translate }}</span>
+                  <ng-container *ngTemplateOutlet="checkList; context: {
+                    model: rc, key: 'sensitiveColumns', options: fieldNames[i], name: 'encColumn_' + i, required: false, index: i,
+                    label: ('reports.reportConfig.labels.sensitiveColumns' | translate) }"></ng-container>
+                </div>
+
+                <!-- Several collections -->
+                <ng-container *ngIf="rc.isMultiCollection && !rc.relationalJoin">
+                  <div class="rc-field">
+                    <label class="form-label rc-label required-label" for="collectionInput_{{i}}">{{ 'reports.reportConfig.labels.collectionNames' | translate }}</label>
+                    <input class="form-control rc-input-medium" id="collectionInput_{{i}}" name="collectionInput_{{i}}" attr.name="collectionInput_{{i}}" [attr.list]="'rcCollections_' + i"
+                      [placeholder]="'reports.reportConfig.placeholders.selectCollection' | translate"
+                      [(ngModel)]="multiSourceCollection[i]" #collectionInput="ngModel"
+                      [required]="!rc.sourceCollections || rc.sourceCollections.length === 0"
+                      (input)="filterCollections(multiSourceCollection[i], i)"
+                      (change)="isKnownCollection(multiSourceCollection[i], i) && onCollectionSelected(multiSourceCollection[i], i)"
+                      [class.is-invalid]="showErrors(collectionInput)" />
+                    <div class="invalid-feedback d-block"
+                      *ngIf="showErrors(collectionInput) && (!rc.sourceCollections || rc.sourceCollections.length === 0)">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.collectionRequired' | translate }}</div>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(collectionInput) && collectionInput.errors?.['invalidCollection']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.collectionInvalid' | translate }}</div>
+                    <div class="rc-chip-list rc-gap-sm" role="list" [attr.aria-label]="'reports.reportConfig.aria.selectedCollections' | translate">
+                      @for (collection of rc.sourceCollections; track collection) {
+                      <span class="rc-chip" role="listitem">
+                        {{ collection }}
+                        <button type="button" class="rc-chip__remove" (click)="remove(collection, i)"
+                          [attr.aria-label]="'reports.reportConfig.aria.remove' | translate: { name: collection }">
+                          <i class="bi bi-x" aria-hidden="true"></i>
+                        </button>
+                      </span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="rc-field">
+                    <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.customizedHeaderColumns' | translate }}</span>
+                    <ng-container *ngTemplateOutlet="groupedCheckList; context: {
+                      model: rc, key: 'customizedHeaderColumnsMulti', collections: rc.sourceCollections, groups: collectionFieldOptions[i],
+                      name: 'reportColumn_' + i, index: i,
+                      label: ('reports.reportConfig.labels.customizedHeaderColumns' | translate),
+                      errorKey: 'reports.reportConfig.errors.selectAtLeastOneColumn' }"></ng-container>
+                    <p class="rc-hint">{{ 'reports.reportConfig.hints.reorderColumns' | translate }}</p>
+                    <div class="selected-columns" cdkDropList cdkDropListOrientation="mixed"
+                      (cdkDropListDropped)="reorderGroupedColumns($event, rc)" *ngIf="rc.customizedHeaderColumnsMulti?.length">
+                      <span class="rc-chip" *ngFor="let col of rc.customizedHeaderColumnsMulti" cdkDrag>
+                        <i class="bi bi-grip-vertical rc-chip__handle" cdkDragHandle [title]="'reports.reportConfig.titles.dragToReorder' | translate"></i>
+                        {{ getGroupedColumnLabel(col, i) }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="rc-field">
+                    <span class="form-label rc-label">{{ 'reports.reportConfig.labels.amountField' | translate }}</span>
+                    <div class="rc-grid">
+                      @for (collection of rc.sourceCollections; track collection) {
+                      <div class="rc-subfield">
+                        <label class="form-label rc-sub-label" for="amtField_{{ collection }}">{{ 'reports.reportConfig.labels.collectionAmountField' | translate: { collection: collection } }}</label>
+                        <select class="form-select" id="amtField_{{ collection }}" name="amtField_{{ collection }}" attr.name="amtField_{{ collection }}" [(ngModel)]="amountFieldSelection[collection]" required>
+                          <option [ngValue]="''">{{ 'reports.reportConfig.labels.select' | translate }}</option>
+                          @for (opt of customizedFieldNames[i] | keyvalue; track opt.key) {
+                          @if (opt.key.startsWith(collection + '.')) {
+                          <option [ngValue]="opt.key.split('.')[1]">{{ opt.value }}</option>
+                          }
+                          }
+                        </select>
+                      </div>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="rc-field">
+                    <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.sensitiveColumns' | translate }}</span>
+                    <ng-container *ngTemplateOutlet="groupedCheckList; context: {
+                      model: rc, key: 'sensitiveColumns', collections: rc.sourceCollections, groups: collectionFieldOptions[i],
+                      name: 'sensitiveColumn_' + i, index: i,
+                      label: ('reports.reportConfig.labels.sensitiveColumns' | translate),
+                      errorKey: 'reports.reportConfig.errors.selectAtLeastOneSensitiveColumn' }"></ng-container>
+                  </div>
+
+                  <div class="rc-field">
+                    <span class="form-label rc-label">{{ 'reports.reportConfig.labels.dateField' | translate }}</span>
+                    <div class="rc-grid">
+                      @for (collection of rc.sourceCollections; track collection) {
+                      <div class="rc-subfield">
+                        <label class="form-label rc-sub-label" for="dateField_{{ collection }}">{{ 'reports.reportConfig.labels.collectionDateField' | translate: { collection: collection } }}</label>
+                        <select class="form-select" id="dateField_{{ collection }}" name="dateField_{{ collection }}" attr.name="dateField_{{ collection }}" [(ngModel)]="dateFieldSelection[collection]" required>
+                          <option [ngValue]="''">{{ 'reports.reportConfig.labels.select' | translate }}</option>
+                          @for (opt of customizedFieldNames[i] | keyvalue; track opt.key) {
+                          @if (opt.key.startsWith(collection + '.')) {
+                          <option [ngValue]="opt.key.split('.')[1]">{{ opt.value }}</option>
+                          }
+                          }
+                        </select>
+                      </div>
+                      }
+                    </div>
+                  </div>
+                </ng-container>
+
+                <!-- SUMMARY -->
+                <div class="rc-grid rc-grid--lists" *ngIf="selectedReportType[i] === 'SUMMARY'">
+                  <div class="rc-field">
+                    <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.paymentNetworks' | translate }}</span>
+                    <ng-container *ngTemplateOutlet="checkList; context: {
+                      model: rc, key: 'paymentNetworks', options: paymentNetworksOptions, name: 'pmtFld_' + i, required: true, index: i,
+                      label: ('reports.reportConfig.labels.paymentNetworks' | translate),
+                      errorKey: 'reports.reportConfig.errors.paymentNetworksRequired' }"></ng-container>
+                  </div>
+                  <div class="rc-field">
+                    <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.transactionTypes' | translate }}</span>
+                    <ng-container *ngTemplateOutlet="checkList; context: {
+                      model: rc, key: 'summaryTransactionTypes', options: summaryTxnTypes, name: 'txnTyp_' + i, required: true, index: i,
+                      label: ('reports.reportConfig.labels.transactionTypes' | translate),
+                      errorKey: 'reports.reportConfig.errors.transactionTypesRequired' }"></ng-container>
+                  </div>
+                </div>
+
+                <!-- DETAILED_SUMMARY -->
+                <ng-container *ngIf="selectedReportType[i] === 'DETAILED_SUMMARY'">
+                  <h3 class="rc-subheading">{{ 'reports.reportConfig.headings.detailedSummary' | translate }}</h3>
+                  <div class="rc-grid rc-grid--lists">
+                    <div class="rc-field">
+                      <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.networks' | translate }}</span>
+                      <ng-container *ngTemplateOutlet="checkList; context: {
+                        model: rc, key: 'paymentNetworks', options: paymentNetworksOptions, name: 'netw_' + i, required: true, index: i,
+                        label: ('reports.reportConfig.labels.networks' | translate),
+                        errorKey: 'reports.reportConfig.errors.networksRequired' }"></ng-container>
+                    </div>
+                    <div class="rc-field">
+                      <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.deviceChannels' | translate }}</span>
+                      <ng-container *ngTemplateOutlet="checkList; context: {
+                        model: rc, key: 'deviceChannels', options: deviceChannels, name: 'devc_' + i, required: true, index: i,
+                        label: ('reports.reportConfig.labels.deviceChannels' | translate),
+                        errorKey: 'reports.reportConfig.errors.acquiringTypesRequired' }"></ng-container>
+                    </div>
+                    <div class="rc-field">
+                      <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.acquiringTypes' | translate }}</span>
+                      <ng-container *ngTemplateOutlet="checkList; context: {
+                        model: rc, key: 'acquiringTypes', options: acquiringTypes, name: 'acqTyp_' + i, required: true, index: i,
+                        label: ('reports.reportConfig.labels.acquiringTypes' | translate),
+                        errorKey: 'reports.reportConfig.errors.acquiringTypesRequired' }"></ng-container>
+                    </div>
+                    <div class="rc-field">
+                      <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.settlementTypes' | translate }}</span>
+                      <ng-container *ngTemplateOutlet="checkList; context: {
+                        model: rc, key: 'settlementTypes', options: settlementTypes, name: 'settyp_' + i, required: true, index: i,
+                        label: ('reports.reportConfig.labels.settlementTypes' | translate),
+                        errorKey: 'reports.reportConfig.errors.settlementTypesRequired' }"></ng-container>
+                    </div>
+                    <div class="rc-field">
+                      <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.transactionTypes' | translate }}</span>
+                      <ng-container *ngTemplateOutlet="checkList; context: {
+                        model: rc, key: 'transactionTypes', options: detailedtxntypes, name: 'txnTyp_' + i, required: true, index: i,
+                        label: ('reports.reportConfig.labels.transactionTypes' | translate),
+                        errorKey: 'reports.reportConfig.errors.transactionTypesRequired' }"></ng-container>
+                    </div>
+                  </div>
+                </ng-container>
+
+                <!-- Relational join -->
+                <ng-container *ngIf="rc.relationalJoin">
+                  <div class="rc-grid">
+                    <div class="rc-field">
+                      <label class="form-label rc-label required-label" for="bsCollection_{{i}}">{{ 'reports.reportConfig.labels.baseCollectionName' | translate }}</label>
+                      <input class="form-control" id="bsCollection_{{i}}" name="bsCollection_{{i}}" attr.name="bsCollection_{{i}}" [attr.list]="'rcCollections_' + i"
+                        [placeholder]="'reports.reportConfig.placeholders.selectCollection' | translate"
+                        [(ngModel)]="rc.baseCollection" #bsCollection="ngModel" required
+                        (input)="filterCollections(rc.baseCollection,i)"
+                        (change)="isKnownCollection(rc.baseCollection, i) && getCustomFieldsForBase(i, rc.baseCollection)"
+                        (blur)="validateSourceCollection(rc.baseCollection, i, bsCollection)"
+                        [class.is-invalid]="showErrors(bsCollection)" />
+                      <div class="invalid-feedback d-block" *ngIf="showErrors(bsCollection) && bsCollection.errors?.['required']">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.collectionRequired' | translate }}</div>
+                      <div class="invalid-feedback d-block" *ngIf="showErrors(bsCollection) && bsCollection.errors?.['invalidCollection']">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.collectionInvalid' | translate }}</div>
+                    </div>
+                    <div class="rc-field">
+                      <label class="form-label rc-label required-label" for="baseDtFeld_{{i}}">{{ 'reports.reportConfig.labels.baseDateField' | translate }}</label>
+                      <rou-searchable-select
+                       
+                        inputId="baseDtFeld_{{i}}"
+                        name="dtFeld_{{i}}"
+                        attr.name="dtFeld_{{i}}"
+                        [(ngModel)]="rc.baseDateFieldName"
+                        #baseDtFeld="ngModel"
+                        required
+                        [hasError]="!!(showErrors(baseDtFeld))"
+                        [allowOther]="false">
+                        <rou-ss-option *ngFor="let option of customizedColumnsWithDate[i] | keyvalue" [value]="option.key" [label]="option.value"></rou-ss-option>
+                      </rou-searchable-select>
+                      <div class="invalid-feedback d-block" *ngIf="showErrors(baseDtFeld) && baseDtFeld.errors?.['required']">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.dateFieldRequired' | translate }}</div>
+                    </div>
+                  </div>
+
+                  <div class="collection-block rc-field">
+                    <div class="rc-block-head">
+                      <button type="button" class="btn btn-outline-primary btn-sm rc-btn-sm" (click)="addJoin(i,rc)">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>{{ 'reports.reportConfig.buttons.addJoin' | translate }}
+                      </button>
+                    </div>
+                    <div class="rc-join-row" *ngFor="let join of rc?.joins; let j = index">
+                      <div class="rc-join-fields">
+                        <div class="rc-subfield">
+                          <label class="form-label rc-label required-label" for="frCollection_{{i}}_{{j}}">{{ 'reports.reportConfig.labels.fromCollectionName' | translate }}</label>
+                          <input class="form-control" id="frCollection_{{i}}_{{j}}" name="frCollection_{{i}}" attr.name="frCollection_{{i}}" [attr.list]="'rcCollections_' + i"
+                            [placeholder]="'reports.reportConfig.placeholders.selectCollection' | translate"
+                            [(ngModel)]="join.fromCollection" #frCollection="ngModel" required
+                            (input)="filterCollections(join.fromCollection,i)"
+                            (change)="isKnownCollection(join.fromCollection, i) && getCustomFieldsForJoin(i, j, join.fromCollection)"
+                            (blur)="validateSourceCollection(join.fromCollection, i, frCollection)"
+                            [class.is-invalid]="showErrors(frCollection)" />
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(frCollection) && frCollection.errors?.['required']">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.collectionRequired' | translate }}</div>
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(frCollection) && frCollection.errors?.['invalidCollection']">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.collectionInvalid' | translate }}</div>
+                        </div>
+                        <div class="rc-subfield">
+                          <label class="form-label rc-label required-label" for="unqFld_{{i}}_{{j}}">{{ 'reports.reportConfig.labels.baseCollectionUniqueField' | translate }}</label>
+                          <rou-searchable-select
+                           
+                            inputId="unqFld_{{i}}_{{j}}"
+                            name="unqFld_{{i}}"
+                            attr.name="unqFld_{{i}}"
+                            [(ngModel)]="join.localField"
+                            required
+                            (ngModelChange)="updatedCustomHeaderColumns(rc,i)"
+                            [allowOther]="false">
+                            <rou-ss-option *ngFor="let key of objectKeys(baseFieldNames[i])" [value]="key" [label]="baseFieldNames[i][key]"></rou-ss-option>
+                          </rou-searchable-select>
+                        </div>
+                        <div class="rc-subfield">
+                          <label class="form-label rc-label required-label" for="frgnFld_{{i}}_{{j}}">{{ 'reports.reportConfig.labels.fromCollectionForeignField' | translate }}</label>
+                          <rou-searchable-select
+                           
+                            inputId="frgnFld_{{i}}_{{j}}"
+                            name="frgnFld_{{i}}"
+                            attr.name="frgnFld_{{i}}"
+                            [(ngModel)]="join.foreignField"
+                            required
+                            (ngModelChange)="updatedCustomHeaderColumns(rc,i)"
+                            [allowOther]="false">
+                            <rou-ss-option *ngFor="let key of objectKeys(joinFieldNames[i]?.[j])" [value]="key" [label]="joinFieldNames[i][j][key]"></rou-ss-option>
+                          </rou-searchable-select>
+                        </div>
+                      </div>
+                      <div class="rc-row-actions">
+                        <button type="button" class="row-action-btn row-action-btn--danger" (click)="removeJoin(rc, j)"
+                          [title]="'reports.reportConfig.titles.remove' | translate" [attr.aria-label]="'reports.reportConfig.titles.remove' | translate">
+                          <i class="bi bi-trash" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="rc-field">
+                    <span class="form-label rc-label required-label">{{ 'reports.reportConfig.labels.customizedHeaderColumns' | translate }}</span>
+                    <input class="form-control form-control-sm rc-search" type="search" name="search_{{i}}" attr.name="search_{{i}}" [(ngModel)]="searchText[i]"
+                      (ngModelChange)="filterCustomFields(i)" [placeholder]="'reports.reportConfig.placeholders.searchColumns' | translate"
+                      [attr.aria-label]="'reports.reportConfig.placeholders.searchColumns' | translate" />
+                    <ng-container *ngTemplateOutlet="checkList; context: {
+                      model: rc, key: 'customizedHeaderColumns', options: (filteredCustomFields[i] | keyvalue), valueKey: 'key', labelKey: 'value',
+                      name: 'reportColumn_' + i, required: true, index: i, max: getMaxAllowedHeaders(i),
+                      label: ('reports.reportConfig.labels.customizedHeaderColumns' | translate),
+                      emptyKey: 'reports.reportConfig.placeholders.noMatchingColumns' }"></ng-container>
+                    <p class="rc-hint" *ngIf="rc.customizedHeaderColumns?.length >= getMaxAllowedHeaders(i)">
+                      {{ 'reports.reportConfig.hints.maxColumns' | translate: { max: getMaxAllowedHeaders(i), format: (selectedReportFormat[i]?.includes('PDF') ? 'PDF' : 'XLSX') } }}
+                    </p>
+                    <p class="rc-hint">{{ 'reports.reportConfig.hints.reorderColumns' | translate }}</p>
+                    <div class="selected-columns" cdkDropList cdkDropListOrientation="mixed" (cdkDropListDropped)="reorderColumns($event, rc)">
+                      <span class="rc-chip" *ngFor="let col of rc.customizedHeaderColumns; let idx = index" cdkDrag>
+                        <i class="bi bi-grip-vertical rc-chip__handle" cdkDragHandle [title]="'reports.reportConfig.titles.dragToReorder' | translate"></i>
+                        {{ customizedFieldNames[i][col] }}
+                        <button type="button" class="rc-chip__remove" (click)="removeCustomHeader(col, rc, idx)"
+                          [attr.aria-label]="'reports.reportConfig.aria.remove' | translate: { name: customizedFieldNames[i][col] }">
+                          <i class="bi bi-x" aria-hidden="true"></i>
+                        </button>
+                      </span>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+
+              <!-- STEP 3: schedule -->
+              <div class="rc-step" *ngIf="step === 2">
+                <div class="rc-field" role="group" aria-labelledby="rc-schedule-label">
+                  <span class="form-label rc-label required-label" id="rc-schedule-label">{{ 'reports.reportConfig.labels.scheduleOptions' | translate }}</span>
+                  <div class="rc-choice-grid file-format-container">
+                    <button type="button" class="report-format-card" *ngFor="let schedule of reportCronSChedule" [ngClass]="getCronScheduleClasses(schedule,i)"
+                      [attr.aria-pressed]="selectedSchedulesCron[i] === schedule.key" (click)="selectCronSchedule(schedule,i); touchChoice('schedule')">
+                      <i [class]="schedule.icon + ' rc-card-icon'" aria-hidden="true"></i>
+                      <i class="bi bi-check-circle-fill checkmark-icon" aria-hidden="true"></i>
+                      <span class="section-title">{{ schedule.titleKey! | translate }}</span>
+                      <span class="section-subtitle">{{ schedule.subtitleKey | translate }}</span>
+                    </button>
+                  </div>
+                  <div *ngIf="showChoiceError(isScheduleCron[i], 'schedule')" class="invalid-feedback d-block">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.selectCronSchedule' | translate }}
+                  </div>
+                </div>
+
+                <div class="rc-grid" *ngIf="selectedSchedulesCron[i] === 'SCHEDULE_BUILDER' && !rc.filtersRequired">
+                  <div class="rc-field">
+                    <label class="form-label rc-label required-label" for="freq_{{i}}">{{ 'reports.reportConfig.labels.runPipelineEvery' | translate }}</label>
+                    <rou-searchable-select
+                     
+                      inputId="freq_{{i}}"
+                      name="freq_{{i}}"
+                      attr.name="freq_{{i}}"
+                      [(ngModel)]="rc.reportFrequency"
+                      #freq="ngModel"
+                      required
+                      [hasError]="!!(showErrors(freq))"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let opt of reportFrequencyOptions; trackBy: trackByValue" [value]="opt.value" [label]="opt.labelKey | translate"></rou-ss-option>
+                    </rou-searchable-select>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(freq) && freq.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.frequencyRequired' | translate }}</div>
+                  </div>
+                  <div class="rc-field" *ngIf="rc.reportFrequency === 'WEEKLY'">
+                    <label class="form-label rc-label required-label" for="dyWek_{{i}}">{{ 'reports.reportConfig.labels.dayOfWeek' | translate }}</label>
+                    <rou-searchable-select
+                     
+                      inputId="dyWek_{{i}}"
+                      name="dyWek_{{i}}"
+                      attr.name="dyWek_{{i}}"
+                      [(ngModel)]="rc.dayofWeek"
+                      #dyWek="ngModel"
+                      required
+                      [hasError]="!!(showErrors(dyWek))"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let week of dayofweekOptions" [value]="week" [label]="week"></rou-ss-option>
+                    </rou-searchable-select>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(dyWek) && dyWek.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.dayOfWeekRequired' | translate }}</div>
+                  </div>
+                  <div class="rc-field" *ngIf="rc.reportFrequency === 'MONTHLY'">
+                    <label class="form-label rc-label required-label" for="dyMnth_{{i}}">{{ 'reports.reportConfig.labels.dayOfMonth' | translate }}</label>
+                    <rou-searchable-select
+                     
+                      inputId="dyMnth_{{i}}"
+                      name="dyMnth_{{i}}"
+                      attr.name="dyMnth_{{i}}"
+                      [(ngModel)]="rc.dayOfMonth"
+                      #dyMnth="ngModel"
+                      required
+                      [hasError]="!!(showErrors(dyMnth))"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let month of dayofmonthOptions" [value]="month" [label]="month"></rou-ss-option>
+                    </rou-searchable-select>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(dyMnth) && dyMnth.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.dayOfMonthRequired' | translate }}</div>
+                  </div>
+                  <div class="rc-field">
+                    <label class="form-label rc-label required-label" for="tme_{{i}}">{{ 'reports.reportConfig.labels.time' | translate }}</label>
+                    <input class="form-control" type="time" step="300" id="tme_{{i}}" name="tme_{{i}}" attr.name="tme_{{i}}"
+                      [ngModel]="toTimeInput(rc.time)" (ngModelChange)="rc.time = fromTimeInput($event)" #tme="ngModel" required
+                      [placeholder]="'reports.reportConfig.placeholders.time' | translate"
+                      [class.is-invalid]="showErrors(tme)" />
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(tme) && tme.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.timeRequiredScheduled' | translate }}</div>
+                  </div>
+                  <p class="rc-hint rc-span-full rc-schedule-preview" *ngIf="rc.reportFrequency" aria-live="polite">
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                    <span>{{ scheduleSummary(rc) }}</span>
+                  </p>
+                </div>
+
+                <div class="rc-field" *ngIf="selectedSchedulesCron[i] === 'CRON_EXPRESSION'">
+                  <label class="form-label rc-label" for="cronExpression_{{i}}">{{ 'reports.reportConfig.labels.cronExpression' | translate }}</label>
+                  <input class="form-control rc-input-medium" id="cronExpression_{{i}}" name="cronExpression_{{i}}" attr.name="cronExpression_{{i}}" #cron="ngModel"
+                    [placeholder]="'reports.reportConfig.placeholders.cron' | translate"
+                    [(ngModel)]="rc.cronExpression" (ngModelChange)="validateAndFormatCron(rc,i)"
+                    autocomplete="off" spellcheck="false" maxlength="13" minlength="11" dir="ltr"
+                    [class.is-invalid]="cronInvalid[i]" />
+                  <div class="invalid-feedback d-block" *ngIf="showErrors(cron) && cron.errors?.['required'] && cronInvalid">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.cronRequired' | translate }}</div>
+                  <p class="rc-hint cron-help">
+                    {{ 'reports.reportConfig.cron.formatLabel' | translate }} <code dir="ltr">sec min hour day month dayOfWeek</code>
+                    <br />
+                    {{ 'reports.reportConfig.cron.exampleLabel' | translate }} <code dir="ltr">{{ cronExample }}</code> {{ 'reports.reportConfig.cron.exampleNote' | translate }}
+                  </p>
+                  <div class="invalid-feedback d-block cron-error" *ngIf="cronInvalid[i]">
+                    {{ 'reports.reportConfig.cron.invalid' | translate: { example: cronExample } }}
+                  </div>
+                </div>
+
+                <div class="rc-grid" *ngIf="selectedSchedulesCron[i] === 'MANUAL' && !rc.filtersRequired">
+                  <div class="rc-field">
+                    <label class="form-label rc-label required-label" for="freqManual_{{i}}">{{ 'reports.reportConfig.labels.frequency' | translate }}</label>
+                    <rou-searchable-select
+                     
+                      inputId="freqManual_{{i}}"
+                      name="freq_{{i}}"
+                      attr.name="freq_{{i}}"
+                      [(ngModel)]="rc.reportFrequency"
+                      #freqManual="ngModel"
+                      required
+                      [hasError]="!!(showErrors(freqManual))"
+                      [allowOther]="false">
+                      <rou-ss-option *ngFor="let opt of reportFrequencyOptions; trackBy: trackByValue" [value]="opt.value" [label]="opt.labelKey | translate"></rou-ss-option>
+                    </rou-searchable-select>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(freqManual) && freqManual.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.frequencyRequired' | translate }}</div>
+                  </div>
+                </div>
+
+                <div class="rc-actions">
+                  <ng-container *ngIf="selectedSchedulesCron[i] === 'MANUAL' && !rc.filtersRequired">
+                    <ng-container *rouHasPrivilege="privileges.configTriggerCreate">
+                      <button type="button" class="btn btn-primary rc-btn" (click)="InstantReport(rc,i)"
+                        *ngIf="!rc.filtersRequired && modelkey && rc.reportFrequency">
+                        <i class="bi bi-record-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.buttons.manualReport' | translate }}
+                      </button>
+                    </ng-container>
+                  </ng-container>
+                  <ng-container *ngIf="!rc.filtersRequired && rc.reportFrequency">
+                    <ng-container *rouHasPrivilege="privileges.configTriggerCreate">
+                      <button type="button" class="btn btn-outline-primary rc-btn" (click)="previewReport(rc,i)">
+                        <i class="bi bi-eye" aria-hidden="true"></i>{{ 'reports.reportConfig.buttons.previewReport' | translate }}
+                      </button>
+                    </ng-container>
+                  </ng-container>
+                  <ng-container *rouHasPrivilege="privileges.configTriggerCreate">
+                    <button type="button" class="btn btn-primary rc-btn" *ngIf="filtersPresent[i] || hasFilters(i)"
+                      (click)="InstantReport(rc,i)" [disabled]="configForm.form.invalid">
+                      <i class="bi bi-funnel" aria-hidden="true"></i>{{ 'reports.reportConfig.buttons.customizedFilteredReport' | translate }}
+                    </button>
+                  </ng-container>
+                </div>
+
+                <!-- Filters -->
+                <div class="collection-block rc-field" *ngIf="rc.filtersRequired">
+                  <div class="rc-block-head">
+                    <button type="button" class="btn btn-outline-primary btn-sm rc-btn-sm rc-add-filter" (click)="AddFilters(i)" [disabled]="configForm.form.invalid">
+                      <i class="bi bi-plus-lg" aria-hidden="true"></i>{{ 'reports.reportConfig.buttons.addFilters' | translate }}
+                    </button>
+                  </div>
+                  <div class="inner-row" *ngFor="let f of FiltersDataSource[i]; let j = index">
+                    <div class="invalid-feedback d-block rc-span-full" *ngIf="validateDuplicateField(i, j)">
+                      {{ 'reports.reportConfig.errors.fieldAlreadySelected' | translate }}
+                    </div>
+                    <div class="rc-filter-fields">
+                      <div class="rc-subfield rc-subfield--narrow" *ngIf="j > 0">
+                        <label class="form-label rc-label required-label" for="cond__{{j}}">{{ 'reports.reportConfig.labels.condition' | translate }}</label>
+                        <select class="form-select" [(ngModel)]="f.condition" name="cond_{{j}}" attr.name="cond_{{j}}" id="cond__{{j}}" required>
+                          <option id="and_{{j}}" [ngValue]="'AND'">AND</option>
+                          <option id="or_{{j}}" [ngValue]="'OR'">OR</option>
+                        </select>
+                      </div>
+                      <div class="rc-subfield">
+                        <label class="form-label rc-label required-label" for="rsnkey_{{j}}">{{ 'reports.reportConfig.labels.fieldName' | translate }}</label>
+                        <rou-searchable-select
+                         
+                          inputId="rsnkey_{{j}}"
+                          name="rsnkey_{{j}}"
+                          attr.name="rsnkey_{{j}}"
+                          [(ngModel)]="f.fieldName"
+                          #rsnkey="ngModel"
+                          required
+                          (ngModelChange)="onFilterFieldNameChange(i, j)"
+                          [hasError]="!!(showErrors(rsnkey))"
+                          [allowOther]="false">
+                          <rou-ss-option *ngFor="let field of filterFieldOptionsFor(i, j); trackBy: trackByKey" [value]="field.key" [label]="field.value"></rou-ss-option>
+                        </rou-searchable-select>
+                        <div class="invalid-feedback d-block" *ngIf="showErrors(rsnkey) && rsnkey.errors?.['required']">
+                          <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.valueRequired' | translate }}</div>
+                      </div>
+                      <div class="rc-subfield rc-subfield--narrow">
+                        <label class="form-label rc-label required-label" for="opr_{{j}}">{{ 'reports.reportConfig.labels.operator' | translate }}</label>
+                        <rou-searchable-select
+                         
+                          inputId="opr_{{j}}"
+                          [(ngModel)]="f.operator"
+                          name="opr_{{j}}"
+                          attr.name="opr_{{j}}"
+                          required
+                          [allowOther]="false">
+                          <rou-ss-option *ngFor="let op of getOperatorsForFieldType(f.fieldType)" [value]="op.value" [label]="op.labelKey | translate"></rou-ss-option>
+                        </rou-searchable-select>
+                      </div>
+                      <div class="rc-subfield rc-subfield--wide">
+                        <label class="form-label rc-label required-label" for="fv_{{j}}">{{ 'reports.reportConfig.labels.fieldValue' | translate }}</label>
+
+                        <ng-container *ngIf="f.fieldType === 'STRING' && !f.dateGroup">
+                          <input class="form-control" id="fv_{{j}}" [(ngModel)]="f.fieldValue" name="string_{{j}}" attr.name="string_{{j}}" maxlength="64" required #strVal="ngModel"
+                            [class.is-invalid]="showErrors(strVal)" />
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(strVal) && !f.fieldValue">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.valueRequired' | translate }}</div>
+                        </ng-container>
+
+                        <ng-container *ngIf="f.fieldType === 'INTEGER'">
+                          <input class="form-control" id="fv_{{j}}" inputmode="numeric" [(ngModel)]="f.fieldValue" pattern="[0-9]+$" name="numb_{{j}}" attr.name="numb_{{j}}" required
+                            #numb="ngModel" [class.is-invalid]="showErrors(numb)" />
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(numb) && !f.fieldValue">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.integerRequired' | translate }}</div>
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(numb) && numb.errors?.['pattern']">
+                            {{ 'reports.reportConfig.errors.enterValidValue' | translate }}</div>
+                        </ng-container>
+
+                        <ng-container *ngIf="f.fieldType === 'DECIMAL'">
+                          <input class="form-control" id="fv_{{j}}" inputmode="decimal" [(ngModel)]="f.fieldValue" pattern="[0-9.]+$" name="decm_{{j}}" attr.name="decm_{{j}}" required
+                            #decm="ngModel" [class.is-invalid]="showErrors(decm)" />
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(decm) && !f.fieldValue">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.decimalRequired' | translate }}</div>
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(decm) && decm.errors?.['pattern']">
+                            {{ 'reports.reportConfig.errors.enterValidValue' | translate }}</div>
+                        </ng-container>
+
+                        <div class="form-check form-switch" *ngIf="f.fieldType === 'BOOLEAN'">
+                          <input class="form-check-input" type="checkbox" role="switch" id="fv_{{j}}" [(ngModel)]="f.fieldValue" name="boolean_{{j}}" attr.name="boolean_{{j}}" />
+                          <label class="form-check-label" for="fv_{{j}}">{{ 'reports.reportConfig.labels.value' | translate }}</label>
+                        </div>
+
+                        <ng-container *ngIf="f.fieldType === 'DATE' || (f.fieldType === 'STRING' && f.dateGroup)">
+                          <input class="form-control" type="date" id="fv_{{j}}" name="date_{{j}}" attr.name="date_{{j}}" required #dateVal="ngModel"
+                            [ngModel]="toDateInput(f.fieldValue)" (ngModelChange)="f.fieldValue = fromDateInput($event)"
+                            [placeholder]="'reports.reportConfig.placeholders.chooseDate' | translate"
+                            [class.is-invalid]="showErrors(dateVal)" />
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(dateVal) && !f.fieldValue">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>{{ (f.fieldType === 'DATE' ? 'reports.reportConfig.errors.dateRequired' : 'reports.reportConfig.errors.dateRequiredLower') | translate }}</div>
+                        </ng-container>
+
+                        <div class="rc-date-range" *ngIf="f.fieldType === 'DATERANGE'">
+                          <input class="form-control" type="date" id="fv_{{j}}" name="sDate" required #sDate="ngModel"
+                            [ngModel]="toDateInput(f.fieldValue)" (ngModelChange)="f.fieldValue = fromDateInput($event)"
+                            [attr.aria-label]="'reports.reportConfig.placeholders.startDate' | translate"
+                            [title]="'reports.reportConfig.placeholders.startDate' | translate"
+                            [class.is-invalid]="showErrors(sDate)" />
+                          <input class="form-control" type="date" name="eDate" required #eDate="ngModel"
+                            [ngModel]="toDateInput(f.fieldEndValue)" (ngModelChange)="setFilterEndDate(f, $event)"
+                            [attr.aria-label]="'reports.reportConfig.placeholders.endDate' | translate"
+                            [title]="'reports.reportConfig.placeholders.endDate' | translate"
+                            [class.is-invalid]="showErrors(eDate)" />
+                        </div>
+
+                        <ng-container *ngIf="f.fieldType === 'DATETIME'">
+                          <input class="form-control" type="datetime-local" step="300" id="fv_{{j}}" name="uDateTime_{{j}}" attr.name="uDateTime_{{j}}" required #dtVal="ngModel"
+                            [ngModel]="toDateTimeInput(f.fieldValue)" (ngModelChange)="f.fieldValue = fromDateTimeInput($event)"
+                            [class.is-invalid]="showErrors(dtVal)" />
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(dtVal) && !f.fieldValue">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.dateTimeRequired' | translate }}</div>
+                        </ng-container>
+
+                        <ng-container *ngIf="f.fieldType === 'TIME'">
+                          <input class="form-control" type="time" step="300" id="fv_{{j}}" name="uDateTime_{{j}}" attr.name="uDateTime_{{j}}" required #timeVal="ngModel"
+                            [ngModel]="toTimeInput(f.fieldValue)" (ngModelChange)="f.fieldValue = fromTimeInput($event)"
+                            [class.is-invalid]="showErrors(timeVal)" />
+                          <div class="invalid-feedback d-block" *ngIf="showErrors(timeVal) && !f.fieldValue">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.timeRequired' | translate }}</div>
+                        </ng-container>
+                      </div>
+                    </div>
+                    <div class="rc-row-actions">
+                      <button type="button" class="row-action-btn row-action-btn--danger rc-delete-filter" (click)="deleteFilters(i, j)"
+                        *ngIf="(FiltersDataSource[i]?.length || 0) > 1"
+                        [title]="'reports.reportConfig.titles.remove' | translate" [attr.aria-label]="'reports.reportConfig.titles.remove' | translate">
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Live preview -->
+                <div class="live-preview-card rc-field" *ngIf="isliveReport[i]">
+                  <div class="preview-container">
+                    <div class="preview-left">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                      <span class="preview-text">{{ 'reports.reportConfig.preview.title' | translate }}</span>
+                    </div>
+                    <div class="live-pill">
+                      <span class="live-dot"></span>
+                      {{ 'reports.reportConfig.preview.live' | translate }}
+                    </div>
+                  </div>
+                  <div class="preview-frame">
+                    <iframe *ngIf="pdfPreviewUrl[i]" [src]="pdfPreviewUrl[i]" class="preview-frame__content" [title]="'reports.reportConfig.preview.title' | translate"></iframe>
+                    <div [id]="'excel-preview-' + i" class="preview-frame__content" *ngIf="!pdfPreviewUrl[i]"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP 4: generation, storage and e-mail -->
+              <div class="rc-step" *ngIf="step === 3">
+                <div class="rc-field" role="group" aria-labelledby="rc-storage-label">
+                  <span class="form-label rc-label required-label" id="rc-storage-label">{{ 'reports.reportConfig.labels.fileStorageChannel' | translate }}</span>
+                  <div class="rc-choice-grid file-format-container">
+                    <button type="button" class="report-format-card" *ngFor="let opt of filteredStorageOptions" [ngClass]="getStorageClasses(opt,i)"
+                      [attr.aria-pressed]="selectedStorageOption[i] === opt.key" (click)="selectStorageOptions(opt,i); touchChoice('storage')">
+                      <i [class]="opt.icon + ' rc-card-icon'" aria-hidden="true"></i>
+                      <i class="bi bi-check-circle-fill checkmark-icon" aria-hidden="true"></i>
+                      <span class="section-title">{{ opt.title }}</span>
+                      <span class="section-subtitle">{{ opt.subtitleKey | translate }}</span>
+                    </button>
+                  </div>
+                  <div *ngIf="showChoiceError(isStorageOptions[i], 'storage')" class="invalid-feedback d-block">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.storageChannelRequired' | translate }}
+                  </div>
+                </div>
+
+                <div class="rc-grid">
+                  <div class="rc-field rc-span-full">
+                    <label class="form-label rc-label required-label" for="subject_{{i}}">{{ 'reports.reportConfig.labels.emailSubject' | translate }}</label>
+                    <input class="form-control" id="subject_{{i}}" name="subject_{{i}}" attr.name="subject_{{i}}" [(ngModel)]="rc.emailSubject" #subject="ngModel" required
+                      [placeholder]="'reports.reportConfig.placeholders.subject' | translate"
+                      [class.is-invalid]="showErrors(subject)" />
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(subject) && subject.errors?.['required']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.subjectRequired' | translate }}</div>
+                  </div>
+
+                  <div class="rc-field">
+                    <label class="form-label rc-label required-label" for="tomail_{{i}}">{{ 'reports.reportConfig.labels.toEmails' | translate }}</label>
+                    <div class="input-group">
+                      <input class="form-control" type="email" id="tomail_{{i}}" name="tomail_{{i}}" attr.name="tomail_{{i}}" [(ngModel)]="toEmail" #tomail="ngModel"
+                        [placeholder]="'reports.reportConfig.placeholders.emailShort' | translate" (keyup.enter)="addToEmail(toEmail, i)"
+                        [attr.aria-describedby]="'rc-to-hint-' + i"
+                        pattern="^([A-Za-z0-9*](\.|_){0,1})+[A-Z|a-z|0-9][@][a-z|A-Z]+[\.]{1}[a-z|A-Z]([a-z|A-Z]){1,2}$"
+                        [class.is-invalid]="showErrors(tomail)" />
+                      <button type="button" class="btn btn-outline-secondary rc-add-btn" (click)="addToEmail(toEmail, i)">{{ 'reports.reportConfig.buttons.add' | translate }}</button>
+                    </div>
+                    <p class="rc-hint" [id]="'rc-to-hint-' + i">{{ 'reports.reportConfig.placeholders.email' | translate }}</p>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(tomail) && tomail.errors?.['pattern']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.emailInvalid' | translate }}</div>
+                    <div *ngIf="hasEmailRecipients(i)" class="selected-providers-box">
+                      <span class="selected-providers-box__label">{{ 'reports.reportConfig.labels.selectedEmailRecipients' | translate }}</span>
+                      <span class="rc-chip" *ngFor="let sp of config.reportSpecifications[i].emailRecipients; let j = index">
+                        <i class="bi bi-envelope" aria-hidden="true"></i> {{ sp }}
+                        <button type="button" class="rc-chip__remove delete-icon" [title]="'reports.reportConfig.titles.remove' | translate"
+                          [attr.aria-label]="'reports.reportConfig.aria.remove' | translate: { name: sp }" (click)="removeEmailRecipient(i, j)">
+                          <i class="bi bi-x" aria-hidden="true"></i>
+                        </button>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="rc-field">
+                    <label class="form-label rc-label" for="ccmail_{{i}}">{{ 'reports.reportConfig.labels.ccEmails' | translate }}</label>
+                    <div class="input-group">
+                      <input class="form-control" type="email" id="ccmail_{{i}}" name="ccmail_{{i}}" attr.name="ccmail_{{i}}" [(ngModel)]="ccEmail" #ccmail="ngModel"
+                        [placeholder]="'reports.reportConfig.placeholders.emailShort' | translate" (keyup.enter)="addCcEmail(ccEmail, i)"
+                        pattern="^([A-Za-z0-9*](\.|_){0,1})+[A-Z|a-z|0-9][@][a-z|A-Z]+[\.]{1}[a-z|A-Z]([a-z|A-Z]){1,2}$"
+                        [class.is-invalid]="showErrors(ccmail)" />
+                      <button type="button" class="btn btn-outline-secondary rc-add-btn" (click)="addCcEmail(ccEmail, i)">{{ 'reports.reportConfig.buttons.add' | translate }}</button>
+                    </div>
+                    <div class="invalid-feedback d-block" *ngIf="showErrors(ccmail) && ccmail.errors?.['pattern']">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'reports.reportConfig.errors.emailInvalid' | translate }}</div>
+                    <div *ngIf="hasEmailccRecipients(i)" class="selected-providers-box">
+                      <span class="selected-providers-box__label">{{ 'reports.reportConfig.labels.selectedEmailccRecipients' | translate }}</span>
+                      <span class="rc-chip" *ngFor="let sp of config.reportSpecifications[i].emailCcRecipients; let j = index">
+                        <i class="bi bi-envelope" aria-hidden="true"></i> {{ sp }}
+                        <button type="button" class="rc-chip__remove delete-icon" [title]="'reports.reportConfig.titles.remove' | translate"
+                          [attr.aria-label]="'reports.reportConfig.aria.remove' | translate: { name: sp }" (click)="removeEmailccRecipient(i, j)">
+                          <i class="bi bi-x" aria-hidden="true"></i>
+                        </button>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP 5: review and save -->
+              <div class="rc-step rc-review" *ngIf="step === reviewStep">
+                <!-- keeps the file name validation in the form on the review step, as the former read-only field did -->
+                <input type="hidden" name="outputFileName_{{i}}" attr.name="outputFileName_{{i}}" [ngModel]="activeReportSpec?.outputFileName" required pattern="^[A-Za-z0-9_\- ]+$" />
+
+                <section class="rc-review-card rc-review-card--format" aria-labelledby="rc-sum-0">
+                  <div class="rc-review-head">
+                    <h3 class="rc-summary-title" id="rc-sum-0"><span class="rc-summary-num" aria-hidden="true">1</span>{{ steps[0].title | translate }}</h3>
+                    <div class="rc-review-head-actions">
+                      <button type="button" class="btn btn-link rc-edit-btn" (click)="goToStep(0, activeReportIndex)"
+                        [attr.aria-label]="reviewKeys.editSection | translate: { section: (steps[0].title | translate) }">
+                        <i class="bi bi-pencil" aria-hidden="true"></i><span>{{ reviewKeys.edit | translate }}</span>
+                      </button>
+                      <button type="button" class="btn btn-link row-action-btn row-action-btn--danger rc-remove-report" (click)="deleteReports(i)"
+                        [title]="reviewKeys.removeReport | translate" [attr.aria-label]="reviewKeys.removeReport | translate">
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <dl class="rc-dl">
+                    <div class="rc-dl-item">
+                      <dt>{{ 'reports.reportConfig.labels.productName' | translate }}</dt>
+                      <dd>{{ display(config.productName) }}</dd>
+                    </div>
+                    <div class="rc-dl-item">
+                      <dt>{{ 'reports.reportConfig.labels.fileName' | translate }}</dt>
+                      <dd [title]="activeReportSpec?.outputFileName || ''">{{ display(activeReportSpec?.outputFileName) }}</dd>
+                    </div>
+                    <div class="rc-dl-item">
+                      <dt>{{ 'reports.reportConfig.labels.reportFormat' | translate }}</dt>
+                      <dd>
+                        <span class="rc-tag" *ngIf="selectedReportFormat[activeReportIndex]">{{ selectedReportFormat[activeReportIndex] }}</span>
+                        <span *ngIf="!selectedReportFormat[activeReportIndex]">{{ emptyValue }}</span>
+                      </dd>
+                    </div>
+                    <div class="rc-dl-item">
+                      <dt>{{ reviewKeys.reportType | translate }}</dt>
+                      <dd>{{ labelOf(reportTypeLabelKeys, selectedReportType[activeReportIndex]) }}</dd>
+                    </div>
+                    <div class="rc-dl-item">
+                      <dt>{{ reviewKeys.scope | translate }}</dt>
+                      <dd>{{ scopeOf(activeReportSpec) === 'MERCHANT' ? ('reports.reportConfig.labels.merchantSpecific' | translate)
+                        : scopeOf(activeReportSpec) === 'APPLICATION' ? ('reports.reportConfig.labels.productSpecific' | translate)
+                        : (scopeKeys.none | translate) }}</dd>
+                    </div>
+                    <div class="rc-dl-item" *ngIf="activeReportSpec?.merchantSpecific">
+                      <dt>{{ reviewKeys.merchants | translate }}</dt>
+                      <dd>{{ labelOf(merchantSelectionLabelKeys, activeReportSpec?.merchantSelectionType) }}{{ activeReportSpec?.merchantIds?.length ? ' (' + activeReportSpec.merchantIds.length + ')' : '' }}</dd>
+                    </div>
+                    <div class="rc-dl-item">
+                      <dt>{{ reviewKeys.multiSource | translate }}</dt>
+                      <dd>{{ (activeReportSpec?.relationalJoin ? reviewKeys.yes : reviewKeys.no) | translate }}</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="rc-review-card rc-review-card--collections" aria-labelledby="rc-sum-1">
+                  <div class="rc-review-head">
+                    <h3 class="rc-summary-title" id="rc-sum-1"><span class="rc-summary-num" aria-hidden="true">2</span>{{ steps[1].title | translate }}</h3>
+                    <button type="button" class="btn btn-link rc-edit-btn" (click)="goToStep(1, activeReportIndex)"
+                      [attr.aria-label]="reviewKeys.editSection | translate: { section: (steps[1].title | translate) }">
+                      <i class="bi bi-pencil" aria-hidden="true"></i><span>{{ reviewKeys.edit | translate }}</span>
+                    </button>
+                  </div>
+                  <dl class="rc-dl">
+                    <div class="rc-dl-item" *ngIf="selectedReportType[activeReportIndex] !== 'DETAILED_SUMMARY'">
+                      <dt>{{ 'reports.reportConfig.labels.collectionNames' | translate }}</dt>
+                      <dd>{{ reviewCollections(activeReportSpec) }}</dd>
+                    </div>
+                    <div class="rc-dl-item" *ngIf="activeReportSpec?.amountFieldName">
+                      <dt>{{ 'reports.reportConfig.labels.amountField' | translate }}</dt>
+                      <dd>{{ activeReportSpec?.customizedColumns ? (customizedColumnsWithDecimal[activeReportIndex]?.[activeReportSpec.amountFieldName] || activeReportSpec.amountFieldName) : activeReportSpec.amountFieldName }}</dd>
+                    </div>
+                    <div class="rc-dl-item" *ngIf="activeReportSpec?.dateFieldName || activeReportSpec?.baseDateFieldName">
+                      <dt>{{ 'reports.reportConfig.labels.dateField' | translate }}</dt>
+                      <dd>{{ display(activeReportSpec?.dateFieldName || activeReportSpec?.baseDateFieldName) }}</dd>
+                    </div>
+                    <div class="rc-dl-item rc-dl-wide" *ngIf="activeReportSpec?.reportType === 'GENERAL' || selectedReportType[activeReportIndex] === 'GENERAL'">
+                      <dt>{{ 'reports.reportConfig.labels.reportColumns' | translate }}
+                        <span class="rc-count" *ngIf="reviewColumns(activeReportSpec).length">
+                          {{ 'reports.reportConfig.labels.columnsSelected' | translate: { count: reviewColumns(activeReportSpec).length } }}</span>
+                      </dt>
+                      <dd class="rc-chip-list">
+                        <span class="rc-chip" *ngFor="let col of reviewColumns(activeReportSpec)">{{ col }}</span>
+                        <span *ngIf="!reviewColumns(activeReportSpec).length">{{ emptyValue }}</span>
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="rc-review-card rc-review-card--schedule" aria-labelledby="rc-sum-2">
+                  <div class="rc-review-head">
+                    <h3 class="rc-summary-title" id="rc-sum-2"><span class="rc-summary-num" aria-hidden="true">3</span>{{ steps[2].title | translate }}</h3>
+                    <button type="button" class="btn btn-link rc-edit-btn" (click)="goToStep(2, activeReportIndex)"
+                      [attr.aria-label]="reviewKeys.editSection | translate: { section: (steps[2].title | translate) }">
+                      <i class="bi bi-pencil" aria-hidden="true"></i><span>{{ reviewKeys.edit | translate }}</span>
+                    </button>
+                  </div>
+                  <dl class="rc-dl">
+                    <div class="rc-dl-item">
+                      <dt>{{ reviewKeys.scheduleOption | translate }}</dt>
+                      <dd>{{ labelOf(scheduleLabelKeys, selectedSchedulesCron[activeReportIndex]) }}</dd>
+                    </div>
+                    <div class="rc-dl-item">
+                      <dt>{{ reviewKeys.schedule | translate }}</dt>
+                      <dd>{{ scheduleSummary(activeReportSpec) }}</dd>
+                    </div>
+                    <div class="rc-dl-item" *ngIf="activeReportSpec?.cronExpression">
+                      <dt>{{ 'reports.reportConfig.labels.cronExpression' | translate }}</dt>
+                      <dd><code dir="ltr">{{ activeReportSpec.cronExpression }}</code></dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="rc-review-card rc-review-card--generation" aria-labelledby="rc-sum-3">
+                  <div class="rc-review-head">
+                    <h3 class="rc-summary-title" id="rc-sum-3"><span class="rc-summary-num" aria-hidden="true">4</span>{{ steps[3].title | translate }}</h3>
+                    <button type="button" class="btn btn-link rc-edit-btn" (click)="goToStep(3, activeReportIndex)"
+                      [attr.aria-label]="reviewKeys.editSection | translate: { section: (steps[3].title | translate) }">
+                      <i class="bi bi-pencil" aria-hidden="true"></i><span>{{ reviewKeys.edit | translate }}</span>
+                    </button>
+                  </div>
+                  <dl class="rc-dl">
+                    <div class="rc-dl-item">
+                      <dt>{{ 'reports.reportConfig.labels.fileStorageChannel' | translate }}</dt>
+                      <dd>{{ display(selectedStorageOption[activeReportIndex]) }}</dd>
+                    </div>
+                    <div class="rc-dl-item">
+                      <dt>{{ 'reports.reportConfig.labels.emailSubject' | translate }}</dt>
+                      <dd [title]="activeReportSpec?.emailSubject || ''">{{ display(activeReportSpec?.emailSubject) }}</dd>
+                    </div>
+                    <div class="rc-dl-item rc-dl-wide">
+                      <dt>{{ 'reports.reportConfig.labels.recipientToEmails' | translate }}</dt>
+                      <dd class="rc-chip-list">
+                        <span class="rc-chip" *ngFor="let sp of config.reportSpecifications[i].emailRecipients"><i class="bi bi-envelope" aria-hidden="true"></i> {{ sp }}</span>
+                        <span *ngIf="!hasEmailRecipients(activeReportIndex)">{{ emptyValue }}</span>
+                      </dd>
+                    </div>
+                    <div class="rc-dl-item rc-dl-wide" *ngIf="hasEmailccRecipients(activeReportIndex)">
+                      <dt>{{ 'reports.reportConfig.labels.recipientCcEmails' | translate }}</dt>
+                      <dd class="rc-chip-list">
+                        <span class="rc-chip" *ngFor="let sp of config.reportSpecifications[i].emailCcRecipients"><i class="bi bi-envelope" aria-hidden="true"></i> {{ sp }}</span>
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <div class="rc-ready" *ngIf="!isSaveBlocked()">
+                  <i class="bi bi-check-circle-fill rc-ready-icon" aria-hidden="true"></i>
+                  <div>
+                    <p class="rc-ready-title">{{ reviewKeys.readyTitle | translate }}</p>
+                    <p class="rc-ready-info">{{ reviewKeys.readyInfo | translate }}</p>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </ng-container>
+        </div>
+
+        <!-- Footer: sticky and opaque at the bottom of the card -->
+        <div class="rc-footer">
+          <div class="rc-footer-actions">
+            <button type="button" class="btn btn-outline-secondary rc-btn rc-btn-cancel" (click)="cancel()">
+              <i class="bi bi-x-lg" aria-hidden="true"></i><span>{{ 'reports.reportConfig.buttons.cancel' | translate }}</span>
+            </button>
+            <div class="rc-footer-nav">
+              <button type="button" class="btn btn-outline-secondary rc-btn rc-btn-prev" *ngIf="step > 0" (click)="prevStep()">
+                <i class="bi bi-chevron-left rc-nav-icon" aria-hidden="true"></i><span>{{ 'reports.reportConfig.buttons.previous' | translate }}</span>
+              </button>
+              <ng-container *rouHasPrivilege="savePrivilege">
+                <button type="button" class="btn btn-primary rc-btn rc-btn-next" *ngIf="step !== reviewStep" (click)="onNextClick()"
+                  [class.is-blocked]="isNextBlocked()" [attr.aria-disabled]="isNextBlocked() ? 'true' : null"
+                  aria-describedby="rc-next-reason">
+                  <span>{{ 'reports.reportConfig.buttons.nextStep' | translate }}</span><i class="bi bi-chevron-right rc-nav-icon" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-primary rc-btn rc-btn-save" *ngIf="step === reviewStep" (click)="onSaveClick()"
+                  [class.is-blocked]="isSaveBlocked()" [attr.aria-disabled]="isSaveBlocked() ? 'true' : null"
+                  aria-describedby="rc-next-reason">
+                  <i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ wizardText.saveConfiguration | translate }}</span>
+                </button>
+              </ng-container>
+            </div>
+          </div>
+          <ng-container *rouHasPrivilege="savePrivilege">
+            <p class="rc-next-reason" id="rc-next-reason" aria-live="polite">
+              <ng-container *ngIf="nextBlockedReason() as reason">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <span>{{ reason }}</span>
+              </ng-container>
+            </p>
+          </ng-container>
+        </div>
+      </section>
+    </div>
+
+    <!--
+      Multi-selections as a plain, filterable checkbox list (the Rider_Web pattern) instead of a drop-down. The hidden
+      ngModel input keeps the selection in the form, so `required` still drives configForm.form.invalid as before.
+    -->
+    <ng-template #checkList let-model="model" let-key="key" let-options="options" let-valueKey="valueKey" let-labelKey="labelKey"
+      let-name="name" let-required="required" let-max="max" let-errorKey="errorKey" let-emptyKey="emptyKey" let-index="index" let-label="label">
+      <input type="hidden" [name]="name" [attr.name]="name" [ngModel]="model[key]" [required]="!!required" #listModel="ngModel" />
+      <div class="rc-check-list" role="group" [attr.aria-label]="label" [class.is-invalid]="showErrors(listModel)">
+        <label class="form-check rc-check-list__item" *ngFor="let o of options">
+          <input class="form-check-input" type="checkbox"
+            [checked]="isOptionSelected(model[key], valueKey ? o[valueKey] : o)"
+            [disabled]="!!max && (model[key]?.length || 0) >= max && !isOptionSelected(model[key], valueKey ? o[valueKey] : o)"
+            (change)="toggleOption(model, key, valueKey ? o[valueKey] : o, index); listModel.control.markAsTouched()" />
+          <span class="form-check-label">{{ labelKey ? o[labelKey] : o }}</span>
+        </label>
+        <p class="rc-check-list__empty" *ngIf="!options?.length">{{ (emptyKey || 'reports.reportConfig.hints.noOptions') | translate }}</p>
+      </div>
+      <div class="invalid-feedback d-block" *ngIf="errorKey && showErrors(listModel)">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>{{ errorKey | translate }}
+      </div>
+    </ng-template>
+
+    <!-- Same, grouped by collection (values are "collection.field"). -->
+    <ng-template #groupedCheckList let-model="model" let-key="key" let-collections="collections" let-groups="groups"
+      let-name="name" let-errorKey="errorKey" let-index="index" let-label="label">
+      <input type="hidden" [name]="name" [attr.name]="name" [ngModel]="model[key]" required #groupModel="ngModel" />
+      <div class="rc-check-list" role="group" [attr.aria-label]="label" [class.is-invalid]="showErrors(groupModel)">
+        <ng-container *ngFor="let collection of collections">
+          <div class="rc-check-list__group">{{ collection }}</div>
+          <label class="form-check rc-check-list__item" *ngFor="let field of groups?.[collection]">
+            <input class="form-check-input" type="checkbox"
+              [checked]="isOptionSelected(model[key], collection + '.' + field.key)"
+              (change)="toggleOption(model, key, collection + '.' + field.key, index); groupModel.control.markAsTouched()" />
+            <span class="form-check-label">{{ field.value }}</span>
+          </label>
+        </ng-container>
+        <p class="rc-check-list__empty" *ngIf="!collections?.length">{{ 'reports.reportConfig.hints.noOptions' | translate }}</p>
+      </div>
+      <div class="invalid-feedback d-block" *ngIf="showErrors(groupModel) && !model[key]?.length">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>{{ errorKey | translate }}
+      </div>
+    </ng-template>
+  </form>
+</div>

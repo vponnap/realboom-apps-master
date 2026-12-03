@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "definitions": [
+    {"key": "t.lowInt", "valueType": "INT", "defaultValue": 10, "min": 1, "max": 100, "unit": "things", "category": "Test",
+     "description": "LOW integer, city overridable.", "risk": "LOW", "cityOverridable": true, "ownerService": "test-svc"},
+    {"key": "t.highInt", "valueType": "INT", "defaultValue": 5, "min": 1, "max": 50, "category": "Test",
+     "description": "HIGH integer, city overridable.", "risk": "HIGH", "cityOverridable": true, "ownerService": "test-svc"},
+    {"key": "t.highGlobal", "valueType": "DECIMAL", "defaultValue": 2.5, "min": 0, "max": 10, "category": "Test",
+     "description": "HIGH decimal, global only.", "risk": "HIGH", "cityOverridable": false, "ownerService": "test-svc"},
+    {"key": "t.lowDecimal", "valueType": "DECIMAL", "defaultValue": 1.5, "min": 0, "max": 5, "category": "Test",
+     "description": "LOW decimal, city overridable.", "risk": "LOW", "cityOverridable": true, "ownerService": "test-svc"},
+    {"key": "t.flag", "valueType": "BOOLEAN", "defaultValue": true, "category": "Other",
+     "description": "LOW boolean, global only.", "risk": "LOW", "cityOverridable": false, "ownerService": "test-svc"},
+    {"key": "t.mode", "valueType": "ENUM", "defaultValue": "A", "enumValues": ["A", "B", "C"], "category": "Test",
+     "description": "LOW enum, city overridable.", "risk": "LOW", "cityOverridable": true, "ownerService": "test-svc"},
+    {"key": "t.radii", "valueType": "JSON", "defaultValue": [1, 2], "category": "Test",
+     "description": "LOW JSON, global only.", "risk": "LOW", "cityOverridable": false, "ownerService": "test-svc"},
+    {"key": "t.ttlSeconds", "valueType": "DURATION_SECONDS", "defaultValue": 30, "min": 5, "max": 300, "category": "Test",
+     "description": "LOW duration, city overridable.", "risk": "LOW", "cityOverridable": true, "ownerService": "test-svc"},
+    {"key": "t.label", "valueType": "STRING", "defaultValue": "hello", "min": 1, "max": 10, "category": "Other",
+     "description": "LOW string, global only.", "risk": "LOW", "cityOverridable": false, "ownerService": "test-svc"},
+    {"key": "t.highJson", "valueType": "JSON", "unit": "INR", "defaultValue": {"highRating": {"minRating": 4.8, "bonus": 150}, "tripCount": [{"trips": 10, "bonus": 100}], "zeroCancellation": {"trips": 20, "bonus": 100}}, "category": "Test",
+     "description": "HIGH JSON object, city overridable (mirrors driverEarnings.incentives).", "risk": "HIGH", "cityOverridable": true, "ownerService": "test-svc"}
+  ]
+}

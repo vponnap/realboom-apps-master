@@ -1,0 +1,13 @@
+ladder,position,rank,managerial
+Standard,Head,3,yes
+Standard,Lead,2,yes
+Standard,Member,1,no
+Executive,Chief Executive Officer,9,yes
+Executive,Director,7,yes
+,No Ladder Name,1,no
+Standard,,1,no
+Standard,Rank Is Text,high,no
+Standard,Rank Is Zero,0,no
+Standard,Rank Is Too Big,100,no
+Standard,Managerial Is Unclear,2,perhaps
+Standard,Head,3,yes

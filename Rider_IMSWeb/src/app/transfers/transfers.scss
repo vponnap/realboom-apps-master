@@ -1,0 +1,43 @@
+// Inter-site Transfers Page Styles
+// Primary: #003580 | Accent: #FF6600 | Font: Outfit, Poppins
+
+.transfers-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.transfers-section-title {
+  font-weight: 700;
+  color: var(--edu-ink);
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.transfers-session-note {
+  font-size: 0.8rem;
+  color: var(--edu-muted);
+  margin: 0.4rem 0 0.75rem;
+}
+
+.new-transfer-panel {
+  animation: transfers-panel-in 0.15s ease;
+}
+
+@keyframes transfers-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-text-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--edu-muted);
+  margin-top: 2px;
+}
+
+.font-mono {
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+}
+
+.transfer-row {
+  cursor: pointer;
+}

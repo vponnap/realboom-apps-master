@@ -1,0 +1,300 @@
+<div class="tf-page">
+
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="tf-page-header">
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="tf-back-btn" (click)="cancel()" [title]="'shared.adminCrud.backToList' | translate">
+        <i class="bi bi-arrow-left-short"></i>
+      </button>
+      <div>
+        <h1 class="tf-title">{{ (isEdit ? 'nmsTemplates.form.editTitle' : 'nmsTemplates.form.newTitle') | translate }}</h1>
+        <nav class="tf-breadcrumb">
+          <span (click)="cancel()" class="tf-bc-link">{{ 'pageMeta.nmsTemplates.title' | translate }}</span>
+          <i class="bi bi-chevron-right tf-bc-sep"></i>
+          <span (click)="cancel()" class="tf-bc-link">{{ form.channel || ('nmsTemplates.list.all' | translate) }}</span>
+          <i class="bi bi-chevron-right tf-bc-sep"></i>
+          <span class="tf-bc-active">{{ (isEdit ? 'nmsTemplates.form.editBreadcrumb' : 'nmsTemplates.form.newBreadcrumb') | translate }}</span>
+        </nav>
+      </div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="tf-dirty-pill" *ngIf="hasChanges">
+        <i class="bi bi-dot"></i> {{ 'shared.adminCrud.unsavedChanges' | translate }}
+      </span>
+      <button class="btn btn-outline-secondary btn-sm px-3" (click)="cancel()" type="button">{{ 'shared.adminCrud.cancel' | translate }}</button>
+      <ng-container *rouHasPrivilege="isEdit ? ['NMS_TEMPLATE_UPDATE', 'NMS_MANAGE'] : ['NMS_TEMPLATE_CREATE', 'NMS_MANAGE']">
+        <button class="btn btn-primary btn-sm px-4" (click)="save()" [disabled]="saving || !hasChanges" type="button">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-2" role="status"></span>
+          <i *ngIf="!saving" class="bi bi-check-lg me-1"></i>
+          {{ (isEdit ? 'shared.adminCrud.update' : 'shared.adminCrud.save') | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- ── Loading ──────────────────────────────────────────────────────────── -->
+  <div *ngIf="loading" class="tf-loading">
+    <div class="spinner-border text-primary" role="status"></div>
+    <span class="ms-3 text-muted">{{ 'nmsTemplates.form.loading' | translate }}</span>
+  </div>
+
+  <!-- ── Form Layout ──────────────────────────────────────────────────────── -->
+  <form #templateForm="ngForm" class="tf-layout" *ngIf="!loading">
+
+    <!-- ── Left: main card ─────────────────────────────────────────────── -->
+    <div class="tf-main">
+      <div class="card tf-card">
+
+        <!-- Card header -->
+        <div class="tf-card-header">
+          <i class="bi bi-file-earmark-text me-2"></i>{{ 'nmsTemplates.form.templateDetails' | translate }}
+        </div>
+
+        <div class="card-body p-4">
+          <div class="row g-4">
+
+            <!-- Template Name -->
+            <div class="col-12 col-md-6">
+              <label class="tf-label">{{ 'nmsTemplates.form.fields.name.label' | translate }} <span class="text-danger">*</span></label>
+              <input type="text" class="form-control tf-input"
+                     [(ngModel)]="form.name" name="name" required maxlength="100"
+                     [placeholder]="'nmsTemplates.form.fields.name.placeholder' | translate"
+                     [class.is-invalid]="submitted && !form.name.trim()">
+              <div class="invalid-feedback">{{ 'nmsTemplates.form.fields.name.required' | translate }}</div>
+            </div>
+
+            <!-- Channel -->
+            <div class="col-12 col-md-6">
+              <label class="tf-label">{{ 'nmsTemplates.list.columns.channel' | translate }} <span class="text-danger">*</span></label>
+              <rou-searchable-select
+                class="tf-input"
+                [(ngModel)]="form.channel"
+                name="channel"
+                required
+                [hasError]="!!(submitted && !form.channel)"
+                [allowOther]="false"
+                [placeholder]="'nmsTemplates.form.fields.channel.placeholder' | translate">
+                <rou-ss-option *ngFor="let ch of channels" [value]="ch.value" [label]="ch.label | translate"></rou-ss-option>
+              </rou-searchable-select>
+              <div class="invalid-feedback">{{ 'nmsTemplates.form.fields.channel.required' | translate }}</div>
+            </div>
+
+            <!-- Event -->
+            <div class="col-12 col-md-6">
+              <label class="tf-label">{{ 'nmsTemplates.list.columns.event' | translate }} <span class="text-danger">*</span></label>
+              <rou-searchable-select
+                class="tf-input"
+                [ngModel]="form.event"
+                name="event"
+                required
+                (ngModelChange)="onEventChange($event)"
+                [hasError]="!!(submitted && !form.event)"
+                [allowOther]="false"
+                [placeholder]="'nmsTemplates.form.fields.event.placeholder' | translate">
+                <rou-ss-option *ngFor="let ev of (events$ | async)" [value]="ev.value" [label]="ev.label"></rou-ss-option>
+              </rou-searchable-select>
+              <div class="invalid-feedback">{{ 'nmsTemplates.form.fields.event.required' | translate }}</div>
+            </div>
+
+            <!-- External Template ID -->
+            <div class="col-12 col-md-6">
+              <label class="tf-label">{{ 'nmsTemplates.form.fields.externalId.label' | translate }} <span class="text-muted fw-normal">({{ 'shared.optional' | translate }})</span></label>
+              <input type="text" class="form-control tf-input"
+                     [(ngModel)]="form.externalTemplateId" name="externalTemplateId"
+                     [placeholder]="'nmsTemplates.form.fields.externalId.placeholder' | translate">
+              <div class="form-text">{{ 'nmsTemplates.form.fields.externalId.hint' | translate }}</div>
+            </div>
+
+            <!-- Subject / title -->
+            <div class="col-12" *ngIf="showSubject">
+              <label class="tf-label">
+                {{ 'nmsTemplates.form.fields.subject.label' | translate }} <span class="text-danger" *ngIf="subjectRequired">*</span>
+              </label>
+              <input type="text" class="form-control tf-input"
+                     [(ngModel)]="form.subject" name="subject" [required]="subjectRequired"
+                     [placeholder]="'nmsTemplates.form.fields.subject.placeholder' | translate"
+                     [class.is-invalid]="submitted && subjectRequired && !form.subject.trim()">
+              <div class="invalid-feedback">{{ 'nmsTemplates.form.fields.subject.required' | translate }}</div>
+            </div>
+
+            <!-- Whose template: every organization's, or only the one the user is working in -->
+            <div class="col-12" *ngIf="organizationId">
+              <div class="tf-toggle-wrap">
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input tf-toggle-input" type="checkbox" role="switch"
+                         [(ngModel)]="form.organizationOnly" name="organizationOnly" id="organizationOnlyToggle" [disabled]="isEdit">
+                  <label class="form-check-label tf-toggle-label" for="organizationOnlyToggle">
+                    {{ 'nmsTemplates.form.fields.organizationOnly.label' | translate: { organization: organizationName } }}
+                  </label>
+                </div>
+              </div>
+              <small class="text-muted">{{ 'nmsTemplates.form.fields.organizationOnly.hint' | translate }}</small>
+            </div>
+
+            <!-- Active toggle -->
+            <div class="col-12">
+              <div class="tf-toggle-wrap">
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input tf-toggle-input" type="checkbox" role="switch"
+                         [(ngModel)]="form.active" name="active" id="activeToggle">
+                  <label class="form-check-label tf-toggle-label" for="activeToggle">
+                    {{ 'nmsTemplates.form.fields.templateActive' | translate }}
+                  </label>
+                </div>
+                <span class="tf-toggle-badge" [class.tf-toggle-badge--on]="form.active" [class.tf-toggle-badge--off]="!form.active">
+                  {{ (form.active ? 'nmsTemplates.form.enabled' : 'nmsTemplates.form.disabled') | translate }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Body: rich text, raw HTML, or rendered preview -->
+            <div class="col-12">
+              <div class="tf-body-head">
+                <label class="tf-label mb-0">{{ 'nmsTemplates.form.fields.body.label' | translate }} <span class="text-danger">*</span></label>
+                <div class="tf-mode-switch" role="tablist">
+                  <button type="button" role="tab" class="tf-mode-btn" [class.active]="bodyMode === 'visual'"
+                          [disabled]="advancedHtml" (click)="setBodyMode('visual')"
+                          [title]="advancedHtml ? ('nmsTemplates.form.editor.advancedHtmlNotice' | translate) : ''">
+                    <i class="bi bi-fonts me-1"></i>{{ 'nmsTemplates.form.editor.visual' | translate }}
+                  </button>
+                  <button type="button" role="tab" class="tf-mode-btn" [class.active]="bodyMode === 'html'" (click)="setBodyMode('html')">
+                    <i class="bi bi-code-slash me-1"></i>{{ 'nmsTemplates.form.editor.html' | translate }}
+                  </button>
+                  <button type="button" role="tab" class="tf-mode-btn" [class.active]="bodyMode === 'preview'" (click)="setBodyMode('preview')">
+                    <i class="bi bi-eye me-1"></i>{{ 'nmsTemplates.form.editor.preview' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="tf-notice" *ngIf="advancedHtml && bodyMode !== 'preview'">
+                <i class="bi bi-info-circle me-1"></i>{{ 'nmsTemplates.form.editor.advancedHtmlNotice' | translate }}
+              </div>
+
+              <div class="editor-wrapper" *ngIf="bodyMode === 'visual'" [class.editor-wrapper--invalid]="submitted && !form.body.trim()">
+                <quill-editor
+                  [(ngModel)]="form.body"
+                  name="body"
+                  theme="snow"
+                  [modules]="quillConfig"
+                  format="html"
+                  [placeholder]="'nmsTemplates.form.fields.body.placeholder' | translate"
+                ></quill-editor>
+              </div>
+
+              <div class="tf-html-split" *ngIf="bodyMode === 'html'">
+                <textarea class="form-control tf-html-editor" name="bodyHtml" spellcheck="false"
+                          [(ngModel)]="form.body" rows="18"
+                          [class.is-invalid]="submitted && !form.body.trim()"
+                          [placeholder]="'nmsTemplates.form.editor.htmlPlaceholder' | translate"></textarea>
+                <div class="tf-live" *ngIf="form.body.trim()">
+                  <div class="tf-live-title"><i class="bi bi-eye me-1"></i>{{ 'nmsTemplates.form.preview.live' | translate }}</div>
+                  <iframe *ngIf="htmlPreview" class="tf-frame" sandbox="" [srcdoc]="previewDocument"
+                          [title]="'nmsTemplates.form.preview.frameTitle' | translate"></iframe>
+                  <pre *ngIf="!htmlPreview" class="tf-text-preview">{{ previewText }}</pre>
+                </div>
+              </div>
+
+              <div class="tf-preview" *ngIf="bodyMode === 'preview'">
+                <p class="tf-field-error m-0" *ngIf="!form.body.trim()">{{ 'nmsTemplates.form.preview.empty' | translate }}</p>
+                <ng-container *ngIf="form.body.trim()">
+                  <div class="tf-preview-bar">
+                    <div class="tf-preview-subject" *ngIf="showSubject && form.subject">
+                      <span class="tf-preview-subject-label">{{ 'nmsTemplates.form.preview.subject' | translate }}</span>
+                      {{ previewSubject }}
+                    </div>
+                    <div class="tf-mode-switch" *ngIf="htmlPreview">
+                      <button type="button" class="tf-mode-btn" [class.active]="previewDevice === 'desktop'" (click)="previewDevice = 'desktop'">
+                        <i class="bi bi-display me-1"></i>{{ 'nmsTemplates.form.preview.desktop' | translate }}
+                      </button>
+                      <button type="button" class="tf-mode-btn" [class.active]="previewDevice === 'mobile'" (click)="previewDevice = 'mobile'">
+                        <i class="bi bi-phone me-1"></i>{{ 'nmsTemplates.form.preview.mobile' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="tf-preview-stage">
+                    <iframe *ngIf="htmlPreview" class="tf-frame tf-frame--tall" sandbox="" [srcdoc]="previewDocument"
+                            [style.width]="previewWidth" [title]="'nmsTemplates.form.preview.frameTitle' | translate"></iframe>
+                    <pre *ngIf="!htmlPreview" class="tf-text-preview tf-text-preview--bubble">{{ previewText }}</pre>
+                  </div>
+                </ng-container>
+              </div>
+
+              <div class="tf-field-error" *ngIf="submitted && !form.body.trim()">
+                <i class="bi bi-exclamation-circle me-1"></i>{{ 'nmsTemplates.form.fields.body.required' | translate }}
+              </div>
+            </div>
+
+            <!-- Send a [TEST] copy to a real inbox / phone before users get it -->
+            <div class="col-12" *ngIf="canSendTest">
+              <ng-container *rouHasPrivilege="'NMS_TEMPLATE_TEST_SEND'">
+                <div class="tf-test-box">
+                  <div class="tf-test-title"><i class="bi bi-send-check me-1"></i>{{ 'nmsTemplates.form.test.title' | translate }}</div>
+                  <p class="tf-test-hint">{{ 'nmsTemplates.form.test.hint' | translate }}</p>
+                  <div class="tf-test-row">
+                    <input class="form-control tf-input" name="testRecipient" [(ngModel)]="testRecipient"
+                           [ngModelOptions]="{standalone: true}" maxlength="254"
+                           [type]="form.channel === 'EMAIL' ? 'email' : 'tel'"
+                           [placeholder]="testRecipientLabelKey | translate">
+                    <button type="button" class="btn btn-outline-primary px-4" (click)="sendTest()" [disabled]="testSending">
+                      <span *ngIf="testSending" class="spinner-border spinner-border-sm me-2" role="status"></span>
+                      <i *ngIf="!testSending" class="bi bi-send me-1"></i>{{ 'nmsTemplates.form.test.send' | translate }}
+                    </button>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Right: attributes sidebar ───────────────────────────────────── -->
+    <div class="tf-sidebar">
+      <div class="card tf-attr-card">
+        <div class="tf-attr-header">
+          <span class="tf-attr-title">
+            <i class="bi bi-braces me-1"></i>{{ 'nmsTemplates.events.attributes' | translate | uppercase }}
+          </span>
+          <span class="tf-attr-sub">{{ 'nmsTemplates.form.clickToCopy' | translate }}</span>
+        </div>
+        <div class="tf-attr-body">
+          <p *ngIf="!form.event" class="tf-attr-hint">
+            <i class="bi bi-info-circle me-1"></i>{{ 'nmsTemplates.form.selectEventHint' | translate }}
+          </p>
+          <p *ngIf="form.event && attributes.length === 0" class="tf-attr-hint">
+            {{ 'nmsTemplates.form.noAttributesForEvent' | translate }}
+          </p>
+          <div class="tf-attr-chips" *ngIf="attributes.length > 0">
+            <button *ngFor="let attr of attributes"
+                    type="button"
+                    class="tf-attr-chip"
+                    (click)="copyAttribute(attr)"
+                    [title]="'nmsTemplates.form.clickToCopyAttr' | translate: { attr: attr }">
+              {{ attr }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tf-attr-card mt-3" *ngIf="placeholderNames.length > 0">
+        <div class="tf-attr-header">
+          <span class="tf-attr-title"><i class="bi bi-sliders me-1"></i>{{ 'nmsTemplates.form.preview.sampleValues' | translate | uppercase }}</span>
+          <span class="tf-attr-sub">{{ 'nmsTemplates.form.preview.sampleHint' | translate }}</span>
+        </div>
+        <div class="tf-attr-body">
+          <div class="tf-sample-row" *ngFor="let name of placeholderNames">
+            <label class="tf-sample-label" [for]="'sample-' + name">{{ name }}</label>
+            <input class="form-control form-control-sm" [id]="'sample-' + name"
+                   [ngModel]="sampleFor(name)" (ngModelChange)="setSample(name, $event)" [ngModelOptions]="{standalone: true}">
+          </div>
+          <button type="button" class="btn btn-link btn-sm p-0 mt-2" (click)="resetSamples()">
+            {{ 'nmsTemplates.form.preview.resetSamples' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
+

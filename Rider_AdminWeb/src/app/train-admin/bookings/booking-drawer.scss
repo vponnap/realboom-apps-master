@@ -1,0 +1,66 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.panel;
+@include wk.text-utils;
+@include wk.section;
+@include wk.chips;
+@include wk.notes;
+@include wk.list;
+
+:host { display: block; font-family: wk.$font; }
+
+.bd__head { align-items: flex-start; padding-bottom: 0.9rem; margin-bottom: 1rem; border-bottom: 1px solid wk.$soft-border; }
+.bd__heading { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.bd__heading h3:focus { outline: none; }
+
+.hero {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid wk.$soft-border;
+  border-radius: 12px;
+  background: wk.$soft-surface;
+}
+.hero__pnr { font-family: wk.$mono; font-size: 1.4rem; font-weight: 800; letter-spacing: 0.04em; color: wk.$ink; direction: ltr; text-align: start; overflow-wrap: anywhere; }
+.hero__badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 0.75rem; }
+
+.fare {
+  width: 100%;
+  font-size: 0.875rem;
+  color: wk.$ink;
+
+  td { padding: 0.3rem 0; }
+  .num { text-align: end; font-variant-numeric: tabular-nums; }
+  &__sub td:first-child { padding-inline-start: 1rem; color: wk.$muted; }
+  &__total td { border-top: 1px solid wk.$soft-border; font-weight: 800; padding-top: 0.5rem; }
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.35rem 0; font-size: 0.875rem; color: wk.$ink; }
+}
+
+.pick {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+
+  li { padding: 0.2rem 0; }
+  label { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.875rem; color: wk.$ink; }
+}
+
+.charges {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid wk.$soft-border;
+  border-radius: 12px;
+  background: wk.$soft-surface;
+
+  h5 { margin: 0 0 0.4rem; font-size: 0.8rem; font-weight: 800; color: wk.$ink; }
+  dl { margin: 0; }
+  dl div { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.2rem 0; font-size: 0.82rem; }
+  dt { font-weight: 500; color: wk.$muted; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; color: wk.$ink; }
+}

@@ -1,0 +1,24 @@
+// Generic list screen: the grid and the pager are rou-shared-lib's rou-common-table / rou-table-footer (same look as
+// the other Rider_Web lists); only the filter bar and the row-action group are styled here.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.rpt-list__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.row-action-btn--danger:hover {
+  color: var(--bs-danger, #dc3545);
+}

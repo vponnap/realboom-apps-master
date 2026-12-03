@@ -1,0 +1,294 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.franchise.detail.kicker' | translate"
+  [title]="'matrimonyOps.agent.franchise.detail.title' | translate"
+  [subtitle]="'matrimonyOps.agent.franchise.detail.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <a routerLink=".." class="btn-secondary">
+      <i class="bi bi-arrow-left"></i> {{ 'matrimonyOps.agent.franchise.detail.back' | translate }}
+    </a>
+  </div>
+</rou-page-header>
+
+@if (detail; as d) {
+  <div class="card">
+    <h4>{{ d.proposal.sideA.fullName || d.proposal.sideA.profileId }} &harr; {{ d.proposal.sideB.fullName || d.proposal.sideB.profileId }}</h4>
+    <p>
+      <strong>{{ 'matrimonyOps.agent.franchise.detail.stage' | translate }}:</strong> {{ stageLabel(d.proposal.stage) }}
+    </p>
+    @if (d.proposal.franchiseBId) {
+      <p><span class="badge">{{ 'matrimonyOps.agent.franchise.detail.twoFranchises' | translate }}</span></p>
+    }
+    @if (d.proposal.sideA.agent; as agent) {
+      <p>
+        <strong>{{ 'matrimonyOps.agent.franchise.detail.agentOf' | translate: { name: d.proposal.sideA.fullName || d.proposal.sideA.profileId } }}:</strong>
+        @if (agent.email) {
+          <a [href]="'mailto:' + agent.email">{{ agent.email }}</a>
+        }
+        @if (agent.phoneNumber) {
+          <a [href]="'tel:' + agent.phoneNumber">{{ agent.phoneNumber }}</a>
+        }
+      </p>
+    }
+    @if (d.proposal.sideB.agent; as agent) {
+      <p>
+        <strong>{{ 'matrimonyOps.agent.franchise.detail.agentOf' | translate: { name: d.proposal.sideB.fullName || d.proposal.sideB.profileId } }}:</strong>
+        @if (agent.email) {
+          <a [href]="'mailto:' + agent.email">{{ agent.email }}</a>
+        }
+        @if (agent.phoneNumber) {
+          <a [href]="'tel:' + agent.phoneNumber">{{ agent.phoneNumber }}</a>
+        }
+      </p>
+    }
+    @if (d.proposal.sideA.agent || d.proposal.sideB.agent) {
+      <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.detail.callAgent' | translate }}</p>
+    }
+    @if (d.proposal.meetingAt) {
+      <p>
+        <strong>{{ 'matrimonyOps.agent.franchise.detail.meeting' | translate }}:</strong>
+        {{ d.proposal.meetingAt | date: 'medium' }}, {{ d.proposal.meetingVenue }}
+      </p>
+    }
+    @if (d.proposal.weddingDate) {
+      <p>
+        <strong>{{ 'matrimonyOps.agent.franchise.detail.weddingDate' | translate }}:</strong> {{ d.proposal.weddingDate | date: 'mediumDate' }}
+      </p>
+    }
+    @if (d.proposal.declineReason) {
+      <p>
+        <strong>{{ 'matrimonyOps.agent.franchise.detail.declineReason' | translate }}:</strong> {{ d.proposal.declineReason }}
+      </p>
+    }
+  </div>
+
+  <div class="card">
+    <h4><i class="bi bi-clock-history"></i> {{ 'matrimonyOps.agent.franchise.detail.history' | translate }}</h4>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'matrimonyOps.agent.franchise.detail.columns.when' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.franchise.detail.columns.stage' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.franchise.detail.columns.answeredBy' | translate }}</th>
+          <th>{{ 'matrimonyOps.agent.franchise.detail.columns.note' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (event of d.events; track event.at) {
+          <tr>
+            <td>{{ event.at | date: 'medium' }}</td>
+            <td>{{ stageLabel(event.toStage) }}</td>
+            <td>{{ event.answeredBy ? ('matrimonyOps.agent.franchise.answeredBy.' + event.answeredBy | translate) : '' }}</td>
+            <td>{{ event.reason || event.note }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (d.proposal.stage === 'CONFIRMED') {
+    <div class="card" *rouHasPrivilege="privileges.createSuccessStory">
+      <h4><i class="bi bi-heart"></i> {{ 'matrimonyOps.agent.franchise.detail.story.title' | translate }}</h4>
+      <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.detail.story.hint' | translate }}</p>
+      <p>
+        <a routerLink="../../consent">{{ 'matrimonyOps.agent.franchise.detail.story.consentLink' | translate }}</a>
+      </p>
+      @if (storyCreated) {
+        <p>{{ 'matrimonyOps.agent.franchise.detail.story.created' | translate }}</p>
+      } @else {
+        <form [formGroup]="storyForm" (ngSubmit)="createSuccessStory()">
+          <div class="form-group">
+            <label for="story-title">{{ 'matrimonyOps.agent.franchise.detail.story.titleLabel' | translate }}</label>
+            <input id="story-title" type="text" class="form-control" maxlength="200" formControlName="title" />
+          </div>
+          <div class="form-group">
+            <label for="story-text">{{ 'matrimonyOps.agent.franchise.detail.story.storyLabel' | translate }}</label>
+            <textarea id="story-text" class="form-control" rows="5" maxlength="5000" formControlName="story"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="story-proof">{{ 'matrimonyOps.agent.franchise.detail.story.proofLabel' | translate }}</label>
+            <input id="story-proof" type="text" class="form-control" maxlength="100" formControlName="proofDocumentId" />
+            <span class="stat-hint">{{ 'matrimonyOps.agent.franchise.detail.story.proofHint' | translate }}</span>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-primary" [disabled]="creatingStory">
+              @if (creatingStory) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              }
+              {{ 'matrimonyOps.agent.franchise.detail.story.submit' | translate }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  }
+
+  @if (d.proposal.stage === 'MARRIAGE_FIXED' || d.proposal.stage === 'CONFIRMED') {
+    <div class="card">
+      <h4><i class="bi bi-patch-check"></i> {{ 'matrimonyOps.agent.franchise.detail.confirm.title' | translate }}</h4>
+      <p>
+        <strong>{{ 'matrimonyOps.agent.franchise.detail.confirm.sideA' | translate }}:</strong>
+        {{ d.proposal.confirmedAAt ? (d.proposal.confirmedAAt | date: 'medium') : ('matrimonyOps.agent.franchise.detail.confirm.notYet' | translate) }}
+      </p>
+      <p>
+        <strong>{{ 'matrimonyOps.agent.franchise.detail.confirm.sideB' | translate }}:</strong>
+        {{ d.proposal.confirmedBAt ? (d.proposal.confirmedBAt | date: 'medium') : ('matrimonyOps.agent.franchise.detail.confirm.notYet' | translate) }}
+      </p>
+      @if (d.proposal.commissionStatus) {
+        <p>
+          <strong>{{ 'matrimonyOps.agent.franchise.detail.commission.title' | translate }}:</strong>
+          {{ commissionLabel(d.proposal.commissionStatus) }}
+        </p>
+        @if (d.proposal.commissionStatus === 'PENDING') {
+          <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.detail.commission.pendingHint' | translate }}</p>
+        }
+      }
+      @if (awaitingConfirmation) {
+        <div *rouHasPrivilege="privileges.confirmMarriage">
+          <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.detail.confirm.hint' | translate }}</p>
+          <form [formGroup]="confirmForm" (ngSubmit)="confirmMarriage()">
+            <div class="form-group">
+              <label for="confirm-side">{{ 'matrimonyOps.agent.franchise.detail.confirm.side' | translate }}</label>
+              <rou-searchable-select
+               
+                inputId="confirm-side"
+                formControlName="side"
+                [allowOther]="false"
+                [placeholder]="'matrimonyOps.agent.franchise.detail.confirm.chooseSide' | translate">
+                @for (side of sidesToConfirm; track side) {
+                <rou-ss-option [value]="side" [label]="(side === 'A' ? 'matrimonyOps.agent.franchise.detail.confirm.sideA' : 'matrimonyOps.agent.franchise.detail.confirm.sideB') | translate"></rou-ss-option>
+                }
+              </rou-searchable-select>
+            </div>
+            <div class="form-group">
+              <label for="confirm-answered-by">{{ 'matrimonyOps.agent.franchise.detail.answeredBy' | translate }}</label>
+              <rou-searchable-select
+               
+                inputId="confirm-answered-by"
+                formControlName="answeredBy"
+                [allowOther]="false"
+                [placeholder]="'matrimonyOps.agent.franchise.detail.chooseAnsweredBy' | translate">
+                @for (option of answeredByOptions; track option.value) {
+                <rou-ss-option [value]="option.value" [label]="option.labelKey | translate"></rou-ss-option>
+                }
+              </rou-searchable-select>
+            </div>
+            <div class="form-group">
+              <label for="confirm-mode">{{ 'matrimonyOps.agent.franchise.detail.confirm.mode' | translate }}</label>
+              <rou-searchable-select
+               
+                inputId="confirm-mode"
+                formControlName="mode"
+                [allowOther]="false"
+                [placeholder]="'matrimonyOps.agent.franchise.detail.confirm.chooseMode' | translate">
+                @for (option of consentModes; track option.value) {
+                <rou-ss-option [value]="option.value" [label]="option.labelKey | translate"></rou-ss-option>
+                }
+              </rou-searchable-select>
+            </div>
+            @if (confirmForm.controls.mode.value === 'SIGNED_FORM') {
+              <div class="form-group">
+                <label for="confirm-evidence">{{ 'matrimonyOps.agent.franchise.detail.confirm.evidence' | translate }}</label>
+                <input id="confirm-evidence" type="text" class="form-control" maxlength="100" formControlName="evidenceDocumentId" />
+              </div>
+            }
+            <div class="actions">
+              <button type="submit" class="btn-primary" [disabled]="confirming">
+                @if (confirming) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                {{ 'matrimonyOps.agent.franchise.detail.confirm.submit' | translate }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="card" *rouHasPrivilege="privileges.recordStep">
+    <h4><i class="bi bi-pencil-square"></i> {{ 'matrimonyOps.agent.franchise.detail.recordTitle' | translate }}</h4>
+    @if (ended) {
+      <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.detail.ended' | translate }}</p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-group">
+          <label for="step-stage">{{ 'matrimonyOps.agent.franchise.detail.nextStage' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="step-stage"
+            formControlName="stage"
+            [allowOther]="false"
+            [placeholder]="'matrimonyOps.agent.franchise.detail.chooseStage' | translate">
+            @for (stage of d.allowedNext; track stage) {
+            <rou-ss-option [value]="stage" [label]="stageLabel(stage)"></rou-ss-option>
+            }
+          </rou-searchable-select>
+        </div>
+        @if (needs.answeredBy) {
+          <div class="form-group">
+            <label for="step-answered-by">{{ 'matrimonyOps.agent.franchise.detail.answeredBy' | translate }}</label>
+            <rou-searchable-select
+             
+              inputId="step-answered-by"
+              formControlName="answeredBy"
+              [allowOther]="false"
+              [placeholder]="'matrimonyOps.agent.franchise.detail.chooseAnsweredBy' | translate">
+              @for (option of answeredByOptions; track option.value) {
+              <rou-ss-option [value]="option.value" [label]="option.labelKey | translate"></rou-ss-option>
+              }
+            </rou-searchable-select>
+          </div>
+          <div class="form-group">
+            <label for="step-channel">{{ 'matrimonyOps.agent.franchise.detail.channel' | translate }}</label>
+            <rou-searchable-select
+             
+              inputId="step-channel"
+              formControlName="channel"
+              [allowOther]="false"
+              [placeholder]="'matrimonyOps.agent.franchise.detail.chooseChannel' | translate">
+              @for (option of channelOptions; track option.value) {
+              <rou-ss-option [value]="option.value" [label]="option.labelKey | translate"></rou-ss-option>
+              }
+            </rou-searchable-select>
+          </div>
+        }
+        @if (needs.reason) {
+          <div class="form-group">
+            <label for="step-reason">{{ 'matrimonyOps.agent.franchise.detail.reason' | translate }}</label>
+            <input id="step-reason" type="text" class="form-control" maxlength="500" formControlName="reason" />
+          </div>
+        }
+        @if (needs.meeting) {
+          <div class="form-group">
+            <label for="step-meeting-at">{{ 'matrimonyOps.agent.franchise.detail.meetingAt' | translate }}</label>
+            <input id="step-meeting-at" type="datetime-local" class="form-control" formControlName="meetingAt" />
+          </div>
+          <div class="form-group">
+            <label for="step-venue">{{ 'matrimonyOps.agent.franchise.detail.meetingVenue' | translate }}</label>
+            <input id="step-venue" type="text" class="form-control" maxlength="300" formControlName="meetingVenue" />
+          </div>
+        }
+        @if (needs.weddingDate) {
+          <div class="form-group">
+            <label for="step-wedding">{{ 'matrimonyOps.agent.franchise.detail.weddingDateOptional' | translate }}</label>
+            <input id="step-wedding" type="date" class="form-control" formControlName="weddingDate" />
+          </div>
+        }
+        <div class="form-group">
+          <label for="step-note">{{ 'matrimonyOps.agent.franchise.detail.note' | translate }}</label>
+          <textarea id="step-note" class="form-control" rows="2" maxlength="1000" formControlName="note"></textarea>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-primary" [disabled]="saving">
+            @if (saving) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.agent.franchise.detail.record' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+}

@@ -1,0 +1,64 @@
+# CI image that builds the jar INSIDE Docker, so the Jenkins workspace only needs this service folder
+# (no sibling Rider_ResilientClient checkout, no host Gradle/JDK step).
+#
+#   docker build -f Dockerfile.ci \
+#     --build-arg GIT_REF=uat \
+#     --secret id=git_token,env=GIT_TOKEN \   # only if the repo is private
+#     -t bestride-pricingservice .
+#
+# Stage 1 sparse-clones just Rider_ResilientClient from the monorepo (settings.gradle includes it as
+# ../Rider_ResilientClient), puts this service's sources next to it and runs the Gradle build.
+FROM eclipse-temurin:21-jdk AS build
+
+ARG REPO_URL=https://github.com/Rajasekhara018/bestride-rider-app.git
+ARG GIT_REF=uat
+
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /ws
+
+RUN --mount=type=secret,id=git_token \
+    set -e; \
+    URL="$REPO_URL"; \
+    if [ -s /run/secrets/git_token ]; then URL="https://x-access-token:$(cat /run/secrets/git_token)@${REPO_URL#https://}"; fi; \
+    git clone --depth 1 --branch "$GIT_REF" --filter=blob:none --sparse "$URL" repo; \
+    cd repo && git sparse-checkout set Rider_ResilientClient && \
+    mv Rider_ResilientClient /ws/Rider_ResilientClient && cd /ws && rm -rf repo
+
+WORKDIR /ws/Rider_PricingService
+COPY . .
+RUN chmod +x ./gradlew && ./gradlew clean bootJar -x test --no-daemon \
+    -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m"
+
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+ENV TZ=Asia/Kolkata
+
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata \
+    && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
+    && echo $TZ > /etc/timezone \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /ws/Rider_PricingService/build/libs/*.jar app.jar
+
+ENV MALLOC_ARENA_MAX=2
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=45 \
+ -XX:MaxMetaspaceSize=160m \
+ -XX:MaxDirectMemorySize=32m \
+ -XX:ReservedCodeCacheSize=48m \
+ -Xss512k \
+ -XX:ActiveProcessorCount=1 \
+ -XX:+UseSerialGC \
+ -XX:TieredStopAtLevel=1 \
+ -XX:+ExitOnOutOfMemoryError \
+ -Duser.timezone=Asia/Kolkata"
+
+ENV SERVER_TOMCAT_THREADS_MAX=30 \
+    SPRING_DATA_MONGODB_MAX_POOL_SIZE=10
+
+EXPOSE 9114
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

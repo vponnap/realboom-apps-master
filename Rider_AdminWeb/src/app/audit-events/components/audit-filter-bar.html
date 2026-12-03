@@ -1,0 +1,100 @@
+<form class="wk-filters" [formGroup]="form" (ngSubmit)="submit()" role="search"
+      [attr.aria-label]="'adminAuditEvents.filters.ariaLabel' | translate">
+  <div class="wk-filters__head"><i class="bi bi-funnel-fill" aria-hidden="true"></i><span>{{ 'adminAuditEvents.filters.title' | translate }}</span></div>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-from">{{ 'adminAuditEvents.filters.from' | translate }}</label>
+      <input id="ae-from" type="datetime-local" class="form-control form-control-sm" formControlName="from" />
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-to">{{ 'adminAuditEvents.filters.to' | translate }}</label>
+      <input id="ae-to" type="datetime-local" class="form-control form-control-sm" formControlName="to"
+             [class.is-invalid]="rangeInvalid" />
+      <div class="invalid-feedback" *ngIf="rangeInvalid">{{ 'adminAuditEvents.filters.rangeInvalid' | translate }}</div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-user">{{ 'adminAuditEvents.filters.userId' | translate }}</label>
+      <input id="ae-user" type="text" class="form-control form-control-sm" formControlName="userId"
+             [placeholder]="'adminAuditEvents.filters.userIdPlaceholder' | translate" autocomplete="off" />
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-role">{{ 'adminAuditEvents.filters.role' | translate }}</label>
+      <rou-searchable-select
+       
+        inputId="ae-role"
+        formControlName="role"
+        [allowOther]="false"
+        [placeholder]="'adminAuditEvents.filters.any' | translate">
+        <rou-ss-option *ngFor="let r of roles" [value]="r" [label]="r"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-feature">{{ 'adminAuditEvents.filters.feature' | translate }}</label>
+      <input id="ae-feature" type="text" class="form-control form-control-sm" formControlName="feature"
+             list="ae-feature-list" [placeholder]="'adminAuditEvents.filters.featurePlaceholder' | translate" autocomplete="off" />
+      <datalist id="ae-feature-list"><option *ngFor="let f of features" [value]="f"></option></datalist>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-screen">{{ 'adminAuditEvents.filters.screenKey' | translate }}</label>
+      <rou-searchable-select
+       
+        inputId="ae-screen"
+        formControlName="screenKey"
+        [allowOther]="false"
+        [placeholder]="'adminAuditEvents.filters.any' | translate">
+        <rou-ss-option *ngFor="let s of screenKeys" [value]="s" [label]="s"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-outcome">{{ 'adminAuditEvents.filters.outcome' | translate }}</label>
+      <rou-searchable-select
+       
+        inputId="ae-outcome"
+        formControlName="outcome"
+        [allowOther]="false"
+        [placeholder]="'adminAuditEvents.filters.any' | translate">
+        <rou-ss-option *ngFor="let o of outcomes" [value]="o" [label]="labelKey(outcomeLabelKeys, o) ? (labelKey(outcomeLabelKeys, o)! | translate) : o"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-channel">{{ 'adminAuditEvents.filters.channel' | translate }}</label>
+      <rou-searchable-select
+       
+        inputId="ae-channel"
+        formControlName="channel"
+        [allowOther]="false"
+        [placeholder]="'adminAuditEvents.filters.any' | translate">
+        <rou-ss-option *ngFor="let c of channels" [value]="c" [label]="labelKey(channelLabelKeys, c) ? (labelKey(channelLabelKeys, c)! | translate) : c"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-2">
+      <label class="wk-field__label" for="ae-method">{{ 'adminAuditEvents.filters.method' | translate }}</label>
+      <rou-searchable-select
+       
+        inputId="ae-method"
+        formControlName="method"
+        [allowOther]="false"
+        [placeholder]="'adminAuditEvents.filters.any' | translate">
+        <rou-ss-option *ngFor="let m of methods" [value]="m" [label]="m"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4">
+      <label class="wk-field__label" for="ae-path">{{ 'adminAuditEvents.filters.path' | translate }}</label>
+      <input id="ae-path" type="search" class="form-control form-control-sm" formControlName="path"
+             [placeholder]="'adminAuditEvents.filters.pathPlaceholder' | translate" autocomplete="off" />
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="wk-field__label" for="ae-corr">{{ 'adminAuditEvents.filters.correlationId' | translate }}</label>
+      <input id="ae-corr" type="text" class="form-control form-control-sm" formControlName="correlationId"
+             [placeholder]="'adminAuditEvents.filters.correlationIdPlaceholder' | translate" autocomplete="off" />
+    </div>
+    <div class="col-12 col-lg-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm flex-fill" [disabled]="disabled || rangeInvalid">
+        <i class="bi bi-search me-1" aria-hidden="true"></i>{{ 'adminAuditEvents.filters.apply' | translate }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" [disabled]="disabled" (click)="clear()">
+        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ 'adminAuditEvents.filters.reset' | translate }}
+      </button>
+    </div>
+  </div>
+</form>

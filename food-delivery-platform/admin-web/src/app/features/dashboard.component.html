@@ -1,0 +1,70 @@
+<div class="page">
+  <div class="page-head">
+    <div class="page-title-row">
+      <span class="page-icon"><mat-icon>space_dashboard</mat-icon></span>
+      <div><h1>Dashboard</h1><p class="muted">Live platform operations overview</p></div>
+    </div>
+  </div>
+  @if (loading()) {
+    <div class="card">Loading dashboard...</div>
+  } @else {
+    <div class="metrics">
+      @for (item of metrics(); track item.label) {
+        <div class="card metric">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <div>
+            <b>{{ item.value }}</b
+            ><span>{{ item.label }}</span>
+          </div>
+        </div>
+      }
+    </div>
+    <div class="card">
+      <h2>30-day revenue trend</h2>
+      <div class="chart">
+        @for (point of revenueTrend(); track point[0]) {
+          <div class="column" [title]="point[0] + ': INR ' + point[1]">
+            <div class="fill" [style.height.%]="bar(point[1])"></div>
+            <small>{{ point[0].slice(5) }}</small>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="breakdowns">
+      <div class="card">
+        <h2>Order status</h2>
+        @for (item of orderBreakdown(); track item[0]) {
+          <p>
+            <span>{{ item[0] }}</span
+            ><b>{{ item[1] }}</b>
+          </p>
+        }
+      </div>
+      <div class="card">
+        <h2>Payment status</h2>
+        @for (item of paymentBreakdown(); track item[0]) {
+          <p>
+            <span>{{ item[0] }}</span
+            ><b>{{ item[1] }}</b>
+          </p>
+        }
+      </div>
+    </div>
+    <div class="card">
+      <h2>Recent orders</h2>
+      <div class="table">
+        <div class="row head">
+          <b>Order</b><b>Customer</b><b>Status</b><b>Total</b>
+        </div>
+        @for (order of orders(); track order["orderId"]) {
+          <div class="row">
+            <span>{{ order["orderNumber"] }}</span
+            ><span>{{ order["customerName"] || "Customer" }}</span
+            ><span class="pill">{{ order["orderStatus"] }}</span
+            ><span>INR {{ order["totalAmount"] }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

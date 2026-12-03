@@ -1,0 +1,2135 @@
+{
+  "matrimonyOps": {
+    "insights": {
+      "kicker": "Overview",
+      "title": "Insights",
+      "subtitle": "Trends, drop-off, revenue shape and who is actually on the platform.",
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "dateRange": "Date range",
+      "bucketedBy": "bucketed by {{interval}}",
+      "errors": {
+        "load": "Could not load insights. Try again."
+      },
+      "tabs": {
+        "trends": "Trends",
+        "journey": "Journey & Team",
+        "revenue": "Revenue",
+        "members": "Members"
+      },
+      "presets": {
+        "d7": "7 days",
+        "d30": "30 days",
+        "d90": "90 days",
+        "m12": "12 months"
+      },
+      "interval": {
+        "DAY": "day",
+        "WEEK": "week",
+        "MONTH": "month"
+      },
+      "series": {
+        "signups": "Sign-ups",
+        "profilesCreated": "Profiles created",
+        "profilesApproved": "Approved",
+        "profilesRejected": "Rejected",
+        "interestsSent": "Interests sent",
+        "mutualMatches": "Mutual matches",
+        "messagesSent": "Messages",
+        "reportsRaised": "Reports raised",
+        "revenueGross": "Gross revenue",
+        "refunds": "Refunds",
+        "paymentsFailed": "Failed payments"
+      },
+      "seriesNames": {
+        "members": "Members",
+        "gross": "Gross",
+        "net": "Net",
+        "men": "Men",
+        "women": "Women",
+        "profilesApproved": "Profiles approved",
+        "profilesRejected": "Profiles rejected",
+        "reportsActioned": "Reports actioned",
+        "reportsDismissed": "Reports dismissed",
+        "successStories": "Success stories",
+        "paymentActions": "Payment actions"
+      },
+      "charts": {
+        "growth": {
+          "title": "Growth",
+          "hint": "New members and profiles over time - the top of the funnel."
+        },
+        "moderation": {
+          "title": "Review throughput",
+          "hint": "Approvals and rejections against the reports coming in."
+        },
+        "engagement": {
+          "title": "Engagement",
+          "hint": "Interests, matches and messages - whether members are actually using the product."
+        },
+        "funnel": {
+          "title": "Sign-up cohort funnel",
+          "hint": "Members who joined in this range, followed forwards through the journey."
+        },
+        "reviewers": {
+          "title": "Decisions by reviewer",
+          "hint": "Who handled what in this range - stacked by the kind of decision."
+        },
+        "revenueTrend": {
+          "title": "Revenue and refunds",
+          "hint": "Gross taken against money given back - never just the net figure."
+        },
+        "byGateway": {
+          "title": "By gateway",
+          "hint": "Where the money came in."
+        },
+        "byProduct": {
+          "title": "By product",
+          "hint": "Subscriptions against credit packs."
+        },
+        "ageGender": {
+          "title": "Age and gender",
+          "hint": "Read across each band: a lopsided row is a matching problem, not a chart quirk."
+        },
+        "cities": {
+          "title": "Top cities",
+          "hint": "Where members actually are, split by gender."
+        },
+        "language": {
+          "title": "Mother tongue",
+          "hint": "The language communities the platform actually serves."
+        }
+      },
+      "funnel": {
+        "heading": "Stage by stage",
+        "copy": "Each row is measured against the members who signed up in this range, followed forwards.",
+        "columns": {
+          "stage": "Stage",
+          "members": "Members",
+          "fromPrevious": "From previous",
+          "dropOff": "Drop-off",
+          "fromSignup": "From sign-up"
+        }
+      },
+      "queue": {
+        "waitingNow": "waiting right now",
+        "oldestWaiting": "Oldest waiting",
+        "medianDecision": "Median time to decide"
+      },
+      "reviewers": {
+        "empty": "No ops decisions recorded in this range."
+      },
+      "revenue": {
+        "grossCollected": "Gross collected",
+        "successfulPayments": "{{count}} successful payments",
+        "refunded": "Refunded",
+        "refundedHint": "money given back in this range",
+        "net": "Net",
+        "avgPerPayment": "avg {{avg}} per payment",
+        "subscriptions": "Subscriptions",
+        "expiringSoon": "{{count}} expiring within 30 days"
+      },
+      "gateway": {
+        "heading": "Gateway health",
+        "copy": "A gateway quietly failing half its attempts is a revenue leak, not a chart.",
+        "empty": "No payments in this range.",
+        "columns": {
+          "gateway": "Gateway",
+          "gross": "Gross",
+          "refunded": "Refunded",
+          "net": "Net",
+          "succeeded": "Succeeded",
+          "failed": "Failed",
+          "successRate": "Success rate"
+        }
+      },
+      "members": {
+        "summary": "approved profiles — pending and rejected ones are excluded, since members can't see those either."
+      },
+      "state": {
+        "heading": "Supply and demand by state",
+        "copy": "The balance column is the one that matters: a state with six men per woman will disappoint most of them however good the matching is.",
+        "empty": "No approved profiles yet.",
+        "columns": {
+          "state": "State",
+          "profiles": "Profiles",
+          "men": "Men",
+          "women": "Women",
+          "balance": "Balance"
+        }
+      },
+      "time": {
+        "minutes": "{{m}}m",
+        "hoursMinutes": "{{h}}h {{m}}m",
+        "daysHours": "{{d}}d {{h}}h"
+      },
+      "skew": {
+        "menNoWomen": "{{men}} men, no women",
+        "menPerWoman": "{{ratio}} men per woman"
+      }
+    },
+    "dashboard": {
+      "kicker": "Overview",
+      "title": "Platform Dashboard",
+      "subtitle": "A live snapshot of users, profiles, and moderation activity.",
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "totals": "Platform Totals",
+      "errors": {
+        "load": "Could not load platform analytics."
+      },
+      "tiles": {
+        "netCollected": "Net collected",
+        "netCollectedHint": "{{gross}} gross less {{refunded}} refunded",
+        "successfulPayments": "Successful payments",
+        "successfulPaymentsHint": "{{pending}} pending · {{failed}} failed",
+        "refunds": "Refunds",
+        "refundsHint": "{{amount}}",
+        "activeSubscriptions": "Active subscriptions",
+        "activeSubscriptionsHint": "Not cancelled and not yet expired"
+      },
+      "bars": {
+        "users": "Users",
+        "profiles": "Profiles",
+        "interests": "Interests",
+        "messages": "Messages",
+        "referrals": "Referrals"
+      },
+      "groups": {
+        "users": "Users",
+        "profiles": "Profiles",
+        "interests": "Interests",
+        "reports": "Reports",
+        "successStories": "Success Stories"
+      },
+      "segments": {
+        "active": "Active",
+        "deactivated": "Deactivated",
+        "deleted": "Deleted",
+        "pendingReview": "Pending review",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "actioned": "Actioned",
+        "dismissed": "Dismissed"
+      },
+      "home": {
+        "review": "Review",
+        "kpisLabel": "Money at a glance",
+        "attentionTitle": "Needs your decision",
+        "attentionWaiting": "{{count}} queues waiting",
+        "attentionNone": "Nothing is waiting for review.",
+        "totalsSubtitle": "Users, profiles, interests, messages and referrals on the platform",
+        "noData": "No data yet",
+        "groupSubtitle": "Split by status",
+        "queues": {
+          "profiles": "Profiles waiting for review",
+          "reports": "Reports waiting for action",
+          "stories": "Success stories waiting for approval"
+        },
+        "briefing": {
+          "headline": "Moderation queues are not empty.",
+          "need": "{{count}} items need a decision",
+          "clear": "All moderation queues are clear."
+        }
+      }
+    },
+    "auditLog": {
+      "kicker": "System",
+      "title": "Audit Log",
+      "subtitle": "Every security/policy-sensitive ops decision — profile, report, and success-story review outcomes, plus account enforcement.",
+      "refresh": "Refresh",
+      "errors": {
+        "load": "Could not load the audit log."
+      },
+      "empty": "No audit entries yet.",
+      "columns": {
+        "action": "Action",
+        "entity": "Entity",
+        "actor": "Actor",
+        "details": "Details",
+        "when": "When"
+      },
+      "actions": {
+        "PROFILE_APPROVED": "Profile approved",
+        "PROFILE_REJECTED": "Profile rejected",
+        "REPORT_ACTIONED": "Report actioned",
+        "REPORT_DISMISSED": "Report dismissed",
+        "SUCCESS_STORY_APPROVED": "Success story approved",
+        "SUCCESS_STORY_REJECTED": "Success story rejected",
+        "OPS_USER_SUSPENDED": "Ops user suspended",
+        "CUSTOMER_ACCOUNT_WARNED": "Customer account warned",
+        "CUSTOMER_ACCOUNT_SUSPENDED": "Customer account suspended"
+      }
+    },
+    "blocks": {
+      "kicker": "Safety",
+      "title": "Blocks",
+      "subtitle": "Every member-to-member block, for moderation visibility.",
+      "refresh": "Refresh",
+      "errors": {
+        "load": "Could not load blocks."
+      },
+      "empty": "No blocks recorded.",
+      "columns": {
+        "blocker": "Blocker",
+        "blocked": "Blocked",
+        "when": "When"
+      }
+    },
+    "matchDigest": {
+      "kicker": "Matchmaking",
+      "title": "Match Digest",
+      "subtitle": "Manually trigger the match-suggestion email digest for all eligible members.",
+      "heading": "Send match digests",
+      "copy": "This scans every member with an active preference, computes fresh match suggestions, and emails a digest to each of them. It normally runs on a schedule — use this only to trigger an out-of-cycle send.",
+      "sendNow": "Send now",
+      "profilesConsidered": "Profiles considered",
+      "digestsSent": "Digests sent",
+      "confirm": {
+        "title": "Send match digests now?",
+        "message": "Emails a fresh set of match suggestions to every eligible member. This runs immediately and cannot be undone once sent.",
+        "confirmLabel": "Send digests"
+      },
+      "toast": {
+        "sent": "Sent {{count}} digest emails.",
+        "failed": "Could not send match digests."
+      }
+    },
+    "profile": {
+      "kicker": "Account",
+      "title": "My Profile",
+      "subtitle": "Your ops account details and security status.",
+      "opsAccount": "OPS Account",
+      "tabs": {
+        "profile": "My Profile",
+        "password": "Change Password",
+        "security": "Security & Devices"
+      },
+      "accountStatus": {
+        "ACTIVE": "Active",
+        "DEACTIVATED": "Deactivated",
+        "DELETED": "Deleted",
+        "SUSPENDED": "Suspended",
+        "PENDING_ACTIVATION": "Pending activation"
+      },
+      "avatar": {
+        "alt": "Your profile picture",
+        "changeAria": "Change profile picture",
+        "addAria": "Add a profile picture",
+        "changePhoto": "Change photo",
+        "uploadPhoto": "Upload photo",
+        "remove": "Remove",
+        "hint": "JPEG, PNG or WEBP · up to {{max}}MB",
+        "errorType": "Choose a JPEG, PNG or WEBP image.",
+        "errorSize": "Image must not exceed {{max}}MB."
+      },
+      "details": {
+        "accountStatus": "Account status",
+        "memberSince": "Member since",
+        "phoneNumber": "Phone number",
+        "verified": "Verified",
+        "notVerified": "Not verified",
+        "notSet": "Not set",
+        "change": "Change",
+        "add": "Add"
+      },
+      "actions": {
+        "cancel": "Cancel",
+        "refresh": "Refresh"
+      },
+      "phone": {
+        "addTitle": "Add & verify a phone number",
+        "addCopy": "We'll text a 6-digit code to confirm it's yours.",
+        "invalid": "Enter a valid phone number.",
+        "sendCode": "Send code",
+        "enterCodeTitle": "Enter verification code",
+        "sentTo": "Sent to {{phone}}.",
+        "sixDigitCode": "6-digit code",
+        "verify": "Verify"
+      },
+      "password": {
+        "title": "Change password",
+        "copy": "Changing your password signs out every other device you're logged in on.",
+        "current": "Current password",
+        "new": "New password",
+        "minLength": "Must be at least 8 characters.",
+        "confirm": "Confirm new password",
+        "mismatch": "Passwords don't match.",
+        "update": "Update password"
+      },
+      "security": {
+        "loginActivity": "Login activity",
+        "lastSuccess": "Last successful login",
+        "lastFailed": "Last failed login",
+        "failedAttempts": "Failed login attempts since last success",
+        "passwordChanged": "Password last changed",
+        "never": "Never",
+        "activeDevices": "Active devices",
+        "signOutOthers": "Sign out other devices",
+        "devicesCopy": "Review where you're signed in and sign out anything you don't recognize.",
+        "signOutDevice": "Sign out this device"
+      },
+      "sessions": {
+        "empty": "No session history yet.",
+        "device": "Device",
+        "thisDevice": "(this device)",
+        "ipAddress": "IP address",
+        "lastActive": "Last active",
+        "status": "Status",
+        "revoked": "Revoked",
+        "active": "Active"
+      },
+      "toasts": {
+        "passwordChanged": "Password changed. Your other sessions have been signed out.",
+        "passwordChangeFailed": "Could not change password.",
+        "deviceSignedOut": "Device signed out.",
+        "deviceSignOutFailed": "Could not sign out that device.",
+        "othersSignedOut": "Signed out of every other device.",
+        "othersSignOutFailed": "Could not sign out other devices.",
+        "codeSent": "Verification code sent.",
+        "codeSendFailed": "Could not send verification code.",
+        "phoneVerified": "Phone number verified.",
+        "codeInvalid": "Invalid or expired code.",
+        "avatarUpdated": "Profile picture updated.",
+        "avatarUploadFailed": "Could not upload that image.",
+        "avatarRemoved": "Profile picture removed.",
+        "avatarRemoveFailed": "Could not remove the picture."
+      },
+      "dialogs": {
+        "signOutDevice": {
+          "title": "Sign out this device?",
+          "message": "This immediately signs out the \"{{device}}\" session.",
+          "confirm": "Sign out device"
+        },
+        "signOutOthers": {
+          "title": "Sign out every other device?",
+          "message": "This immediately signs out all sessions except the one you’re using right now.",
+          "confirm": "Sign out other devices"
+        },
+        "removeAvatar": {
+          "title": "Remove your profile picture?",
+          "message": "Your initials will be shown instead. You can upload a new picture at any time.",
+          "confirm": "Remove picture"
+        }
+      }
+    },
+    "reports": {
+      "kicker": "Safety",
+      "title": "Reports",
+      "subtitle": "Review member reports and take action or dismiss them.",
+      "refresh": "Refresh",
+      "tabs": {
+        "pending": "Pending",
+        "all": "All"
+      },
+      "empty": "No reports here right now.",
+      "errors": {
+        "load": "Could not load reports."
+      },
+      "action": {
+        "dismiss": "Dismiss",
+        "takeAction": "Take action"
+      },
+      "columns": {
+        "reportedProfile": "Reported profile",
+        "reporter": "Reporter",
+        "reason": "Reason",
+        "notes": "Notes",
+        "status": "Status",
+        "enforcement": "Enforcement",
+        "reported": "Reported"
+      },
+      "reasons": {
+        "INAPPROPRIATE_PHOTOS": "Inappropriate photos",
+        "FAKE_PROFILE": "Fake profile",
+        "HARASSMENT": "Harassment",
+        "SPAM": "Spam",
+        "OTHER": "Other"
+      },
+      "statuses": {
+        "PENDING": "Pending",
+        "ACTIONED": "Actioned",
+        "DISMISSED": "Dismissed"
+      },
+      "enforcement": {
+        "WARNING": "Warned",
+        "SUSPEND_ACCOUNT": "Suspended"
+      },
+      "dismissDialog": {
+        "title": "Dismiss this report?",
+        "message": "No action will be taken against the reported profile.",
+        "confirm": "Dismiss",
+        "notes": "Notes"
+      },
+      "actionDialog": {
+        "title": "Take action on this report?",
+        "message": "Records the outcome and — if you pick Warning or Suspend — enforces it on the reported member's account immediately.",
+        "confirm": "Confirm action",
+        "optionNone": "No enforcement — notes only",
+        "optionWarning": "Warning",
+        "optionSuspend": "Suspend account",
+        "selectLabel": "Enforcement action",
+        "notesLabel": "What action was taken?"
+      },
+      "toasts": {
+        "dismissed": "Report dismissed.",
+        "dismissFailed": "Could not dismiss the report.",
+        "actioned": "Report actioned.",
+        "actionFailed": "Could not record this action."
+      }
+    },
+    "photoVerification": {
+      "kicker": "Moderation",
+      "title": "Photo Verification",
+      "subtitle": "Review newly uploaded profile photos before they're marked verified.",
+      "refresh": "Refresh",
+      "empty": "No photos waiting for verification.",
+      "uploaded": "Uploaded {{date}}",
+      "verify": "Verify",
+      "reject": "Reject",
+      "toasts": {
+        "verified": "Photo verified for {{name}}.",
+        "verifyFailed": "Could not verify this photo.",
+        "rejected": "Photo rejected and removed.",
+        "rejectFailed": "Could not reject this photo."
+      },
+      "rejectDialog": {
+        "title": "Reject this photo?",
+        "message": "This permanently removes the photo from {{name}}'s profile.",
+        "confirm": "Reject photo",
+        "notes": "Reason (shown in the moderation log)"
+      }
+    },
+    "successStories": {
+      "kicker": "Community",
+      "title": "Success Stories",
+      "subtitle": "Approve member-submitted stories before they go on the public wall.",
+      "refresh": "Refresh",
+      "tabs": {
+        "pending": "Pending",
+        "all": "All"
+      },
+      "empty": "No success stories here right now.",
+      "errors": {
+        "load": "Could not load success stories."
+      },
+      "statuses": {
+        "PENDING_REVIEW": "Pending review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "actions": {
+        "reject": "Reject",
+        "approve": "Approve"
+      },
+      "approveDialog": {
+        "title": "Approve this story?",
+        "message": "It becomes visible on the public success stories wall.",
+        "confirm": "Approve",
+        "notesLabel": "Note for the record (optional)"
+      },
+      "rejectDialog": {
+        "title": "Reject this story?",
+        "message": "It will not be published to the success stories wall.",
+        "confirm": "Reject",
+        "notesLabel": "Reason for rejecting (required)"
+      },
+      "toasts": {
+        "approved": "Story approved.",
+        "approveFailed": "Could not approve this story.",
+        "rejected": "Story rejected.",
+        "rejectFailed": "Could not reject this story."
+      },
+      "columns": {
+        "title": "Title",
+        "story": "Story",
+        "status": "Status",
+        "submitted": "Submitted"
+      },
+      "detail": {
+        "close": "Close",
+        "submittedBy": "Submitted by",
+        "partner": "Partner",
+        "reviewNotes": "Review note"
+      }
+    },
+    "operationalSettings": {
+      "system": "System",
+      "title": "Operational Settings",
+      "subtitle": "Business tunables the platform reads live — no redeploy needed to change these.",
+      "refresh": "Refresh",
+      "save": "Save",
+      "reset": "Reset",
+      "updatedAt": "Last updated {{date}}",
+      "updatedAtBy": "Last updated {{date}} by {{user}}",
+      "toast": {
+        "saved": "Settings updated.",
+        "saveFailed": "Could not update settings."
+      },
+      "tabs": {
+        "weights": "Match Scoring",
+        "interest": "Interests",
+        "boost": "Profile Boost",
+        "paymentGateway": "Payment Gateway",
+        "accountLimits": "Account Limits",
+        "onboarding": "Onboarding & Referrals",
+        "moderation": "Moderation",
+        "rateLimits": "Rate Limits"
+      },
+      "weights": {
+        "title": "Match Scoring",
+        "description": "How candidates are weighted and ranked for \"today's matches\" and the digest emails. Weights don't need to add up to any particular total — only their relative size matters.",
+        "age": "Age weight",
+        "location": "Location weight",
+        "community": "Community weight",
+        "educationProfession": "Education/profession weight",
+        "height": "Height weight",
+        "maritalStatus": "Marital status weight",
+        "income": "Income weight",
+        "topN": "Top N matches shown",
+        "candidatePool": "Candidate pool size",
+        "candidatePoolHint": "How many candidates get scored before picking the top N."
+      },
+      "interest": {
+        "title": "Interests",
+        "description": "Controls on how often members can send interests.",
+        "resendCooldown": "Resend cooldown (days)",
+        "resendCooldownHint": "How long after a decline before the same interest can be resent.",
+        "freeDailyLimit": "Free daily limit"
+      },
+      "boost": {
+        "title": "Profile Boost",
+        "description": "How long a purchased boost keeps a profile ranked higher in search.",
+        "duration": "Duration (hours)"
+      },
+      "paymentGateway": {
+        "title": "Payment Gateway",
+        "description": "Which gateway processes credit-pack and subscription purchases right now.",
+        "activeProvider": "Active provider"
+      },
+      "gateways": {
+        "DEV_LOGGING": "Dev Logging (no real charges)",
+        "RAZORPAY": "Razorpay",
+        "PAYU": "PayU",
+        "TOUCAN": "Toucan"
+      },
+      "accountLimits": {
+        "title": "Account Limits",
+        "description": "Phone verification, photo uploads, and the match-digest batch size.",
+        "phoneOtpExpiry": "Phone OTP expiry (minutes)",
+        "maxPhotoSize": "Max photo size (MB)",
+        "maxPhotos": "Max photos per profile",
+        "maxProfilesDigest": "Max profiles per digest run",
+        "maxProfilesDigestHint": "Caps how many profiles the \"today's matches\" digest job scans in one run."
+      },
+      "onboarding": {
+        "title": "Onboarding & Referrals",
+        "description": "What it costs to onboard a customer, and what referrers earn. There is no online payment: the fee is collected by hand (cash, UPI, bank transfer) and Ops marks it settled when the account is activated.",
+        "fee": "Onboarding fee",
+        "feeHint": "Zero means onboarding is free - agents are not asked to collect anything.",
+        "currency": "Currency",
+        "currencyHint": "Three letters, e.g. INR.",
+        "agentReward": "Agent reward (credits per activated customer)",
+        "agentRewardHint": "Paid when Ops activates a customer the agent referred or added. Zero turns it off.",
+        "customerReward": "Customer reward (credits per activated referral)",
+        "customerRewardHint": "Contact-reveal credits paid to a customer whose referral gets activated. Zero turns it off."
+      },
+      "moderation": {
+        "title": "Moderation",
+        "description": "Whether a new customer profile is reviewed before it becomes visible.",
+        "autoApprove": "Publish new profiles without review",
+        "autoApproveHint": "Off (the default) means every new profile waits in the Profile Review queue and stays out of search until an ops user approves it. Turning this on publishes profiles the moment they are created — unvetted profiles become searchable by every customer immediately. Existing profiles already in the queue are not affected; approve those from Profile Review."
+      },
+      "rateLimits": {
+        "title": "Rate Limits",
+        "description": "Abuse protection on register/login/phone-OTP, tracked separately by IP and by email/number.",
+        "registerIpCapacity": "Register — IP capacity",
+        "registerIpWindow": "Register — IP window (min)",
+        "registerEmailCapacity": "Register — email capacity",
+        "registerEmailWindow": "Register — email window (min)",
+        "loginIpCapacity": "Login — IP capacity",
+        "loginIpWindow": "Login — IP window (min)",
+        "loginEmailCapacity": "Login — email capacity",
+        "loginEmailWindow": "Login — email window (min)",
+        "phoneOtpCapacity": "Phone OTP — capacity",
+        "phoneOtpWindow": "Phone OTP — window (min)"
+      }
+    },
+    "payments": {
+      "kicker": "Monetization",
+      "title": "Payments",
+      "subtitle": "Every customer payment, its gateway status, and any refund against it.",
+      "refresh": "Refresh",
+      "filters": {
+        "allStatuses": "All statuses",
+        "allTypes": "All types",
+        "allGateways": "All gateways",
+        "profileId": "Profile ID",
+        "clear": "Clear"
+      },
+      "statuses": {
+        "CREATED": "Created",
+        "PENDING": "Pending",
+        "SUCCEEDED": "Succeeded",
+        "FAILED": "Failed",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired"
+      },
+      "types": {
+        "SUBSCRIPTION": "Subscription",
+        "CREDIT_PACK": "Credit pack"
+      },
+      "gateways": {
+        "RAZORPAY": "Razorpay",
+        "PAYU": "PayU",
+        "TOUCAN": "Toucan",
+        "DEV_LOGGING": "Dev Logging"
+      },
+      "columns": {
+        "customer": "Customer",
+        "product": "Product",
+        "amount": "Amount",
+        "status": "Status",
+        "gateway": "Gateway",
+        "started": "Started"
+      },
+      "deletedProfile": "Deleted profile",
+      "refundedMarker": "Refunded",
+      "empty": "No payments match these filters.",
+      "loadError": "Could not load payments.",
+      "detail": {
+        "show": "Details",
+        "hide": "Hide",
+        "customer": "Customer",
+        "transactionId": "Transaction ID",
+        "gatewayReference": "Gateway reference",
+        "none": "none",
+        "lastUpdated": "Last updated",
+        "refundedSummary": "Refunded {{currency}} {{amount}} ({{status}})"
+      },
+      "actions": {
+        "recheck": "Re-check with gateway",
+        "refund": "Refund",
+        "recordExternalRefund": "Record external refund",
+        "overrideStatus": "Override status"
+      },
+      "recheckResult": "Gateway reports this payment as {{status}}.",
+      "recheckFailed": "Could not reach the gateway to re-check this payment.",
+      "override": {
+        "title": "Force this payment to {{status}}?",
+        "message": "This overrules the payment gateway. It is recorded in the audit log against your account. Say why - a future reader will only have this note to go on.",
+        "confirm": "Set {{status}}",
+        "reason": "Reason for the override",
+        "done": "Payment set to {{status}}.",
+        "failed": "Could not override this payment."
+      },
+      "refundDialog": {
+        "titleGateway": "Refund {{currency}} {{amount}}?",
+        "titleManual": "Record a refund of {{currency}} {{amount}}?",
+        "messageGateway": "The money is sent back through the payment gateway, and whatever this purchase unlocked is withdrawn. This cannot be undone.",
+        "messageManual": "Use this only when the refund has already been issued in the provider’s own dashboard. It withdraws what the purchase unlocked and records the refund here.",
+        "confirmGateway": "Refund",
+        "confirmManual": "Record refund",
+        "reason": "Reason for the refund",
+        "recorded": "Refund recorded.",
+        "failed": "Could not refund this payment."
+      }
+    },
+    "subscriptionPlans": {
+      "kicker": "Monetization",
+      "title": "Subscription Plans",
+      "subtitle": "Premium membership plans customers can subscribe to.",
+      "refresh": "Refresh",
+      "placeholders": {
+        "name": "Plan name",
+        "durationDays": "Duration (days)",
+        "price": "Price",
+        "currency": "Currency"
+      },
+      "add": "Add",
+      "columns": {
+        "name": "Name",
+        "duration": "Duration",
+        "price": "Price",
+        "status": "Status",
+        "tier": "Tier",
+        "members": "Members",
+        "actions": "Actions"
+      },
+      "durationDays": "{{count}} days",
+      "active": "Active",
+      "inactive": "Inactive",
+      "empty": "No subscription plans yet.",
+      "loadError": "Could not load subscription plans.",
+      "created": "Subscription plan created.",
+      "createFailed": "Could not create this plan.",
+      "deactivate": "Deactivate",
+      "deactivateTitle": "Deactivate \"{{name}}\"?",
+      "deactivateMessage": "Customers will no longer be able to subscribe to this plan.",
+      "deactivateFailed": "Could not deactivate this plan.",
+      "newPlan": "New plan",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "activate": "Put back on sale",
+      "recommended": "Recommended",
+      "unnamed": "Untitled plan",
+      "discount": "{{percent}}% off",
+      "durationMonth": "1 month",
+      "durationMonths": "{{count}} months",
+      "members": "{{count}} members",
+      "endingSoon": "{{count}} ending soon",
+      "copyOf": "Copy of {{name}}",
+      "emptyTitle": "No plans yet",
+      "emptyHint": "Create Silver, Gold and Platinum plans so customers can compare what each one includes.",
+      "saved": "Plan saved.",
+      "saveFailed": "Could not save this plan.",
+      "activated": "\"{{name}}\" is on sale again.",
+      "activateFailed": "Could not put this plan back on sale.",
+      "editTitle": "Edit {{name}}",
+      "createTitle": "New plan",
+      "summary": {
+        "ariaLabel": "Plan figures",
+        "activePlans": "Plans on sale",
+        "ofTotal": "of {{total}} plans in all",
+        "members": "Members on a plan",
+        "membersHint": "Running subscriptions in your organization",
+        "expiring": "Ending in {{days}} days",
+        "expiringHint": "Worth a renewal call"
+      },
+      "view": {
+        "ariaLabel": "How the plans are shown",
+        "cards": "Cards",
+        "table": "Table",
+        "members": "History"
+      },
+      "tiers": {
+        "none": "No tier",
+        "SILVER": "Silver",
+        "GOLD": "Gold",
+        "PLATINUM": "Platinum"
+      },
+      "benefit": {
+        "contactsUnlimited": "Unlimited contact views",
+        "contactsLimited": "{{count}} contact views included",
+        "contactsNone": "No contact views included (paid with credits)",
+        "interestsUnlimited": "Unlimited interests",
+        "interestsLimited": "Daily interest limit applies",
+        "searchFilters": "Advanced search filters",
+        "highlight": "Profile highlighted in search",
+        "manager": "Dedicated relationship manager"
+      },
+      "form": {
+        "close": "Close",
+        "sectionDetails": "Plan details",
+        "name": "Plan name",
+        "nameRequired": "Enter a plan name.",
+        "tier": "Tier",
+        "sortOrder": "Display order",
+        "sortOrderHint": "Lowest shows first.",
+        "tagline": "Tagline",
+        "taglinePlaceholder": "e.g. Best for serious seekers",
+        "sectionPricing": "Pricing",
+        "duration": "Duration (days)",
+        "currency": "Currency",
+        "price": "Price",
+        "priceInvalid": "Enter a price above zero.",
+        "listPrice": "Price before discount",
+        "listPriceHint": "Optional. Shown struck through, with the saving.",
+        "sectionIncluded": "What is included",
+        "contactViews": "Contact views",
+        "contactMode": {
+          "UNLIMITED": "Unlimited",
+          "LIMITED": "Limited number",
+          "NONE": "None (paid with credits)"
+        },
+        "contactCap": "Number of contact views",
+        "contactViewsHint": "How many phone numbers and emails a member can reveal while the plan runs.",
+        "unlimitedInterests": "Unlimited interests (no daily limit or charge)",
+        "premiumSearchFilters": "Advanced search filters",
+        "profileHighlight": "Profile highlighted in search results",
+        "relationshipManager": "Relationship manager assigned by Ops",
+        "benefits": "Extra benefits",
+        "benefitsHint": "One per line. {{count}} of {{max}} used.",
+        "sectionDisplay": "Display",
+        "recommended": "Show a \"Recommended\" badge",
+        "onSale": "On sale to customers",
+        "preview": "How customers will see it",
+        "futureOnly": "Changes apply to new purchases only. Members already on a plan keep it until it ends.",
+        "cancel": "Cancel",
+        "save": "Save plan",
+        "pageSubtitle": "Set the price, length and what members get. The preview shows the card customers will see.",
+        "back": "Back to plans",
+        "loadFailed": "Could not load this plan."
+      },
+      "templates": {
+        "title": "Start from a template",
+        "hint": "Review the figures (the prices are placeholders) before you save.",
+        "blank": "Start blank",
+        "tagline": {
+          "SILVER": "A simple way to get started",
+          "GOLD": "Best for serious seekers",
+          "PLATINUM": "The full, assisted experience"
+        }
+      },
+      "shared": "Shared",
+      "sharedHint": "Shared by every organization. Duplicate it to make a plan of your own.",
+      "history": {
+        "member": "Member",
+        "plan": "Plan",
+        "period": "Period",
+        "paid": "Paid",
+        "contacts": "Contact views",
+        "interests": "Interests sent",
+        "empty": "No member has a plan yet.",
+        "loading": "Loading…",
+        "loadError": "Could not load the plan history.",
+        "contactsOf": "{{used}} of {{included}} used",
+        "contactsUnlimited": "{{used}} used (unlimited)",
+        "status": {
+          "ACTIVE": "Active",
+          "EXPIRED": "Expired",
+          "CANCELLED": "Cancelled"
+        },
+        "activity": {
+          "title": "Activity",
+          "messages": "Messages sent",
+          "views": "Profile views received",
+          "saved": "Profiles saved",
+          "searches": "Premium searches"
+        }
+      }
+    },
+    "agent": {
+      "dashboard": {
+        "kicker": "Agent",
+        "title": "My Dashboard",
+        "subtitle": "Share your referral code, or add customers yourself. You earn credits when a customer is activated.",
+        "addCustomer": "Add customer",
+        "referralCode": "Your referral code",
+        "copy": "Copy",
+        "referralHint": "Customers enter this when they register to be credited to you.",
+        "notAgent": "You aren't registered as a matrimony agent, so there is no agent dashboard for this account.",
+        "stats": {
+          "referred": "Customers referred",
+          "activated": "Activated",
+          "creditsEarned": "Credits earned"
+        },
+        "myCustomers": "My customers",
+        "columns": {
+          "customer": "Customer",
+          "status": "Status",
+          "credits": "Credits",
+          "added": "Added"
+        },
+        "noProfile": "No profile yet",
+        "statusLabels": {
+          "PENDING_ACTIVATION": "AWAITING PAYMENT"
+        },
+        "empty": "No customers yet. Share your code or add one.",
+        "toast": {
+          "codeCopied": "Referral code copied.",
+          "copyFailed": "Could not copy - select the code and copy it manually."
+        },
+        "collect": {
+          "action": "Collect fee",
+          "title": "Collect the fee from {{name}}",
+          "plan": "Plan",
+          "planPlaceholder": "Choose a plan",
+          "amount": "Amount to collect",
+          "mode": "Payment mode",
+          "modePlaceholder": "Choose how it was received",
+          "reference": "Reference / receipt no. (optional)",
+          "consent": "I confirm I collected this amount from the customer",
+          "noteActivates": "Once recorded, the customer is activated straight away.",
+          "noteApproval": "Once recorded, Ops confirm the money and activate the customer.",
+          "submit": "Record fee",
+          "errors": {
+            "choosePlan": "Choose a plan.",
+            "chooseMode": "Choose how the fee was received.",
+            "chooseConsent": "Confirm that you collected the amount.",
+            "failed": "Could not record the fee."
+          },
+          "toast": {
+            "recordedActive": "Fee recorded and {{name}} is activated.",
+            "recordedPending": "Fee recorded for {{name}}. Ops will confirm it."
+          }
+        },
+        "work": {
+          "customers": "My customers",
+          "openLeads": "Open leads",
+          "meetings": "Meetings this week",
+          "overdue": "Overdue requests",
+          "successes": "Marriages confirmed",
+          "meetingsTitle": "Meetings in the next 7 days"
+        }
+      },
+      "addCustomer": {
+        "kicker": "Agent",
+        "title": "Add Customer",
+        "subtitle": "Create the customer's account and profile in one step.",
+        "back": "Back",
+        "created": {
+          "title": "{{email}} has been added",
+          "feeRecorded": "Onboarding fee recorded as collected offline: <strong>{{currency}} {{amount}}</strong>. It shows as pending until Ops confirms the money.",
+          "awaiting": "Their account is <strong>awaiting payment</strong>. Once they have paid the team and Ops activates the account, they can send interests and view contacts - and you earn your referral credits.",
+          "signInNote": "They sign in with a one-time code sent to their email or mobile number; no password is needed.",
+          "activated": "Their account is <strong>active</strong>. The fee you collected is recorded and they can sign in now."
+        },
+        "addAnother": "Add another",
+        "backToDashboard": "Back to dashboard",
+        "sections": {
+          "fee": "Onboarding fee"
+        },
+        "errors": {
+          "choosePaymentMode": "Choose how the onboarding fee was received.",
+          "addFailed": "Could not add this customer.",
+          "schemaLoadFailed": "Could not load the customer onboarding form. Check your connection and try again.",
+          "schemaEmpty": "The customer onboarding form has not been set up yet. Ask an administrator to publish it.",
+          "chooseConsent": "Confirm that you collected the amount.",
+          "choosePlan": "Choose a plan.",
+          "duplicateMobile": "A customer with this mobile number is already registered.",
+          "contactInfo": "Phone numbers, e-mail addresses and links cannot be put in the profile text."
+        },
+        "gender": {
+          "MALE": "Male",
+          "FEMALE": "Female"
+        },
+        "maritalStatus": {
+          "NEVER_MARRIED": "Never married",
+          "DIVORCED": "Divorced",
+          "WIDOWED": "Widowed",
+          "AWAITING_DIVORCE": "Awaiting divorce"
+        },
+        "fee": {
+          "collectedNote": "Collected offline - there is no online payment. Record it here if you have already received it; Ops confirms the money and activates the customer.",
+          "collectedCheck": "I have collected this fee from the customer",
+          "receivedBy": "Received by",
+          "reference": "Reference / receipt no. (optional)",
+          "collectedNoteActivates": "Collected offline - there is no online payment. Confirm below that you collected the amount and the customer is activated straight away.",
+          "planLabel": "Plan",
+          "planPlaceholder": "Choose a plan",
+          "amountToCollect": "Amount to collect"
+        },
+        "paymentMode": {
+          "CASH": "Cash",
+          "UPI": "UPI",
+          "BANK_TRANSFER": "Bank transfer",
+          "CHEQUE": "Cheque",
+          "OTHER": "Other"
+        },
+        "submit": "Add customer",
+        "note": "The customer can fill in the rest of their profile themselves after signing in. They stay awaiting payment until Ops activates them.",
+        "toast": {
+          "added": "Customer added."
+        },
+        "loading": "Loading the onboarding form…",
+        "retry": "Try again",
+        "recordConsent": "Record customer's consent"
+      },
+      "franchise": {
+        "common": {
+          "previous": "Previous",
+          "next": "Next",
+          "save": "Save"
+        },
+        "stages": {
+          "REQUESTED": "Asked for by the customer",
+          "SHARED": "Shown to the first family",
+          "A_LIKED": "First side likes it",
+          "SHOWN_TO_B": "Shown to the second family",
+          "B_LIKED": "Second side likes it",
+          "MEETING_SET": "Meeting arranged",
+          "MET": "Families met",
+          "FAMILY_TALKS": "Families talking",
+          "FAMILIES_AGREED": "Families agree",
+          "MARRIAGE_FIXED": "Marriage fixed",
+          "A_DECLINED": "First side declined",
+          "B_DECLINED": "Second side declined",
+          "FAMILIES_DECLINED": "Families declined",
+          "WITHDRAWN": "Withdrawn",
+          "CONFIRMED": "Marriage confirmed"
+        },
+        "answeredBy": {
+          "CUSTOMER": "The customer",
+          "PARENT": "A parent",
+          "FAMILY": "The family"
+        },
+        "channel": {
+          "IN_PERSON": "In person",
+          "PHONE": "By phone",
+          "OTHER": "Other"
+        },
+        "consentMode": {
+          "SIGNED_FORM": "Signed form",
+          "OTP": "One-time code",
+          "VERBAL_RECORDED": "Recorded verbal consent"
+        },
+        "jobSector": {
+          "GOVERNMENT": "Government",
+          "PRIVATE": "Private",
+          "BUSINESS": "Business",
+          "AGRICULTURE": "Agriculture",
+          "SELF_EMPLOYED": "Self-employed",
+          "OTHER": "Other"
+        },
+        "proposals": {
+          "kicker": "Proposals",
+          "title": "My proposals",
+          "subtitle": "Who has been shown to whom, and where each proposal stands.",
+          "newTitle": "Start a proposal",
+          "newHint": "Pick two of your customers. Both must have given consent to be shown.",
+          "sideA": "Shown first",
+          "sideB": "Shown to them",
+          "chooseCustomer": "— Choose a customer —",
+          "start": "Start proposal",
+          "stageFilter": "Stage",
+          "allStages": "All stages",
+          "empty": "No proposals yet.",
+          "open": "Open",
+          "columns": {
+            "sides": "Customers",
+            "stage": "Stage",
+            "meeting": "Meeting",
+            "updated": "Last change"
+          },
+          "errors": {
+            "loadFailed": "Could not load the proposals.",
+            "chooseBoth": "Choose both customers.",
+            "sameCustomer": "Choose two different customers.",
+            "createFailed": "Could not start the proposal.",
+            "lookupFailed": "Could not search customers."
+          },
+          "toast": {
+            "created": "Proposal started."
+          },
+          "lookup": {
+            "hint": "Find a customer of any franchise by name. Your own customers are included.",
+            "placeholder": "Find a customer of any franchise",
+            "searching": "Searching...",
+            "none": "No customer found.",
+            "consentYes": "Consent recorded",
+            "consentNo": "No consent recorded yet",
+            "agent": "Customer's agent",
+            "choose": "Choose",
+            "change": "Change"
+          },
+          "customerRequest": "Customer request"
+        },
+        "detail": {
+          "kicker": "Proposals",
+          "title": "Proposal",
+          "subtitle": "Every answer, meeting and decision recorded for this proposal.",
+          "back": "Back to proposals",
+          "stage": "Stage",
+          "meeting": "Meeting",
+          "weddingDate": "Wedding date",
+          "declineReason": "Reason it ended",
+          "history": "History",
+          "columns": {
+            "when": "When",
+            "stage": "Stage",
+            "answeredBy": "Answered by",
+            "note": "Note"
+          },
+          "recordTitle": "Record the next step",
+          "ended": "This proposal has ended, so nothing more can be recorded.",
+          "nextStage": "Next stage",
+          "chooseStage": "— Choose the next stage —",
+          "answeredBy": "Who answered",
+          "chooseAnsweredBy": "— Choose who answered —",
+          "channel": "How it reached you",
+          "chooseChannel": "— Choose —",
+          "reason": "Reason",
+          "meetingAt": "Meeting date and time",
+          "meetingVenue": "Meeting place",
+          "weddingDateOptional": "Wedding date (optional)",
+          "note": "Note",
+          "record": "Record step",
+          "errors": {
+            "loadFailed": "Could not load the proposal.",
+            "chooseStage": "Choose the next stage.",
+            "answeredBy": "Say who gave the answer.",
+            "reason": "Give a reason.",
+            "meeting": "A meeting needs a date, a time and a place.",
+            "stepFailed": "Could not record the step."
+          },
+          "toast": {
+            "recorded": "Step recorded."
+          },
+          "commission": {
+            "title": "Success fee",
+            "POSTED": "Booked to the franchise ledger",
+            "PENDING": "Waiting to be booked",
+            "NOT_REQUIRED": "No success fee is set, so nothing is booked",
+            "pendingHint": "The marriage is confirmed, but the success fee has not reached the franchise ledger yet. It is tried again automatically."
+          },
+          "confirm": {
+            "title": "Both families confirm the marriage",
+            "hint": "Each family confirms that the marriage will go ahead. When both have, the proposal is confirmed and the success fee is booked.",
+            "sideA": "First family (shown first)",
+            "sideB": "Second family",
+            "notYet": "Not confirmed yet",
+            "side": "Family confirming",
+            "chooseSide": "— Choose a family —",
+            "mode": "How it was confirmed",
+            "chooseMode": "— Choose how —",
+            "evidence": "Scanned form (document id)",
+            "submit": "Record confirmation",
+            "errors": {
+              "chooseSide": "Choose which family is confirming.",
+              "answeredBy": "Say who gave the confirmation.",
+              "mode": "Choose how it was confirmed.",
+              "evidence": "A signed form needs the scanned form attached.",
+              "failed": "Could not record the confirmation."
+            },
+            "toast": {
+              "one": "Confirmation recorded. Waiting for the other family.",
+              "both": "Both families have confirmed. The marriage is confirmed."
+            }
+          },
+          "agentOf": "Customer's agent for {{name}}",
+          "twoFranchises": "This proposal spans two franchises",
+          "callAgent": "Call this agent to arrange the introduction.",
+          "story": {
+            "title": "Success story",
+            "hint": "Both families confirmed the marriage. With both customers' consent, turn it into a success story for HQ to approve. When it is approved, both profiles stop being shown.",
+            "consentLink": "Record the customers' consent to a success story",
+            "titleLabel": "Title",
+            "storyLabel": "The story",
+            "proofLabel": "Proof (document id)",
+            "proofHint": "Upload the wedding photo or invitation to the document store first, then enter its document id.",
+            "submit": "Submit for approval",
+            "created": "The success story was sent to HQ for approval.",
+            "required": "Enter a title, the story and the proof document id.",
+            "failed": "The success story could not be created. Both customers must have consented to a success story."
+          }
+        },
+        "biodata": {
+          "kicker": "Customers",
+          "title": "Customer biodata",
+          "subtitle": "The land, job, family and horoscope details you show families, and the customer's consent to be shown.",
+          "customer": "Customer",
+          "chooseCustomer": "— Choose a customer —",
+          "consentTitle": "Consent to be shown",
+          "consentGiven": "Consent recorded on {{date}}",
+          "consentMissing": "No consent recorded yet. A proposal cannot be made for this customer until it is.",
+          "consentMode": "How consent was taken",
+          "chooseConsentMode": "— Choose how —",
+          "evidence": "Scanned form (document id)",
+          "evidenceHint": "The id of the scanned signed form in the document store.",
+          "record": "Record consent",
+          "recordAgain": "Record consent again",
+          "detailsTitle": "Details",
+          "sections": {
+            "land": "Land and property",
+            "job": "Job",
+            "family": "Family",
+            "expectations": "What the family expects",
+            "horoscope": "Horoscope"
+          },
+          "fields": {
+            "landAcres": "Land (acres)",
+            "landDetails": "Land details",
+            "propertyDetails": "Property",
+            "employer": "Employer",
+            "jobSector": "Kind of work",
+            "jobLocation": "Place of work",
+            "fatherName": "Father's name",
+            "fatherOccupation": "Father's occupation",
+            "motherName": "Mother's name",
+            "motherOccupation": "Mother's occupation",
+            "siblings": "Brothers and sisters",
+            "nativePlace": "Native place",
+            "relatives": "Relatives",
+            "expectations": "Expectations",
+            "birthTime": "Time of birth",
+            "birthPlace": "Place of birth",
+            "horoscopeDocumentId": "Horoscope document (id)"
+          },
+          "errors": {
+            "loadFailed": "Could not load the biodata.",
+            "saveFailed": "Could not save the biodata.",
+            "chooseCustomer": "Choose a customer first.",
+            "chooseConsentMode": "Choose how consent was taken.",
+            "evidence": "A signed form needs the scanned form attached.",
+            "consentFailed": "Could not record the consent."
+          },
+          "toast": {
+            "saved": "Biodata saved.",
+            "consentRecorded": "Consent recorded."
+          }
+        }
+      },
+      "customerConsent": {
+        "kicker": "Customers",
+        "title": "Customer consent",
+        "subtitle": "Record that the customer agreed to what you do for them: a code texted to their own mobile, or a scanned signed form.",
+        "customer": "Customer",
+        "chooseCustomer": "— Choose a customer —",
+        "listTitle": "Consents given",
+        "none": "No consent recorded yet.",
+        "purposeCol": "Purpose",
+        "methodCol": "How",
+        "grantedCol": "Given on",
+        "statusCol": "Status",
+        "active": "Active",
+        "withdrawnOn": "Withdrawn on {{date}}",
+        "withdraw": "Withdraw",
+        "purposesTitle": "What the customer agrees to",
+        "purposesHint": "Tick what the customer has agreed to. The code or form below records exactly these.",
+        "otpTitle": "Code on the customer's mobile",
+        "otpHint": "The code goes to the mobile number saved when the customer was added, not to you. Ask the customer to read it out.",
+        "sendCode": "Send code",
+        "code": "Code the customer read out",
+        "verify": "Verify and record consent",
+        "signedTitle": "Signed form",
+        "signedHint": "Upload the scanned form to the document store first, then enter its document id.",
+        "evidence": "Scanned form (document id)",
+        "record": "Record consent",
+        "purposes": {
+          "PROFILE_CREATE": "Create the profile",
+          "PROFILE_PUBLISH": "Show the profile to other customers",
+          "CONTACT_VIA_AGENT": "Introductions through the agent",
+          "SUCCESS_STORY": "Publish as a success story"
+        },
+        "methods": {
+          "OTP": "Code on mobile",
+          "SIGNED_FORM": "Signed form",
+          "IN_APP": "In the app"
+        },
+        "errors": {
+          "chooseCustomer": "Choose a customer first.",
+          "choosePurpose": "Tick at least one thing the customer agrees to.",
+          "enterCode": "Enter the code the customer read out.",
+          "enterEvidence": "Enter the document id of the scanned form.",
+          "loadFailed": "The consents could not be loaded.",
+          "failed": "That did not work. Please try again."
+        },
+        "toast": {
+          "codeSent": "The code was sent to the customer's mobile.",
+          "recorded": "Consent recorded.",
+          "withdrawn": "Consent marked as withdrawn."
+        }
+      },
+      "reassign": {
+        "kicker": "Customers",
+        "title": "Reassign customers",
+        "subtitle": "Move a customer, or all customers of an agent who has left, to another agent.",
+        "oneTitle": "One customer",
+        "customer": "Customer user id",
+        "newAgent": "New agent user id",
+        "newAgentHint": "Leave empty to put the customers in the franchise pool until someone takes them over.",
+        "reason": "Reason (optional)",
+        "move": "Move customer",
+        "bulkTitle": "All customers of an agent",
+        "bulkHint": "Only the customers of your own franchises are moved.",
+        "fromAgent": "Agent who left (user id)",
+        "moveAll": "Move all customers",
+        "errors": {
+          "enterCustomer": "Enter the customer's user id.",
+          "enterAgent": "Enter the user id of the agent who left.",
+          "failed": "That did not work. Check the ids and try again."
+        },
+        "toast": {
+          "moved": "The customer has a new agent.",
+          "bulkMoved": "{{count}} customers moved."
+        }
+      },
+      "quality": {
+        "kicker": "Service quality",
+        "complaints": {
+          "title": "Complaints about agents",
+          "subtitle": "Complaints that still need action. A complaint the franchise does not act on in time goes to HQ by itself.",
+          "none": "No complaints need action.",
+          "created": "Filed",
+          "customer": "Customer",
+          "category": "About",
+          "status": "Status",
+          "due": "Franchise must act by",
+          "open": "Open",
+          "agent": "Agent (user id)",
+          "noAgent": "The customer has no agent.",
+          "resolution": "What was done (required to resolve)",
+          "resolve": "Resolve",
+          "escalate": "Pass on to HQ"
+        },
+        "ratings": {
+          "title": "Agent ratings",
+          "subtitle": "How customers rate one of their agents. Who gave a rating is not shown.",
+          "agent": "Agent user id",
+          "show": "Show ratings",
+          "none": "This agent has no ratings yet.",
+          "basedOn": "Based on the latest {{count}} ratings",
+          "recent": "Latest comments"
+        },
+        "categories": {
+          "NO_RESPONSE": "No response",
+          "CONDUCT": "Conduct",
+          "FEES": "Fees or payments",
+          "OTHER": "Other"
+        },
+        "statuses": {
+          "OPEN": "Waiting for the franchise",
+          "ESCALATED": "With HQ",
+          "RESOLVED": "Resolved"
+        },
+        "errors": {
+          "loadFailed": "This could not be loaded.",
+          "failed": "That did not work. Please try again.",
+          "needResolution": "Write what was done before resolving.",
+          "enterAgent": "Enter the agent's user id."
+        },
+        "toast": {
+          "resolved": "The complaint is resolved.",
+          "escalated": "The complaint was passed on to HQ."
+        }
+      },
+      "funnel": {
+        "title": "Proposal funnel",
+        "subtitle": "How proposals progress from request to a confirmed marriage, for your franchises (or everything, for HQ).",
+        "lastDays": "Last {{days}} days",
+        "none": "No proposals in this period.",
+        "total": "Proposals",
+        "open": "Open",
+        "confirmed": "Marriages confirmed",
+        "declined": "Ended without marriage",
+        "complaintsOpen": "Complaints with franchises",
+        "complaintsEscalated": "Complaints with HQ",
+        "funnelTitle": "How far proposals get",
+        "funnelHint": "Each proposal is counted by where it stands now; one that ended is counted up to the point it ended at.",
+        "byFranchise": "By franchise",
+        "franchise": "Franchise id",
+        "steps": {
+          "REQUESTED": "Requested",
+          "SHOWN_TO_FIRST": "Shown to the first customer",
+          "FIRST_LIKED": "First customer liked",
+          "SHOWN_TO_SECOND": "Shown to the second customer",
+          "SECOND_LIKED": "Second customer liked",
+          "MET": "They met",
+          "FAMILIES_AGREED": "Families agreed",
+          "MARRIAGE_FIXED": "Marriage fixed",
+          "CONFIRMED": "Marriage confirmed"
+        },
+        "errors": {
+          "loadFailed": "The report could not be loaded."
+        }
+      },
+      "customerMedia": {
+        "title": "Photos, horoscope and preferences",
+        "subtitle": "Add what the customer gave you: their photos, their horoscope and what they look for in a partner.",
+        "addLink": "Add photos and preferences",
+        "photoTitle": "Photo",
+        "photoHint": "A JPEG, PNG or WebP picture up to 5 MB. Each photo is checked before it is shown to others.",
+        "horoscopeTitle": "Horoscope",
+        "horoscopeHint": "A PDF, JPEG or PNG file up to 5 MB. It is attached to the customer's biodata.",
+        "upload": "Upload",
+        "preferenceTitle": "Partner preferences",
+        "preferenceHint": "What the customer looks for. Separate several answers with commas.",
+        "minAge": "Youngest age",
+        "maxAge": "Oldest age",
+        "minHeight": "Shortest height (cm)",
+        "maxHeight": "Tallest height (cm)",
+        "communities": "Communities",
+        "locations": "Places",
+        "education": "Education",
+        "professions": "Professions",
+        "listHint": "Separate several answers with commas.",
+        "save": "Save preferences",
+        "errors": {
+          "chooseCustomer": "Choose a customer first.",
+          "chooseFile": "Choose a file first.",
+          "ages": "The youngest age must be at least 18 and not above the oldest age.",
+          "failed": "That did not work. Check the file and try again."
+        },
+        "toast": {
+          "photoAdded": "The photo was added.",
+          "horoscopeAdded": "The horoscope was added.",
+          "preferenceSaved": "The preferences were saved.",
+          "duplicatePhoto": "This picture is already on {{count}} other profile(s) of your organization. Check that this customer is not registered twice."
+        }
+      }
+    },
+    "profileReview": {
+      "kicker": "Moderation",
+      "title": "Profile Review",
+      "subtitle": "Approve or reject newly created profiles before they go live.",
+      "refresh": "Refresh",
+      "tabs": {
+        "pending": "Pending Review",
+        "all": "All Profiles"
+      },
+      "columns": {
+        "name": "Name",
+        "ageGender": "Age / Gender",
+        "location": "Location",
+        "community": "Community",
+        "status": "Status"
+      },
+      "ageGender": "{{age}} yrs · {{gender}}",
+      "gender": {
+        "MALE": "Male",
+        "FEMALE": "Female"
+      },
+      "reviewStatus": {
+        "PENDING_REVIEW": "Pending review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "empty": "No profiles here right now.",
+      "loadFailed": "Could not load the review queue.",
+      "actions": {
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "confirm": {
+        "approve": {
+          "title": "Approve {{name}}'s profile?",
+          "message": "The profile becomes visible in search and matches immediately.",
+          "confirmLabel": "Approve",
+          "notesLabel": "Notes"
+        },
+        "reject": {
+          "title": "Reject {{name}}'s profile?",
+          "message": "The member will need to update their profile before it can be reconsidered.",
+          "confirmLabel": "Reject",
+          "notesLabel": "Reason for rejection"
+        }
+      },
+      "toast": {
+        "approved": "Profile approved.",
+        "rejected": "Profile rejected.",
+        "approveFailed": "Could not approve this profile.",
+        "rejectFailed": "Could not reject this profile.",
+        "detailFailed": "Could not load profile details."
+      },
+      "detail": {
+        "close": "Close",
+        "noPhotos": "No photos uploaded",
+        "sections": {
+          "basics": "Basics",
+          "career": "Career & Lifestyle",
+          "about": "About",
+          "payments": "Payments"
+        },
+        "fields": {
+          "maritalStatus": "Marital status",
+          "height": "Height",
+          "community": "Community",
+          "religion": "Religion",
+          "motherTongue": "Mother tongue",
+          "gothram": "Gothram",
+          "nakshatra": "Nakshatra",
+          "education": "Education",
+          "profession": "Profession",
+          "annualIncome": "Annual income",
+          "diet": "Diet",
+          "bodyType": "Body type",
+          "familyType": "Family type",
+          "familyValues": "Family values",
+          "createdBy": "Profile managed by"
+        },
+        "heightCm": "{{value}} cm",
+        "maritalStatus": {
+          "NEVER_MARRIED": "Never married",
+          "DIVORCED": "Divorced",
+          "WIDOWED": "Widowed",
+          "AWAITING_DIVORCE": "Awaiting divorce"
+        },
+        "diet": {
+          "VEGETARIAN": "Vegetarian",
+          "NON_VEGETARIAN": "Non-vegetarian",
+          "EGGETARIAN": "Eggetarian",
+          "VEGAN": "Vegan"
+        },
+        "bodyType": {
+          "SLIM": "Slim",
+          "AVERAGE": "Average",
+          "ATHLETIC": "Athletic",
+          "HEAVY": "Heavy"
+        },
+        "familyType": {
+          "NUCLEAR": "Nuclear",
+          "JOINT": "Joint"
+        },
+        "familyValues": {
+          "TRADITIONAL": "Traditional",
+          "MODERATE": "Moderate",
+          "LIBERAL": "Liberal"
+        },
+        "createdBy": {
+          "SELF": "Self",
+          "PARENT": "Parent",
+          "SIBLING": "Sibling",
+          "RELATIVE": "Relative",
+          "FRIEND": "Friend"
+        },
+        "payments": {
+          "none": "No payments from this member yet.",
+          "total": "{{total}} paid across {{count}} payment(s)",
+          "subscription": "Subscription",
+          "creditPack": "Credit pack",
+          "refunded": "REFUNDED",
+          "status": {
+            "CREATED": "CREATED",
+            "PENDING": "PENDING",
+            "SUCCEEDED": "SUCCEEDED",
+            "FAILED": "FAILED",
+            "CANCELLED": "CANCELLED",
+            "EXPIRED": "EXPIRED"
+          }
+        }
+      }
+    },
+    "rmCases": {
+      "kicker": "Relationship Management",
+      "title": "My RM Cases",
+      "subtitle": "Profiles assigned to you for hands-on relationship management.",
+      "refresh": "Refresh",
+      "assign": {
+        "placeholder": "Paste a profile ID to assign it",
+        "toMyself": "Assign to myself",
+        "automatic": "Allocate automatically",
+        "button": "Assign"
+      },
+      "columns": {
+        "profile": "Profile",
+        "assigned": "Assigned",
+        "lastUpdated": "Last updated"
+      },
+      "empty": "No cases assigned to you yet.",
+      "loadFailed": "Could not load your RM cases.",
+      "reassignTo": "Reassign to…",
+      "viewNotes": "View notes",
+      "confirmReassign": {
+        "title": "Reassign {{name}}?",
+        "message": "This case will move from you to {{email}} and drop off your case list.",
+        "confirmLabel": "Reassign"
+      },
+      "toast": {
+        "assigned": "Profile assigned.",
+        "assignFailed": "Could not assign this profile — check the profile ID.",
+        "autoRequested": "Case opened - a relationship manager will be assigned automatically shortly.",
+        "reassigned": "Reassigned to {{email}}.",
+        "reassignFailed": "Could not reassign this case."
+      },
+      "notes": {
+        "title": "{{name}} — RM Notes",
+        "close": "Close",
+        "empty": "No notes yet.",
+        "placeholder": "Add a note about this case…",
+        "add": "Add note",
+        "toast": {
+          "added": "Note added.",
+          "addFailed": "Could not add note."
+        }
+      }
+    },
+    "shared": {
+      "common": {
+        "refresh": "Refresh",
+        "cancel": "Cancel",
+        "add": "Add",
+        "reset": "Reset",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "active": "Active",
+        "inactive": "Inactive",
+        "email": "Email",
+        "invalidEmail": "Enter a valid email address.",
+        "status": "Status"
+      },
+      "dialog": {
+        "fieldRequired": "{{label}} is required.",
+        "invalidNumber": "Enter a valid number for {{label}}.",
+        "min": "{{label}} must be at least {{min}}.",
+        "max": "{{label}} must be at most {{max}}.",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "working": "Working…",
+        "chooseOption": "Choose an option",
+        "selectPlaceholder": "Select…",
+        "notes": "Notes"
+      },
+      "commonTable": {
+        "noRecords": "No records found.",
+        "loadFailed": "Could not load the data. Please try again.",
+        "actions": "Actions",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "tableFooter": {
+        "noResults": "No results",
+        "showing": "Showing",
+        "of": "of",
+        "rows": "Rows per page",
+        "firstPage": "First page",
+        "previousPage": "Previous page",
+        "nextPage": "Next page"
+      },
+      "charts": {
+        "total": "Total",
+        "donutAria": "{{label}}: {{total}}",
+        "barAria": "{{label}}: {{value}}"
+      },
+      "secureImage": {
+        "alt": "Profile photo",
+        "loading": "Loading photo",
+        "unavailable": "Photo unavailable"
+      },
+      "sessionRequired": {
+        "title": "No session",
+        "intro": "The operations portal has no sign-in of its own. Sign in to Rider_Web and use the Matrimony menu, or for local development store these two values in this origin's localStorage:",
+        "tokenKey": "UAM access token (with the PASUPU_KUMKUMA_MATRIMONY_APP application), under the key",
+        "userKey": "The user record, under the key",
+        "outro": "Then reload this page."
+      },
+      "accountStatus": {
+        "ACTIVE": "Active",
+        "DEACTIVATED": "Deactivated",
+        "DELETED": "Deleted",
+        "SUSPENDED": "Suspended",
+        "PENDING_ACTIVATION": "Pending activation"
+      },
+      "phoneNumberInput": {
+        "label": "Phone number",
+        "placeholder": "Phone number",
+        "required": "{{label}} is required.",
+        "invalid": "Enter a valid phone number.",
+        "countryLabel": "Country code",
+        "searchPlaceholder": "Search country or code",
+        "noCountryFound": "No country found"
+      },
+      "searchableSelect": {
+        "placeholder": "Select…",
+        "other": "Other / not listed",
+        "otherPlaceholder": "Type your value",
+        "backToList": "Choose from the list",
+        "clear": "Clear",
+        "noMatch": "No match — press Enter to use “{{typed}}”",
+        "loading": "Loading…",
+        "optionsUnavailable": "Could not load the list — type a value.",
+        "retry": "Retry",
+        "chooseFirst": "Choose {{label}} first."
+      },
+      "onboardingForm": {
+        "required": "{{label}} is required.",
+        "invalidEmail": "Enter a valid email address.",
+        "invalidPattern": "{{label}} is not in the expected format.",
+        "min": "{{label}} must be at least {{min}}.",
+        "max": "{{label}} must be at most {{max}}.",
+        "minLength": "{{label}} must be at least {{min}} characters.",
+        "maxLength": "{{label}} must be at most {{max}} characters.",
+        "dateMin": "{{label}} must be on or after {{min}}.",
+        "dateMax": "{{label}} must be on or before {{max}}.",
+        "selectPlaceholder": "Select…"
+      },
+      "amountInput": {
+        "label": "Amount",
+        "placeholder": "0.00",
+        "required": "{{label}} is required.",
+        "invalid": "Enter a valid amount.",
+        "min": "Enter at least {{min}}.",
+        "max": "Enter at most {{max}}.",
+        "currencyLabel": "Currency"
+      }
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "network": "Could not reach the server. Check your connection and try again.",
+      "forbidden": "You do not have permission to do this.",
+      "sessionExpired": "Your session has ended. Please sign in again."
+    },
+    "nav": {
+      "sections": {
+        "agent": {
+          "label": "My Customers",
+          "client": "Registers with your referral code, or is added by you.",
+          "ops": "Track who you brought in and the credits you have earned."
+        },
+        "overview": {
+          "label": "Overview",
+          "client": "Everything members are doing right now.",
+          "ops": "Start here — the health of every stage below."
+        },
+        "onboarding": {
+          "label": "Onboarding & Trust",
+          "client": "Signs up, fills in a profile, uploads photos.",
+          "ops": "Approve, reject or send it back before it goes live."
+        },
+        "matching": {
+          "label": "Matching & Support",
+          "client": "Browses matches, sends interests, starts chatting.",
+          "ops": "Guide the case as their RM; keep digests going out."
+        },
+        "safety": {
+          "label": "Safety & Moderation",
+          "client": "Reports or blocks anyone who crosses a line.",
+          "ops": "Investigate and action it — quickly."
+        },
+        "commerce": {
+          "label": "Plans & Payments",
+          "client": "Buys a plan or credits to unlock contact and chat.",
+          "ops": "Price the catalogue, settle stuck payments, refund."
+        },
+        "outcomes": {
+          "label": "Outcomes",
+          "client": "Found their match — sends us the story.",
+          "ops": "Verify it and publish it."
+        },
+        "platform": {
+          "label": "Platform",
+          "client": "Never seen by members directly.",
+          "ops": "The rules, staff and record behind every stage above."
+        }
+      },
+      "items": {
+        "myDashboard": {
+          "label": "My Dashboard",
+          "hint": "Your referral code, referrals and credits"
+        },
+        "addCustomer": {
+          "label": "Add Customer",
+          "hint": "Onboard a customer and their profile"
+        },
+        "dashboard": {
+          "label": "Dashboard",
+          "hint": "Live numbers across the whole journey"
+        },
+        "insights": {
+          "label": "Insights",
+          "hint": "Trends, drop-off, revenue and demographics"
+        },
+        "profileReview": {
+          "label": "Profile Review",
+          "hint": "Approve or reject new profiles"
+        },
+        "activations": {
+          "label": "Activations",
+          "hint": "Activate customers once their payment is confirmed"
+        },
+        "agents": {
+          "label": "Agents",
+          "hint": "Associates who bring customers in"
+        },
+        "photoVerification": {
+          "label": "Photo Verification",
+          "hint": "Confirm photos are genuine and safe"
+        },
+        "rmCases": {
+          "label": "RM Cases",
+          "hint": "Members assigned to you"
+        },
+        "matchDigest": {
+          "label": "Match Digest",
+          "hint": "Scheduled match emails"
+        },
+        "reports": {
+          "label": "Reports",
+          "hint": "Complaints awaiting an action"
+        },
+        "blocks": {
+          "label": "Blocks",
+          "hint": "Who has blocked whom"
+        },
+        "subscriptionPlans": {
+          "label": "Subscription Plans",
+          "hint": "Plan tiers and pricing"
+        },
+        "payments": {
+          "label": "Payments",
+          "hint": "Transactions, overrides and refunds"
+        },
+        "successStories": {
+          "label": "Success Stories",
+          "hint": "Verify and publish member stories"
+        },
+        "platformConfig": {
+          "label": "Platform Config",
+          "hint": "Option lists members pick from"
+        },
+        "operationalSettings": {
+          "label": "Operational Settings",
+          "hint": "Business rules and limits"
+        },
+        "auditLog": {
+          "label": "Audit Log",
+          "hint": "Every ops action, recorded"
+        },
+        "myProposals": {
+          "label": "My proposals",
+          "hint": "Proposals you make between your customers"
+        },
+        "customerBiodata": {
+          "label": "Customer biodata",
+          "hint": "Land, job, family and consent of a customer"
+        }
+      }
+    },
+    "activations": {
+      "kicker": "Onboarding",
+      "title": "Activations",
+      "subtitle": "Customers who registered and are waiting for their payment to be confirmed.",
+      "awaiting": "Awaiting activation",
+      "selected": "Selected",
+      "activate": "Activate",
+      "activateTitle": "Activate {{name}}",
+      "agentCollected": "Agent says they collected {{amount}} ({{details}}). Confirming settles that payment.",
+      "onboardingFee": "Onboarding fee is {{amount}}. Confirming records it as paid to the team.",
+      "plan": "Subscription plan",
+      "planNone": "No plan (enter the amount)",
+      "planOption": "{{name}} · {{currency}} {{price}} · {{days}} days",
+      "planAmountFixed": "The amount is the plan's price. The membership runs for {{days}} days from activation.",
+      "amountReceived": "Amount received ({{currency}})",
+      "paymentReference": "Payment reference",
+      "paymentReferencePlaceholder": "e.g. UPI ref / receipt no. / who confirmed it",
+      "paymentReferenceRequired": "Record how the payment was confirmed.",
+      "confirmActivate": "Confirm payment & activate",
+      "pickCustomer": "Pick a customer to confirm their payment and activate their account.",
+      "auditNote": "There is no payment gateway in this phase. Activation is audited with the reference you enter here.",
+      "noProfile": "No profile yet",
+      "empty": "Nobody is waiting for activation.",
+      "columns": {
+        "customer": "Customer",
+        "phone": "Phone",
+        "registered": "Registered",
+        "source": "Source"
+      },
+      "toast": {
+        "activated": "{{name}} is now active."
+      },
+      "errors": {
+        "activateFailed": "Could not activate this customer."
+      },
+      "filter": {
+        "label": "Registered through",
+        "all": "All"
+      },
+      "source": {
+        "SELF": "Self-registered",
+        "AGENT": "Added by an agent",
+        "OPS": "Added by staff"
+      },
+      "selfRegistered": "This customer signed up on their own and has not paid yet. Record the payment you received, choose their plan, and activate."
+    },
+    "agents": {
+      "kicker": "Onboarding",
+      "title": "Agents",
+      "subtitle": "Associates who bring customers in and earn credits when those customers are activated.",
+      "addTitle": "Add an agent",
+      "referralNote": "Customers quote the agent's referral code when they register. The agent is credited when Ops activates that customer, not at sign-up.",
+      "allAgents": "All agents",
+      "agentAdded": "{{email}} · added {{date}}",
+      "empty": "No agents yet.",
+      "columns": {
+        "agent": "Agent",
+        "referralCode": "Referral code",
+        "referrals": "Referrals",
+        "activated": "Activated",
+        "creditsEarned": "Credits earned"
+      },
+      "createInUam": "Agent accounts are created in Access Management, Users: create the user, give it the AGENT role and grant PASUPU_KUMKUMA_MATRIMONY_APP access. An agent appears here after their first sign-in.",
+      "openUsers": "Open Users"
+    },
+    "platformConfig": {
+      "kicker": "Setup",
+      "title": "Platform Config",
+      "subtitle": "Manage the advisory dropdown values shown across profile forms.",
+      "newValuePlaceholder": "New option value",
+      "displayOrder": "Display order",
+      "empty": "No options in this category yet.",
+      "categories": {
+        "COMMUNITY": "Community",
+        "RELIGION": "Religion",
+        "EDUCATION": "Education",
+        "PROFESSION": "Profession",
+        "MOTHER_TONGUE": "Mother Tongue",
+        "GOTHRAM": "Gothram",
+        "NAKSHATRA": "Nakshatra",
+        "COUNTRY": "Country",
+        "STATE": "State",
+        "CITY": "City"
+      },
+      "columns": {
+        "value": "Value",
+        "displayOrder": "Display order",
+        "status": "Status",
+        "parent": "Belongs to"
+      },
+      "errors": {
+        "loadFailed": "Could not load config options.",
+        "addFailed": "Could not add this option.",
+        "updateFailed": "Could not update this option.",
+        "parentRequired": "Choose the country or state this belongs to."
+      },
+      "toast": {
+        "added": "Option added."
+      },
+      "deactivateDialog": {
+        "title": "Deactivate \"{{value}}\"?",
+        "message": "Members will no longer see this as a selectable option.",
+        "confirm": "Deactivate"
+      },
+      "activateDialog": {
+        "title": "Activate \"{{value}}\"?",
+        "message": "This becomes selectable by members again.",
+        "confirm": "Activate"
+      },
+      "parentPlaceholder": {
+        "STATE": "Country (pick or type)",
+        "CITY": "State (pick or type)"
+      }
+    },
+    "settings": {
+      "kicker": "Account",
+      "title": "Settings",
+      "subtitle": "Security rules for every ops account.",
+      "securityPolicy": "Security policy",
+      "policyCopy": "Applies to every ops account — session timeout ends an idle session automatically, password rotation only nudges with a reminder.",
+      "updated": "Updated {{date}}",
+      "sessionTimeout": "Session timeout (minutes)",
+      "sessionTimeoutRange": "Allowed range: 5–120 minutes",
+      "sessionTimeoutError": "Enter a value between 5 and 120.",
+      "passwordRotation": "Password rotation (days)",
+      "passwordRotationRange": "Allowed range: 30–365 days",
+      "passwordRotationError": "Enter a value between 30 and 365.",
+      "forcePasswordChange": "Force password change on first login",
+      "forcePasswordChangeHint": "A member with no prior login is required to set a new password immediately after signing in for the first time.",
+      "savePolicy": "Save security policy",
+      "toast": {
+        "updated": "Security policy updated."
+      },
+      "errors": {
+        "updateFailed": "Could not update security policy."
+      }
+    },
+    "help": {
+      "title": "How this screen works",
+      "dashboard": {
+        "what": "A live snapshot of members, profiles and the moderation work waiting for you.",
+        "step1": "Check the cards at the top for what needs attention.",
+        "step2": "Open a card to go to the queue behind it.",
+        "step3": "Use Refresh to reload the figures.",
+        "tip": "The figures count your organization's members only."
+      },
+      "insights": {
+        "what": "Trends over time: sign-ups, where members drop off, revenue and who is on the platform.",
+        "step1": "Pick the date range you want to look at.",
+        "step2": "Read the charts for where members drop off and what brings revenue.",
+        "tip": "The figures count your organization's members only."
+      },
+      "profileReview": {
+        "what": "Approve or reject newly created profiles before they go live.",
+        "step1": "Open the oldest profile in the queue.",
+        "step2": "Read the details and look at the photos.",
+        "step3": "Approve it, or reject it with a reason.",
+        "tip": "Every decision is recorded in the Audit Log."
+      },
+      "activations": {
+        "what": "Customers who registered and are waiting for their payment to be confirmed.",
+        "step1": "Select a customer in the list.",
+        "step2": "Choose the plan they bought; the amount fills in from its price.",
+        "step3": "Enter the payment reference and confirm to activate the account.",
+        "tip": "Activation is recorded in the Audit Log and the customer is told how to sign in."
+      },
+      "photoVerification": {
+        "what": "Check newly uploaded profile photos before they are marked verified.",
+        "step1": "Open a photo from the queue.",
+        "step2": "Confirm it is genuine and appropriate.",
+        "step3": "Approve it or reject it.",
+        "tip": "Every decision is recorded in the Audit Log."
+      },
+      "rmCases": {
+        "what": "Profiles assigned to you for hands-on relationship management.",
+        "step1": "Open a profile assigned to you.",
+        "step2": "Follow up with the member.",
+        "step3": "Update the case as you make progress.",
+        "tip": "You only see the cases assigned to you."
+      },
+      "reports": {
+        "what": "Reports members have filed about other members.",
+        "step1": "Open a report and read the reason.",
+        "step2": "Take action on the reported profile, or dismiss the report.",
+        "tip": "Every decision is recorded in the Audit Log."
+      },
+      "blocks": {
+        "what": "Every block one member has placed on another, shown for moderation.",
+        "step1": "Browse the list or use the table's paging.",
+        "step2": "Look for members who are blocked often.",
+        "tip": "Only your organization's members are listed."
+      },
+      "successStories": {
+        "what": "Stories members submit are approved here before they appear on the public wall.",
+        "step1": "Open a story and read it.",
+        "step2": "Approve it to publish, or reject it.",
+        "tip": "Every decision is recorded in the Audit Log."
+      },
+      "matchDigest": {
+        "what": "Send the match-suggestion email digest to eligible members now.",
+        "step1": "Press the send button to start the digest.",
+        "step2": "Wait for the confirmation of how many were sent.",
+        "tip": "Use it only when you need a send outside the normal schedule."
+      },
+      "auditLog": {
+        "what": "Every security-sensitive decision made by operations staff.",
+        "step1": "Filter by action, person or date.",
+        "step2": "Open a row to see the detail.",
+        "tip": "It is a read-only record."
+      },
+      "payments": {
+        "what": "Every customer payment with its gateway status and any refund.",
+        "step1": "Search by status or customer.",
+        "step2": "Open a payment to see the gateway details.",
+        "step3": "Refund a payment from its row when it is eligible.",
+        "tip": "A refund also ends the subscription that payment bought."
+      },
+      "subscriptionPlans": {
+        "what": "The plans customers can buy: price, length and what each one includes.",
+        "step1": "Press New plan, or start from the Silver, Gold or Platinum template.",
+        "step2": "Set the price, length and what is included; the preview shows the customer's card.",
+        "step3": "Save, then edit, duplicate or take a plan off sale from the list.",
+        "tip": "Changes apply to new purchases only. Members already on a plan keep it until it ends."
+      },
+      "planEditor": {
+        "what": "Set what the plan costs, how long it runs and what members get.",
+        "step1": "Fill in the details and the pricing.",
+        "step2": "Choose what is included: contact views, interests, search filters, highlight and relationship manager.",
+        "step3": "Check the preview on the right, then save.",
+        "tip": "A plan with unlimited contact views means members never pay credits for contacts."
+      },
+      "platformConfig": {
+        "what": "The dropdown values shown on profile forms.",
+        "step1": "Pick a category.",
+        "step2": "Add a value, or switch one off.",
+        "tip": "These values guide members; they do not block other input."
+      },
+      "operationalSettings": {
+        "what": "Business settings the platform reads live, changed here without a redeploy.",
+        "step1": "Find the setting you want.",
+        "step2": "Change the value and save.",
+        "tip": "Changes take effect straight away."
+      },
+      "settings": {
+        "what": "Security rules for every operations account.",
+        "step1": "Review the current rules.",
+        "step2": "Change a rule and save.",
+        "tip": "The rules apply to all operations accounts."
+      },
+      "agentDashboard": {
+        "what": "Your referral code and the customers you have brought in.",
+        "step1": "Give customers your referral code when they register.",
+        "step2": "Or add a customer yourself with Add Customer.",
+        "tip": "You are credited when Ops activates the customer, not at sign-up."
+      },
+      "addCustomer": {
+        "what": "Create a customer's account and profile in one step.",
+        "step1": "Fill in the customer's details.",
+        "step2": "If you collected the fee, tick it and choose the plan and how it was paid.",
+        "step3": "Submit; the customer receives a message on how to sign in.",
+        "tip": "Without a collected fee the account waits for Ops to activate it."
+      }
+    }
+  }
+}

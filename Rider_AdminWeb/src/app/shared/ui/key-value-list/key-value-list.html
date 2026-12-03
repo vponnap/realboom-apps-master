@@ -1,0 +1,16 @@
+<dl class="kv">
+  <div class="kv__row" *ngFor="let item of items">
+    <dt class="kv__label">{{ labelOf(item) }}</dt>
+    <dd class="kv__value" [class.kv__value--mono]="item.mono">
+      <ng-container *ngIf="hasValue(item); else none">
+        <app-status-badge *ngIf="item.tone; else plain" [tone]="item.tone" [label]="'' + item.value"></app-status-badge>
+        <ng-template #plain><span class="kv__text">{{ item.value }}</span></ng-template>
+        <button *ngIf="item.copyable" type="button" class="kv__copy" (click)="copy(item)"
+          [attr.aria-label]="'adminShared.buttons.copy' | translate">
+          <i class="bi bi-clipboard" aria-hidden="true"></i>
+        </button>
+      </ng-container>
+      <ng-template #none><span class="kv__none">{{ 'adminShared.fields.none' | translate }}</span></ng-template>
+    </dd>
+  </div>
+</dl>

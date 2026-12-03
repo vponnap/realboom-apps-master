@@ -1,0 +1,20 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+.wk-select { width: auto; min-width: 9rem; }
+
+.wk-toolbar__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.table-surface__header { padding-block-end: 0.5rem; }
+
+.detail-list { max-width: 720px; }
+
+[tabindex='-1']:focus { outline: none; }
+
+:host-context([dir='rtl']) .wk-dir-icon { display: inline-block; transform: scaleX(-1); }

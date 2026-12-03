@@ -1,0 +1,141 @@
+<div class="legal-profile" [class.is-disabled]="disabled">
+  <section class="legal-profile__section">
+    <h3 class="legal-profile__title">{{ texts.entitySection() }}</h3>
+    <div class="legal-profile__grid">
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.entityTypeLabel() }}</span>
+        <select class="legal-profile__control" [disabled]="disabled" [value]="profile.entityType ?? ''"
+                (change)="setField('entityType', $any($event.target).value)" (blur)="touch('entityType')">
+          <option value="">{{ texts.entityTypeNone() }}</option>
+          <option *ngFor="let type of entityTypes" [value]="type" [selected]="type === profile.entityType">{{ texts.entityType(type) }}</option>
+        </select>
+        <span class="legal-profile__error" *ngIf="fieldError('entityType')">{{ fieldError('entityType') }}</span>
+      </label>
+
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.registrationCountryLabel() }}</span>
+        <select class="legal-profile__control" [disabled]="disabled" [value]="profile.registrationCountry ?? ''"
+                (change)="setField('registrationCountry', $any($event.target).value)" (blur)="touch('registrationCountry')">
+          <option value="">{{ texts.countryNone() }}</option>
+          <option *ngFor="let c of countries" [value]="c.value" [selected]="c.value === profile.registrationCountry">{{ c.label }}</option>
+        </select>
+        <span class="legal-profile__error" *ngIf="fieldError('registrationCountry')">{{ fieldError('registrationCountry') }}</span>
+      </label>
+
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.legalNameLabel() }}</span>
+        <input type="text" class="legal-profile__control" [attr.maxlength]="limits.name" [disabled]="disabled" [value]="profile.legalName ?? ''"
+               (input)="setField('legalName', $any($event.target).value)" (blur)="touch('legalName')" />
+        <span class="legal-profile__error" *ngIf="fieldError('legalName')">{{ fieldError('legalName') }}</span>
+      </label>
+
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.tradingNameLabel() }}</span>
+        <input type="text" class="legal-profile__control" [attr.maxlength]="limits.name" [disabled]="disabled" [value]="profile.tradingName ?? ''"
+               (input)="setField('tradingName', $any($event.target).value)" (blur)="touch('tradingName')" />
+        <span class="legal-profile__error" *ngIf="fieldError('tradingName')">{{ fieldError('tradingName') }}</span>
+      </label>
+
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.registrationNumberLabel() }}</span>
+        <input type="text" class="legal-profile__control" [attr.maxlength]="limits.registrationNumber" [disabled]="disabled"
+               [value]="profile.registrationNumber ?? ''"
+               (input)="setField('registrationNumber', $any($event.target).value)" (blur)="touch('registrationNumber')" />
+        <span class="legal-profile__error" *ngIf="fieldError('registrationNumber')">{{ fieldError('registrationNumber') }}</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="legal-profile__section">
+    <h3 class="legal-profile__title">{{ texts.taxSection() }}</h3>
+    <label class="legal-profile__check">
+      <input type="checkbox" [disabled]="disabled" [checked]="profile.taxRegistered" (change)="setTaxRegistered($any($event.target).checked)" />
+      {{ texts.taxRegisteredLabel() }}
+    </label>
+
+    <p class="legal-profile__empty" *ngIf="!profile.taxIds.length">{{ texts.noTaxIds() }}</p>
+    <div class="legal-profile__tax-row" *ngFor="let taxId of profile.taxIds; let i = index; trackBy: trackIndex">
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.taxTypeLabel() }}</span>
+        <select class="legal-profile__control" [disabled]="disabled" [value]="taxId.type"
+                (change)="setTaxId(i, 'type', $any($event.target).value)" (blur)="touch('taxIds.' + i + '.type')">
+          <option *ngFor="let type of taxTypes" [value]="type.code" [selected]="type.code === taxId.type">{{ texts.taxType(type.code) }}</option>
+        </select>
+        <span class="legal-profile__error" *ngIf="fieldError('taxIds.' + i + '.type')">{{ fieldError('taxIds.' + i + '.type') }}</span>
+      </label>
+      <label class="legal-profile__field legal-profile__field--grow">
+        <span class="legal-profile__label">{{ texts.taxValueLabel() }}</span>
+        <input type="text" class="legal-profile__control legal-profile__control--code" maxlength="40" [disabled]="disabled" [value]="taxId.value"
+               (input)="setTaxId(i, 'value', $any($event.target).value)" (blur)="touch('taxIds.' + i + '.value')" />
+        <span class="legal-profile__hint" *ngIf="taxExample(taxId.type) && !fieldError('taxIds.' + i + '.value')">{{ taxExample(taxId.type) }}</span>
+        <span class="legal-profile__error" *ngIf="fieldError('taxIds.' + i + '.value')">{{ fieldError('taxIds.' + i + '.value') }}</span>
+      </label>
+      <button type="button" class="legal-profile__remove" [disabled]="disabled" [attr.aria-label]="texts.removeTaxId()" [title]="texts.removeTaxId()"
+              (click)="removeTaxId(i)"><i class="bi bi-trash"></i></button>
+    </div>
+    <span class="legal-profile__error" *ngIf="fieldError('taxIds')">{{ fieldError('taxIds') }}</span>
+    <button type="button" class="legal-profile__add" [disabled]="disabled || profile.taxIds.length >= limits.taxIds" (click)="addTaxId()">
+      <i class="bi bi-plus-lg"></i> {{ texts.addTaxId() }}
+    </button>
+  </section>
+
+  <section class="legal-profile__section">
+    <h3 class="legal-profile__title">{{ texts.addressSection() }}</h3>
+    <ng-container *ngTemplateOutlet="addressBlock; context: { kind: 'REGISTERED', title: texts.registeredAddress() }"></ng-container>
+    <label class="legal-profile__check">
+      <input type="checkbox" [disabled]="disabled" [checked]="hasOperatingAddress" (change)="setOperatingDifferent($any($event.target).checked)" />
+      {{ texts.operatingDifferent() }}
+    </label>
+    <ng-container *ngIf="hasOperatingAddress">
+      <ng-container *ngTemplateOutlet="addressBlock; context: { kind: 'OPERATING', title: texts.operatingAddress() }"></ng-container>
+    </ng-container>
+  </section>
+</div>
+
+<ng-template #addressBlock let-kind="kind" let-title="title">
+  <fieldset class="legal-profile__address">
+    <legend class="legal-profile__legend">{{ title }}</legend>
+    <div class="legal-profile__grid">
+      <label class="legal-profile__field legal-profile__field--full">
+        <span class="legal-profile__label">{{ texts.line1Label() }}</span>
+        <input type="text" class="legal-profile__control" [attr.maxlength]="limits.addressLine" [disabled]="disabled" [value]="addressView(kind).line1"
+               (input)="setAddress(kind, 'line1', $any($event.target).value)" (blur)="touch('addresses.' + kind + '.line1')" />
+        <span class="legal-profile__error" *ngIf="fieldError('addresses.' + kind + '.line1')">{{ fieldError('addresses.' + kind + '.line1') }}</span>
+      </label>
+      <label class="legal-profile__field legal-profile__field--full">
+        <span class="legal-profile__label">{{ texts.line2Label() }}</span>
+        <input type="text" class="legal-profile__control" [attr.maxlength]="limits.addressLine" [disabled]="disabled" [value]="addressView(kind).line2 ?? ''"
+               (input)="setAddress(kind, 'line2', $any($event.target).value)" (blur)="touch('addresses.' + kind + '.line2')" />
+      </label>
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.cityLabel() }}</span>
+        <input type="text" class="legal-profile__control" [attr.maxlength]="limits.city" [disabled]="disabled" [value]="addressView(kind).city"
+               (input)="setAddress(kind, 'city', $any($event.target).value)" (blur)="touch('addresses.' + kind + '.city')" />
+        <span class="legal-profile__error" *ngIf="fieldError('addresses.' + kind + '.city')">{{ fieldError('addresses.' + kind + '.city') }}</span>
+      </label>
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.regionLabel() }}</span>
+        <input type="text" class="legal-profile__control" [attr.maxlength]="limits.region" [disabled]="disabled" [value]="addressView(kind).region ?? ''"
+               (input)="setAddress(kind, 'region', $any($event.target).value)" (blur)="touch('addresses.' + kind + '.region')" />
+        <span class="legal-profile__error" *ngIf="fieldError('addresses.' + kind + '.region')">{{ fieldError('addresses.' + kind + '.region') }}</span>
+      </label>
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.postalCodeLabel() }}</span>
+        <input type="text" class="legal-profile__control legal-profile__control--code" [attr.maxlength]="limits.postalCode"
+               [disabled]="disabled || noPostalCodes(kind)" [value]="addressView(kind).postalCode ?? ''"
+               (input)="setAddress(kind, 'postalCode', $any($event.target).value)" (blur)="touch('addresses.' + kind + '.postalCode')" />
+        <span class="legal-profile__hint" *ngIf="noPostalCodes(kind)">{{ texts.noPostalCodes() }}</span>
+        <span class="legal-profile__error" *ngIf="fieldError('addresses.' + kind + '.postalCode')">{{ fieldError('addresses.' + kind + '.postalCode') }}</span>
+      </label>
+      <label class="legal-profile__field">
+        <span class="legal-profile__label">{{ texts.addressCountryLabel() }}</span>
+        <select class="legal-profile__control" [disabled]="disabled" [value]="addressView(kind).country"
+                (change)="setAddress(kind, 'country', $any($event.target).value)" (blur)="touch('addresses.' + kind + '.country')">
+          <option value="">{{ texts.countryNone() }}</option>
+          <option *ngFor="let c of countries" [value]="c.value" [selected]="c.value === addressView(kind).country">{{ c.label }}</option>
+        </select>
+        <span class="legal-profile__error" *ngIf="fieldError('addresses.' + kind + '.country')">{{ fieldError('addresses.' + kind + '.country') }}</span>
+      </label>
+    </div>
+  </fieldset>
+</ng-template>

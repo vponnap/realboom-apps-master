@@ -1,0 +1,77 @@
+<div class="lookup">
+  <header class="lookup__header">
+    <span class="lookup__badge"><i class="bi bi-people"></i></span>
+    <div class="lookup__heading">
+      <h2>{{ config.title }}</h2>
+      <p *ngIf="config.subtitle">{{ config.subtitle }}</p>
+    </div>
+    <button type="button" class="lookup__x" (click)="cancel()" aria-label="close"><i class="bi bi-x-lg"></i></button>
+  </header>
+
+  <div class="lookup__search">
+    <i class="bi bi-search"></i>
+    <input type="text" autocomplete="off" [ngModel]="query" (ngModelChange)="onQuery($event)"
+           [placeholder]="config.searchPlaceholder || texts.search()" />
+    <span class="lookup__total" *ngIf="total !== null && !tooShort && !hasError">{{ total }}</span>
+  </div>
+
+  <div class="lookup__chips" *ngIf="multiple && chosen.size">
+    <span class="lookup__count">{{ texts.selected(chosen.size) }}</span>
+    <span class="lookup__chip" *ngFor="let item of chosenItems; trackBy: trackRow">
+      <span class="lookup__chip-avatar">{{ initials(item) }}</span>
+      {{ label(item) }}
+      <button type="button" (click)="toggle(item)" aria-label="remove"><i class="bi bi-x"></i></button>
+    </span>
+    <button type="button" class="lookup__link" (click)="clear()">{{ texts.clearSelection() }}</button>
+  </div>
+
+  <div class="lookup__body">
+    <!-- Loading: placeholder rows keep the dialog from jumping -->
+    <ul class="lookup__list" *ngIf="isLoading && !rows.length && !tooShort" aria-hidden="true">
+      <li class="lookup__row lookup__row--skeleton" *ngFor="let n of skeleton">
+        <span class="lookup__avatar lookup__shimmer"></span>
+        <span class="lookup__lines"><span class="lookup__shimmer"></span><span class="lookup__shimmer lookup__shimmer--short"></span></span>
+      </li>
+    </ul>
+
+    <div class="lookup__state" *ngIf="tooShort">
+      <i class="bi bi-keyboard"></i>
+      <p>{{ texts.typeToSearch(minLength) }}</p>
+    </div>
+
+    <div class="lookup__state lookup__state--error" *ngIf="!tooShort && hasError">
+      <i class="bi bi-exclamation-octagon"></i>
+      <p>{{ texts.loadFailed() }}</p>
+      <small *ngIf="errorMessage">{{ errorMessage }}</small>
+      <button type="button" class="lookup__retry" (click)="retry()"><i class="bi bi-arrow-clockwise"></i> {{ texts.retry() }}</button>
+    </div>
+
+    <div class="lookup__state" *ngIf="!tooShort && !hasError && !isLoading && rows.length === 0">
+      <i class="bi bi-search"></i>
+      <p>{{ texts.noResults() }}</p>
+    </div>
+
+    <ul class="lookup__list" *ngIf="!tooShort && !hasError && rows.length" [class.lookup__list--loading]="isLoading">
+      <li class="lookup__row" *ngFor="let row of rows; trackBy: trackRow" [class.lookup__row--chosen]="isChosen(row)" (click)="rowClick(row)">
+        <span class="lookup__avatar">{{ initials(row) }}</span>
+        <span class="lookup__lines">
+          <span class="lookup__name">{{ label(row) }}</span>
+          <span class="lookup__meta" *ngIf="meta(row)">{{ meta(row) }}</span>
+        </span>
+        <span class="lookup__tick" [class.lookup__tick--on]="isChosen(row)"><i class="bi bi-check-lg"></i></span>
+      </li>
+    </ul>
+  </div>
+
+  <rou-table-footer *ngIf="!tooShort && !hasError"
+    [page]="page" [size]="size" [itemCount]="rows.length" [hasMore]="hasMore" [totalItems]="total"
+    [loading]="isLoading" [sizeOptions]="[10, 25, 50]" (pageChange)="goTo($event)" (sizeChange)="resize($event)">
+  </rou-table-footer>
+
+  <footer class="lookup__actions">
+    <button type="button" class="btn btn-cancel" (click)="cancel()">{{ texts.cancel() }}</button>
+    <button type="button" class="btn btn-confirm lookup__confirm" *ngIf="multiple" [disabled]="chosen.size === 0" (click)="confirm()">
+      {{ config.confirmText || texts.select() }}<span *ngIf="chosen.size"> ({{ chosen.size }})</span>
+    </button>
+  </footer>
+</div>

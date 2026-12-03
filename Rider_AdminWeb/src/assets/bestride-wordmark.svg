@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 48" role="img" aria-label="BEST RIDE Admin">
+  <defs>
+    <linearGradient id="bestride-gold-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F2C94C" />
+      <stop offset="100%" stop-color="#B8860B" />
+    </linearGradient>
+  </defs>
+  <text
+    x="0"
+    y="33"
+    font-family="'Outfit', 'Poppins', 'Segoe UI', Arial, sans-serif"
+    font-weight="800"
+    letter-spacing="-0.4"
+  ><tspan font-size="30" fill="#0B6E4F">BEST</tspan><tspan font-size="30" fill="url(#bestride-gold-grad)"> RIDE</tspan></text>
+
+  <line x1="202" y1="12" x2="202" y2="36" stroke="#d7dee6" stroke-width="1.5" />
+
+  <rect x="214" y="13" width="68" height="22" rx="11" fill="#FCF3DC" stroke="#EAD9A0" stroke-width="1" />
+  <text
+    x="248"
+    y="28"
+    text-anchor="middle"
+    font-family="'Outfit', 'Poppins', 'Segoe UI', Arial, sans-serif"
+    font-size="12"
+    font-weight="700"
+    letter-spacing="1.4"
+    fill="#8A650A"
+  >ADMIN</text>
+</svg>

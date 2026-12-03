@@ -1,0 +1,181 @@
+<div class="location-form-dialog">
+
+  <div class="dialog-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon">
+        <i class="bi" [ngClass]="isSiteMode ? 'bi-building' : 'bi-geo-alt'"></i>
+      </div>
+      <div>
+        <h2 class="dialog-title mb-0">{{ isSiteMode ? 'New Site' : 'New Location' }}</h2>
+        <p class="dialog-subtitle mb-0">
+          {{ isSiteMode ? 'Create a root site for the location hierarchy' : 'Add a child location under the selected parent' }}
+        </p>
+      </div>
+    </div>
+    <button type="button" class="close-btn" (click)="cancel()" title="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+      <!-- ── SITE MODE ──────────────────────────────────────────────────── -->
+      <div class="row g-3" *ngIf="isSiteMode">
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Code <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control font-monospace text-uppercase"
+            [class.is-invalid]="hasError('code', 'required')"
+            formControlName="code"
+            placeholder="e.g. HYD-DC1" />
+          <div class="invalid-feedback">Code is required</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Name <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            [class.is-invalid]="hasError('name', 'required')"
+            formControlName="name"
+            placeholder="e.g. Hyderabad Distribution Center" />
+          <div class="invalid-feedback">Name is required</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Legal Entity <span class="text-danger">*</span></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="hasError('legalEntityId', 'required')"
+            formControlName="legalEntityId">
+            <option value="" disabled>{{ legalEntitiesLoading ? 'Loading…' : 'Select legal entity' }}</option>
+            <option *ngFor="let entity of legalEntities" [value]="entity.id">{{ entity.code }} — {{ entity.name }}</option>
+          </select>
+          <div class="invalid-feedback">Legal entity is required</div>
+          <small class="text-muted" *ngIf="!legalEntitiesLoading && legalEntities.length === 0">
+            No legal entities found. Create one from the Locations page first.
+          </small>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Timezone <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            [class.is-invalid]="hasError('timezone', 'required')"
+            formControlName="timezone"
+            placeholder="Asia/Kolkata" />
+          <small class="text-muted" *ngIf="!hasError('timezone', 'required')">IANA timezone id</small>
+          <div class="invalid-feedback">Timezone is required</div>
+        </div>
+
+      </div>
+
+      <!-- ── LOCATION MODE ──────────────────────────────────────────────── -->
+      <div class="row g-3" *ngIf="!isSiteMode">
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Code <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control font-monospace text-uppercase"
+            [class.is-invalid]="hasError('code', 'required')"
+            formControlName="code"
+            placeholder="e.g. A-01-03" />
+          <div class="invalid-feedback">Code is required</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Name <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            [class.is-invalid]="hasError('name', 'required')"
+            formControlName="name"
+            placeholder="e.g. Aisle 1 Rack 3" />
+          <div class="invalid-feedback">Name is required</div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Level <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="level">
+            <option *ngFor="let level of locationLevels" [value]="level">{{ level }}</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Type <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="locationType">
+            <option *ngFor="let type of locationTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Pick Sequence</label>
+          <input type="number" class="form-control" formControlName="pickSequence" placeholder="Optional" />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Capacity Weight</label>
+          <input type="number" class="form-control" formControlName="capacityWeight" placeholder="Optional" />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Capacity Volume</label>
+          <input type="number" class="form-control" formControlName="capacityVolume" placeholder="Optional" />
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Mixing Rule <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="mixingRule">
+            <option *ngFor="let rule of mixingRules" [value]="rule">{{ rule }}</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Temperature Band <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="temperatureBand">
+            <option *ngFor="let band of temperatureBands" [value]="band">{{ band }}</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Hazmat Allowed</label>
+          <select class="form-select hazmat-select" multiple formControlName="hazmatAllowed">
+            <option *ngFor="let cls of hazmatClasses" [value]="cls">{{ cls }}</option>
+          </select>
+          <small class="text-muted">Ctrl/Cmd-click to select multiple classes.</small>
+        </div>
+
+        <div class="col-12 col-md-6 d-flex align-items-center gap-2 pt-2">
+          <input type="checkbox" class="form-check-input" id="locPickableCheck" formControlName="pickable" />
+          <label class="form-check-label fw-semibold" for="locPickableCheck">Pickable</label>
+        </div>
+
+        <div class="col-12 col-md-6 d-flex align-items-center gap-2 pt-2">
+          <input type="checkbox" class="form-check-input" id="locCountableCheck" formControlName="countable" />
+          <label class="form-check-label fw-semibold" for="locCountableCheck">Countable</label>
+        </div>
+
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button
+          type="submit"
+          class="btn btn-primary-wizard d-flex align-items-center gap-2"
+          [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="!loading" class="bi bi-check2-circle"></i>
+          {{ isSiteMode ? 'Create Site' : 'Create Location' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="loading" (click)="cancel()">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

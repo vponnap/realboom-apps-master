@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Matrimony profile review. The matrimony API starts one instance (subjectType PROFILE_REVIEW, subjectId = profile id)
+      when a new profile lands in review; one moderator decides it and the decision is posted back to the matrimony API,
+      which approves or rejects the profile.
+
+        Start -> "Review profile" (offered to MATRIMONY_MODERATOR) -> (APPROVED) -> Approved
+                                                                   \-(REJECTED) -> Rejected
+
+      Who gets each ticket is set by the allocation settings (workflow.allocation.rules), for example
+      matrimony-profile-review=ROUND_ROBIN; left unset it stays a pool that moderators claim from.
+      The step is completed with decision = APPROVED or REJECTED and a "reason" (required by the matrimony API for a
+      rejection). Editable in the admin console (Workflow > Definitions) without touching the matrimony API.
+    -->
+    <process id="matrimony-profile-review" name="Matrimony profile review" isExecutable="true">
+
+        <startEvent id="startEvent" name="Profile submitted"/>
+
+        <userTask id="reviewProfile" name="Review profile" flowable:candidateGroups="MATRIMONY_MODERATOR"/>
+
+        <exclusiveGateway id="decisionGateway" name="Approved?"/>
+
+        <endEvent id="endApproved" name="Approved">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <endEvent id="endRejected" name="Rejected">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="reviewProfile"/>
+        <sequenceFlow id="flowReviewed" sourceRef="reviewProfile" targetRef="decisionGateway"/>
+
+        <sequenceFlow id="flowApproved" name="Approved" sourceRef="decisionGateway" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVED'}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowRejected" name="Rejected" sourceRef="decisionGateway" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'REJECTED'}]]></conditionExpression>
+        </sequenceFlow>
+
+    </process>
+</definitions>

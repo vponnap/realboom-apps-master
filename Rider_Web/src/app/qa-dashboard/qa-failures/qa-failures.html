@@ -1,0 +1,90 @@
+<app-qa-header [title]="'qaDashboard.failures.title' | translate" [subtitle]="'qaDashboard.failures.subtitle' | translate"
+               [workspace]="workspace" [loading]="isLoading" (workspaceChange)="setWorkspace($event)" (refresh)="reload()">
+</app-qa-header>
+
+<ng-container *rouHasPrivilege="privileges.failureRead">
+  <app-qa-filter-bar [facets]="facets" [filters]="filters" [showRange]="true" (filtersChange)="onFiltersChange($event)"></app-qa-filter-bar>
+
+  <p class="qa-state qa-state--error" role="alert" *ngIf="hasError">{{ 'qaDashboard.loadFailed' | translate }}</p>
+  <p class="qa-state" *ngIf="isLoading && !loaded && !hasError">{{ 'qaDashboard.loading' | translate }}</p>
+  <p class="qa-state qa-empty" *ngIf="!isLoading && !hasError && isEmpty">{{ 'qaDashboard.failures.empty' | translate }}</p>
+
+  <ng-container *ngIf="loaded && !isEmpty">
+    <div class="qa-tiles">
+      <div class="qa-tile qa-tile--fail">
+        <div class="qa-tile__label">{{ 'qaDashboard.failures.totalFailed' | translate }}</div>
+        <div class="qa-tile__value qa-total-failed">{{ failures.totalFailed }}</div>
+      </div>
+    </div>
+
+    <div class="qa-grid">
+      <section class="qa-card">
+        <h3>{{ 'qaDashboard.failures.byCategory' | translate }}</h3>
+        <p class="qa-state" *ngIf="failures.byCategory.length === 0">{{ 'qaDashboard.charts.empty' | translate }}</p>
+        <ul class="qa-bars" *ngIf="failures.byCategory.length > 0">
+          <li *ngFor="let c of failures.byCategory" class="qa-bars__row">
+            <span class="qa-bars__label">{{ categoryLabel(c.category) }}</span>
+            <span class="qa-bars__track"><span class="qa-bars__fill" [style.inline-size.%]="barPercent(c.count, maxCategory)"></span></span>
+            <span class="qa-bars__value">{{ c.count }}</span>
+          </li>
+        </ul>
+      </section>
+      <section class="qa-card">
+        <h3>{{ 'qaDashboard.failures.byModule' | translate }}</h3>
+        <p class="qa-state" *ngIf="failures.byModule.length === 0">{{ 'qaDashboard.charts.empty' | translate }}</p>
+        <ul class="qa-bars" *ngIf="failures.byModule.length > 0">
+          <li *ngFor="let m of failures.byModule" class="qa-bars__row">
+            <span class="qa-bars__label">{{ m.module }}</span>
+            <span class="qa-bars__track"><span class="qa-bars__fill" [style.inline-size.%]="barPercent(m.failed, maxModuleFailed)"></span></span>
+            <span class="qa-bars__value">{{ 'qaDashboard.failures.failedOfTotal' | translate: { failed: m.failed, total: m.total } }}</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="qa-card">
+      <h3>{{ 'qaDashboard.failures.topFailing' | translate }}</h3>
+      <p class="qa-state" *ngIf="failures.topFailing.length === 0">{{ 'qaDashboard.charts.empty' | translate }}</p>
+      <div class="qa-table-wrap" *ngIf="failures.topFailing.length > 0">
+        <table class="common-table qa-table qa-top-failing">
+          <thead>
+            <tr>
+              <th>{{ 'qaDashboard.columns.tcId' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.testCase' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.module' | translate }}</th>
+              <th class="qa-num">{{ 'qaDashboard.columns.failCount' | translate }}</th>
+              <th class="qa-num">{{ 'qaDashboard.columns.iteration' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.category' | translate }}</th>
+              <th>{{ 'qaDashboard.failures.lastMessage' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.date' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of failures.topFailing">
+              <td class="qa-mono">{{ row.tcId || '—' }}</td>
+              <td><span class="qa-name">{{ row.name }}</span><br /><span class="qa-mono">{{ row.testKey }}</span></td>
+              <td>{{ row.module }}</td>
+              <td class="qa-num">{{ row.failCount }}</td>
+              <td class="qa-num">{{ row.runCount }}</td>
+              <td>{{ row.failureCategory ? categoryLabel(row.failureCategory) : '—' }}</td>
+              <td class="qa-mono">{{ message(row) }}</td>
+              <td>{{ row.lastRunAt ? (row.lastRunAt | rouDate:'medium') : '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="qa-card qa-flaky">
+      <h3>{{ 'qaDashboard.failures.flaky' | translate }}</h3>
+      <p class="qa-card__sub">{{ 'qaDashboard.failures.flakySubtitle' | translate }}</p>
+      <p class="qa-state" *ngIf="failures.flaky.length === 0">{{ 'qaDashboard.failures.noFlaky' | translate }}</p>
+      <ul class="qa-flaky__list" *ngIf="failures.flaky.length > 0">
+        <li *ngFor="let f of failures.flaky">
+          <span class="qa-mono">{{ f.tcId || f.testKey }}</span> {{ f.name }}
+          <span class="qa-muted">{{ 'qaDashboard.failures.passFail' | translate: { passed: f.passCount, failed: f.failCount } }}</span>
+        </li>
+      </ul>
+    </section>
+  </ng-container>
+</ng-container>

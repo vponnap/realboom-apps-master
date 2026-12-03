@@ -1,0 +1,136 @@
+$primary: var(--rou-primary);
+
+.lc-page {
+  padding: 24px;
+  color: var(--edu-ink);
+}
+
+.lc-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--workspace-border);
+
+  a {
+    padding: 8px 16px;
+    border-bottom: 3px solid transparent;
+    color: var(--edu-ink);
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+
+    &.active {
+      border-bottom-color: $primary;
+      color: $primary;
+    }
+  }
+}
+
+.lc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  align-items: flex-end;
+
+  .input,
+  .lc-field {
+    flex: 1 1 150px;
+    min-width: 130px;
+  }
+
+  .lc-field label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--edu-muted, #6b7280);
+  }
+
+  .lc-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    padding-bottom: 6px;
+  }
+}
+
+.lc-table-wrap {
+  overflow-x: auto;
+}
+
+.lc-table {
+  width: 100%;
+  font-size: 13px;
+
+  th {
+    white-space: nowrap;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--edu-muted, #6b7280);
+  }
+
+  &.lc-clickable tbody tr {
+    cursor: pointer;
+  }
+}
+
+.lc-state {
+  padding: 32px 12px;
+  text-align: center;
+  color: var(--edu-muted, #6b7280);
+}
+
+.lc-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  word-break: break-all;
+}
+
+.lc-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+
+  &--success { background: rgba(22, 163, 74, 0.12); color: #166534; border-color: rgba(22, 163, 74, 0.35); }
+  &--danger { background: rgba(220, 38, 38, 0.1); color: #991b1b; border-color: rgba(220, 38, 38, 0.35); }
+  &--warning { background: rgba(245, 158, 11, 0.14); color: #92400e; border-color: rgba(245, 158, 11, 0.4); }
+  &--info { background: color-mix(in srgb, var(--rou-primary) 8%, transparent); color: $primary; border-color: color-mix(in srgb, var(--rou-primary) 25%, transparent); }
+  &--neutral { background: rgba(107, 114, 128, 0.12); color: #374151; border-color: rgba(107, 114, 128, 0.3); }
+}
+
+.lc-copy {
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  color: $primary;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--field-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.lc-muted {
+  color: var(--edu-muted, #6b7280);
+}
+
+.lc-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  font-size: 13px;
+}
+
+.lc-tabs .lc-tab-link {
+  margin-inline-start: auto;
+  font-weight: 600;
+}

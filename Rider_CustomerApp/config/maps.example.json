@@ -1,0 +1,4 @@
+{
+  "MAP_PROVIDER": "google",
+  "GOOGLE_MAPS_API_KEY": "<Android key for this app (maps.android.json) or the browser key (maps.web.json)>"
+}

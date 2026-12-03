@@ -1,0 +1,138 @@
+<section class="profile">
+  <rou-page-header
+    [kicker]="'customerApp.nav.items.profile' | translate"
+    [title]="profile?.fullName || ('customerApp.profile.title' | translate)"
+    [subtitle]="'customerApp.profile.subtitle' | translate"
+    [loading]="loading">
+    <div actions>
+      <a class="btn-primary" [routerLink]="editPath">
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+        {{ (profile ? 'customerApp.profile.actions.edit' : 'customerApp.profile.actions.create') | translate }}
+      </a>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="profileOverview"></rou-screen-help>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.profile.errors.load' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="load()">{{ 'customerApp.profile.actions.retry' | translate }}</button>
+  </div>
+
+  <article class="profile-card profile-card--empty" *ngIf="!loading && !failed && !profile">
+    <i class="bi bi-person-plus" aria-hidden="true"></i>
+    <h2>{{ 'customerApp.profile.empty.title' | translate }}</h2>
+    <p>{{ 'customerApp.profile.empty.text' | translate }}</p>
+    <a class="btn-primary" [routerLink]="editPath">{{ 'customerApp.profile.actions.create' | translate }}</a>
+  </article>
+
+  <ng-container *ngIf="profile as p">
+    <div class="centre-hero">
+      <div class="centre-hero__text">
+        <p class="centre-hero__kicker">{{ 'customerApp.profile.centre.kicker' | translate }}</p>
+        <h2>{{ 'customerApp.profile.centre.title' | translate }}</h2>
+        <p>{{ 'customerApp.profile.centre.subtitle' | translate }}</p>
+      </div>
+      <ul class="centre-hero__stats">
+        <li><span>{{ 'customerApp.profile.centre.stats.status' | translate }}</span><strong>{{ 'customerApp.profile.status.' + p.reviewStatus | translate }}</strong></li>
+        <li><span>{{ 'customerApp.profile.centre.stats.completion' | translate }}</span><strong>{{ p.completionPercentage }}%</strong></li>
+        <li><span>{{ 'customerApp.profile.centre.stats.verification' | translate }}</span><strong>{{ 'customerApp.profile.centre.stats.verificationValue' | translate: { done: verifiedCount, total: 2 } }}</strong></li>
+      </ul>
+    </div>
+
+    <nav class="centre-tabs" [attr.aria-label]="'customerApp.profile.centre.title' | translate">
+      <ng-container *ngFor="let t of tabs">
+        <a *ngIf="t.link" class="centre-tabs__item" [routerLink]="t.link"><i class="bi" [ngClass]="t.icon" aria-hidden="true"></i>{{ t.labelKey | translate }}</a>
+        <button *ngIf="!t.link" type="button" class="centre-tabs__item" [class.active]="tab === t.key" (click)="select(t.key)">
+          <i class="bi" [ngClass]="t.icon" aria-hidden="true"></i>{{ t.labelKey | translate }}
+        </button>
+      </ng-container>
+    </nav>
+
+    <ng-container *ngIf="tab === 'details'">
+    <article class="profile-card profile-summary">
+      <div class="profile-summary__photo">
+        <app-profile-photo [profileId]="p.id" [photoId]="p.photoIds[0] || null" [alt]="p.fullName"></app-profile-photo>
+      </div>
+      <div class="profile-summary__body">
+        <div class="profile-summary__head">
+          <h2>{{ p.fullName }}<span *ngIf="age !== null">, {{ age }}</span></h2>
+          <span class="profile-badge" [ngClass]="'profile-badge--' + tones[p.reviewStatus]">
+            {{ 'customerApp.profile.status.' + p.reviewStatus | translate }}
+          </span>
+        </div>
+        <p class="profile-summary__note" *ngIf="p.reviewStatus === 'PENDING_REVIEW'">{{ 'customerApp.profile.pendingNote' | translate }}</p>
+        <p class="profile-summary__note" *ngIf="p.reviewStatus === 'REJECTED'">{{ 'customerApp.profile.rejectedNote' | translate }}</p>
+
+        <div class="profile-meter" role="progressbar" [attr.aria-valuenow]="p.completionPercentage" aria-valuemin="0" aria-valuemax="100"
+          [attr.aria-label]="'customerApp.home.completion' | translate">
+          <div class="profile-meter__bar" [style.width.%]="p.completionPercentage"></div>
+        </div>
+        <p class="profile-meter__label">{{ 'customerApp.home.completionValue' | translate: { percent: p.completionPercentage } }}</p>
+
+        <ul class="profile-checks">
+          <li [class.done]="p.emailVerified"><i class="bi" [ngClass]="p.emailVerified ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>{{ 'customerApp.home.checks.email' | translate }}</li>
+          <li [class.done]="p.photoVerified"><i class="bi" [ngClass]="p.photoVerified ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>{{ 'customerApp.home.checks.photo' | translate }}</li>
+        </ul>
+      </div>
+    </article>
+
+      <div class="profile-grid">
+        <article class="profile-card profile-tile" *ngFor="let section of sections; let i = index">
+          <h2 class="profile-card__title"><i class="bi" [ngClass]="sectionIcons[i] || 'bi-info-circle'" aria-hidden="true"></i>{{ section.titleKey | translate }}</h2>
+          <dl class="profile-facts">
+            <div class="profile-facts__row" *ngFor="let field of section.fields">
+              <dt>{{ field.labelKey | translate }}</dt>
+              <dd>{{ valueOf(field.key, field.enumName) }}</dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+    <article class="profile-card" *ngIf="p.aboutMe">
+      <h2 class="profile-card__title">{{ 'customerApp.profile.fields.aboutMe' | translate }}</h2>
+      <p class="profile-about">{{ p.aboutMe }}</p>
+    </article>
+    </ng-container>
+
+    <ng-container *ngIf="tab === 'photos'">
+    <article class="profile-card">
+      <header class="profile-card__head">
+        <h2>{{ 'customerApp.profile.photos.title' | translate }}</h2>
+      </header>
+      <p class="profile-card__hint">{{ 'customerApp.profile.photos.hint' | translate: { max: photoLimit } }}</p>
+      <rou-file-drop
+        class="profile-upload"
+        inputId="profile-photos"
+        [multiple]="true"
+        [accept]="photoTypes"
+        [label]="'customerApp.profile.photos.add' | translate"
+        [validate]="false"
+        [loading]="busy"
+        [disabled]="p.photoIds.length >= photoLimit"
+        (picked)="onPhotosPicked($event)">
+      </rou-file-drop>
+
+      <div class="cu-empty" *ngIf="p.photoIds.length === 0">
+        <span class="cu-empty__icon"><i class="bi bi-images" aria-hidden="true"></i></span>
+        <p>{{ 'customerApp.profile.photos.none' | translate }}</p>
+      </div>
+      <ul class="profile-photos" *ngIf="p.photoIds.length > 0">
+        <li class="profile-photos__item" *ngFor="let photoId of p.photoIds; let first = first">
+          <div class="profile-photos__frame"><app-profile-photo [profileId]="p.id" [photoId]="photoId" [alt]="p.fullName"></app-profile-photo></div>
+          <span class="profile-photos__primary" *ngIf="first">{{ 'customerApp.profile.photos.primary' | translate }}</span>
+          <div class="profile-photos__actions">
+            <button type="button" class="profile-photos__btn" *ngIf="!first" [disabled]="busy" (click)="makePrimary(photoId)"
+              [attr.aria-label]="'customerApp.profile.photos.makePrimary' | translate" [title]="'customerApp.profile.photos.makePrimary' | translate">
+              <i class="bi bi-star" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="profile-photos__btn profile-photos__btn--danger" [disabled]="busy" (click)="remove(photoId)"
+              [attr.aria-label]="'customerApp.profile.photos.remove' | translate" [title]="'customerApp.profile.photos.remove' | translate">
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      </ul>
+    </article>
+    </ng-container>
+  </ng-container>
+</section>

@@ -1,0 +1,118 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
+    id 'jacoco'
+}
+group = 'com.rider'
+version = '0.0.1'
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+repositories { mavenCentral() }
+ext {
+    springCloudVersion = "2023.0.3"
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
+}
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    // Timeouts, bulkhead, circuit breaker and idempotency-aware retry for outbound calls (composite build).
+    implementation 'com.railcab:realboom-resilient-client'
+    implementation 'com.railcab:realboom-config-client'
+    // Phone parsing/E.164/validation for any country (composite build)
+    implementation 'com.railcab:realboom-phone'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    // DataSourceAutoConfiguration + HikariCP — this service has no JPA entities of its own
+    // (see package-info in the flowable package), but Flowable's own schema-managed engine
+    // tables (ACT_*) still need a plain javax.sql.DataSource, which spring-boot-starter-jdbc
+    // provides without pulling in Hibernate/JPA.
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    // API docs — /v3/api-docs + /swagger-ui.html, auto-versioned under /api/v1 by
+    // ApiVersionConfig same as every other @RestController here (see that class's javadoc).
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+    //Eureka Service Registry
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    // JJWT — validates bearer tokens issued by the shared auth mechanism (monolith), same
+    // pattern/secret as Rider_PricingService's JwtAuthFilter.
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    // Flowable — the one new dependency this service exists to wrap. 7.1.0: latest 7.x line
+    // confirmed compatible with Spring Boot 3 / Spring 6 / Java 17+ (Flowable 8 targets Spring
+    // Boot 4 and is not compatible with this repo's Spring Boot 3.3.5). Apache-2.0, plain OSS
+    // engine — no commercial/subscription Flowable product involved.
+    implementation 'org.flowable:flowable-spring-boot-starter:7.1.0'
+    // WebClient — used only for the best-effort outbound callback POST in
+    // flowable.WorkflowCallbackListener, matching this repo's existing convention for
+    // inter-service HTTP calls (see Rider_DispatchService's WebClientConfig/NmsServiceClient;
+    // no service in this repo uses RestTemplate).
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // H2 — in-memory stand-in for Postgres in tests (no live Postgres needed to compile/test).
+    testRuntimeOnly 'com.h2database:h2'
+}
+tasks.named('test') { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += '-parameters' }
+
+// Full javadoc -- every type/member, down to private.
+tasks.named('javadoc') {
+    source = sourceSets.main.allJava
+    classpath = sourceSets.main.compileClasspath
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
+
+// Ships the javadoc inside the boot jar as static content, served publicly at
+// /javadoc/index.html (through the gateway: /api/<service>/javadoc/).
+tasks.named('bootJar') {
+    from(tasks.named('javadoc')) {
+        into 'BOOT-INF/classes/static/javadoc'
+    }
+}
+
+// ── Code coverage (JaCoCo) ───────────────────────────────────────────────────────────────────────
+// Run:  ./gradlew test jacocoTestReport      HTML report: build/reports/jacoco/test/html/index.html
+//       (XML for CI/Sonar: build/reports/jacoco/test/jacocoTestReport.xml)
+// Coverage is produced only when jacocoTestReport is asked for, so a plain `./gradlew test` is not slowed down.
+jacoco {
+    toolVersion = '0.8.13' // first line of releases with full Java 21+ support on current JDKs
+}
+
+tasks.named('jacocoTestReport') {
+    // mustRunAfter, not dependsOn: as a finalizer of `test` it must still run when a test fails
+    mustRunAfter tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+}
+
+// With -Pcoverage the report is written even when a test fails (known failures would otherwise stop `jacocoTestReport`).
+// Without it a plain `./gradlew test` stays as fast as before.
+tasks.named('test') {
+    if (project.hasProperty('coverage') || gradle.startParameter.taskNames.any { it == 'coverage' || it.endsWith(':coverage') }) {
+        finalizedBy tasks.named('jacocoTestReport')
+    }
+}
+
+// One-word entry point: ./gradlew coverage  (runs the tests, then writes build/reports/jacoco/test/html/index.html even if a test fails)
+tasks.register('coverage') {
+    group = 'verification'
+    description = 'Runs the tests and writes the JaCoCo coverage report (HTML + XML).'
+    // jacocoTestReport is attached to `test` as a finalizer (see above), so it also runs when a test fails
+    dependsOn tasks.named('test')
+}

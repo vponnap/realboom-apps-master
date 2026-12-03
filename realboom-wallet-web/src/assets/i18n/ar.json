@@ -1,0 +1,1408 @@
+{
+  "walletApp": {
+    "app": {
+      "title": "محفظة {{appName}}"
+    },
+    "login": {
+      "title": "تسجيل الدخول",
+      "errors": {
+        "loginFailed": "فشل تسجيل الدخول. تحقق من اسم المستخدم وكلمة المرور ثم حاول مرة أخرى.",
+        "accessDenied": "هذه البوابة مخصّصة لوكلاء {{appName}} ومسؤوليه. لا يملك حسابك صلاحية الوصول إليها.",
+        "passwordChangeRequired": "يجب عليك تغيير كلمة المرور قبل تسجيل الدخول. غيّرها في بوابة {{appName}} الرئيسية، ثم سجّل الدخول هنا مرة أخرى.",
+        "sessionExpired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى."
+      },
+      "ariaLabel": "تسجيل الدخول إلى محفظة {{appName}}",
+      "subtitle": "سجّل الدخول لإدارة المحافظ والأرصدة والأرباح.",
+      "logoAlt": "شعار {{appName}}",
+      "form": {
+        "username": {
+          "label": "اسم المستخدم",
+          "placeholder": "أدخل اسم المستخدم",
+          "required": "اسم المستخدم مطلوب."
+        },
+        "password": {
+          "label": "كلمة المرور",
+          "placeholder": "أدخل كلمة المرور",
+          "required": "كلمة المرور مطلوبة.",
+          "show": "إظهار كلمة المرور",
+          "hide": "إخفاء كلمة المرور"
+        },
+        "totp": {
+          "label": "رمز المصادقة",
+          "invalid": "أدخل الرمز المكوّن من {{count}} أرقام من تطبيق المصادقة."
+        }
+      },
+      "mfa": {
+        "title": "التحقق بخطوتين",
+        "description": "أدخل الرمز الظاهر في تطبيق المصادقة لإكمال تسجيل الدخول."
+      },
+      "actions": {
+        "signIn": "تسجيل الدخول",
+        "signingIn": "جارٍ تسجيل الدخول...",
+        "verify": "تحقّق وسجّل الدخول",
+        "back": "العودة إلى تسجيل الدخول"
+      }
+    },
+    "idleTimeout": {
+      "warningTitle": "هل ما زلت هنا؟",
+      "warningMessage": "لقد كنت غير نشط. سيتم تسجيل خروجك خلال {{seconds}} ثانية.",
+      "stayActive": "ابقَ مسجّلاً الدخول",
+      "logout": "تسجيل الخروج",
+      "expiredTitle": "انتهت مهلة الجلسة",
+      "expiredMessage": "تم تسجيل خروجك بسبب عدم النشاط. يُرجى تسجيل الدخول مرة أخرى.",
+      "loginAgain": "تسجيل الدخول مرة أخرى"
+    },
+    "language": {
+      "label": "اللغة",
+      "change": "تغيير اللغة"
+    },
+    "shared": {
+      "toastHost": {
+        "dismiss": "إغلاق"
+      },
+      "appDialog": {
+        "defaultConfirm": "موافق",
+        "defaultCancel": "إلغاء",
+        "defaultLoading": "جارٍ التنفيذ...",
+        "fieldRequired": "{{label}} مطلوب",
+        "invalidNumber": "يجب أن يكون {{label}} رقمًا صالحًا",
+        "min": "يجب ألا يقل {{label}} عن {{min}}",
+        "max": "يجب ألا يزيد {{label}} عن {{max}}"
+      },
+      "commonTable": {
+        "noRecords": "لم يتم العثور على سجلات.",
+        "loadFailed": "تعذّر تحميل البيانات.",
+        "actions": "الإجراءات",
+        "yes": "نعم",
+        "no": "لا"
+      },
+      "tableFooter": {
+        "noResults": "لا توجد نتائج",
+        "showing": "عرض",
+        "of": "من",
+        "rows": "الصفوف",
+        "firstPage": "الصفحة الأولى",
+        "previousPage": "الصفحة السابقة",
+        "nextPage": "الصفحة التالية"
+      },
+      "phoneNumberInput": {
+        "label": "رقم الهاتف",
+        "placeholder": "رقم جوال من 10 أرقام",
+        "required": "{{label}} مطلوب.",
+        "invalid": "أدخل رقم جوال هندي صالحًا من 10 أرقام."
+      }
+    },
+    "nav": {
+      "sections": {
+        "access": "المحفظة · الخطوة 1 · الوصول",
+        "configuration": "المحفظة · الخطوة 2 · الإعدادات",
+        "operations": "المحفظة · الخطوة 3 · العمليات اليومية"
+      },
+      "items": {
+        "agentWallet": "محفظتي",
+        "agentLoad": "شحن الرصيد",
+        "agentCustomers": "عملائي",
+        "agentEarnings": "الأرباح",
+        "adminOverview": "نظرة عامة",
+        "adminUsers": "محافظ المستخدمين",
+        "adminAgents": "الوكلاء",
+        "adminJournals": "القيود",
+        "adminSystemAccounts": "حسابات النظام",
+        "adminReports": "التقارير",
+        "adminReconciliation": "التسوية",
+        "agentTeam": "شارك مع فريقي",
+        "agentTeamMovement": "حركة الأموال في الفريق"
+      }
+    },
+    "shell": {
+      "skipToContent": "الانتقال إلى المحتوى الرئيسي",
+      "sidebar": {
+        "ariaLabel": "التنقل في محفظة {{appName}}",
+        "collapse": "طيّ القائمة",
+        "expand": "توسيع القائمة",
+        "close": "إغلاق القائمة"
+      },
+      "header": {
+        "openMenu": "فتح القائمة",
+        "themeToDark": "التبديل إلى الوضع الداكن",
+        "themeToLight": "التبديل إلى الوضع الفاتح",
+        "logout": "تسجيل الخروج"
+      },
+      "logoutConfirm": {
+        "title": "تسجيل الخروج؟",
+        "message": "سيتم تسجيل خروجك من محفظة {{appName}}."
+      }
+    }
+  },
+  "walletAdminShared": {
+    "buttons": {
+      "apply": "تطبيق",
+      "back": "رجوع",
+      "backToList": "العودة إلى القائمة",
+      "cancel": "إلغاء",
+      "close": "إغلاق",
+      "confirm": "تأكيد",
+      "copy": "نسخ",
+      "edit": "تعديل",
+      "refresh": "تحديث",
+      "reset": "إعادة تعيين",
+      "retry": "إعادة المحاولة",
+      "save": "حفظ"
+    },
+    "errors": {
+      "badRequest": "تعذرت معالجة الطلب. تحقق من التفاصيل وأعد المحاولة.",
+      "conflict": "تم تغيير هذا العنصر أو معالجته مسبقًا. حدّث الصفحة وأعد المحاولة.",
+      "forbidden": "ليست لديك صلاحية للقيام بهذا الإجراء.",
+      "network": "تعذر الوصول إلى الخادم. تحقق من اتصالك وأعد المحاولة.",
+      "notFound": "لم يتم العثور على العنصر المطلوب.",
+      "rateLimited": "عدد الطلبات كبير جدًا. انتظر قليلًا ثم أعد المحاولة.",
+      "server": "حدث خطأ غير متوقع في الخدمة. أعد المحاولة بعد قليل.",
+      "unauthorized": "لم تقبل هذه الخدمة جلستك. سجّل الدخول مرة أخرى.",
+      "unavailable": "الخدمة غير متاحة مؤقتًا. أعد المحاولة بعد قليل.",
+      "unknown": "حدث خطأ ما. أعد المحاولة.",
+      "validation": "بعض الحقول غير صالحة. صحّحها وأعد المحاولة."
+    },
+    "fields": {
+      "all": "الكل",
+      "from": "من",
+      "no": "لا",
+      "none": "—",
+      "reason": "السبب",
+      "status": "الحالة",
+      "to": "إلى",
+      "yes": "نعم"
+    },
+    "pageHeader": {
+      "lastUpdated": "آخر تحديث {{time}}",
+      "loading": "جارٍ التحميل…"
+    },
+    "states": {
+      "empty": "لا يوجد ما يمكن عرضه",
+      "error": "حدث خطأ ما",
+      "errorBody": "تحقق من اتصالك وأعد المحاولة.",
+      "loading": "جارٍ التحميل…"
+    },
+    "table": {
+      "actions": "الإجراءات",
+      "next": "الصفحة التالية",
+      "page": "الصفحة {{page}} من {{pages}}",
+      "perPage": "لكل صفحة",
+      "previous": "الصفحة السابقة",
+      "showing": "عرض {{start}}–{{end}} من {{total}}"
+    },
+    "toast": {
+      "copied": "تم نسخ {{label}}",
+      "copyFailed": "تعذر نسخ {{label}}"
+    },
+    "validation": {
+      "dateOrder": "يجب أن يكون تاريخ «إلى» في نفس تاريخ «من» أو بعده",
+      "pattern": "تنسيق {{field}} غير صالح",
+      "required": "{{field}} مطلوب"
+    }
+  },
+  "adminWallet": {
+    "kicker": "المحفظة",
+    "nav": {
+      "label": "أقسام المحفظة",
+      "users": "محافظ المستخدمين",
+      "agents": "الوكلاء",
+      "journals": "القيود",
+      "systemAccounts": "حسابات النظام",
+      "reports": "التقارير",
+      "reconciliation": "المطابقة",
+      "teamMovement": "حركة الأموال في الفريق"
+    },
+    "filters": {
+      "title": "عوامل التصفية"
+    },
+    "fields": {
+      "account": "الحساب",
+      "accountNo": "رقم الحساب",
+      "accountType": "نوع الحساب",
+      "accountsChecked": "الحسابات التي تم فحصها",
+      "active": "نشط",
+      "actual": "الفعلي",
+      "agent": "الوكيل",
+      "agentId": "معرّف مستخدم الوكيل",
+      "amount": "المبلغ",
+      "app": "التطبيق",
+      "appCodeHint": "رمز تطبيق UAM بأحرف كبيرة، مثل MATRIMONY.",
+      "balance": "الرصيد",
+      "balanceAfter": "الرصيد بعد العملية",
+      "commission": "العمولة",
+      "consumed": "المُستهلَك",
+      "consumingApp": "التطبيق المُستهلِك",
+      "correlationId": "معرّف الارتباط",
+      "counterparty": "الطرف المقابل",
+      "createdAt": "تاريخ الإنشاء",
+      "credit": "دائن",
+      "creditLimit": "حد الائتمان",
+      "customer": "العميل",
+      "customerId": "معرّف مستخدم العميل",
+      "debit": "مدين",
+      "description": "الوصف",
+      "direction": "الاتجاه",
+      "displayName": "الاسم المعروض",
+      "effective": "السريان",
+      "effectiveFrom": "ساري من",
+      "effectiveTo": "ساري حتى",
+      "endedAt": "تاريخ الانتهاء",
+      "expected": "المتوقع",
+      "expired": "المنتهي الصلاحية",
+      "finishedAt": "وقت الانتهاء",
+      "floatBalance": "رصيد التشغيل",
+      "idempotencyKey": "مفتاح منع التكرار",
+      "initiatedBy": "بواسطة",
+      "issued": "المُصدَر",
+      "journalId": "معرّف القيد",
+      "journalType": "نوع القيد",
+      "kind": "النوع",
+      "linkedAt": "تاريخ الربط",
+      "lotId": "معرّف الدفعة",
+      "maxPerEvent": "الحد الأقصى لكل حدث",
+      "mismatches": "حالات عدم التطابق",
+      "newAgentId": "معرّف مستخدم الوكيل الجديد",
+      "normalSide": "الجانب الطبيعي",
+      "originalAmount": "المبلغ الأصلي",
+      "owner": "المالك",
+      "pickApp": "اختر تطبيقًا",
+      "postedAt": "تاريخ الترحيل",
+      "purchased": "المُشترى",
+      "rateType": "نوع المعدل",
+      "reasonHint": "يُسجَّل في القيد وفي سجل التدقيق.",
+      "reference": "المرجع",
+      "refunded": "المُسترد",
+      "remainingAmount": "المتبقي",
+      "runId": "معرّف التشغيل",
+      "source": "المصدر",
+      "sourceAgent": "الوكيل المصدر",
+      "sourceApp": "التطبيق المصدر",
+      "sourceType": "نوع المصدر",
+      "startedAt": "وقت البدء",
+      "subject": "المستخدم المعني",
+      "trigger": "المُشغِّل",
+      "updatedAt": "تاريخ التحديث",
+      "updatedBy": "حدّثه",
+      "user": "المستخدم",
+      "userId": "معرّف المستخدم",
+      "value": "القيمة"
+    },
+    "validation": {
+      "amount": "أدخل مبلغًا بخانتين عشريتين كحد أقصى، مثل 100 أو 99.50.",
+      "positive": "يجب أن يكون المبلغ أكبر من صفر.",
+      "percentRange": "يجب أن تكون النسبة المئوية بين 0 و100."
+    },
+    "errors": {
+      "INSUFFICIENT_BALANCE": "لا يحتوي الحساب على رصيد كافٍ لهذه العملية.",
+      "ACCOUNT_FROZEN": "الحساب مجمّد. ألغِ التجميد قبل تحريك الرصيد.",
+      "APP_NOT_ENABLED": "هذا التطبيق غير مفعّل للمحفظة، أو غير مسموح له بإصدار الرصيد أو استهلاكه.",
+      "APP_NOT_GRANTED": "لا يملك المستخدم صلاحية الوصول إلى هذا التطبيق.",
+      "IDEMPOTENCY_KEY_REQUIRED": "أُرسل الطلب بدون مفتاح الأمان الخاص به. حاول مرة أخرى.",
+      "IDEMPOTENCY_CONFLICT": "استُخدم هذا الإرسال من قبل ببيانات مختلفة. أغلق النموذج وابدأ من جديد.",
+      "HOLD_NOT_OPEN": "لم يعد الحجز مفتوحًا.",
+      "LIMIT_EXCEEDED": "المبلغ أعلى من الحد المسموح به.",
+      "CUSTOMER_NOT_FOUND": "لم يُعثر على عميل بمعرّف المستخدم هذا.",
+      "PURCHASE_DISABLED": "شراء الرصيد غير مفعّل.",
+      "PERIOD_CLOSED": "هذا القيد يخص فترة مغلقة ولا يمكن عكسه بعد الآن. استخدم تسوية جديدة بدلًا من ذلك.",
+      "FOUR_EYES_REQUIRED": "يجب أن يسوّي النزاعَ الذي رفعتَه مسؤولٌ آخر عندما تنتقل أموال.",
+      "TREASURY_EXHAUSTED": "ميزانية المؤسسة لهذا التطبيق لا تكفي لهذه المنحة. اطلب زيادة الميزانية."
+    },
+    "enums": {
+      "accountType": {
+        "CUSTOMER_WALLET": "محفظة العميل",
+        "CUSTOMER_HELD": "رصيد العميل المحجوز",
+        "AGENT_FLOAT": "رصيد تشغيل الوكيل",
+        "AGENT_EARNINGS": "أرباح الوكيل",
+        "SYS_ISSUANCE": "الإصدار",
+        "SYS_PURCHASE_CLEARING": "مقاصة المشتريات",
+        "SYS_APP_REVENUE": "إيرادات التطبيق",
+        "SYS_COMMISSION_EXPENSE": "مصروف العمولات",
+        "SYS_EXPIRED": "الرصيد المنتهي الصلاحية",
+        "SYS_ADJUSTMENT": "التسويات",
+        "COLLECTOR_CASH": "نقد في اليد",
+        "SYS_CASH_RECEIVED": "نقد مستلم",
+        "SYS_WRITE_OFF": "شطب النقد"
+      },
+      "ownerType": {
+        "CUSTOMER": "عميل",
+        "AGENT": "وكيل",
+        "SYSTEM": "النظام"
+      },
+      "direction": {
+        "CREDIT": "دائن",
+        "DEBIT": "مدين"
+      },
+      "journalType": {
+        "AGENT_LOAD": "شحن من وكيل",
+        "ADMIN_GRANT": "منحة إدارية",
+        "PURCHASE": "شراء",
+        "CONSUME": "استهلاك",
+        "HOLD": "حجز",
+        "HOLD_CAPTURE": "تحصيل الحجز",
+        "HOLD_RELEASE": "تحرير الحجز",
+        "REFUND": "استرداد",
+        "AGENT_FLOAT_TOPUP": "تعبئة رصيد تشغيل الوكيل",
+        "AGENT_COMMISSION": "عمولة الوكيل",
+        "ADJUSTMENT": "تسوية",
+        "REVERSAL": "عكس",
+        "MEMBER_TRANSFER": "مشاركة مع الفريق",
+        "OFFLINE_COLLECTION": "نقد محصَّل",
+        "OFFLINE_SETTLEMENT": "نقد مُسلَّم",
+        "WRITE_OFF": "شطب النقد",
+        "RIDE_SETTLEMENT": "دفع الرحلة"
+      },
+      "journalStatus": {
+        "POSTED": "مُرحَّل",
+        "REVERSED": "معكوس"
+      },
+      "accountStatus": {
+        "ACTIVE": "نشط",
+        "FROZEN": "مجمّد",
+        "CLOSED": "مغلق"
+      },
+      "linkStatus": {
+        "ACTIVE": "نشط",
+        "ENDED": "منتهٍ"
+      },
+      "linkSource": {
+        "MATRIMONY_REFERRAL": "إحالة من تطبيق الزواج",
+        "AGENT_CREATED_CUSTOMER": "أنشأه الوكيل",
+        "AGENT_LOAD": "شحن من وكيل",
+        "ADMIN": "الإدارة"
+      },
+      "reconStatus": {
+        "RUNNING": "قيد التشغيل",
+        "PASSED": "ناجحة",
+        "FAILED": "فاشلة"
+      }
+    },
+    "actions": {
+      "review": "مراجعة",
+      "grant": {
+        "title": "منح رصيد",
+        "confirm": "هل تريد منح {{amount}} من الرصيد في {{app}} للمستخدم {{user}}؟",
+        "submit": "منح الرصيد",
+        "success": "تم منح الرصيد.",
+        "error": "تعذّر منح الرصيد."
+      },
+      "adjust": {
+        "title": "تسوية الرصيد",
+        "pickAccount": "اختر حسابًا",
+        "increase": "زيادة",
+        "decrease": "تخفيض",
+        "directionHint": "الزيادة تضيف رصيدًا إلى حساب صاحبه، والتخفيض يخصم منه.",
+        "confirm": "{{direction}} رصيد الحساب {{account}} بمقدار {{amount}} (التطبيق {{app}})؟",
+        "submit": "ترحيل التسوية",
+        "success": "تم ترحيل التسوية.",
+        "error": "تعذّر ترحيل التسوية."
+      },
+      "topup": {
+        "title": "تعبئة رصيد التشغيل",
+        "confirm": "هل تريد إضافة {{amount}} إلى رصيد تشغيل الوكيل {{user}} (التطبيق {{app}})؟",
+        "submit": "تعبئة",
+        "success": "تمت تعبئة رصيد التشغيل.",
+        "error": "تعذّرت تعبئة رصيد التشغيل."
+      },
+      "creditLimit": {
+        "title": "تعيين حد الائتمان",
+        "hint": "إلى أي مدى يمكن أن ينخفض رصيد تشغيل الوكيل تحت الصفر. القيمة 0 تعني الدفع المسبق فقط.",
+        "confirm": "هل تريد تعيين حد ائتمان الوكيل {{user}} إلى {{amount}}؟",
+        "submit": "حفظ الحد",
+        "success": "تم حفظ حد الائتمان.",
+        "error": "تعذّر حفظ حد الائتمان."
+      }
+    },
+    "entries": {
+      "title": "دفتر الأستاذ",
+      "appTabs": "التطبيقات",
+      "directionTabs": "مدين أو دائن",
+      "allApps": "كل التطبيقات",
+      "creditLedger": "الجانب الدائن",
+      "debitLedger": "الجانب المدين",
+      "totalCredit": "إجمالي الدائن",
+      "totalDebit": "إجمالي المدين",
+      "empty": "لا توجد قيود لهذا الاختيار.",
+      "loadError": "تعذّر تحميل قيود دفتر الأستاذ.",
+      "noPrivilege": "ليست لديك صلاحية عرض قيود دفتر الأستاذ.",
+      "accountApp": "التطبيق: {{app}}"
+    },
+    "overview": {
+      "title": "نظرة عامة على المحفظة",
+      "subtitle": "وضع رصيد المنصة عبر جميع التطبيقات.",
+      "loadError": "تعذّر تحميل النظرة العامة على المحفظة.",
+      "tiles": {
+        "totalLiability": "إجمالي الالتزامات",
+        "totalLiabilityHint": "رصيد العملاء والمحجوز ورصيد تشغيل الوكلاء وأرباحهم",
+        "customerOutstanding": "رصيد العملاء",
+        "customerHeld": "محجوز للحجوزات المفتوحة",
+        "agentFloat": "رصيد تشغيل الوكلاء",
+        "agentEarnings": "أرباح الوكلاء المستحقة",
+        "customerCount": "العملاء الذين لديهم محفظة",
+        "agentCount": "الوكلاء"
+      },
+      "perAppTitle": "حسب التطبيق",
+      "perAppEmpty": "لا يوجد نشاط للتطبيقات بعد.",
+      "lastReconciliation": "آخر مطابقة",
+      "noReconciliation": "لم تُجرَ أي مطابقة بعد.",
+      "openReconciliation": "عرض عمليات التشغيل"
+    },
+    "users": {
+      "title": "محافظ المستخدمين",
+      "subtitle": "ابحث عن محفظة عميل أو وكيل باستخدام معرّف المستخدم.",
+      "agentTitle": "محفظة الوكيل",
+      "agentSubtitle": "رصيد التشغيل والأرباح ودفتر الأستاذ لوكيل واحد.",
+      "searchPlaceholder": "الصق معرّف مستخدم",
+      "open": "فتح المحفظة",
+      "prompt": "أدخل معرّف مستخدم لعرض المحفظة.",
+      "loadError": "تعذّر تحميل هذه المحفظة.",
+      "accountsTitle": "الحسابات",
+      "noAccounts": "لا توجد لدى هذا المستخدم حسابات محفظة بعد.",
+      "linkedAgent": "الوكيل المرتبط",
+      "noAgentLink": "غير مرتبط بأي وكيل.",
+      "viewLedger": "دفتر الأستاذ",
+      "freeze": "تجميد",
+      "unfreeze": "إلغاء التجميد",
+      "freezeTitle": "هل تريد تجميد الحساب؟",
+      "freezeMessage": "لن يتمكن الحساب {{account}} من إرسال الرصيد أو استلامه حتى يُلغى تجميده.",
+      "unfreezeTitle": "هل تريد إلغاء تجميد الحساب؟",
+      "unfreezeMessage": "سيتمكن الحساب {{account}} من إرسال الرصيد واستلامه مرة أخرى.",
+      "frozen": "تم تجميد الحساب.",
+      "unfrozen": "تم إلغاء تجميد الحساب.",
+      "statusError": "تعذّر تغيير حالة الحساب."
+    },
+    "agents": {
+      "title": "الوكلاء",
+      "subtitle": "حسابات تشغيل الوكلاء وحدود الائتمان والحالة.",
+      "tableTitle": "حسابات تشغيل الوكلاء",
+      "searchPlaceholder": "معرّف مستخدم الوكيل",
+      "empty": "لا توجد حسابات وكلاء مطابقة.",
+      "loadError": "تعذّر تحميل الوكلاء.",
+      "openWallet": "فتح المحفظة",
+      "backToList": "العودة إلى الوكلاء"
+    },
+    "journals": {
+      "title": "القيود",
+      "subtitle": "كل معاملات المحفظة المُرحَّلة.",
+      "tableTitle": "القيود",
+      "empty": "لا توجد قيود تطابق عوامل التصفية.",
+      "loadError": "تعذّر تحميل القيود.",
+      "whatHappened": "What happened"
+    },
+    "journal": {
+      "title": "القيد",
+      "summary": "الملخص",
+      "entries": "البنود",
+      "lots": "دفعات الرصيد",
+      "allocations": "توزيعات الدفعات",
+      "reversalOf": "هذا القيد يعكس",
+      "isReversed": "تم عكس هذا القيد.",
+      "noPrivilege": "ليست لديك صلاحية عرض تفاصيل القيد.",
+      "loadError": "تعذّر تحميل القيد.",
+      "reverse": "عكس",
+      "reverseTitle": "هل تريد عكس هذا القيد؟",
+      "reverseMessage": "سيُلغي قيد معاكس عملية {{type}} هذه بمبلغ {{amount}}. لا يمكن التراجع عن ذلك.",
+      "reversed": "تم عكس القيد.",
+      "reverseError": "تعذّر عكس القيد.",
+      "sentence": {
+        "AGENT_LOAD": "{{by}} loaded {{amount}} {{app}} credits into {{who}}'s wallet.",
+        "ADMIN_GRANT": "{{by}} granted {{amount}} {{app}} credits to {{who}}.",
+        "PURCHASE": "{{who}} bought {{amount}} {{app}} credits.",
+        "CONSUME": "{{who}} spent {{amount}} {{app}} credits.",
+        "HOLD": "{{amount}} {{app}} credits of {{who}} were reserved.",
+        "HOLD_CAPTURE": "A reserved {{amount}} {{app}} was charged to {{who}}.",
+        "HOLD_RELEASE": "A reserved {{amount}} {{app}} was released back to {{who}}.",
+        "REFUND": "{{amount}} {{app}} credits were refunded to {{who}}.",
+        "AGENT_FLOAT_TOPUP": "{{by}} gave {{who}} {{amount}} {{app}} of float.",
+        "AGENT_COMMISSION": "{{who}} earned {{amount}} {{app}} commission.",
+        "ADJUSTMENT": "{{by}} adjusted an account by {{amount}} {{app}}.",
+        "REVERSAL": "An earlier posting of {{amount}} {{app}} was reversed.",
+        "OFFLINE_COLLECTION": "{{who}} collected {{amount}} {{app}} in cash and holds it until they hand it over.",
+        "OFFLINE_SETTLEMENT": "{{who}} handed over {{amount}} {{app}} in cash; the organization confirmed it.",
+        "MEMBER_TRANSFER": "{{by}} shared {{amount}} {{app}} credits with their team.",
+        "generic": "{{type}} of {{amount}} {{app}}.",
+        "WRITE_OFF": "تم شطب نقد {{who}} بمبلغ {{amount}} {{app}} كخسارة.",
+        "RIDE_SETTLEMENT": "دفع {{who}} {{amount}} من أرصدة {{app}} مقابل رحلة."
+      }
+    },
+    "systemAccounts": {
+      "title": "حسابات النظام",
+      "subtitle": "حسابات دفتر أستاذ المنصة حسب التطبيق والنوع.",
+      "tableTitle": "حسابات النظام",
+      "platformWide": "كل التطبيقات",
+      "empty": "لا توجد حسابات نظام مطابقة.",
+      "loadError": "تعذّر تحميل حسابات النظام.",
+      "appFilterLabel": "تصفية حسب التطبيق",
+      "tabs": {
+        "label": "حسابات النظام والنقد",
+        "accounts": "الحسابات",
+        "cash": "النقد المحصّل"
+      }
+    },
+    "reports": {
+      "title": "تقارير المحفظة",
+      "subtitle": "إجماليات التطبيقات والتسوية بين التطبيقات لفترة محددة.",
+      "tabs": {
+        "appSummary": "ملخص التطبيقات",
+        "settlement": "التسوية بين التطبيقات"
+      },
+      "settlementHint": "الصفوف: التطبيق الذي جاء منه الرصيد. الأعمدة: التطبيق الذي أُنفق فيه.",
+      "sourceVsConsuming": "التطبيق المصدر / أُنفق في",
+      "total": "الإجمالي",
+      "empty": "لا توجد بيانات لهذه الفترة.",
+      "loadError": "تعذّر تحميل التقرير.",
+      "noPrivilege": "ليست لديك صلاحية عرض أي تقرير من تقارير المحفظة."
+    },
+    "reconciliation": {
+      "title": "المطابقة",
+      "subtitle": "فحوصات سلامة دفتر الأستاذ وحالات عدم التطابق فيها.",
+      "tableTitle": "عمليات التشغيل",
+      "expand": "عرض حالات عدم التطابق",
+      "empty": "لا توجد عمليات مطابقة بعد.",
+      "loadError": "تعذّر تحميل عمليات المطابقة."
+    },
+    "departmentFunding": {
+      "title": "تمويل رؤساء الأقسام",
+      "subtitle": "أضف رصيدًا لرؤساء أقسامك دفعة واحدة.",
+      "hint": "يذهب الرصيد إلى محفظة كل رئيس. ومن هناك يشاركه الرئيس مع فريقه عبر «شارك مع فريقي».",
+      "readOnly": "يمكنك رؤية الرؤساء لكن لا يمكنك إضافة رصيد.",
+      "noHeads": "لا يوجد قسم له رئيس بحساب مستخدم بعد. حدد الرؤساء في منشئ الهيكل.",
+      "app": "التطبيق",
+      "appPlaceholder": "اختر تطبيقًا",
+      "noApps": "لا يوجد تطبيق مفعّل لإصدار الرصيد.",
+      "reason": "السبب",
+      "reasonPlaceholder": "يظهر في معاملات كل رئيس",
+      "sameAmount": "مبلغ موحد للمحددين",
+      "applyToSelected": "تطبيق",
+      "submit": "إضافة رصيد",
+      "selectAll": "تحديد الكل",
+      "select": "تحديد {{department}}",
+      "department": "القسم",
+      "head": "الرئيس",
+      "amount": "المبلغ",
+      "status": "الحالة",
+      "total": "الإجمالي",
+      "statusDone": "تمت الإضافة",
+      "statusSending": "جارٍ الإضافة…",
+      "statusFailed": "فشل",
+      "confirmTitle": "إضافة رصيد إلى {{count}} من رؤساء الأقسام؟",
+      "confirmMessage": "ستُضاف {{total}} وحدة رصيد في {{app}} إلى محافظهم.",
+      "sent": "تمت إضافة الرصيد إلى {{done}} من الرؤساء.",
+      "partial": "تمت إضافة {{done}} وفشل {{failed}}. أصلح الصفوف الفاشلة وحاول مجددًا.",
+      "loadError": "تعذّر تحميل رؤساء الأقسام.",
+      "rowFailed": "تعذّرت إضافة الرصيد."
+    },
+    "help": {
+      "systemAccounts": "These are the platform's own books, per app: where credits are issued from, what has been received as revenue, and cash received from staff. The staff cash waiting to be handed over is listed below. Customer and agent wallets are on the User wallets and Agents screens."
+    },
+    "cash": {
+      "title": "Cash collected, not yet handed over",
+      "hint": "When an agent takes cash from a customer, they hold that cash until they hand it to the organization. Confirm here when it has reached the organization; their cash in hand then goes down by that amount.",
+      "none": "No staff member is holding cash right now.",
+      "person": "Collected by",
+      "held": "Cash held",
+      "receive": "Receive cash",
+      "amount": "Amount received",
+      "note": "Note",
+      "notePlaceholder": "For example: handed over at head office",
+      "confirm": "Confirm received",
+      "confirmTitle": "Confirm the cash was received?",
+      "confirmMessage": "{{amount}} {{app}} will be marked as received by the organization. This cannot be undone except by a reversal.",
+      "done": "{{amount}} {{app}} marked as received.",
+      "failed": "Could not record the handover.",
+      "chooseApp": "اختر التطبيق",
+      "requestsTitle": "Cash handover requests",
+      "requestsHint": "Staff who collected cash have asked to hand it over. Confirm when the cash has reached the organization, or reject with a reason.",
+      "requestedAt": "Requested",
+      "reject": "Reject",
+      "confirmReceived": "Confirm received",
+      "rejectTitle": "Reject this handover request?",
+      "rejectMessage": "The request for {{amount}} will be rejected and the person's cash stays as it is. They will see your reason."
+    },
+    "approvals": {
+      "sent": "This amount needs a second person's approval, so it was sent for approval. Follow it under Change Requests."
+    },
+    "alerts": {
+      "title": "التنبيهات",
+      "subtitle": "أمور في المحفظة تحتاج إلى انتباه شخص، ومن يتم إبلاغه بها.",
+      "openCount": "التنبيهات المفتوحة",
+      "listTitle": "التنبيهات",
+      "show": "عرض",
+      "showAll": "كل التنبيهات",
+      "empty": "لا توجد تنبيهات. كل شيء ضمن حدودك.",
+      "loadError": "تعذّر تحميل التنبيهات.",
+      "saveError": "تعذّر حفظ الإعدادات.",
+      "ackError": "تعذّر تحديد التنبيه كمقروء.",
+      "ackDone": "تم تحديد التنبيه كمقروء.",
+      "saved": "تم حفظ إعدادات التنبيهات.",
+      "seenBy": "اطّلع عليه {{name}}",
+      "acknowledge": "تحديد كمقروء",
+      "toldYes": "تم إرسال بريد",
+      "toldNo": "لم يُرسل بريد",
+      "columns": {
+        "type": "التنبيه",
+        "what": "ما الذي حدث",
+        "raised": "وقت الإنشاء",
+        "told": "الإبلاغ",
+        "status": "الحالة"
+      },
+      "types": {
+        "LOW_FLOAT": "رصيد الوكيل منخفض",
+        "LARGE_TRANSFER": "قيد كبير",
+        "RECONCILIATION_MISMATCH": "فشل فحص دفتر الأستاذ",
+        "EVENTS_UNDELIVERED": "أحداث لم تُسلَّم"
+      },
+      "statuses": {
+        "OPEN": "مفتوح",
+        "ACKNOWLEDGED": "تمت المشاهدة"
+      },
+      "messages": {
+        "LOW_FLOAT": "رصيد {{who}} في {{app}} هو {{amount}}، أقل من حدّك.",
+        "LARGE_TRANSFER": "قيد بمبلغ {{amount}} في {{app}} بلغ حدّك.",
+        "RECONCILIATION_MISMATCH": "وجد فحص دفتر الأستاذ الليلي عدم تطابق. لم يتم تغيير أي شيء؛ راجع التسوية.",
+        "EVENTS_UNDELIVERED": "تعذّر تسليم بعض أحداث المحفظة إلى خدمات أخرى."
+      },
+      "settingsTitle": "من يتم إبلاغه ومتى",
+      "settingsHint": "تُفحص التنبيهات كل بضع دقائق. تُسجَّل كل حالة مرة واحدة وتُرسل بالبريد إلى الأشخاص المدرجين هنا.",
+      "enabled": "إنشاء تنبيهات لهذه المؤسسة",
+      "lowFloat": "حد الرصيد المنخفض",
+      "lowFloatHint": "ينشأ تنبيه عندما ينخفض رصيد وكيل عن هذا المبلغ. اتركه فارغًا للإيقاف.",
+      "large": "حد القيد الكبير",
+      "largeHint": "ينشأ تنبيه عندما يبلغ قيد واحد هذا المبلغ أو أكثر. اتركه فارغًا للإيقاف.",
+      "recipients": "من يُرسل لهم بريد",
+      "recipientsPlaceholder": "عنوان بريد واحد في كل سطر",
+      "recipientsHint": "حتى 10 عناوين. اتركه فارغًا لرؤية التنبيهات هنا دون بريد.",
+      "invalidEmail": "عنوان بريد غير صالح: {{email}}"
+    },
+    "periodClose": {
+      "title": "إغلاق الفترة",
+      "subtitle": "أغلق الدفاتر حتى يوم منتهٍ لتصبح أرقامه نهائية.",
+      "formTitle": "إغلاق فترة",
+      "day": "إغلاق حتى (وبما في ذلك)",
+      "note": "ملاحظة (اختياري)",
+      "notePlaceholder": "مثال: نهاية شهر سبتمبر",
+      "submit": "إغلاق الفترة",
+      "formHint": "لا يمكن إغلاق إلا يوم انتهى، ويتم إغلاق الأيام بالترتيب. الإغلاق لا ينقل أي أموال.",
+      "listTitle": "الفترات المغلقة",
+      "empty": "لم تُغلق أي فترة بعد.",
+      "loadError": "تعذّر تحميل الفترات المغلقة.",
+      "closeError": "تعذّر إغلاق الفترة.",
+      "done": "تم إغلاق الدفاتر حتى {{day}}.",
+      "confirmTitle": "إغلاق الفترة؟",
+      "confirmMessage": "كل ما سُجّل حتى {{day}} (بما في ذلك) يصبح نهائيًا: لن يمكن عكس تلك القيود بعد الآن. لا يمكن التراجع عن ذلك.",
+      "showSummary": "عرض الملخص",
+      "hideSummary": "إخفاء الملخص",
+      "noPostings": "لم يُسجَّل شيء في هذه الفترة.",
+      "columns": {
+        "closedThrough": "مغلقة حتى",
+        "closedBy": "أغلقها",
+        "closedAt": "تاريخ الإغلاق",
+        "note": "ملاحظة",
+        "app": "التطبيق",
+        "type": "نوع القيد",
+        "count": "القيود",
+        "total": "الإجمالي"
+      }
+    },
+    "disputes": {
+      "title": "النزاعات",
+      "subtitle": "أسئلة حول قيد أو رصيد شخص، وكيف تمت تسويتها.",
+      "raiseTitle": "رفع نزاع",
+      "journalId": "معرّف القيد",
+      "journalHint": "اختياري. انسخه من دفتر اليومية.",
+      "person": "الشخص (معرّف المستخدم)",
+      "personHint": "اختياري. مطلوب عند الشطب.",
+      "amount": "المبلغ محل النزاع",
+      "reason": "السبب",
+      "raise": "رفع النزاع",
+      "listTitle": "النزاعات",
+      "show": "عرض",
+      "showAll": "كل النزاعات",
+      "empty": "لا توجد نزاعات.",
+      "loadError": "تعذّر تحميل النزاعات.",
+      "raiseError": "تعذّر رفع النزاع.",
+      "resolveError": "تعذّرت تسوية النزاع.",
+      "raised": "تم رفع النزاع.",
+      "resolved": "تمت تسوية النزاع.",
+      "viewPosting": "عرض القيد",
+      "resolve": "تسوية",
+      "outcome": "النتيجة",
+      "app": "التطبيق",
+      "chooseApp": "اختر تطبيقًا",
+      "writeOffAmount": "المبلغ المراد شطبه",
+      "note": "ملاحظة (مطلوبة)",
+      "submitResolution": "تسوية النزاع",
+      "columns": {
+        "about": "بخصوص",
+        "amount": "المبلغ",
+        "reason": "السبب",
+        "raised": "رُفع",
+        "status": "الحالة"
+      },
+      "statuses": {
+        "OPEN": "مفتوح",
+        "RESOLVED": "تمت تسويته"
+      },
+      "outcomes": {
+        "REJECTED": "مرفوض",
+        "REVERSED": "تم عكس القيد",
+        "WRITTEN_OFF": "تم شطب النقد"
+      },
+      "outcomeHints": {
+        "REJECTED": "لا تُنقل أي أموال. يُغلق النزاع.",
+        "REVERSED": "يعكس القيد المتنازع عليه. يلزم مسؤول غير الذي رفع النزاع.",
+        "WRITTEN_OFF": "يزيل النقد الذي كان بحوزة الشخص من الدفاتر كخسارة. ليس أكثر مما يحمله. نهائي ويلزم مسؤول آخر."
+      },
+      "confirmTitle": {
+        "REVERSED": "عكس القيد؟",
+        "WRITTEN_OFF": "شطب النقد؟"
+      },
+      "confirmMessage": {
+        "REVERSED": "سيتم عكس القيد المتنازع عليه. لا يمكن التراجع عن ذلك.",
+        "WRITTEN_OFF": "سيتم شطب {{amount}} {{app}} من نقد الشخص كخسارة. هذا نهائي."
+      }
+    },
+    "treasury": {
+      "title": "الخزينة",
+      "subtitle": "كم رصيدًا ما زال بإمكان المؤسسة إصداره في كل تطبيق.",
+      "left": "متبقٍ للإصدار",
+      "notLimited": "لا توجد ميزانية لأي تطبيق بعد، لذا الإصدار غير مقيَّد. أضف ميزانية لتطبيق لتقييده.",
+      "formTitle": "تعديل الميزانية",
+      "app": "التطبيق",
+      "chooseApp": "اختر تطبيقًا",
+      "direction": "التعديل",
+      "directions": {
+        "ADD": "إضافة إلى الميزانية",
+        "REMOVE": "خصم من الميزانية"
+      },
+      "amount": "المبلغ",
+      "note": "ملاحظة (اختياري)",
+      "notePlaceholder": "مثال: ميزانية التسويق السنوية",
+      "formHint": "أول ميزانية لتطبيق تفعّل التقييد عليه. عكس منحة لا يعيد الرصيد إلى الميزانية؛ أضفه هنا مجددًا.",
+      "submit": "حفظ",
+      "saved": "تم تحديث الميزانية.",
+      "loadError": "تعذّر تحميل الخزينة.",
+      "saveError": "تعذّر تعديل الميزانية.",
+      "movementsTitle": "الحركات الأخيرة",
+      "empty": "لا توجد حركات بعد.",
+      "columns": {
+        "when": "متى",
+        "app": "التطبيق",
+        "what": "ماذا",
+        "amount": "المبلغ",
+        "after": "المتبقي بعد",
+        "by": "بواسطة"
+      },
+      "kinds": {
+        "ALLOCATION": "أُضيفت ميزانية",
+        "REMOVAL": "خُصمت ميزانية",
+        "ISSUE": "استُخدمت في منحة"
+      },
+      "confirmTitle": {
+        "ADD": "إضافة إلى الميزانية؟",
+        "REMOVE": "خصم من الميزانية؟"
+      },
+      "confirmMessage": {
+        "ADD": "ستتم إضافة {{amount}} {{app}} إلى ميزانية الأرصدة التي يمكن للمؤسسة إصدارها.",
+        "REMOVE": "سيتم خصم {{amount}} {{app}} من ميزانية الأرصدة التي يمكن للمؤسسة إصدارها."
+      }
+    }
+  },
+  "agentWallet": {
+    "common": {
+      "app": "التطبيق",
+      "anyApp": "أي تطبيق",
+      "anyDirection": "أي اتجاه",
+      "from": "من تاريخ",
+      "to": "إلى تاريخ",
+      "refresh": "تحديث",
+      "retry": "إعادة المحاولة",
+      "cancel": "إلغاء",
+      "loading": "جارٍ التحميل…",
+      "lastUpdated": "آخر تحديث {{time}}",
+      "columns": {
+        "date": "التاريخ",
+        "type": "النوع",
+        "direction": "الاتجاه",
+        "amount": "المبلغ",
+        "balanceAfter": "الرصيد بعد العملية",
+        "reference": "المرجع"
+      }
+    },
+    "overview": {
+      "title": "محفظتي",
+      "subtitle": "رصيدك التشغيلي وحد الائتمان والأرباح في جميع التطبيقات",
+      "stats": {
+        "float": "الرصيد التشغيلي",
+        "creditLimit": "حد الائتمان",
+        "available": "المتاح للشحن",
+        "earnings": "رصيد الأرباح"
+      },
+      "frozen": "حالة المحفظة: {{status}}. شحن الرصيد موقوف حتى تعود المحفظة نشطة.",
+      "perAppTitle": "الإجماليات حسب التطبيق",
+      "perAppEmpty": "لا يوجد نشاط في أي تطبيق بعد.",
+      "columns": {
+        "floatCredit": "الرصيد التشغيلي المستلم",
+        "floatDebit": "الرصيد التشغيلي المستخدم",
+        "earningsCredit": "العمولة المكتسبة",
+        "lastEntryAt": "آخر نشاط"
+      }
+    },
+    "load": {
+      "title": "شحن الرصيد",
+      "subtitle": "حمّل رصيدًا في محفظة العميل - من نقد استلمته أو من رصيدك المسبق",
+      "backToWallet": "محفظتي",
+      "availableToLoad": "المتاح للشحن",
+      "customer": {
+        "title": "العميل",
+        "queryLabel": "رقم هاتف العميل أو بريده الإلكتروني",
+        "queryPlaceholder": "رقم الهاتف أو البريد الإلكتروني",
+        "search": "بحث",
+        "queryMinLength": "أدخل {{min}} أحرف على الأقل.",
+        "noResults": "لا يوجد عميل يطابق رقم الهاتف أو البريد الإلكتروني هذا.",
+        "userId": "معرّف المستخدم: {{id}}",
+        "change": "تغيير"
+      },
+      "details": {
+        "title": "المبلغ والتطبيق",
+        "amount": "المبلغ (رصيد)",
+        "amountPlaceholder": "500.00",
+        "amountInvalid": "أدخل مبلغًا موجبًا بخانتين عشريتين كحد أقصى.",
+        "exceedsAvailable": "هذا المبلغ أكبر من المتاح لديك، لذا سيُرفض الشحن.",
+        "app": "التطبيق",
+        "appPlaceholder": "اختر تطبيقًا",
+        "appRequired": "اختر التطبيق الذي سيُشحن فيه الرصيد.",
+        "noApps": "لم يُمنح لك أي تطبيق لشحن الرصيد.",
+        "note": "ملاحظة (اختياري)",
+        "notePlaceholder": "تظهر في تفاصيل المعاملة",
+        "fundingSource": "كيف يُدفع هذا التحميل؟",
+        "funding": {
+          "CASH_FROM_CUSTOMER": "نقد مستلم من العميل",
+          "CASH_FROM_CUSTOMERHint": "لقد استلمت المال من العميل. لا حاجة لرصيد مسبق؛ يُسجَّل النقد باسمك إلى أن تسلّمه.",
+          "AGENT_FLOAT": "من رصيد محفظتي المسبق",
+          "AGENT_FLOATHint": "يُخصم من رصيدك المسبق (وحد الائتمان)."
+        },
+        "noAppsHint": "اطلب من مسؤول المحفظة إضافة التطبيق من شاشة التطبيقات ومنحه لك.",
+        "appsLoadFailed": "تعذّر تحميل قائمة التطبيقات. أعد تحميل الصفحة أو حاول مرة أخرى لاحقًا."
+      },
+      "submit": "شحن الرصيد",
+      "submitting": "جارٍ شحن الرصيد…",
+      "confirm": {
+        "title": "تأكيد الشحن",
+        "message": "هل تريد شحن {{amount}} رصيد في محفظة {{customer}} لتطبيق {{app}}؟",
+        "note": "ملاحظة: {{note}}",
+        "confirm": "اشحن الآن",
+        "messageCash": "هل تريد تحميل {{amount}} رصيد في محفظة {{customer}} لتطبيق {{app}}؟ تؤكد أنك استلمت هذا المبلغ نقدًا من العميل."
+      },
+      "success": "تم شحن {{amount}} رصيد ({{app}}).",
+      "lastLoad": "آخر شحن: {{amount}} رصيد في {{app}}، المرجع {{reference}}."
+    },
+    "transactions": {
+      "title": "المعاملات",
+      "subtitle": "كل حركة في دفتري الرصيد التشغيلي والأرباح",
+      "tabsLabel": "الدفتر",
+      "tabs": {
+        "FLOAT": "الرصيد التشغيلي",
+        "EARNINGS": "الأرباح"
+      },
+      "empty": "لا توجد معاملات تطابق عوامل التصفية هذه."
+    },
+    "customers": {
+      "title": "عملائي",
+      "subtitle": "العملاء المرتبطون بك، وما شحنته لهم وما استخدموه",
+      "empty": "لا يوجد عملاء مرتبطون بك بعد.",
+      "loadCredits": "شحن الرصيد",
+      "columns": {
+        "customer": "معرّف العميل",
+        "source": "طريقة الربط",
+        "linkedAt": "تاريخ الربط",
+        "loaded": "ما شحنته",
+        "consumed": "المستخدم",
+        "commission": "العمولة الناتجة",
+        "balance": "الرصيد الحالي"
+      },
+      "viewStatement": "عرض كشف الحساب"
+    },
+    "earnings": {
+      "title": "الأرباح",
+      "subtitle": "العمولة التي كسبتها من نشاط عملائك",
+      "empty": "لا توجد أرباح تطابق عوامل التصفية هذه.",
+      "pageTotal": "إجمالي هذه الصفحة",
+      "columns": {
+        "customer": "معرّف العميل"
+      }
+    },
+    "journalTypes": {
+      "AGENT_LOAD": "شحن من وكيل",
+      "ADMIN_GRANT": "منحة من الإدارة",
+      "PURCHASE": "شراء",
+      "CONSUME": "إنفاق",
+      "HOLD": "حجز",
+      "HOLD_CAPTURE": "تحصيل الحجز",
+      "HOLD_RELEASE": "تحرير الحجز",
+      "REFUND": "استرداد",
+      "AGENT_FLOAT_TOPUP": "تعبئة الرصيد التشغيلي",
+      "AGENT_COMMISSION": "عمولة",
+      "ADJUSTMENT": "تسوية يدوية",
+      "REVERSAL": "عكس قيد",
+      "MEMBER_TRANSFER": "مشاركة مع الفريق",
+      "OFFLINE_COLLECTION": "نقد محصَّل",
+      "OFFLINE_SETTLEMENT": "نقد مُسلَّم",
+      "WRITE_OFF": "شطب النقد",
+      "RIDE_SETTLEMENT": "دفع الرحلة"
+    },
+    "directions": {
+      "CREDIT": "دائن",
+      "DEBIT": "مدين"
+    },
+    "linkSources": {
+      "MATRIMONY_REFERRAL": "إحالة من خدمة الزواج",
+      "AGENT_CREATED_CUSTOMER": "سجّلته أنت",
+      "AGENT_LOAD": "أول شحن",
+      "ADMIN": "عيّنته الإدارة"
+    },
+    "accountStatuses": {
+      "ACTIVE": "نشطة",
+      "FROZEN": "مجمّدة",
+      "CLOSED": "مغلقة"
+    },
+    "errors": {
+      "INSUFFICIENT_BALANCE": "الرصيد التشغيلي غير كافٍ لشحن هذا المبلغ. اطلب من المسؤول تعبئة رصيدك التشغيلي.",
+      "LIMIT_EXCEEDED": "يتجاوز هذا الشحن الحد المسموح لكل عملية شحن أو الحد اليومي.",
+      "APP_NOT_GRANTED": "غير مسموح لك بشحن الرصيد في هذا التطبيق.",
+      "APP_NOT_ENABLED": "الرصيد معطّل حاليًا لهذا التطبيق.",
+      "CUSTOMER_NOT_FOUND": "لم يتم العثور على العميل.",
+      "ACCOUNT_FROZEN": "المحفظة مجمّدة. تواصل مع الدعم.",
+      "DOWNSTREAM_UNAVAILABLE": "خدمة المحفظة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.",
+      "IDEMPOTENCY_CONFLICT": "تم إرسال هذا الشحن مسبقًا بتفاصيل مختلفة. راجع معاملاتك قبل المحاولة مرة أخرى.",
+      "VALIDATION_ERROR": "بعض التفاصيل غير صالحة. تحقق منها وحاول مرة أخرى.",
+      "FORBIDDEN": "ليس لديك صلاحية الوصول إلى ميزات محفظة الوكيل.",
+      "GENERIC": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    },
+    "adminHint": {
+      "text": "أنت تعرض محفظة الوكيل الخاصة بك. لإضافة مبلغ إلى رصيد وكيل أو تغيير حد الائتمان، افتح الوكلاء واختر الوكيل ثم استخدم الإيداع.",
+      "open": "فتح الوكلاء"
+    },
+    "team": {
+      "title": "شارك مع فريقي",
+      "subtitle": "شارك رصيد محفظتك مع الأشخاص الذين يتبعونك - المبلغ نفسه للجميع أو مبلغ مختلف لكل شخص",
+      "backToWallet": "محفظتي",
+      "myBalance": "رصيد محفظتي",
+      "loading": "جارٍ تحميل فريقك…",
+      "retry": "حاول مرة أخرى",
+      "empty": "لا أحد يتبعك في الهيكل التنظيمي حتى الآن.",
+      "people": {
+        "title": "فريقك",
+        "amountFor": "المبلغ لـ {{name}}",
+        "amountPlaceholder": "0.00"
+      },
+      "split": {
+        "total": "المبلغ الإجمالي للمشاركة",
+        "totalPlaceholder": "1000.00",
+        "equally": "قسّم بالتساوي بين المحددين",
+        "clear": "مسح المبالغ"
+      },
+      "details": {
+        "title": "التفاصيل",
+        "totalShared": "إجمالي المبلغ المشارَك",
+        "people": "تم تحديد {{count}} أشخاص",
+        "exceedsBalance": "هذا أكثر من رصيد محفظتك، لذا سيتم رفضه.",
+        "app": "التطبيق",
+        "appPlaceholder": "اختر تطبيقًا",
+        "appRequired": "اختر التطبيق الذي ستشارك فيه الرصيد.",
+        "note": "ملاحظة (اختيارية)",
+        "notePlaceholder": "تظهر في تفاصيل المعاملة"
+      },
+      "errors": {
+        "invalidAmount": "أدخل مبلغًا موجبًا بحد أقصى منزلتين عشريتين لكل شخص محدد."
+      },
+      "submit": "شارك الرصيد",
+      "submitting": "جارٍ مشاركة الرصيد…",
+      "confirm": {
+        "title": "تأكيد",
+        "message": "هل تريد مشاركة {{total}} رصيد مع {{count}} أشخاص لتطبيق {{app}}؟",
+        "confirm": "شارك الآن"
+      },
+      "success": "تمت مشاركة {{total}} رصيد مع {{count}} أشخاص.",
+      "lastShare": "آخر مشاركة: {{total}} رصيد في {{app}}، المرجع {{reference}}."
+    },
+    "cash": {
+      "title": "Hand over cash",
+      "subtitle": "Cash you took from customers, and what you have handed over.",
+      "inHand": "Cash in hand",
+      "waiting": "Waiting for confirmation",
+      "available": "You can hand over",
+      "requestTitle": "Ask to hand over cash",
+      "nothing": "You have no cash to hand over.",
+      "amount": "Amount",
+      "note": "Note",
+      "notePlaceholder": "For example: handing over at head office",
+      "submit": "Send request",
+      "history": "My requests",
+      "noRequests": "You have not asked to hand over any cash yet.",
+      "requested": "Requested",
+      "status": "Status",
+      "cancel": "Withdraw",
+      "requestFailed": "Could not send the request.",
+      "cancelFailed": "Could not withdraw the request.",
+      "loadError": "Could not load your cash.",
+      "cancelled": "Request withdrawn.",
+      "statuses": {
+        "PENDING": "Waiting",
+        "CONFIRMED": "Received",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Withdrawn"
+      }
+    },
+    "customerStatement": {
+      "title": "كشف حساب العميل",
+      "subtitle": "الإيداعات والسحوبات الشهرية لمحفظة {{customer}}",
+      "back": "العودة إلى عملائي",
+      "month": "الشهر",
+      "opening": "الرصيد الافتتاحي",
+      "credits": "إجمالي الإيداعات",
+      "debits": "إجمالي السحوبات",
+      "closing": "الرصيد الختامي",
+      "empty": "لا يوجد نشاط في المحفظة خلال هذا الشهر.",
+      "columns": {
+        "date": "التاريخ",
+        "description": "الوصف",
+        "credit": "إيداع",
+        "debit": "سحب",
+        "balance": "الرصيد"
+      }
+    }
+  },
+  "walletNav": {
+    "sections": {
+      "agent": "الوكيل"
+    }
+  },
+  "walletShared": {
+    "listPage": {
+      "clear": "مسح",
+      "filter": "تصفية",
+      "total": "{{count}} الإجمالي"
+    }
+  },
+  "teamMovement": {
+    "title": "حركة الأموال في الفريق",
+    "subtitle": "أين ذهب الرصيد داخل الفريق: ما يملكه كل شخص وما استلمه وما شاركه وما استخدمه.",
+    "open": "حركة الأموال في الفريق",
+    "backToTeam": "شارك مع فريقي",
+    "you": "أنت",
+    "columns": {
+      "person": "الشخص",
+      "balance": "الرصيد",
+      "funded": "من خارج الفريق",
+      "received": "المستلَم",
+      "shared": "المشارَك",
+      "spent": "المستخدَم",
+      "teamBalance": "رصيد الفريق",
+      "teamSpent": "استخدام الفريق"
+    },
+    "hint": "\"من خارج الفريق\" يعني الرصيد الذي جاء من خارج الفريق (منح المشرف، تحميل الوكلاء، المشتريات). \"المستلَم\" يعني الرصيد الذي شاركه مدير. أعمدة الفريق تجمع الشخص وكل من تحته.",
+    "alone": "لا أحد يتبع هذا الشخص بعد، لذلك يظهر صفه فقط.",
+    "filters": {
+      "app": "التطبيق",
+      "allApps": "كل التطبيقات",
+      "from": "من",
+      "to": "إلى",
+      "apply": "عرض"
+    },
+    "userId": "معرّف مستخدم المدير",
+    "userPlaceholder": "الصق معرّف مستخدم المدير",
+    "userRequired": "أدخل معرّف المستخدم.",
+    "loading": "جارٍ تحميل حركة الفريق…",
+    "retry": "حاول مرة أخرى",
+    "loadError": "تعذّر تحميل حركة الأموال في الفريق.",
+    "pickHead": "Choose a department head",
+    "pickHint": "Pick a head to see where their credits went. You can still paste a user id below.",
+    "pickPlaceholder": "Pick a department head…"
+  },
+  "walletHome": {
+    "kicker": "Wallet",
+    "title": "What would you like to do?",
+    "subtitle": "Pick a task. You only see what you are allowed to do.",
+    "empty": "Nothing is available to you yet. Ask your administrator for wallet access.",
+    "sections": {
+      "addCredits": "Add credits",
+      "myMoney": "My money",
+      "team": "My team",
+      "finance": "Check the books",
+      "setup": "Set up"
+    },
+    "cards": {
+      "fundHeads": {
+        "title": "Add credits to department heads",
+        "text": "Give credits to the heads of your departments in one go."
+      },
+      "addToPerson": {
+        "title": "Add credits to a person",
+        "text": "Give credits to one person and see their wallet."
+      },
+      "loadCustomer": {
+        "title": "Load credits for a customer",
+        "text": "Take the customer's money and add credits to their wallet."
+      },
+      "myBalance": {
+        "title": "My balance",
+        "text": "What I have now, in each app."
+      },
+      "myHistory": {
+        "title": "My history",
+        "text": "Every credit and debit on my wallet."
+      },
+      "myEarnings": {
+        "title": "My earnings",
+        "text": "Commission I have earned and what is still to be paid."
+      },
+      "myCustomers": {
+        "title": "My customers",
+        "text": "The customers I look after."
+      },
+      "shareTeam": {
+        "title": "Share with my team",
+        "text": "Give some of my credits to the people who report to me."
+      },
+      "whereTeam": {
+        "title": "Where did my credits go?",
+        "text": "Follow credits down my team."
+      },
+      "whereAdmin": {
+        "title": "Where did credits go?",
+        "text": "Follow a manager's credits down their team."
+      },
+      "overview": {
+        "title": "Money in the system",
+        "text": "Total credits, reserved amounts and commission owed."
+      },
+      "journals": {
+        "title": "All postings",
+        "text": "Every posting made, with who and why."
+      },
+      "reconciliation": {
+        "title": "Check the totals",
+        "text": "Make sure the wallet totals add up."
+      },
+      "reports": {
+        "title": "Reports",
+        "text": "Summaries by app and for settlement."
+      },
+      "agents": {
+        "title": "Agents and their float",
+        "text": "Agent balances and limits."
+      },
+      "systemAccounts": {
+        "title": "System accounts",
+        "text": "The platform's own accounts."
+      },
+      "handOverCash": {
+        "title": "Hand over cash",
+        "text": "Hand the cash I collected over to the organization."
+      },
+      "approvals": {
+        "title": "Approvals",
+        "text": "Large money movements waiting for a second person (Change Requests)."
+      }
+    },
+    "kpisLabel": "أرقام المحفظة في لمحة",
+    "kpis": {
+      "totalLiability": "إجمالي المستحق",
+      "customerOutstanding": "أرصدة العملاء",
+      "agentFloat": "رصيد الوكلاء",
+      "agentEarnings": "أرباح الوكلاء المستحقة",
+      "customers": "العملاء",
+      "agents": "الوكلاء"
+    },
+    "charts": {
+      "liabilityTitle": "لمن تدين المحفظة",
+      "liabilitySubtitle": "أرصدة العملاء ورصيد الوكلاء وأرباحهم",
+      "perAppTitle": "الرصيد لكل تطبيق",
+      "perAppSubtitle": "الرصيد الصادر والمستهلك في كل تطبيق",
+      "noData": "لا شيء لعرضه بعد",
+      "issued": "صادر",
+      "consumed": "مستهلك"
+    },
+    "briefing": {
+      "headline": "إجمالي ما تدين به المحفظة",
+      "customers": "{{count}} عملاء",
+      "agents": "{{count}} وكلاء",
+      "mismatches": "وجدت آخر مطابقة {{count}} فروقات",
+      "reconciled": "اكتملت آخر مطابقة دون أي فروقات"
+    },
+    "scope": {
+      "showingAll": "يتم عرض إجماليات جميع المؤسسات معًا (للعرض فقط).",
+      "showingOwn": "يتم عرض هذه المؤسسة فقط.",
+      "switchToOwn": "عرض هذه المؤسسة فقط",
+      "switchToAll": "عرض جميع المؤسسات"
+    }
+  },
+  "walletHelp": {
+    "title": "How this screen works",
+    "agentOverview": {
+      "what": "Your wallet at a glance: what you hold in each app, how much you may still load, and the commission you have earned.",
+      "step1": "Check Available before you load credits for a customer.",
+      "step2": "Open My history to see every credit and debit on your wallet.",
+      "step3": "Use Share with my team to give some of your credits to the people who report to you.",
+      "tip": "Available is what you hold plus your credit limit."
+    },
+    "agentLoad": {
+      "what": "Add credits to a customer's wallet after you take their money.",
+      "step1": "Find the customer by phone number or email.",
+      "step2": "Choose how you are paying: cash you took from them, or your own wallet float.",
+      "step3": "Enter the amount and pick the app.",
+      "step4": "Confirm. The customer's wallet is credited at once.",
+      "tip": "Cash you take is recorded against you until you hand it over to the organization."
+    },
+    "agentTransactions": {
+      "what": "Every credit and debit on your wallet, newest first.",
+      "step1": "Filter by app, direction or dates to find a posting.",
+      "step2": "Open a line to see the full posting.",
+      "tip": "Money you share with your team shows here as a debit."
+    },
+    "agentCustomers": {
+      "what": "The customers who are linked to you. You earn commission when they buy or spend credits.",
+      "step1": "Search for a customer.",
+      "step2": "Use Load credits next to a customer to add credits for them.",
+      "tip": "A customer becomes yours the first time you load credits for them."
+    },
+    "agentEarnings": {
+      "what": "The commission you have earned and what is still to be paid.",
+      "step1": "Pick an app or dates to narrow the list.",
+      "step2": "Each line says which customer's activity earned it.",
+      "tip": "Earnings are paid by the organization; this screen only shows them."
+    },
+    "agentTeam": {
+      "what": "Share some of your credits with the people who report to you.",
+      "step1": "Choose the app.",
+      "step2": "Pick who gets credits and enter an amount for each, or use the same amount for everyone.",
+      "step3": "Confirm. The credits move from your wallet to theirs.",
+      "tip": "You can only share what you hold, and only with your direct reports in the organization structure."
+    },
+    "agentTeamMovement": {
+      "what": "Follow your credits down your team: what each person holds, received, shared on and used.",
+      "step1": "Pick an app or dates if you want to narrow it.",
+      "step2": "Read down the team; each row shows one person.",
+      "tip": "This screen only reads; it never moves money."
+    },
+    "adminOverview": {
+      "what": "The state of all wallet money: credits held by customers, reserved amounts, agent float and commission owed.",
+      "step1": "Check the tiles for anything that looks wrong.",
+      "step2": "Open Reconciliation if the last check did not pass.",
+      "step3": "The Per app table splits everything by app.",
+      "tip": "Total liability is everything the platform owes in credits: customers, reserved amounts, float and commission."
+    },
+    "adminUserWallet": {
+      "what": "One person's wallets, balances and history. You can add credits, adjust, freeze or unfreeze from here.",
+      "step1": "Enter the person's user id, or arrive from another screen.",
+      "step2": "Read the balances per app and open an account to see its postings.",
+      "step3": "Use Grant to add credits (with a reason).",
+      "tip": "Every action asks for a reason and is recorded in the journals."
+    },
+    "adminAgentWallet": {
+      "what": "One agent's float, credit limit, earnings and linked customers.",
+      "step1": "Check the float and the credit limit.",
+      "step2": "Use Top up float to give the agent more to load with.",
+      "step3": "Use Credit limit to change how far the float may go below zero.",
+      "tip": "Cash an agent has collected is shown under System accounts until it is handed over."
+    },
+    "adminAgents": {
+      "what": "Every agent with their float, credit limit and earnings.",
+      "step1": "Search for an agent.",
+      "step2": "Open an agent to top up their float or change their limit.",
+      "tip": "An agent with a low float cannot load credits for customers."
+    },
+    "adminJournals": {
+      "what": "Every posting the wallet has made, with a plain sentence saying what happened.",
+      "step1": "Filter by type, app, person or dates.",
+      "step2": "Read the What happened column for the meaning.",
+      "step3": "Open a line for the debits, credits and who did it.",
+      "tip": "A posting is never edited. A mistake is fixed by reversing it, which creates a new posting."
+    },
+    "adminJournal": {
+      "what": "One posting in full: what happened, who did it, and exactly which accounts moved.",
+      "step1": "Read the sentence at the top.",
+      "step2": "Entries shows the debit and the credit; they always match.",
+      "step3": "Use Reverse to undo it if it was a mistake (with a reason).",
+      "tip": "Reversing creates a new posting that cancels this one; the original stays on record."
+    },
+    "adminSystemAccounts": {
+      "what": "The platform's own books per app, and any cash that staff collected and have not yet handed over.",
+      "step1": "Filter by app or account type to find an account.",
+      "step2": "Open a line to see its postings.",
+      "step3": "Under Cash collected, press Receive cash when cash has reached the organization.",
+      "tip": "Receiving cash lowers what the staff member holds; they can never hand over more than they hold."
+    },
+    "adminReports": {
+      "what": "Summaries of wallet activity by app, and the settlement figures finance needs.",
+      "step1": "Choose the report and the dates.",
+      "step2": "Compare the totals with your own records.",
+      "tip": "Reports only read; they do not change anything."
+    },
+    "adminReconciliation": {
+      "what": "A check that the wallet books add up.",
+      "step1": "Look at the latest run; Passed means all totals match.",
+      "step2": "If it failed, open the run to see which accounts do not match.",
+      "step3": "Ask for help before changing anything.",
+      "tip": "A mismatch is a signal to investigate, not something to fix by adjusting."
+    },
+    "adminTeamMovement": {
+      "what": "Follow one manager's credits down their team.",
+      "step1": "Pick a department head, or paste a user id.",
+      "step2": "Narrow by app or dates if needed.",
+      "step3": "Read each person's balance, what they received, shared on and used.",
+      "tip": "The head appears at the top; the people below them follow."
+    },
+    "adminDepartmentFunding": {
+      "what": "Add credits to the heads of your departments in one go.",
+      "step1": "Tick the heads you want to fund.",
+      "step2": "Choose the app and give a reason.",
+      "step3": "Enter an amount for each, or one amount for all ticked, then Add credits.",
+      "step4": "Confirm. A failed row stays ticked so you can retry safely.",
+      "tip": "Credits go to each head's own wallet; from there the head shares them with their team."
+    },
+    "agentCash": {
+      "what": "Hand over the cash you collected from customers to the organization.",
+      "step1": "Check how much cash you hold and how much can still be handed over.",
+      "step2": "Enter the amount (up to what is available) and a note, then send the request.",
+      "step3": "Hand the cash to the administrator. They confirm it here and your cash in hand goes down.",
+      "step4": "You can withdraw a request while it is still waiting.",
+      "tip": "A request that is waiting counts against what you can ask for, so you can never ask for more than you hold."
+    },
+    "adminApprovals": {
+      "what": "Large grants, float top-ups and adjustments are posted only after a second administrator approves them under Change Requests.",
+      "step1": "Open Change Requests and look at what is waiting for you.",
+      "step2": "Check who it is for, the amount and the reason.",
+      "step3": "Approve to post exactly what was asked, or reject with a reason.",
+      "tip": "The person who asked cannot approve their own request."
+    },
+    "adminAlerts": {
+      "what": "يعرض ما يحتاج إلى انتباه في المحفظة: رصيد وكيل منخفض، أو قيد كبير، أو فشل فحص دفتر الأستاذ، أو أحداث لم تُسلَّم.",
+      "step1": "اطّلع على التنبيهات المفتوحة وما يقوله كل منها.",
+      "step2": "افحص الحساب أو القيد المعني وأصلحه عند الحاجة.",
+      "step3": "حدّد التنبيه كمقروء ليعرف الفريق أنه تمت مراجعته.",
+      "tip": "اضبط الحدود والأشخاص الذين يتلقون البريد في أسفل هذه الصفحة."
+    },
+    "adminPeriodClose": {
+      "what": "يثبّت أرقام المحفظة حتى يوم منتهٍ، مثل نهاية الشهر، ويحتفظ بملخص لما سُجّل.",
+      "step1": "راجع التسوية أولًا: لا يمكن إغلاق فترة أثناء فشل آخر فحص لدفتر الأستاذ.",
+      "step2": "اختر آخر يوم في الفترة وأضف ملاحظة إن لزم.",
+      "step3": "أغلق الفترة ثم افتح الملخص لرؤية ما سُجّل حسب التطبيق والنوع.",
+      "tip": "بعد الإغلاق لا يمكن عكس قيود تلك الفترة. صحّح الأخطاء بتسوية جديدة."
+    },
+    "adminDisputes": {
+      "what": "تتبّع الأسئلة حول القيود والأرصدة وقم بتسويتها: الرفض، أو عكس القيد، أو شطب النقد المفقود.",
+      "step1": "ارفع نزاعًا بمعرّف القيد أو الشخص أو كليهما مع السبب.",
+      "step2": "يفتحه مسؤول آخر ويختار نتيجة مع ملاحظة.",
+      "step3": "راجع النتيجة في دفتر اليومية: تظهر العكوس والشطب كقيود مستقلة.",
+      "tip": "لا يمكن لمن رفع النزاع العكس أو الشطب بسببه. الشطب نهائي."
+    },
+    "adminTreasury": {
+      "what": "تحدد كم رصيدًا ما زال بإمكان المؤسسة إصداره لكل تطبيق، وتعرض ما استخدمته كل منحة.",
+      "step1": "اختر التطبيق وأضف الأرصدة التي يمكن للمؤسسة إصدارها.",
+      "step2": "تستخدم المنح وتمويل الأقسام الآن هذه الميزانية وتتوقف عند نفادها.",
+      "step3": "راجع الحركات أدناه لمعرفة من غيّرها وما استُخدم.",
+      "tip": "التطبيق بلا ميزانية غير مقيَّد إطلاقًا."
+    }
+  }
+}

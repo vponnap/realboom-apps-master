@@ -1,0 +1,37 @@
+<div class="movement-wrap" *ngIf="nodes.length">
+  <div class="table-frame">
+  <table class="table common-table movement-table mb-0">
+    <thead>
+      <tr>
+        <th>{{ 'teamMovement.columns.person' | translate }}</th>
+        <th class="num">{{ 'teamMovement.columns.balance' | translate }}</th>
+        <th class="num">{{ 'teamMovement.columns.funded' | translate }}</th>
+        <th class="num">{{ 'teamMovement.columns.received' | translate }}</th>
+        <th class="num">{{ 'teamMovement.columns.shared' | translate }}</th>
+        <th class="num">{{ 'teamMovement.columns.spent' | translate }}</th>
+        <th class="num">{{ 'teamMovement.columns.teamBalance' | translate }}</th>
+        <th class="num">{{ 'teamMovement.columns.teamSpent' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let node of nodes" [class.movement-root]="node.depth === 0">
+        <td>
+          <span class="movement-person" [style.padding-inline-start.px]="indent(node)">
+            <i class="bi" [ngClass]="node.depth === 0 ? 'bi-person-badge-fill' : 'bi-arrow-return-right wk-dir-icon'" aria-hidden="true"></i>
+            <strong>{{ label(node) }}</strong>
+          </span>
+        </td>
+        <td class="num">{{ amount(node.balance) }}</td>
+        <td class="num">{{ amount(node.funded) }}</td>
+        <td class="num">{{ amount(node.received) }}</td>
+        <td class="num">{{ amount(node.shared) }}</td>
+        <td class="num">{{ amount(node.spent) }}</td>
+        <td class="num">{{ amount(node.subtreeBalance) }}</td>
+        <td class="num">{{ amount(node.subtreeSpent) }}</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="movement-note" *ngIf="alone">{{ 'teamMovement.alone' | translate }}</p>
+  <p class="movement-note">{{ 'teamMovement.hint' | translate }}</p>
+</div>

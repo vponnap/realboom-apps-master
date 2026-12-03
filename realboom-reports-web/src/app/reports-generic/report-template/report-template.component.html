@@ -1,0 +1,830 @@
+<div class="rt-page">
+    <app-loader *ngIf="isLoading"></app-loader>
+
+    <rou-page-header
+        [kicker]="'reports.templates.page.kicker' | translate"
+        [title]="(isEditMode ? 'reports.templates.page.editTitle' : 'reports.templates.page.createTitle') | translate"
+        [subtitle]="'reports.templates.page.subtitle' | translate"
+        [showBack]="true"
+        [backLabel]="'reports.templates.page.backToList' | translate"
+        (backClick)="cancel()">
+    </rou-page-header>
+
+    <form #templateConfigForm="ngForm" class="rt-form" autocomplete="off" (keydown.enter)="$event.preventDefault()">
+
+        <!-- Template details: product, name, description -->
+        <section class="card rt-section">
+            <div class="card-body">
+                <div class="rt-section__head">
+                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                    <div class="rt-section__titles">
+                        <h3 class="rt-section__title">{{ 'reports.templates.page.details' | translate }}</h3>
+                        <p class="rt-section__hint">{{ 'reports.templates.page.detailsHint' | translate }}</p>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5" *ngIf="!isEditMode">
+                        <label class="form-label required-label" for="rt-prodName">{{ 'reports.templates.labels.productName' | translate }}</label>
+                        <select id="rt-prodName" class="form-select" name="prodName" required #prodName="ngModel"
+                            [(ngModel)]="templateConfig.productName"
+                            [class.is-invalid]="prodName.invalid && prodName.touched">
+                            <option value="" disabled>{{ 'reports.templates.placeholders.selectProduct' | translate }}</option>
+                            <option *ngFor="let product of productNames" [value]="product.productName">
+                                {{ product.productName }}
+                            </option>
+                        </select>
+                        <div class="invalid-feedback d-block" *ngIf="prodName.touched && prodName.errors?.['required']">
+                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.productRequired' | translate }}
+                        </div>
+                    </div>
+                    <div class="col-md-5" *ngIf="isEditMode">
+                        <label class="form-label required-label" for="rt-modName">{{ 'reports.templates.labels.productName' | translate }}</label>
+                        <input id="rt-modName" class="form-control" name="modName" #modName="ngModel"
+                            [(ngModel)]="templateConfig.productName"
+                            [placeholder]="'reports.templates.placeholders.productExample' | translate" required readonly />
+                    </div>
+                    <div class="col-md-7">
+                        <div class="selected-product-wrapper" *ngIf="templateConfig.productName">
+                            <div class="selected-product-card">
+                                <div class="left">
+                                    <div class="card-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></div>
+                                    <div class="text">
+                                        <p class="rt-muted">{{ 'reports.templates.labels.selectedProduct' | translate }}</p>
+                                        <p class="rt-strong">{{ templateConfig.productName }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary reset-btn" (click)="resetProduct()"
+                                *ngIf="!isEditMode">
+                                <i class="bi bi-x-lg me-1"></i>
+                                {{ 'reports.templates.buttons.reset' | translate }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label required-label" for="rt-templName">{{ 'reports.templates.labels.templateName' | translate }}</label>
+                        <input id="rt-templName" class="form-control" name="templName" #templName="ngModel"
+                            [(ngModel)]="templateConfig.templateName"
+                            [class.is-invalid]="templName.invalid && templName.touched"
+                            [placeholder]="'reports.templates.placeholders.templateNameExample' | translate" required
+                            pattern="^[A-Za-z_]+(?:\s+[A-Za-z_]+)*$" />
+                        <div class="invalid-feedback d-block" *ngIf="templName.touched && templName.errors?.['required']">
+                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.templateNameRequired' | translate }}
+                        </div>
+                        <div class="invalid-feedback d-block" *ngIf="templName.touched && templName.errors?.['pattern']">
+                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.templateNameInvalid' | translate }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label required-label" for="rt-desc">{{ 'reports.templates.labels.description' | translate }}</label>
+                        <input id="rt-desc" class="form-control" name="desc" #desc="ngModel"
+                            [(ngModel)]="templateConfig.description"
+                            [class.is-invalid]="desc.invalid && desc.touched"
+                            [placeholder]="'reports.templates.placeholders.descriptionExample' | translate"
+                            required pattern="^[A-Za-z]+(?:\s+[A-Za-z]+)*$" />
+                        <div class="invalid-feedback d-block" *ngIf="desc.touched && desc.errors?.['required']">
+                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.descriptionRequired' | translate }}
+                        </div>
+                        <div class="invalid-feedback d-block" *ngIf="desc.touched && desc.errors?.['pattern']">
+                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.descriptionInvalid' | translate }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Template type: style or HTML (only for users who work with HTML templates; fixed once created) -->
+        <section class="card rt-section rt-kind" *ngIf="canChooseKind || showKindReadonly">
+            <div class="card-body">
+                <div class="rt-section__head">
+                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-ui-radios-grid"></i></span>
+                    <div class="rt-section__titles">
+                        <h3 class="rt-section__title" id="rt-kind-title">{{ 'reports.templates.kind.label' | translate }}</h3>
+                        <p class="rt-section__hint">{{ (canChooseKind ? 'reports.templates.kind.hint' : 'reports.templates.kind.locked') | translate }}</p>
+                    </div>
+                </div>
+                <div class="rt-kind-options" role="radiogroup" aria-labelledby="rt-kind-title" *ngIf="canChooseKind">
+                    <label class="rt-kind-option" [class.rt-kind-option--active]="!isHtml" for="rt-kind-style">
+                        <input id="rt-kind-style" class="form-check-input rt-kind-radio" type="radio" name="rtTemplateKind"
+                            [checked]="!isHtml" (change)="selectKind(templateKinds.style)" />
+                        <span class="rt-kind-option__icon" aria-hidden="true"><i class="bi bi-palette"></i></span>
+                        <span class="rt-kind-option__text">
+                            <span class="rt-strong">{{ 'reports.templates.kind.style' | translate }}</span>
+                            <span class="rt-muted">{{ 'reports.templates.kind.styleHint' | translate }}</span>
+                        </span>
+                    </label>
+                    <label class="rt-kind-option" [class.rt-kind-option--active]="isHtml" for="rt-kind-html"
+                        *rouHasPrivilege="privileges.htmlTemplateCreate">
+                        <input id="rt-kind-html" class="form-check-input rt-kind-radio" type="radio" name="rtTemplateKind"
+                            [checked]="isHtml" (change)="selectKind(templateKinds.html)" />
+                        <span class="rt-kind-option__icon" aria-hidden="true"><i class="bi bi-code-slash"></i></span>
+                        <span class="rt-kind-option__text">
+                            <span class="rt-strong">{{ 'reports.templates.kind.html' | translate }}</span>
+                            <span class="rt-muted">{{ 'reports.templates.kind.htmlHint' | translate }}</span>
+                        </span>
+                    </label>
+                </div>
+                <div class="rt-kind-readonly" *ngIf="!canChooseKind">
+                    <span class="rt-kind-badge" [class.rt-kind-badge--html]="isHtml">
+                        <i class="bi me-1" [class.bi-code-slash]="isHtml" [class.bi-palette]="!isHtml" aria-hidden="true"></i>{{ (isHtml ? 'reports.templates.kind.html' : 'reports.templates.kind.style') | translate }}
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- HTML template: code editor and PDF preview -->
+        <app-html-template-editor *ngIf="isHtml"
+            [(body)]="htmlBody" [(paperSize)]="htmlPaperSize" [(orientation)]="htmlOrientation" [(timeZone)]="htmlTimeZone"
+            [productName]="templateConfig.productName" [templateName]="templateConfig.templateName"
+            (maxBytesChange)="htmlMaxBytes.set($event)"></app-html-template-editor>
+
+        <ng-container *ngIf="!isHtml">
+        <!-- Report format: PDF or Excel -->
+        <ul class="nav nav-tabs rt-tabs" role="tablist" [attr.aria-label]="'reports.templates.page.formatTabs' | translate">
+            <li class="nav-item" role="presentation">
+                <button type="button" class="nav-link tab-item" role="tab" [class.active]="activeTab === 'PDF'"
+                    [attr.aria-selected]="activeTab === 'PDF'" (click)="switchTab('PDF')">
+                    <span>{{ 'reports.templates.labels.pdfSpecifications' | translate }}</span>
+                    <span class="badge rounded-pill rt-tab-badge">{{ 'reports.templates.labels.pdfOptions' | translate }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button type="button" class="nav-link tab-item" role="tab" [class.active]="activeTab === 'XLSX'"
+                    [attr.aria-selected]="activeTab === 'XLSX'" (click)="switchTab('XLSX')">
+                    <span>{{ 'reports.templates.labels.excelSpecifications' | translate }}</span>
+                    <span class="badge rounded-pill rt-tab-badge">{{ 'reports.templates.labels.excelOptions' | translate }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- ================= PDF ================= -->
+            <div *ngIf="activeTab === 'PDF'" class="tab-pane fade show active" id="pdfTab" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <!-- Page settings -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-file-earmark-ruled"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.pageSettings' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.pageSettingsHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-prsz">{{ 'reports.templates.labels.paperSize' | translate }}</label>
+                                        <rou-searchable-select
+                                         
+                                          inputId="rt-prsz"
+                                          name="prsz"
+                                          #prsz="ngModel"
+                                          required
+                                          [(ngModel)]="templateConfig.paperSize"
+                                          (ngModelChange)="loadPreview()"
+                                          [hasError]="!!(prsz.invalid && prsz.touched)"
+                                          [allowOther]="false">
+                                          <rou-ss-option *ngFor="let option of pagesizes" [value]="option" [label]="option"></rou-ss-option>
+                                        </rou-searchable-select>
+                                        <div class="invalid-feedback d-block" *ngIf="prsz.touched && prsz.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.paperSizeRequired' | translate }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-ornt">{{ 'reports.templates.labels.orientation' | translate }}</label>
+                                        <rou-searchable-select
+                                         
+                                          inputId="rt-ornt"
+                                          name="ornt"
+                                          #ornt="ngModel"
+                                          required
+                                          [(ngModel)]="templateConfig.orientation"
+                                          (ngModelChange)="loadPreview()"
+                                          [hasError]="!!(ornt.invalid && ornt.touched)"
+                                          [allowOther]="false">
+                                          <rou-ss-option *ngFor="let option of pageOrientations" [value]="option" [label]="option"></rou-ss-option>
+                                        </rou-searchable-select>
+                                        <div class="invalid-feedback d-block" *ngIf="ornt.touched && ornt.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.orientationRequired' | translate }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Header & branding -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-card-heading"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.headerBranding' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.headerBrandingHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <app-doc-upload [(ngModel)]="templateConfig.logoAsset" name="templateLogo"
+                                        [accept]="'.pdf,.doc,.docx,application/pdf'" [disabled]="false"
+                                        [maxSizeMB]="5" (uploaded)="onUploadTemplateLogo($event)"
+                                        [data]="templateConfig.logoAsset" (removed)="onRemovedTemplateLogo()"
+                                        [productName]="templateConfig.productName" [label]="'reports.templates.labels.uploadLogo' | translate"
+                                        (rejected)="onRejectedTemplateLogo($event)"></app-doc-upload>
+                                    <div class="invalid-feedback d-block" *ngIf="!templateConfig.logoAsset">
+                                        <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.logoRequired' | translate }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label required-label" for="rt-hdTxt">{{ 'reports.templates.labels.headerText' | translate }}</label>
+                                    <input id="rt-hdTxt" class="form-control" name="hdTxt" #hdTxt="ngModel"
+                                        [(ngModel)]="templateConfig.headerText" (ngModelChange)="loadPreview()"
+                                        [class.is-invalid]="hdTxt.invalid && hdTxt.touched"
+                                        [placeholder]="'reports.templates.placeholders.headerTextExample' | translate"
+                                        required pattern="^[A-Za-z]+(?:\s+[A-Za-z]+)*$" />
+                                    <div class="invalid-feedback d-block" *ngIf="hdTxt.touched && hdTxt.errors?.['required']">
+                                        <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.headerTextRequired' | translate }}
+                                    </div>
+                                    <div class="invalid-feedback d-block" *ngIf="hdTxt.touched && hdTxt.errors?.['pattern']">
+                                        <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.headerTextInvalid' | translate }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label required-label" for="rt-wtrTxt">{{ 'reports.templates.labels.watermarkText' | translate }}</label>
+                                    <input id="rt-wtrTxt" class="form-control" name="wtrTxt" #wtrTxt="ngModel"
+                                        [(ngModel)]="templateConfig.watermarkText" (ngModelChange)="loadPreview()"
+                                        [class.is-invalid]="wtrTxt.invalid && wtrTxt.touched"
+                                        [placeholder]="'reports.templates.placeholders.internalUseExample' | translate"
+                                        required pattern="^[A-Z]+(?:\s+[A-Z]+)*$" />
+                                    <div class="invalid-feedback d-block" *ngIf="wtrTxt.touched && wtrTxt.errors?.['required']">
+                                        <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.watermarkRequired' | translate }}
+                                    </div>
+                                    <div class="invalid-feedback d-block" *ngIf="wtrTxt.touched && wtrTxt.errors?.['pattern']">
+                                        <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.watermarkInvalid' | translate }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label required-label" for="rt-ftrTxt">{{ 'reports.templates.labels.footerText' | translate }}</label>
+                                    <input id="rt-ftrTxt" class="form-control" name="ftrTxt" #ftrTxt="ngModel"
+                                        [(ngModel)]="templateConfig.footerText" (ngModelChange)="loadPreview()"
+                                        [class.is-invalid]="ftrTxt.invalid && ftrTxt.touched"
+                                        [placeholder]="'reports.templates.placeholders.internalUseExample' | translate"
+                                        required pattern="^[A-Za-z]+(?:\s+[A-Za-z]+)*$" />
+                                    <div class="invalid-feedback d-block" *ngIf="ftrTxt.touched && ftrTxt.errors?.['required']">
+                                        <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.footerRequired' | translate }}
+                                    </div>
+                                    <div class="invalid-feedback d-block" *ngIf="ftrTxt.touched && ftrTxt.errors?.['pattern']">
+                                        <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.footerInvalid' | translate }}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Typography -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-fonts"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.typography' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.typographyHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-fnfm">{{ 'reports.templates.labels.fontFamily' | translate }}</label>
+                                        <rou-searchable-select
+                                         
+                                          inputId="rt-fnfm"
+                                          name="fnfm"
+                                          #fnfm="ngModel"
+                                          required
+                                          [(ngModel)]="templateConfig.fontFamily"
+                                          (ngModelChange)="loadPreview()"
+                                          [hasError]="!!(fnfm.invalid && fnfm.touched)"
+                                          [allowOther]="false">
+                                          <rou-ss-option *ngFor="let option of fontFamilys" [value]="option" [label]="option"></rou-ss-option>
+                                        </rou-searchable-select>
+                                        <div class="invalid-feedback d-block" *ngIf="fnfm.touched && fnfm.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.fontFamilyRequired' | translate }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-tntfnsz">{{ 'reports.templates.labels.titleFontSize' | translate }}</label>
+                                        <rou-searchable-select
+                                         
+                                          inputId="rt-tntfnsz"
+                                          name="tntfnsz"
+                                          #tntfnsz="ngModel"
+                                          required
+                                          [(ngModel)]="templateConfig.titleFontSize"
+                                          (ngModelChange)="loadPreview()"
+                                          [hasError]="!!(tntfnsz.invalid && tntfnsz.touched)"
+                                          [allowOther]="false">
+                                          <rou-ss-option *ngFor="let option of fontSizesArray" [value]="option" [label]="option"></rou-ss-option>
+                                        </rou-searchable-select>
+                                        <div class="invalid-feedback d-block" *ngIf="tntfnsz.touched && tntfnsz.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.titleFontSizeRequired' | translate }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-hdfnsz">{{ 'reports.templates.labels.headerFontSize' | translate }}</label>
+                                        <rou-searchable-select
+                                         
+                                          inputId="rt-hdfnsz"
+                                          name="hdfnsz"
+                                          #hdfnsz="ngModel"
+                                          required
+                                          [(ngModel)]="templateConfig.headerFontSize"
+                                          (ngModelChange)="loadPreview()"
+                                          [hasError]="!!(hdfnsz.invalid && hdfnsz.touched)"
+                                          [allowOther]="false">
+                                          <rou-ss-option *ngFor="let option of fontSizesArray" [value]="option" [label]="option"></rou-ss-option>
+                                        </rou-searchable-select>
+                                        <div class="invalid-feedback d-block" *ngIf="hdfnsz.touched && hdfnsz.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.headerFontSizeRequired' | translate }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-bdfnsz">{{ 'reports.templates.labels.bodyFontSize' | translate }}</label>
+                                        <select id="rt-bdfnsz" class="form-select" name="bdfnsz" #bdfnsz="ngModel" required
+                                            [(ngModel)]="templateConfig.bodyFontSize" (ngModelChange)="loadPreview()"
+                                            [class.is-invalid]="bdfnsz.invalid && bdfnsz.touched">
+                                            <option *ngFor="let option of fontSizesArray" [ngValue]="option"
+                                                [disabled]="option >= templateConfig.headerFontSize">{{ option }}</option>
+                                        </select>
+                                        <div class="invalid-feedback d-block" *ngIf="bdfnsz.touched && bdfnsz.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.bodyFontSizeRequired' | translate }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Display options -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-toggles"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.displayOptions' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.displayOptionsHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-genDt">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.generatedDate' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.showHideOption' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-genDt" class="form-check-input" type="checkbox" role="switch" name="genDt" #genDt="ngModel"
+                                            [(ngModel)]="templateConfig.showGeneratedDate" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-gePg">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.showPageNumbers' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.showPageNumbersHint' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-gePg" class="form-check-input" type="checkbox" role="switch" name="gePg" #gePg="ngModel"
+                                            [(ngModel)]="templateConfig.showPageNumber" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-rws">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.rowStrip' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.rowStripHint' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-rws" class="form-check-input" type="checkbox" role="switch" name="rws" #rws="ngModel"
+                                            [(ngModel)]="templateConfig.rowStriping" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-shsm">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.showSummary' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.showSummaryHint' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-shsm" class="form-check-input" type="checkbox" role="switch" name="shsm" #shsm="ngModel"
+                                            [(ngModel)]="templateConfig.showSummary" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <!-- Live preview -->
+                        <section class="card rt-section live-preview-card" *rouHasPrivilege="privileges.templatePreviewCreate">
+                            <div class="card-body">
+                                <div class="preview-container">
+                                    <div class="preview-left">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                        <span class="preview-text">{{ 'reports.templates.labels.livePreview' | translate }}</span>
+                                    </div>
+                                    <span class="live-pill">
+                                        <span class="live-dot"></span>
+                                        {{ 'reports.templates.labels.live' | translate }}
+                                    </span>
+                                </div>
+                                <div class="preview-frame">
+                                    <iframe *ngIf="pdfPreviewUrl" [src]="pdfPreviewUrl" class="pdf-frame"
+                                        [title]="'reports.templates.labels.livePreview' | translate"></iframe>
+
+                                    <div *ngIf="!pdfPreviewUrl && !excelPreviewHtml" class="empty-state">
+                                        <i class="bi bi-file-earmark-text rt-empty-icon" aria-hidden="true"></i>
+                                        <p>{{ 'reports.templates.labels.reportContent' | translate }}</p>
+                                        <span>{{ 'reports.templates.labels.fontSample' | translate }}</span>
+                                    </div>
+
+                                    <div *ngIf="excelPreviewHtml" class="excel-preview-frame" [innerHTML]="excelPreviewHtml"></div>
+                                </div>
+                                <div class="settings-box mt-4">
+                                    <div class="setting-row">
+                                        <div class="left">
+                                            <i class="bi bi-table setting-icon" aria-hidden="true"></i>
+                                            <span class="label">{{ 'reports.templates.labels.paper' | translate }}</span>
+                                        </div>
+                                        <span class="value-pill">{{ templateConfig.paperSize }}</span>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="left">
+                                            <i class="bi bi-arrow-repeat setting-icon" aria-hidden="true"></i>
+                                            <span class="label">{{ 'reports.templates.labels.orientation' | translate }}</span>
+                                        </div>
+                                        <span class="value-pill">{{ templateConfig.orientation }}</span>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="left">
+                                            <i class="bi bi-fonts setting-icon" aria-hidden="true"></i>
+                                            <span class="label">{{ 'reports.templates.labels.font' | translate }}</span>
+                                        </div>
+                                        <span class="value-pill">{{ templateConfig.titleFontSize }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Style settings -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-palette"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.styleSettings' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.styleSettingsHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label required-label" for="rt-hdColor">{{ 'reports.templates.labels.headerColor' | translate }}</label>
+                                    <div class="input-group">
+                                        <input type="color" class="form-control form-control-color bg-indicator-box"
+                                            [attr.aria-label]="'reports.templates.page.pickColor' | translate: { label: ('reports.templates.labels.headerColor' | translate) }"
+                                            [value]="templateConfig.headerBgColor" (input)="onTableHeaderColorChange($event)" />
+                                        <input id="rt-hdColor" class="form-control" name="hdColor" #hdColor="ngModel"
+                                            [(ngModel)]="templateConfig.headerBgColor" (ngModelChange)="loadPreview()"
+                                            [class.is-invalid]="hdColor.invalid && hdColor.touched"
+                                            [placeholder]="'reports.templates.placeholders.colorExample' | translate" required
+                                            pattern="^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$" maxlength="8" />
+                                    </div>
+                                    <div class="invalid-feedback d-block" *ngIf="hdColor.touched && hdColor.errors?.['required']">{{ 'reports.templates.errors.headerColorRequired' | translate }}</div>
+                                    <div class="invalid-feedback d-block" *ngIf="hdColor.touched && hdColor.errors?.['pattern']">{{ 'reports.templates.errors.hexInvalid' | translate }}</div>
+                                </div>
+                                <div class="mb-3" *ngIf="templateConfig.rowStriping">
+                                    <label class="form-label required-label" for="rt-rwstpColor">{{ 'reports.templates.labels.rowStripColor' | translate }}</label>
+                                    <div class="input-group">
+                                        <input type="color" class="form-control form-control-color bg-indicator-box"
+                                            [attr.aria-label]="'reports.templates.page.pickColor' | translate: { label: ('reports.templates.labels.rowStripColor' | translate) }"
+                                            [value]="templateConfig.rowStripColor" (input)="onTableRowStriprColorChange($event)" />
+                                        <input id="rt-rwstpColor" class="form-control" name="rwstpColor" #rwstpColor="ngModel"
+                                            [(ngModel)]="templateConfig.rowStripColor" (ngModelChange)="loadPreview()"
+                                            [class.is-invalid]="rwstpColor.invalid && rwstpColor.touched"
+                                            [placeholder]="'reports.templates.placeholders.colorExample' | translate" required
+                                            pattern="^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$" maxlength="8" />
+                                    </div>
+                                    <div class="invalid-feedback d-block" *ngIf="rwstpColor.touched && rwstpColor.errors?.['required']">{{ 'reports.templates.errors.rowStripColorRequired' | translate }}</div>
+                                    <div class="invalid-feedback d-block" *ngIf="rwstpColor.touched && rwstpColor.errors?.['pattern']">{{ 'reports.templates.errors.hexInvalid' | translate }}</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label required-label" for="rt-brdrColor">{{ 'reports.templates.labels.borderColor' | translate }}</label>
+                                    <div class="input-group">
+                                        <input type="color" class="form-control form-control-color bg-indicator-box"
+                                            [attr.aria-label]="'reports.templates.page.pickColor' | translate: { label: ('reports.templates.labels.borderColor' | translate) }"
+                                            [value]="templateConfig.borderColor" (input)="onTableBorderColorChange($event)" />
+                                        <input id="rt-brdrColor" class="form-control" name="brdrColor" #brdrColor="ngModel"
+                                            [(ngModel)]="templateConfig.borderColor" (ngModelChange)="loadPreview()"
+                                            [class.is-invalid]="brdrColor.invalid && brdrColor.touched"
+                                            [placeholder]="'reports.templates.placeholders.colorExample' | translate" required
+                                            pattern="^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$" maxlength="8" />
+                                    </div>
+                                    <div class="invalid-feedback d-block" *ngIf="brdrColor.touched && brdrColor.errors?.['required']">{{ 'reports.templates.errors.borderColorRequired' | translate }}</div>
+                                    <div class="invalid-feedback d-block" *ngIf="brdrColor.touched && brdrColor.errors?.['pattern']">{{ 'reports.templates.errors.hexInvalid' | translate }}</div>
+                                </div>
+                                <div>
+                                    <label class="form-label required-label" for="rt-hdBg">{{ 'reports.templates.labels.borderStyle' | translate }}</label>
+                                    <rou-searchable-select
+                                     
+                                      inputId="rt-hdBg"
+                                      name="hdBg"
+                                      #hdBg="ngModel"
+                                      required
+                                      [(ngModel)]="templateConfig.borderStyle"
+                                      (ngModelChange)="loadPreview()"
+                                      [hasError]="!!(hdBg.invalid && hdBg.touched)"
+                                      [allowOther]="false">
+                                      <rou-ss-option *ngFor="let option of borderStylesArray" [value]="option.key" [label]="option.labelKey | translate"></rou-ss-option>
+                                    </rou-searchable-select>
+                                    <div class="invalid-feedback d-block" *ngIf="hdBg.touched && hdBg.errors?.['required']">
+                                        <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.borderStyleRequired' | translate }}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= XLSX ================= -->
+            <div *ngIf="activeTab === 'XLSX'" class="tab-pane fade show active" id="xlsxTab" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <!-- Sheet settings -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-file-earmark-spreadsheet"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.sheetSettings' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.sheetSettingsHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <label class="form-label required-label" for="rt-shnam">{{ 'reports.templates.labels.sheetName' | translate }}</label>
+                                <input id="rt-shnam" class="form-control" name="shnam" #shnam="ngModel"
+                                    [(ngModel)]="templateConfig.sheetName" (ngModelChange)="loadPreview()"
+                                    [class.is-invalid]="shnam.invalid && shnam.touched"
+                                    [placeholder]="'reports.templates.placeholders.sheetNameExample' | translate" required
+                                    pattern="^[A-Za-z0-9_().-]+(?:\s+[A-Za-z0-9_().-]+)*$" />
+                                <div class="invalid-feedback d-block" *ngIf="shnam.touched && shnam.errors?.['required']">
+                                    <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.sheetNameRequired' | translate }}
+                                </div>
+                                <div class="invalid-feedback d-block" *ngIf="shnam.touched && shnam.errors?.['pattern']">
+                                    <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.sheetNameInvalid' | translate }}
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Style settings -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-palette"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.styleSettings' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.styleSettingsHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <label class="form-label required-label" for="rt-xlsHdColor">{{ 'reports.templates.labels.headerColor' | translate }}</label>
+                                <div class="input-group">
+                                    <input type="color" class="form-control form-control-color bg-indicator-box"
+                                        [attr.aria-label]="'reports.templates.page.pickColor' | translate: { label: ('reports.templates.labels.headerColor' | translate) }"
+                                        [value]="templateConfig.xlsheaderBgColor" (input)="onTableXLSXHeaderColorChange($event)" />
+                                    <input id="rt-xlsHdColor" class="form-control" name="hdColor" #xlsHdColor="ngModel"
+                                        [(ngModel)]="templateConfig.xlsheaderBgColor" (ngModelChange)="loadPreview()"
+                                        [class.is-invalid]="xlsHdColor.invalid && xlsHdColor.touched"
+                                        [placeholder]="'reports.templates.placeholders.colorExample' | translate" required
+                                        pattern="^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$" maxlength="8" />
+                                </div>
+                                <div class="invalid-feedback d-block" *ngIf="xlsHdColor.touched && xlsHdColor.errors?.['required']">{{ 'reports.templates.errors.headerColorRequired' | translate }}</div>
+                                <div class="invalid-feedback d-block" *ngIf="xlsHdColor.touched && xlsHdColor.errors?.['pattern']">{{ 'reports.templates.errors.hexInvalid' | translate }}</div>
+                            </div>
+                        </section>
+
+                        <!-- Advanced options -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-toggles"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.advancedOptions' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.advancedOptionsHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-xlsFreeze">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.advancedOptions' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.freezeHeaderRow' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-xlsFreeze" class="form-check-input" type="checkbox" role="switch" name="fxHr"
+                                            [(ngModel)]="templateConfig.freezeHeaderRow" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-xlsAutoFit">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.advancedOptions' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.autoFitColumns' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-xlsAutoFit" class="form-check-input" type="checkbox" role="switch" name="fxHr"
+                                            [(ngModel)]="templateConfig.autoFitColumns" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-xlsWrap">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.advancedOptions' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.wrapText' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-xlsWrap" class="form-check-input" type="checkbox" role="switch" name="fxHr"
+                                            [(ngModel)]="templateConfig.wrapText" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-xlsBorder">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.advancedOptions' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.cellBorder' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-xlsBorder" class="form-check-input" type="checkbox" role="switch" name="fxHr"
+                                            [(ngModel)]="templateConfig.cellBorder" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-xlsBold">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.advancedOptions' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.headerBold' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-xlsBold" class="form-check-input" type="checkbox" role="switch" name="fxHr"
+                                            [(ngModel)]="templateConfig.headerBold" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                                <div class="rt-switch-row">
+                                    <label class="rt-switch-row__text" for="rt-xlsSummary">
+                                        <span class="rt-strong">{{ 'reports.templates.labels.showSummary' | translate }}</span>
+                                        <span class="rt-muted">{{ 'reports.templates.labels.showSummaryHint' | translate }}</span>
+                                    </label>
+                                    <div class="form-check form-switch m-0">
+                                        <input id="rt-xlsSummary" class="form-check-input" type="checkbox" role="switch" name="shsm"
+                                            [(ngModel)]="templateConfig.showSummary" (ngModelChange)="loadPreview()" />
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <!-- Live preview -->
+                        <section class="card rt-section live-preview-card" *rouHasPrivilege="privileges.templatePreviewCreate">
+                            <div class="card-body">
+                                <div class="preview-container">
+                                    <div class="preview-left">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                        <span class="preview-text">{{ 'reports.templates.labels.livePreview' | translate }}</span>
+                                    </div>
+                                    <span class="live-pill">
+                                        <span class="live-dot"></span>
+                                        {{ 'reports.templates.labels.live' | translate }}
+                                    </span>
+                                </div>
+                                <div class="preview-frame">
+                                    <div [id]="'excel-preview-' + 0" class="excel-container"></div>
+                                </div>
+                                <div class="config-box mt-4">
+                                    <div class="config-row">
+                                        <div class="left">
+                                            <i class="bi bi-fonts config-icon" aria-hidden="true"></i>
+                                            <span class="label">{{ 'reports.templates.labels.font' | translate }}</span>
+                                        </div>
+                                        <span class="value-pill">{{ templateConfig.xlsHeaderFontFamily }}</span>
+                                    </div>
+                                    <div class="config-row">
+                                        <div class="left">
+                                            <i class="bi bi-palette config-icon" aria-hidden="true"></i>
+                                            <span class="label">{{ 'reports.templates.labels.headerColor' | translate }}</span>
+                                        </div>
+                                        <div class="color-wrapper">
+                                            <div class="color-box"></div>
+                                            <span class="value-pill small">{{ templateConfig.xlsheaderBgColor }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Typography -->
+                        <section class="card rt-section">
+                            <div class="card-body">
+                                <div class="rt-section__head">
+                                    <span class="rt-icon" aria-hidden="true"><i class="bi bi-fonts"></i></span>
+                                    <div class="rt-section__titles">
+                                        <h3 class="rt-section__title">{{ 'reports.templates.labels.typography' | translate }}</h3>
+                                        <p class="rt-section__hint">{{ 'reports.templates.labels.fontPropertiesHint' | translate }}</p>
+                                    </div>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-xlsHdFnFm">{{ 'reports.templates.labels.headerFontFamily' | translate }}</label>
+                                        <rou-searchable-select
+                                         
+                                          inputId="rt-xlsHdFnFm"
+                                          name="fnFm"
+                                          #xlsHdFnFm="ngModel"
+                                          required
+                                          [(ngModel)]="templateConfig.xlsHeaderFontFamily"
+                                          (ngModelChange)="loadPreview()"
+                                          [hasError]="!!(xlsHdFnFm.invalid && xlsHdFnFm.touched)"
+                                          [allowOther]="false">
+                                          <rou-ss-option *ngFor="let option of fontFamilys" [value]="option" [label]="option"></rou-ss-option>
+                                        </rou-searchable-select>
+                                        <div class="invalid-feedback d-block" *ngIf="xlsHdFnFm.touched && xlsHdFnFm.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.fontFamilyRequired' | translate }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-xlsHdFnsz">{{ 'reports.templates.labels.headerFontSize' | translate }}</label>
+                                        <rou-searchable-select
+                                         
+                                          inputId="rt-xlsHdFnsz"
+                                          name="fnsz"
+                                          #xlsHdFnsz="ngModel"
+                                          required
+                                          [(ngModel)]="templateConfig.xlsHeaderFontSize"
+                                          (ngModelChange)="loadPreview()"
+                                          [hasError]="!!(xlsHdFnsz.invalid && xlsHdFnsz.touched)"
+                                          [allowOther]="false">
+                                          <rou-ss-option *ngFor="let option of fontSizesArray" [value]="option" [label]="option"></rou-ss-option>
+                                        </rou-searchable-select>
+                                        <div class="invalid-feedback d-block" *ngIf="xlsHdFnsz.touched && xlsHdFnsz.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.headerFontSizeRequired' | translate }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-xlsBdFnFm">{{ 'reports.templates.labels.bodyFontFamily' | translate }}</label>
+                                        <rou-searchable-select
+                                         
+                                          inputId="rt-xlsBdFnFm"
+                                          name="fnFm"
+                                          #xlsBdFnFm="ngModel"
+                                          required
+                                          [(ngModel)]="templateConfig.xlsBodyFontFamily"
+                                          (ngModelChange)="loadPreview()"
+                                          [hasError]="!!(xlsBdFnFm.invalid && xlsBdFnFm.touched)"
+                                          [allowOther]="false">
+                                          <rou-ss-option *ngFor="let option of fontFamilys" [value]="option" [label]="option"></rou-ss-option>
+                                        </rou-searchable-select>
+                                        <div class="invalid-feedback d-block" *ngIf="xlsBdFnFm.touched && xlsBdFnFm.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.fontFamilyRequired' | translate }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required-label" for="rt-xlsBdFnsz">{{ 'reports.templates.labels.bodyFontSize' | translate }}</label>
+                                        <select id="rt-xlsBdFnsz" class="form-select" name="fnsz" #xlsBdFnsz="ngModel" required
+                                            [(ngModel)]="templateConfig.xlsBodyFontSize" (ngModelChange)="loadPreview()"
+                                            [class.is-invalid]="xlsBdFnsz.invalid && xlsBdFnsz.touched">
+                                            <option *ngFor="let option of fontSizesArray" [ngValue]="option"
+                                                [disabled]="option >= templateConfig.xlsHeaderFontSize">{{ option }}</option>
+                                        </select>
+                                        <div class="invalid-feedback d-block" *ngIf="xlsBdFnsz.touched && xlsBdFnsz.errors?.['required']">
+                                            <i class="bi bi-info-circle me-1"></i>{{ 'reports.templates.errors.bodyFontSizeRequired' | translate }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </ng-container>
+
+        <!-- Actions -->
+        <div class="card rt-section save-card">
+            <div class="card-body save-section">
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-secondary cancel-btn" (click)="cancel()">
+                        <i class="bi bi-x-lg me-1"></i>{{ 'reports.templates.buttons.cancel' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary reset-btn" (click)="reset()" *ngIf="!isHtml">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>{{ 'reports.templates.buttons.resetTemplate' | translate }}
+                    </button>
+                </div>
+                <div class="rt-save-group">
+                    <p class="rt-save-reason" role="status" *ngIf="htmlBlocker as blocker">
+                        <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ blocker.key | translate: blocker.params }}
+                    </p>
+                    <button type="button" class="btn btn-accent save-btn" (click)="save()"
+                        [disabled]="templateConfigForm.form.invalid || !!htmlBlocker"
+                        *rouHasPrivilege="savePrivilege">
+                        <i class="bi bi-check-lg me-1"></i>{{ 'reports.templates.buttons.save' | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

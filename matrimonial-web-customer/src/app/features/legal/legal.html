@@ -1,0 +1,34 @@
+<div class="legal">
+  <header class="legal__bar">
+    <a class="legal__brand" [routerLink]="backPath">
+      <img [src]="branding.logoImagePath" alt="" />
+      <span>{{ branding.appName }}</span>
+    </a>
+    <a class="legal__back" [routerLink]="backPath"><i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i>{{ 'customerApp.legal.back' | translate }}</a>
+  </header>
+
+  <main class="legal__main" id="main-content">
+    <article class="legal__doc">
+      <p class="legal__draft" *ngIf="draftNotice" role="note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>{{ 'customerApp.legal.draft' | translate }}</p>
+
+      <h1>{{ doc.title }}</h1>
+      <p class="legal__meta">{{ 'customerApp.legal.updated' | translate: { date: (lastUpdated | date: 'longDate') } }}</p>
+      <p class="legal__intro">{{ doc.intro }}</p>
+
+      <nav class="legal__toc" [attr.aria-label]="'customerApp.legal.contents' | translate">
+        <strong>{{ 'customerApp.legal.contents' | translate }}</strong>
+        <ol>
+          <li *ngFor="let s of doc.sections; let i = index"><a href="#" (click)="jump($event, i)">{{ s.heading }}</a></li>
+        </ol>
+      </nav>
+
+      <section class="legal__section" *ngFor="let s of doc.sections; let i = index" [id]="'section-' + (i + 1)">
+        <h2>{{ i + 1 }}. {{ s.heading }}</h2>
+        <p *ngFor="let p of s.paragraphs">{{ p }}</p>
+        <ul *ngIf="s.bullets?.length"><li *ngFor="let b of s.bullets">{{ b }}</li></ul>
+      </section>
+
+      <p class="legal__other"><a [routerLink]="otherPath">{{ otherKey | translate }}<i class="bi bi-arrow-right flip-rtl" aria-hidden="true"></i></a></p>
+    </article>
+  </main>
+</div>

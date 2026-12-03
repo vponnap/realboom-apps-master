@@ -1,0 +1,222 @@
+// The plan card. Colours come from the portal's theme tokens (see styles/_ops-theme.scss), so every theme restyles it.
+
+:host {
+  display: block;
+}
+
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 24px 20px 18px;
+  background: var(--card);
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  overflow: visible;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    border-radius: 16px 16px 0 0;
+    background: var(--gray-300);
+  }
+
+  &[data-tier='SILVER']::before {
+    background: #94a3b8;
+  }
+
+  &[data-tier='GOLD']::before {
+    background: var(--pasupu);
+  }
+
+  &[data-tier='PLATINUM']::before {
+    background: var(--kumkum);
+  }
+
+  &--recommended {
+    border-color: var(--kumkum);
+    box-shadow: 0 0 0 1px var(--kumkum), var(--shadow-soft);
+  }
+
+  &--off {
+    opacity: 0.72;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  &__tagline {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+  }
+
+  &__price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  &__duration {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.plan-ribbon {
+  position: absolute;
+  top: -11px;
+  right: 18px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--kumkum);
+  color: var(--on-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tier-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--gray-100);
+  color: var(--text-secondary);
+
+  &[data-tier='SILVER'] {
+    background: color-mix(in srgb, #94a3b8 22%, transparent);
+    color: var(--text-primary);
+  }
+
+  &[data-tier='GOLD'] {
+    background: var(--pasupu-soft);
+    color: var(--on-pasupu);
+  }
+
+  &[data-tier='PLATINUM'] {
+    background: var(--kumkum-soft);
+    color: var(--link);
+  }
+}
+
+.status-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--gray-100);
+  color: var(--text-muted);
+}
+
+.price-now {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.price-was {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.discount-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.benefit-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+
+    i {
+      margin-top: 2px;
+      color: var(--success);
+    }
+
+    &.benefit--off {
+      color: var(--text-muted);
+
+      i {
+        color: var(--text-muted);
+      }
+    }
+  }
+}
+
+.plan-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+
+  &__warn {
+    color: var(--warning);
+  }
+}
+
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-group {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.status-chip--shared {
+  background: var(--info-soft);
+  color: var(--info);
+}

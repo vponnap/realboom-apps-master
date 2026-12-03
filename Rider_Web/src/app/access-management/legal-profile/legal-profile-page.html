@@ -1,0 +1,44 @@
+<div class="ffp">
+  <div class="ffp__header">
+    <button type="button" class="ffp__back" [title]="'shared.adminCrud.backToList' | translate" (click)="back()">
+      <i class="bi bi-arrow-left-short"></i>
+    </button>
+    <div class="ffp__heading">
+      <h1>{{ 'legalProfile.title' | translate }}<ng-container *ngIf="ownerName"> &middot; {{ ownerName }}</ng-container></h1>
+      <nav class="ffp__crumbs">
+        <span>{{ 'nav.sections.accessManagement' | translate }}</span>
+        <i class="bi bi-chevron-right"></i>
+        <a (click)="back()">{{ config.listKey | translate }}</a>
+        <i class="bi bi-chevron-right"></i>
+        <span class="ffp__crumbs-current">{{ 'legalProfile.title' | translate }}</span>
+      </nav>
+    </div>
+    <span class="ffp__dirty" *ngIf="hasPendingChanges()">{{ 'shared.adminCrud.unsavedChanges' | translate }}</span>
+  </div>
+
+  <p class="ffp__muted" *ngIf="isLoading">{{ 'legalProfile.messages.loading' | translate }}</p>
+  <p class="ffp__error" *ngIf="loadFailed" role="alert">
+    {{ 'legalProfile.messages.loadFailed' | translate }}
+    <button type="button" class="btn-secondary" (click)="load()">{{ 'legalProfile.retry' | translate }}</button>
+  </p>
+
+  <section class="table-surface" *ngIf="!isLoading && !loadFailed">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'legalProfile.kicker' | translate }}</span>
+        <p class="ffp__hint">{{ (canEdit ? 'legalProfile.hint' : 'legalProfile.readOnlyHint') | translate }}</p>
+      </div>
+    </div>
+    <div class="table-surface__body">
+      <rou-legal-profile-form [formControl]="control" [countries]="countries" [defaultCountry]="defaultCountry"
+                              [showAllErrors]="showAllErrors"></rou-legal-profile-form>
+    </div>
+  </section>
+
+  <div class="ffp__actions" *ngIf="!isLoading && !loadFailed && canEdit">
+    <button type="button" class="btn-accent" data-testid="save-legal-profile" [disabled]="saving" (click)="save()">
+      {{ (saving ? 'legalProfile.saving' : 'legalProfile.save') | translate }}
+    </button>
+    <button type="button" class="btn-secondary" (click)="back()">{{ 'legalProfile.cancel' | translate }}</button>
+  </div>
+</div>

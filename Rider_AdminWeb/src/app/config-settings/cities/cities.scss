@@ -1,0 +1,17 @@
+@use '../../shared/styles/workspace-ui' as wk;
+@use '../config-ui' as cfg;
+
+@include wk.kit;
+@include cfg.cfg;
+
+.cty-map {
+  margin-block-start: 1rem;
+
+  &__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-end: 0.5rem;
+  }
+}

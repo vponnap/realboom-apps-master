@@ -1,0 +1,124 @@
+/*
+ * Read-only custom field dialog. Renders in the overlay, so the component uses ViewEncapsulation.None and every
+ * selector hangs off .cfv-view. Host variables give light/dark; logical properties give RTL.
+ */
+.cfv-view {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  min-width: min(900px, 92vw);
+  background: var(--workspace-panel, var(--bs-body-bg, #fff));
+  color: var(--edu-ink, inherit);
+  border-radius: var(--rou-popup-radius, 16px);
+  overflow: hidden;
+
+  .report-header {
+    flex: 0 0 auto;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, var(--theme-hero-start, #0f2f47) 0%, var(--theme-hero-end, #174261) 100%);
+    color: #ffffff;
+  }
+
+  .close-icon {
+    font-size: 1rem;
+    opacity: 0.8;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      opacity: 1;
+      transform: rotate(90deg);
+    }
+  }
+
+  hr {
+    margin: 0;
+    border-color: var(--workspace-border, #e3e8ef);
+    opacity: 1;
+  }
+
+  .dialog-content-scroll {
+    flex: 1 1 auto;
+    overflow: auto;
+    margin: 0.75rem;
+    background: var(--theme-soft-surface, var(--bs-tertiary-bg, #f6f8fb));
+    border: 1px solid var(--theme-soft-border, var(--bs-border-color, #e3e8ef));
+  }
+
+  .table-row,
+  .inner-row {
+    margin-inline: 0;
+    background: var(--workspace-panel, var(--bs-card-bg, #fff));
+    border: 1px solid var(--workspace-border, var(--bs-border-color, #e3e8ef));
+  }
+
+  .inner-row {
+    border-radius: 10px;
+  }
+
+  .inner-table {
+    margin-inline-start: 3rem;
+  }
+
+  .inner-header {
+    margin-inline: 0;
+    border-block-end: 1px solid var(--workspace-border, #e3e8ef);
+    color: var(--edu-muted, #5a6a7e);
+  }
+
+  .text-title {
+    color: var(--edu-ink, #1b2a4a);
+  }
+
+  .text-subheader5 {
+    color: var(--edu-muted, #5a6a7e);
+  }
+
+  .index-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--brand-chip, rgba(0, 53, 128, 0.1));
+    color: var(--rou-primary, #003580);
+    font-weight: 600;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .chip-purple {
+    background: var(--brand-chip, rgba(0, 53, 128, 0.1));
+    color: var(--rou-primary, #003580);
+  }
+
+  .chip-green {
+    background: var(--theme-success-pill-bg, #dcfce7);
+    color: var(--theme-success-pill-text, #166534);
+  }
+
+  .dialog-footer {
+    flex: 0 0 auto;
+    background: var(--workspace-panel, #fff);
+    border-block-start: 1px solid var(--workspace-border, #e3e8ef);
+  }
+
+  .btn {
+    min-width: 110px;
+  }
+
+  @media (max-width: 767.98px) {
+    .inner-table {
+      margin-inline-start: 0;
+    }
+  }
+}

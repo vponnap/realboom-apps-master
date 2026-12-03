@@ -1,0 +1,54 @@
+<div class="story-dialog">
+  <div class="story-header">
+    <div>
+      <h2>{{ story.title }}</h2>
+      <p class="story-meta">
+        {{ story.submitterFullName || '-' }}
+        @if (story.partnerFullName) {
+          <i class="bi bi-heart-fill story-heart" aria-hidden="true"></i> {{ story.partnerFullName }}
+        }
+      </p>
+    </div>
+    <button type="button" class="row-action-btn" (click)="close()" [attr.aria-label]="'matrimonyOps.successStories.detail.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <p class="story-text" data-testid="story-text">{{ story.story }}</p>
+
+  <dl class="story-facts">
+    <div>
+      <dt>{{ 'matrimonyOps.successStories.detail.submittedBy' | translate }}</dt>
+      <dd>{{ story.submitterFullName || '-' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'matrimonyOps.successStories.detail.partner' | translate }}</dt>
+      <dd>{{ story.partnerFullName || '-' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'matrimonyOps.successStories.columns.submitted' | translate }}</dt>
+      <dd>{{ story.createdAt | date: 'd MMM y, h:mm a' }}</dd>
+    </div>
+    @if (story.reviewNotes) {
+      <div>
+        <dt>{{ 'matrimonyOps.successStories.detail.reviewNotes' | translate }}</dt>
+        <dd data-testid="story-review-notes">{{ story.reviewNotes }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="story-footer">
+    <span class="status-pill" [class]="'status-' + (story.status || '').toLowerCase()">{{ statusLabel }}</span>
+
+    @if (pending && canDecide) {
+      <div class="story-actions">
+        <button *rouHasPrivilege="privileges.reject" type="button" class="btn-danger" (click)="close('reject')">
+          <i class="bi bi-x-lg"></i> {{ 'matrimonyOps.successStories.actions.reject' | translate }}
+        </button>
+        <button *rouHasPrivilege="privileges.approve" type="button" class="btn-primary" (click)="close('approve')">
+          <i class="bi bi-check-lg"></i> {{ 'matrimonyOps.successStories.actions.approve' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,3 @@
+rootProject.name = 'realboom-customer-service'
+
+includeBuild('../Rider_ResilientClient')

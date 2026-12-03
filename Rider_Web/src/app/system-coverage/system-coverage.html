@@ -1,0 +1,242 @@
+<rou-page-header
+  [kicker]="'nav.sections.adminSystem' | translate"
+  [title]="'systemCoverage.title' | translate"
+  [subtitle]="'systemCoverage.subtitle' | translate"
+  [loading]="isLoadingRuns || isLoadingDetail"
+  [loadingLabel]="'shared.pageHeader.loading' | translate">
+</rou-page-header>
+
+<div class="table-surface cov-toolbar">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker" *ngIf="selected">
+        {{ 'systemCoverage.showingRun' | translate: { time: (selected.createdAt | rouDate:'medium') } }}
+      </span>
+    </div>
+    <div class="cov-actions">
+      <span class="cov-live" role="status">
+        <i class="bi bi-broadcast"></i> {{ 'systemCoverage.autoRefresh' | translate: { seconds: autoRefreshSeconds } }}
+      </span>
+      <button type="button" class="btn-secondary" (click)="reload()" [disabled]="isLoadingRuns">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'systemCoverage.refresh' | translate }}
+      </button>
+      <ng-container *rouHasPrivilege="privileges.create">
+        <input #fileInput class="cov-file" type="file" accept="application/json,.json" tabindex="-1"
+               [attr.aria-label]="'systemCoverage.upload.fileLabel' | translate" (change)="onFileSelected($event)" />
+        <button type="button" class="table-create-btn cov-upload" (click)="fileInput.click()" [disabled]="isUploading"
+                [title]="'systemCoverage.upload.hint' | translate">
+          <i class="bi bi-upload"></i> {{ (isUploading ? 'systemCoverage.upload.uploading' : 'systemCoverage.upload.button') | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<ng-container *rouHasPrivilege="privileges.list">
+  <p class="cov-state cov-state--error" role="alert" *ngIf="runsError">{{ 'systemCoverage.loadFailed' | translate }}</p>
+  <p class="cov-state" *ngIf="isLoadingRuns && runs.length === 0 && !runsError">{{ 'systemCoverage.loading' | translate }}</p>
+  <p class="cov-state" *ngIf="!isLoadingRuns && !runsError && runs.length === 0">{{ 'systemCoverage.empty' | translate }}</p>
+</ng-container>
+
+<ng-container *rouHasPrivilege="privileges.read">
+  <section class="cov-section" *ngIf="selected || detailError || isLoadingDetail" [attr.aria-label]="'systemCoverage.sections.latest' | translate">
+    <div class="cov-cards" *ngIf="selected as run">
+      <div class="cov-card">
+        <span class="cov-card__label">{{ 'systemCoverage.cards.runTime' | translate }}</span>
+        <strong class="cov-card__value">{{ run.createdAt | rouDate:'medium' }}</strong>
+        <span class="cov-card__sub" *ngIf="ageOfRun(run.createdAt) as age">{{ age.key | translate: { count: age.count } }}</span>
+      </div>
+      <div class="cov-card">
+        <span class="cov-card__label">{{ 'systemCoverage.cards.source' | translate }}</span>
+        <strong class="cov-card__value cov-mono">{{ run.gitBranch || '—' }}</strong>
+        <span class="cov-card__sub cov-mono">{{ run.gitCommit || '—' }}</span>
+      </div>
+      <div class="cov-card cov-card--danger">
+        <span class="cov-card__label">{{ 'systemCoverage.cards.belowFloor' | translate: { floor: document?.thresholds?.floor } }}</span>
+        <strong class="cov-card__value">{{ levelCounts.BELOW_FLOOR }}</strong>
+      </div>
+      <div class="cov-card cov-card--warning">
+        <span class="cov-card__label">{{ 'systemCoverage.cards.ok' | translate }}</span>
+        <strong class="cov-card__value">{{ levelCounts.OK }}</strong>
+      </div>
+      <div class="cov-card cov-card--success">
+        <span class="cov-card__label">{{ 'systemCoverage.cards.atTarget' | translate: { target: document?.thresholds?.target } }}</span>
+        <strong class="cov-card__value">{{ levelCounts.AT_TARGET }}</strong>
+      </div>
+      <div class="cov-card">
+        <span class="cov-card__label">{{ 'systemCoverage.cards.missing' | translate }}</span>
+        <strong class="cov-card__value">{{ levelCounts.MISSING }}</strong>
+      </div>
+    </div>
+
+    <div class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: visibleRows.length } }}</span>
+        </div>
+      </div>
+      <div class="table-surface__body">
+        <div class="list-filters">
+          <input class="input" type="text" [placeholder]="'systemCoverage.searchPlaceholder' | translate"
+                 [attr.aria-label]="'systemCoverage.searchPlaceholder' | translate"
+                 [(ngModel)]="filters.query" (ngModelChange)="applyFilters()" />
+          <rou-searchable-select
+            [(ngModel)]="filters.kind"
+            (ngModelChange)="applyFilters()"
+            [ariaLabel]="'systemCoverage.columns.kind' | translate"
+            [allowOther]="false"
+            [placeholder]="'systemCoverage.anyKind' | translate">
+            <rou-ss-option *ngFor="let k of kinds" [value]="k" [label]="kindLabel(k)"></rou-ss-option>
+          </rou-searchable-select>
+          <rou-searchable-select
+            [(ngModel)]="filters.level"
+            (ngModelChange)="applyFilters()"
+            [ariaLabel]="'systemCoverage.columns.status' | translate"
+            [allowOther]="false"
+            [placeholder]="'shared.listPage.anyStatus' | translate">
+            <rou-ss-option *ngFor="let l of levels" [value]="l" [label]="levelLabel(l)"></rou-ss-option>
+          </rou-searchable-select>
+          <rou-searchable-select
+            [(ngModel)]="sortMode"
+            (ngModelChange)="applyFilters()"
+            [ariaLabel]="'systemCoverage.sort.label' | translate"
+            [allowOther]="false">
+            <rou-ss-option *ngFor="let m of sortModes" [value]="m" [label]="sortLabel(m)"></rou-ss-option>
+          </rou-searchable-select>
+          <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'shared.listPage.clear' | translate }}</button>
+        </div>
+
+        <p class="cov-state cov-state--error" role="alert" *ngIf="detailError">{{ 'systemCoverage.messages.runLoadFailed' | translate }}</p>
+        <p class="cov-state" *ngIf="isLoadingDetail && rows.length === 0">{{ 'systemCoverage.loading' | translate }}</p>
+        <p class="cov-state" *ngIf="!isLoadingDetail && !detailError && visibleRows.length === 0">
+          {{ (hasActiveFilters ? 'systemCoverage.noneMatching' : 'systemCoverage.noProjects') | translate }}
+        </p>
+
+        <div class="cov-table-wrap" *ngIf="visibleRows.length > 0">
+          <table class="common-table cov-table">
+            <thead>
+              <tr>
+                <th>{{ 'systemCoverage.columns.project' | translate }}</th>
+                <th>{{ 'systemCoverage.columns.kind' | translate }}</th>
+                <th class="cov-num">{{ 'systemCoverage.columns.lines' | translate }}</th>
+                <th class="cov-num">{{ 'systemCoverage.columns.branches' | translate }}</th>
+                <th class="cov-num">{{ 'systemCoverage.columns.methodsFunctions' | translate }}</th>
+                <th>{{ 'systemCoverage.columns.status' | translate }}</th>
+                <th>{{ 'systemCoverage.columns.measured' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let r of visibleRows; trackBy: trackByRow">
+                <tr class="cov-row" [class.cov-row--open]="isExpanded(r.key)">
+                  <td>
+                    <button type="button" class="cov-toggle" (click)="toggle(r.key)" [attr.aria-expanded]="isExpanded(r.key)"
+                            [attr.aria-label]="'systemCoverage.toggleGroups' | translate: { project: r.key }">
+                      <i class="bi" [ngClass]="isExpanded(r.key) ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+                      <span class="cov-mono">{{ r.key }}</span>
+                    </button>
+                  </td>
+                  <td>{{ kindLabel(r.kind) }}</td>
+                  <td class="cov-num">{{ r.lines === null ? '—' : (r.lines | number:'1.0-2') + '%' }}</td>
+                  <td class="cov-num">{{ r.branches === null ? '—' : (r.branches | number:'1.0-2') + '%' }}</td>
+                  <td class="cov-num">{{ r.methodsOrFunctions === null ? '—' : (r.methodsOrFunctions | number:'1.0-2') + '%' }}</td>
+                  <td><span class="cov-pill" [ngClass]="'cov-pill--' + levelTone(r.level)">{{ levelLabel(r.level) }}</span></td>
+                  <td>
+                    <ng-container *ngIf="r.measuredAt; else notMeasured">{{ r.measuredAt | rouDate:'medium' }}</ng-container>
+                    <ng-template #notMeasured>—</ng-template>
+                    <span class="cov-pill cov-pill--warning cov-stale" *ngIf="r.stale">{{ 'systemCoverage.stale' | translate }}</span>
+                  </td>
+                </tr>
+                <tr class="cov-groups" *ngIf="isExpanded(r.key)">
+                  <td colspan="7">
+                    <p class="cov-groups__empty" *ngIf="r.groups.length === 0">{{ 'systemCoverage.noGroups' | translate }}</p>
+                    <table class="cov-groups__table" *ngIf="r.groups.length > 0">
+                      <thead>
+                        <tr>
+                          <th>{{ 'systemCoverage.columns.area' | translate }}</th>
+                          <th class="cov-num">{{ 'systemCoverage.columns.lines' | translate }}</th>
+                          <th class="cov-num">{{ 'systemCoverage.columns.coveredOfTotal' | translate }}</th>
+                          <th class="cov-bar-col"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let g of r.groups">
+                          <td class="cov-mono">{{ g.name }}</td>
+                          <td class="cov-num">{{ g.lines.pct | number:'1.0-2' }}%</td>
+                          <td class="cov-num">{{ g.lines.covered }} / {{ g.lines.total }}</td>
+                          <td class="cov-bar-col"><span class="cov-bar"><span class="cov-bar__fill" [style.width.%]="g.lines.pct"></span></span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-surface cov-trend-box">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <span class="table-kicker">{{ 'systemCoverage.trend.title' | translate }}</span>
+        </div>
+      </div>
+      <div class="table-surface__body">
+        <p class="cov-state" *ngIf="trendPoints.length === 0">{{ 'systemCoverage.trend.empty' | translate }}</p>
+        <ng-container *ngIf="trendPoints.length > 0">
+          <svg class="cov-trend" role="img" [attr.viewBox]="'0 0 ' + trendView.width + ' ' + trendView.height"
+               [attr.aria-label]="'systemCoverage.trend.caption' | translate: { count: trendPoints.length, value: latestTrendValue }">
+            <line class="cov-trend__grid" [attr.x1]="trendView.padding" [attr.x2]="trendView.width - trendView.padding"
+                  [attr.y1]="trendView.padding" [attr.y2]="trendView.padding" />
+            <line class="cov-trend__grid" [attr.x1]="trendView.padding" [attr.x2]="trendView.width - trendView.padding"
+                  [attr.y1]="trendView.height - trendView.padding" [attr.y2]="trendView.height - trendView.padding" />
+            <polyline class="cov-trend__line" fill="none" [attr.points]="trendLine" vector-effect="non-scaling-stroke" />
+            <circle *ngFor="let p of trendPoints" class="cov-trend__dot" r="1.3" [attr.cx]="p.x" [attr.cy]="p.y">
+              <title>{{ p.value | number:'1.0-2' }}%</title>
+            </circle>
+          </svg>
+          <p class="cov-trend__caption">{{ 'systemCoverage.trend.caption' | translate: { count: trendPoints.length, value: latestTrendValue } }}</p>
+        </ng-container>
+      </div>
+    </div>
+  </section>
+</ng-container>
+
+<ng-container *rouHasPrivilege="privileges.list">
+  <section class="table-surface cov-history" *ngIf="runs.length > 0" [attr.aria-label]="'systemCoverage.sections.history' | translate">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'systemCoverage.history.title' | translate }}</span>
+      </div>
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: totalElements } }}</span>
+    </div>
+    <div class="table-surface__body">
+      <ul class="cov-history__list">
+        <li *ngFor="let run of runs; trackBy: trackByRun">
+          <button type="button" class="cov-run" [class.cov-run--active]="selected?.runId === run.runId"
+                  [attr.aria-current]="selected?.runId === run.runId ? 'true' : null"
+                  [disabled]="isLoadingDetail || !canRead" (click)="select(run.runId)">
+            <span class="cov-run__time">{{ run.createdAt | rouDate:'medium' }}</span>
+            <span class="cov-run__age" *ngIf="ageOfRun(run.createdAt) as age">{{ age.key | translate: { count: age.count } }}</span>
+            <span class="cov-run__src cov-mono">{{ run.gitBranch || '—' }} · {{ run.gitCommit || '—' }}</span>
+            <span class="cov-run__counts">
+              <span class="cov-pill cov-pill--danger" [title]="levelLabel('BELOW_FLOOR')">{{ run.summary.belowFloorCount }}</span>
+              <span class="cov-pill cov-pill--success" [title]="levelLabel('AT_TARGET')">{{ run.summary.atTargetCount }}</span>
+              <span class="cov-pill cov-pill--neutral" [title]="levelLabel('MISSING')">{{ run.summary.missingCount }}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+      <div class="cov-pager" *ngIf="totalPages > 1">
+        <button type="button" class="btn-secondary" (click)="previousPage()" [disabled]="page === 0 || isLoadingRuns">
+          <i class="bi bi-chevron-left"></i> {{ 'systemCoverage.history.previous' | translate }}
+        </button>
+        <span>{{ 'shared.listPage.pageOf' | translate: { page: page + 1, total: totalPages } }}</span>
+        <button type="button" class="btn-secondary" (click)="nextPage()" [disabled]="page + 1 >= totalPages || isLoadingRuns">
+          {{ 'systemCoverage.history.next' | translate }} <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+</ng-container>

@@ -1,0 +1,147 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminTrainRecon.kicker' | translate"
+    [title]="'adminTrainRecon.title' | translate"
+    [subtitle]="'adminTrainRecon.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <label class="wk-inline-check">
+        <input type="checkbox" class="form-check-input mt-0" [ngModel]="autoRefresh" (ngModelChange)="setAutoRefresh($event)" />
+        {{ 'adminTrainRecon.autoRefresh' | translate }}
+      </label>
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="refreshAll()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminTrainRecon"></rou-screen-help>
+
+  <!-- Stat cards: what each tab last returned -->
+  <rou-stat-cards [stats]="statCards"></rou-stat-cards>
+
+  <!-- Job status -->
+  <div class="wk-panel">
+    <div class="wk-panel__head">
+      <h3 class="wk-panel__title"><i class="bi bi-activity" aria-hidden="true"></i> {{ 'adminTrainRecon.status.job' | translate }}</h3>
+      <app-status-badge *ngIf="status as s" [tone]="s.running ? 'success' : 'warning'"
+        [label]="(s.running ? 'adminTrainRecon.status.running' : 'adminTrainRecon.status.stopped') | translate"></app-status-badge>
+    </div>
+    <app-error-state *ngIf="statusError" [message]="statusError" (retry)="loadStatus()"></app-error-state>
+    <div class="wk-strip" *ngIf="status as s">
+      <div class="wk-strip__item">
+        <span>{{ 'adminTrainRecon.status.enabled' | translate }}</span>
+        <strong>{{ (s.enabled ? 'adminShared.fields.yes' : 'adminShared.fields.no') | translate }}</strong>
+      </div>
+      <div class="wk-strip__item">
+        <span>{{ 'adminTrainRecon.status.paused' | translate }}</span>
+        <strong>{{ (s.paused ? 'adminShared.fields.yes' : 'adminShared.fields.no') | translate }}</strong>
+      </div>
+      <div class="wk-strip__item">
+        <span>{{ 'adminTrainRecon.status.interval' | translate }}</span>
+        <strong>{{ 'adminTrainRecon.status.everySeconds' | translate: { seconds: intervalLabelSeconds } }}</strong>
+      </div>
+      <div class="wk-strip__item">
+        <span>{{ 'adminTrainRecon.status.batchSize' | translate }}</span>
+        <strong>{{ s.batchSize }}</strong>
+      </div>
+      <ng-container *rouHasPrivilege="s.paused ? 'TRAIN_ADMIN_RECONCILIATION_START_CREATE' : 'TRAIN_ADMIN_RECONCILIATION_STOP_CREATE'">
+        <button type="button" class="btn btn-outline-secondary btn-sm rc-toggle" *ngIf="canToggle" [disabled]="toggling || confirmingToggle" (click)="toggleJob()">
+          {{ (s.paused ? 'adminTrainRecon.actions.resume' : 'adminTrainRecon.actions.pause') | translate }}
+        </button>
+      </ng-container>
+    </div>
+    <p class="wk-hint mt-2" *ngIf="status">{{ 'adminTrainRecon.pauseNote' | translate }}</p>
+    <app-inline-confirm *ngIf="confirmingToggle && status as st" class="d-block mt-3"
+      [variant]="st.paused ? 'warning' : 'warning'"
+      [title]="translate.instant(st.paused ? 'adminTrainRecon.confirm.resume.title' : 'adminTrainRecon.confirm.pause.title')"
+      [message]="translate.instant(st.paused ? 'adminTrainRecon.confirm.resume.message' : 'adminTrainRecon.confirm.pause.message')"
+      [confirmLabel]="translate.instant(st.paused ? 'adminTrainRecon.actions.resume' : 'adminTrainRecon.actions.pause')"
+      [busy]="toggling" (confirmed)="confirmToggle()" (cancelled)="confirmingToggle = false"></app-inline-confirm>
+  </div>
+
+  <!-- Tabs -->
+  <div class="wk-toolbar rc-tabs">
+    <div class="tab-toggle" role="tablist">
+      <button type="button" role="tab" class="tab-btn" *ngFor="let t of tabs" [class.active]="tab === t" [attr.aria-selected]="tab === t" (click)="selectTab(t)">
+        {{ tabLabelKey(t) | translate }}<span class="wk-tab-count" *ngIf="tabCount(t) !== null">{{ tabCount(t) }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="wk-note" *ngIf="lastOutcome" role="status">
+    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+    {{ 'adminTrainRecon.lastOutcome' | translate: { id: lastOutcome.bookingId } }}
+    <app-status-badge [tone]="outcomeTone(lastOutcome.result)" [label]="outcomeLabel(lastOutcome.result)"></app-status-badge>
+    <span *ngIf="lastOutcome.notes"> {{ lastOutcome.notes }}</span>
+  </div>
+
+  <!-- Queue filters -->
+  <div class="wk-toolbar wk-toolbar--filters" *ngIf="tab === 'queue'">
+    <label class="wk-toolbar__field">
+      <span class="wk-field__label">{{ 'adminTrainRecon.queue.irctcStatus' | translate }}</span>
+      <rou-searchable-select
+       
+        [(ngModel)]="queueStatus"
+        (ngModelChange)="queueFilterChanged()"
+        [allowOther]="false">
+        <rou-ss-option *ngFor="let s of queueStatuses" [value]="s" [label]="s"></rou-ss-option>
+      </rou-searchable-select>
+    </label>
+    <label class="wk-toolbar__field wk-toolbar__field--check">
+      <input type="checkbox" class="form-check-input mt-0" [(ngModel)]="manualReviewOnly" />
+      <span class="wk-field__label">{{ 'adminTrainRecon.queue.manualReviewOnly' | translate }}</span>
+    </label>
+    <span class="wk-toolbar__count" *ngIf="!loading && !loadError" aria-live="polite">{{ 'adminTrainRecon.list.count' | translate: { count: shownCount } }}</span>
+  </div>
+
+  <section class="wk-list">
+    <header class="wk-list__head">
+      <h2 class="wk-list__title">{{ tabLabelKey(tab) | translate }}</h2>
+      <span class="wk-chip wk-chip--brand" *ngIf="!loading && !loadError">{{ shownCount | number }}</span>
+    </header>
+    <p class="wk-hint wk-list__note rc-note" *ngIf="tab === 'unverified'">{{ 'adminTrainRecon.unverified.note' | translate }}</p>
+
+    <div class="wk-list__state" *ngIf="loading || loadError">
+      <app-loading-state *ngIf="loading"></app-loading-state>
+      <app-error-state *ngIf="loadError" [message]="loadError" (retry)="loadTab()"></app-error-state>
+    </div>
+
+    <ng-container *ngIf="!loading && !loadError">
+      <!-- Awaiting IRCTC -->
+      <rou-common-table *ngIf="tab === 'pending'" [columns]="pendingColumns" [rows]="pending" [isLoading]="loading" [hasError]="false"
+        [emptyMessage]="emptyKey | translate" [showActionsColumn]="true" [actionsLabel]="'adminShared.table.actions' | translate">
+        <ng-template #rowActions let-row>
+          <ng-container *rouHasPrivilege="'TRAIN_ADMIN_RECONCILIATION_RETRY_CREATE'">
+            <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="canRetry" [disabled]="retryingId !== null" (click)="retry(row.bookingId)">
+              {{ (retryingId === row.bookingId ? 'adminTrainRecon.actions.retrying' : 'adminTrainRecon.actions.retry') | translate }}
+            </button>
+          </ng-container>
+        </ng-template>
+      </rou-common-table>
+
+      <!-- Queue -->
+      <ng-container *ngIf="tab === 'queue'">
+        <rou-common-table [columns]="queueColumns" [rows]="queueRows" [isLoading]="loading" [hasError]="false"
+          [emptyMessage]="emptyKey | translate" [showActionsColumn]="true" [actionsLabel]="'adminShared.table.actions' | translate">
+          <ng-template #rowActions let-row>
+            <ng-container *rouHasPrivilege="'TRAIN_ADMIN_RECONCILIATION_RETRY_CREATE'">
+              <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="canRetry" [disabled]="retryingId !== null" (click)="retry(row.bookingId)">
+                {{ (retryingId === row.bookingId ? 'adminTrainRecon.actions.retrying' : 'adminTrainRecon.actions.retry') | translate }}
+              </button>
+            </ng-container>
+          </ng-template>
+        </rou-common-table>
+        <rou-table-footer [page]="queuePage - 1" [size]="queuePageSize" [itemCount]="queue.length" [hasMore]="queueHasMore"
+          [totalItems]="queueTotal" [loading]="loading" [sizeOptions]="queuePageSizes"
+          (pageChange)="changeQueuePage($event + 1)" (sizeChange)="changeQueuePageSize($event)"></rou-table-footer>
+      </ng-container>
+
+      <!-- Unverified payments -->
+      <rou-common-table *ngIf="tab === 'unverified'" [columns]="unverifiedColumns" [rows]="unverified" [isLoading]="loading" [hasError]="false"
+        [emptyMessage]="emptyKey | translate" [showActionsColumn]="false"></rou-common-table>
+    </ng-container>
+  </section>
+</div>

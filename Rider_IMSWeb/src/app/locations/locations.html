@@ -1,0 +1,236 @@
+<div class="locations-page container-fluid py-4">
+
+  <app-page-header
+    kicker="Inventory"
+    title="Locations"
+    subtitle="Manage the site and location hierarchy used for putaway, picking and stock movements"
+    [lastUpdated]="lastUpdated"
+    [loading]="loading">
+    <button actions class="btn btn-outline-primary d-flex align-items-center gap-2" (click)="openCreateSite()">
+      <i class="bi bi-building-add"></i>
+      New Site
+    </button>
+    <button actions class="btn btn-primary d-flex align-items-center gap-2"
+            [disabled]="!selectedSiteId"
+            [title]="!selectedSiteId ? 'Select a site first' : ('Add a location under ' + (currentParentCode || 'the site'))"
+            (click)="openCreateLocation()">
+      <i class="bi bi-plus-lg"></i>
+      New Location
+    </button>
+  </app-page-header>
+
+  <!-- ── Site Selector ──────────────────────────────────────────────────── -->
+  <div class="site-chip-row mb-4" *ngIf="!sitesLoading && sites.length > 0">
+    <button
+      *ngFor="let site of sites"
+      type="button"
+      class="site-chip"
+      [class.active]="site.id === selectedSiteId"
+      (click)="selectSite(site.id)">
+      <i class="bi bi-building"></i>
+      <span class="site-chip__code">{{ site.code }}</span>
+      <span class="site-chip__name">{{ site.name }}</span>
+    </button>
+  </div>
+
+  <div class="site-chip-row mb-4" *ngIf="sitesLoading">
+    <span class="skeleton-row" style="width: 170px;" *ngFor="let s of [1,2,3]"></span>
+  </div>
+
+  <div class="app-state app-state--error mb-4" *ngIf="!sitesLoading && sitesError">
+    <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+    <h3>Sites could not be loaded</h3>
+    <p>Check the connection or retry the request.</p>
+    <button class="btn btn-outline-primary btn-sm" (click)="fetchSites()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Retry
+    </button>
+  </div>
+
+  <div class="empty-state mb-4" *ngIf="!sitesLoading && !sitesError && sites.length === 0">
+    <div class="empty-state__icon"><i class="bi bi-building"></i></div>
+    <h3>No sites yet</h3>
+    <p>Create your first site to start building the location hierarchy.</p>
+    <button class="btn btn-primary btn-sm mt-2" (click)="openCreateSite()">
+      <i class="bi bi-plus-lg me-1"></i>New Site
+    </button>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── Location Hierarchy ───────────────────────────────────────────── -->
+    <div class="col-12 col-xl-8">
+      <div class="table-surface">
+        <div class="table-surface__body">
+
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2" *ngIf="selectedSite">
+            <div class="table-heading">
+              <h2 style="font-size: 1.05rem;">{{ selectedSite.code }} — {{ selectedSite.name }}</h2>
+              <p class="text-muted mb-0" style="font-size: 0.75rem;">Legal Entity: {{ getLegalEntityLabel(selectedSite.owningEntityId) }} · {{ selectedSite.timezone || 'No timezone set' }}</p>
+            </div>
+            <span class="parent-target-hint" *ngIf="selectedParentId">
+              <i class="bi bi-diagram-3"></i>
+              Adding under: <strong>{{ currentParentCode }}</strong>
+              <button type="button" class="link-btn" (click)="clearParentSelection()">clear</button>
+            </span>
+          </div>
+
+          <div class="app-state app-state--error" *ngIf="!locationsLoading && locationsError">
+            <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+            <h3>Locations could not be loaded</h3>
+            <p>Check the connection or retry the request.</p>
+            <button class="btn btn-outline-primary btn-sm" (click)="fetchLocations()">
+              <i class="bi bi-arrow-clockwise me-1"></i>Retry
+            </button>
+          </div>
+
+          <div *ngIf="locationsLoading" class="table-skeleton" aria-label="Loading locations">
+            <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5,6]"></div>
+          </div>
+
+          <div class="empty-state" *ngIf="!locationsLoading && !locationsError && !selectedSiteId">
+            <div class="empty-state__icon"><i class="bi bi-geo-alt"></i></div>
+            <h3>Select a site</h3>
+            <p>Choose a site above to view its location hierarchy.</p>
+          </div>
+
+          <div class="table-frame" *ngIf="!locationsLoading && !locationsError && selectedSiteId">
+            <table class="common-table mb-0">
+              <thead>
+                <tr>
+                  <th>Code / Name</th>
+                  <th>Level</th>
+                  <th>Type</th>
+                  <th>Mixing Rule</th>
+                  <th>Temp Band</th>
+                  <th>P / C</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+
+                <tr *ngIf="locationRows.length === 0">
+                  <td colspan="8">
+                    <div class="empty-state">
+                      <div class="empty-state__icon"><i class="bi bi-geo-alt"></i></div>
+                      <h3>No locations yet</h3>
+                      <p>Add buildings, zones, aisles, racks, levels or bins under this site.</p>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr *ngFor="let row of locationRows"
+                    class="location-row"
+                    [class.location-row--selected]="row.id === selectedParentId">
+                  <td>
+                    <div
+                      class="loc-cell"
+                      [style.padding-left.px]="row.depth * 20"
+                      (click)="toggleParentSelection(row)"
+                      title="Click to select as the parent for the next new location">
+                      <i class="bi" [ngClass]="row.depth > 0 ? 'bi-arrow-return-right loc-indent-icon' : 'bi-geo-alt-fill loc-root-icon'"></i>
+                      <div>
+                        <div class="loc-code">{{ row.code }}</div>
+                        <div class="loc-name text-muted">{{ row.name }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="level-chip">{{ row.level }}</span></td>
+                  <td>{{ formatEnum(row.locationType) }}</td>
+                  <td>{{ formatEnum(row.mixingRule) }}</td>
+                  <td>{{ formatEnum(row.temperatureBand) }}</td>
+                  <td>
+                    <i class="bi" [ngClass]="row.pickable ? 'bi-check-circle-fill flag-yes' : 'bi-dash-circle flag-no'" title="Pickable"></i>
+                    <i class="bi" [ngClass]="row.countable ? 'bi-check-circle-fill flag-yes' : 'bi-dash-circle flag-no'" title="Countable"></i>
+                  </td>
+                  <td><span [ngClass]="getStatusClass(row.status)">{{ formatEnum(row.status) }}</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button
+                        *ngFor="let meta of availableActions(row)"
+                        class="row-action-btn"
+                        [ngClass]="meta.cssClass"
+                        [title]="meta.label"
+                        [disabled]="actionLocationId === row.id"
+                        (click)="changeStatus(row, meta)">
+                        <span *ngIf="actionLocationId === row.id" class="spinner-border spinner-border-sm" role="status"></span>
+                        <i *ngIf="actionLocationId !== row.id" class="bi" [ngClass]="meta.icon"></i>
+                      </button>
+                      <span *ngIf="availableActions(row).length === 0" class="text-muted small">—</span>
+                    </div>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Legal Entities ───────────────────────────────────────────────── -->
+    <div class="col-12 col-xl-4">
+      <div class="table-surface">
+        <div class="table-surface__body">
+
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="table-heading">
+              <h2 style="font-size: 1.05rem;">Legal Entities</h2>
+            </div>
+            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" (click)="createLegalEntity()">
+              <i class="bi bi-plus-lg"></i>
+              New
+            </button>
+          </div>
+
+          <div class="app-state app-state--error" *ngIf="!legalEntitiesLoading && legalEntitiesError">
+            <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+            <h3>Legal entities could not be loaded</h3>
+            <p>Check the connection or retry the request.</p>
+            <button class="btn btn-outline-primary btn-sm" (click)="fetchLegalEntities()">
+              <i class="bi bi-arrow-clockwise me-1"></i>Retry
+            </button>
+          </div>
+
+          <div *ngIf="legalEntitiesLoading" class="table-skeleton" aria-label="Loading legal entities">
+            <div class="skeleton-row" *ngFor="let r of [1,2,3]"></div>
+          </div>
+
+          <div class="table-frame" *ngIf="!legalEntitiesLoading && !legalEntitiesError">
+            <table class="common-table mb-0">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Currency</th>
+                  <th>Active</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="legalEntities.length === 0">
+                  <td colspan="4">
+                    <div class="empty-state">
+                      <div class="empty-state__icon"><i class="bi bi-bank"></i></div>
+                      <h3>No legal entities</h3>
+                      <p>Create one to unblock site creation.</p>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngFor="let entity of legalEntities">
+                  <td class="font-mono">{{ entity.code }}</td>
+                  <td>{{ entity.name }}</td>
+                  <td>{{ entity.functionalCurrency }}</td>
+                  <td><i class="bi" [ngClass]="entity.active ? 'bi-check-circle-fill flag-yes' : 'bi-dash-circle flag-no'"></i></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

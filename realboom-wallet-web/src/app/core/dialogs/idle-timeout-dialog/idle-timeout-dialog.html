@@ -1,0 +1,24 @@
+<div class="idle-dialog" role="alertdialog" aria-labelledby="idle-dialog-title">
+  <div class="dialog-header">
+    <div class="dialog-icon" aria-hidden="true">
+      <i class="bi" [ngClass]="isWarning ? 'bi-hourglass-split' : 'bi-lock'"></i>
+    </div>
+    <div>
+      <h2 id="idle-dialog-title">{{ (isWarning ? i18n.warningTitle : i18n.expiredTitle) | translate }}</h2>
+      @if (isWarning) {
+        <p>{{ i18n.warningMessage | translate: { seconds: (data.secondsLeft$ | async) } }}</p>
+      } @else {
+        <p>{{ i18n.expiredMessage | translate }}</p>
+      }
+    </div>
+  </div>
+
+  <div class="dialog-actions">
+    @if (isWarning) {
+      <button type="button" class="btn btn-cancel" (click)="logout()">{{ i18n.logout | translate }}</button>
+      <button type="button" class="btn btn-confirm" (click)="stay()" cdkFocusInitial>{{ i18n.stayActive | translate }}</button>
+    } @else {
+      <button type="button" class="btn btn-confirm" (click)="dismiss()" cdkFocusInitial>{{ i18n.loginAgain | translate }}</button>
+    }
+  </div>
+</div>

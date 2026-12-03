@@ -1,0 +1,40 @@
+<div class="page-wrapper">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'pageMeta.nmsTemplates.title' | translate }}</h1>
+      <nav class="breadcrumb-nav">
+        <span class="breadcrumb-item">{{ 'pageMeta.home.title' | translate }}</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-item active">{{ 'pageMeta.nmsTemplates.breadcrumb' | translate }}</span>
+      </nav>
+    </div>
+    <ng-container *rouHasPrivilege="['NMS_EVENT_LIST', 'NMS_MANAGE']">
+      <button type="button" class="btn btn-outline-primary" (click)="openEvents()">
+        <i class="bi bi-braces me-1"></i> {{ 'nmsTemplates.landing.manageEvents' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <div class="channel-tabs" role="tablist" [attr.aria-label]="'pageMeta.nmsTemplates.title' | translate">
+    <button
+      type="button"
+      role="tab"
+      class="channel-tab"
+      *ngFor="let ch of channels; let i = index"
+      [id]="'nms-tab-' + ch.value"
+      [class.active]="ch.value === selected"
+      [attr.aria-selected]="ch.value === selected"
+      aria-controls="nms-channel-panel"
+      [attr.tabindex]="ch.value === selected ? 0 : -1"
+      (click)="selectChannel(ch.value)"
+      (keydown)="onTabKey($event, i)"
+    >
+      <i class="bi" [ngClass]="ch.icon"></i>
+      <span>{{ ch.label | translate }}</span>
+    </button>
+  </div>
+
+  <div id="nms-channel-panel" role="tabpanel" [attr.aria-labelledby]="'nms-tab-' + selected">
+    <app-template-list [embedded]="true" [channel]="selected"></app-template-list>
+  </div>
+</div>

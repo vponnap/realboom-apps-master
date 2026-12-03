@@ -1,0 +1,43 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+.detail-layout { display: grid; gap: 18px; margin-top: 18px; }
+.grid > div { min-width: 0; padding: 16px; border: 1px solid var(--slate-200); border-radius: var(--radius-sm); background: linear-gradient(145deg, #fff, var(--slate-100)); }
+.hero { position: relative; min-height: 260px; overflow: hidden; display: flex; align-items: flex-end; color: white; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #07111fdd, #07111f0a 75%); }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero div { position: relative; z-index: 1; max-width: 640px; }
+.hero span { color: #ffd5c6; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.hero h2 { margin: 8px 0 4px; font-size: 30px; }
+.hero p { margin: 0; color: #e5ebf0; }
+.location-card { display: flex; align-items: center; gap: 14px; width: max-content; max-width: 100%; color: inherit; text-decoration: none; }
+.location-card > mat-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--brand-50); color: var(--brand-500); overflow: visible; }
+.location-card div { display: grid; gap: 3px; }
+.location-card small, .location-card span { color: var(--slate-500); }
+.detail-image { width: min(100%, 260px); height: 150px; border-radius: 12px; object-fit: cover; }
+.emphasis { font-weight: 750; font-size: 18px; }
+.detail-status { display: inline-flex; padding: 5px 10px; border-radius: 999px; font-weight: 700; text-transform: capitalize; background: #fff5df; color: #8a5a00; }
+.detail-status.positive { background: #e8f8ef; color: #14734a; }
+.detail-status.negative { background: #fff0ee; color: #b42318; }
+.value-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.value-list span { display: grid; gap: 3px; min-width: 120px; padding: 10px 12px; border-radius: 10px; background: white; border: 1px solid var(--slate-200); }
+.value-list strong { color: var(--slate-900); }
+.grid small {
+  color: var(--slate-500);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .045em;
+}
+.grid p {
+  overflow-wrap: anywhere;
+}
+mat-form-field {
+  width: min(100%, 420px);
+  margin: 12px 12px 12px 0;
+}
+.mat-mdc-tab-body .card { margin: 18px 0 0; }
+@media (max-width: 600px) { mat-form-field { width: 100%; margin-inline: 0; } }

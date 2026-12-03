@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 540" role="img" aria-label="Wedding mandap with two rings">
+  <!-- Original animated illustration for the matrimony opening page: a wedding mandap with swaying marigold garlands,
+       two linked rings under a beating heart, flickering diyas, rising hearts and twinkling sparkles.
+       Animations are CSS inside the SVG, so they run when it is shown as an <img>; they stop for reduced motion. -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#ffd27a" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#ffb347" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe29a"/>
+      <stop offset="50%" stop-color="#f4b223"/>
+      <stop offset="100%" stop-color="#c98a0b"/>
+    </linearGradient>
+    <linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c98a0b"/>
+      <stop offset="45%" stop-color="#ffe29a"/>
+      <stop offset="100%" stop-color="#c98a0b"/>
+    </linearGradient>
+    <linearGradient id="canopy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4dc"/>
+      <stop offset="100%" stop-color="#ffd9a0"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff7c2"/>
+      <stop offset="60%" stop-color="#ffb627"/>
+      <stop offset="100%" stop-color="#ff6a00"/>
+    </linearGradient>
+    <g id="marigold">
+      <circle r="7" fill="#f7c948"/>
+      <circle r="4" fill="#ef7d16"/>
+    </g>
+    <path id="heart" d="M0 6 C -10 -2 -10 -12 -3 -12 C 0 -12 0 -9 0 -8 C 0 -9 0 -12 3 -12 C 10 -12 10 -2 0 6 Z"/>
+    <path id="spark" d="M0 -8 L 2 -2 L 8 0 L 2 2 L 0 8 L -2 2 L -8 0 L -2 -2 Z"/>
+  </defs>
+
+  <style>
+    .sway { transform-box: fill-box; transform-origin: 50% 0; animation: sway 4.5s ease-in-out infinite; }
+    .sway.b { animation-delay: -1.5s; }
+    .sway.c { animation-delay: -3s; }
+    .rings { animation: bob 3.6s ease-in-out infinite; }
+    .beat { transform-box: fill-box; transform-origin: center; animation: beat 1.6s ease-in-out infinite; }
+    .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 0.9s ease-in-out infinite alternate; }
+    .flame.b { animation-delay: -0.45s; }
+    .rise { animation: rise 7s linear infinite; opacity: 0; }
+    .rise.r2 { animation-delay: -1.8s; } .rise.r3 { animation-delay: -3.5s; } .rise.r4 { animation-delay: -5.2s; } .rise.r5 { animation-delay: -6.1s; }
+    .twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 2.4s ease-in-out infinite; }
+    .twinkle.t2 { animation-delay: -0.8s; } .twinkle.t3 { animation-delay: -1.6s; } .twinkle.t4 { animation-delay: -1.2s; }
+    .halo { transform-box: fill-box; transform-origin: center; animation: halo 5s ease-in-out infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+    @keyframes flicker { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(0.88, 1.12) skewX(3deg); } }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 0.9; } 80% { opacity: 0.6; } 100% { transform: translateY(-320px); opacity: 0; } }
+    @keyframes twinkle { 0%, 100% { transform: scale(0.4); opacity: 0.2; } 50% { transform: scale(1); opacity: 1; } }
+    @keyframes halo { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sway, .rings, .beat, .flame, .rise, .twinkle, .halo { animation: none; }
+      .rise { opacity: 0.7; }
+    }
+  </style>
+
+  <!-- Lamplight glow -->
+  <circle class="halo" cx="260" cy="260" r="250" fill="url(#glow)"/>
+
+  <!-- Floor and steps -->
+  <ellipse cx="260" cy="482" rx="210" ry="22" fill="#000000" opacity="0.18"/>
+  <rect x="80" y="452" width="360" height="22" rx="6" fill="url(#gold)"/>
+  <rect x="104" y="434" width="312" height="22" rx="6" fill="#fff1d6"/>
+  <g fill="#ef7d16" opacity="0.9">
+    <circle cx="130" cy="463" r="3"/><circle cx="170" cy="463" r="3"/><circle cx="210" cy="463" r="3"/><circle cx="250" cy="463" r="3"/>
+    <circle cx="290" cy="463" r="3"/><circle cx="330" cy="463" r="3"/><circle cx="370" cy="463" r="3"/><circle cx="410" cy="463" r="3"/>
+  </g>
+
+  <!-- Pillars -->
+  <g>
+    <rect x="118" y="168" width="26" height="268" rx="5" fill="url(#pillar)"/>
+    <rect x="376" y="168" width="26" height="268" rx="5" fill="url(#pillar)"/>
+    <rect x="110" y="420" width="42" height="16" rx="4" fill="url(#gold)"/>
+    <rect x="368" y="420" width="42" height="16" rx="4" fill="url(#gold)"/>
+    <g stroke="#ef7d16" stroke-width="3" fill="none" opacity="0.8">
+      <path d="M118 220 h26 M118 300 h26 M118 380 h26"/>
+      <path d="M376 220 h26 M376 300 h26 M376 380 h26"/>
+    </g>
+  </g>
+
+  <!-- Canopy dome -->
+  <path d="M96 176 Q 96 70 260 46 Q 424 70 424 176 Z" fill="url(#canopy)" stroke="url(#gold)" stroke-width="6"/>
+  <path d="M96 176 H 424" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M150 170 Q 160 108 260 86 Q 360 108 370 170" fill="none" stroke="#ef7d16" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <!-- Kalash finial -->
+  <g transform="translate(260 46)">
+    <path d="M-14 -4 Q -18 -22 0 -26 Q 18 -22 14 -4 Z" fill="url(#gold)"/>
+    <path d="M-6 -26 Q 0 -44 6 -26" fill="#2f9e5b"/>
+    <path d="M-12 -24 Q -20 -36 -4 -30" fill="#2f9e5b"/>
+    <path d="M12 -24 Q 20 -36 4 -30" fill="#2f9e5b"/>
+    <circle cy="-40" r="5" fill="#ef7d16"/>
+  </g>
+
+  <!-- Swaying marigold strings from the canopy -->
+  <g class="sway">
+    <line x1="160" y1="180" x2="160" y2="300" stroke="#c98a0b" stroke-width="1.5"/>
+    <use href="#marigold" x="160" y="196"/><use href="#marigold" x="160" y="214"/><use href="#marigold" x="160" y="232"/>
+    <use href="#marigold" x="160" y="250"/><use href="#marigold" x="160" y="268"/><use href="#marigold" x="160" y="286"/>
+    <path d="M160 296 C 170 306 168 322 160 332 C 152 322 150 306 160 296 Z" fill="#2f9e5b"/>
+  </g>
+  <g class="sway b">
+    <line x1="360" y1="180" x2="360" y2="300" stroke="#c98a0b" stroke-width="1.5"/>
+    <use href="#marigold" x="360" y="196"/><use href="#marigold" x="360" y="214"/><use href="#marigold" x="360" y="232"/>
+    <use href="#marigold" x="360" y="250"/><use href="#marigold" x="360" y="268"/><use href="#marigold" x="360" y="286"/>
+    <path d="M360 296 C 370 306 368 322 360 332 C 352 322 350 306 360 296 Z" fill="#2f9e5b"/>
+  </g>
+  <g class="sway c">
+    <path d="M150 182 Q 260 236 370 182" fill="none" stroke="#c98a0b" stroke-width="1.5"/>
+    <use href="#marigold" x="172" y="194"/><use href="#marigold" x="196" y="205"/><use href="#marigold" x="222" y="213"/>
+    <use href="#marigold" x="248" y="217"/><use href="#marigold" x="272" y="217"/><use href="#marigold" x="298" y="213"/>
+    <use href="#marigold" x="324" y="205"/><use href="#marigold" x="348" y="194"/>
+  </g>
+
+  <!-- Two linked rings under a beating heart -->
+  <g class="rings">
+    <g fill="none" stroke-width="11">
+      <circle cx="232" cy="350" r="42" stroke="url(#gold)"/>
+      <circle cx="288" cy="350" r="42" stroke="url(#gold)"/>
+      <!-- redraw a short arc of the first ring on top so the two rings interlock -->
+      <path d="M268 322 A 42 42 0 0 1 274 350" stroke="url(#gold)"/>
+    </g>
+    <g fill="none" stroke="#fff6d8" stroke-width="2.5" opacity="0.8">
+      <path d="M200 330 A 42 42 0 0 1 224 309"/>
+      <path d="M256 330 A 42 42 0 0 1 280 309"/>
+    </g>
+    <path d="M232 304 l -9 -10 h 18 z" fill="#dff6ff" stroke="#ffffff" stroke-width="1.5"/>
+    <g class="beat" transform="translate(260 276) scale(2.4)">
+      <use href="#heart" fill="#e23b4e"/>
+    </g>
+  </g>
+
+  <!-- Diyas -->
+  <g transform="translate(70 452)">
+    <ellipse cx="0" cy="-14" rx="11" ry="20" fill="#ffd27a" opacity="0.35"/>
+    <path class="flame" d="M0 -32 C 8 -20 7 -10 0 -6 C -7 -10 -8 -20 0 -32 Z" fill="url(#flame)"/>
+    <path d="M-26 -6 Q 0 18 26 -6 Z" fill="#c4521a"/>
+    <path d="M-26 -6 H 26" stroke="#f4b223" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(450 452)">
+    <ellipse cx="0" cy="-14" rx="11" ry="20" fill="#ffd27a" opacity="0.35"/>
+    <path class="flame b" d="M0 -32 C 8 -20 7 -10 0 -6 C -7 -10 -8 -20 0 -32 Z" fill="url(#flame)"/>
+    <path d="M-26 -6 Q 0 18 26 -6 Z" fill="#c4521a"/>
+    <path d="M-26 -6 H 26" stroke="#f4b223" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Hearts rising from the mandap -->
+  <g fill="#ffd1dc">
+    <g class="rise"><use href="#heart" x="190" y="430"/></g>
+    <g class="rise r2"><use href="#heart" x="330" y="440" transform="scale(1)"/></g>
+    <g class="rise r3"><use href="#heart" x="250" y="450"/></g>
+    <g class="rise r4"><use href="#heart" x="300" y="430"/></g>
+    <g class="rise r5"><use href="#heart" x="215" y="445"/></g>
+  </g>
+
+  <!-- Sparkles -->
+  <g fill="#fff2b3">
+    <g class="twinkle" transform="translate(70 120)"><use href="#spark"/></g>
+    <g class="twinkle t2" transform="translate(460 110)"><use href="#spark"/></g>
+    <g class="twinkle t3" transform="translate(40 300)"><use href="#spark"/></g>
+    <g class="twinkle t4" transform="translate(484 290)"><use href="#spark"/></g>
+    <g class="twinkle t2" transform="translate(200 30)"><use href="#spark"/></g>
+    <g class="twinkle t3" transform="translate(330 24)"><use href="#spark"/></g>
+  </g>
+</svg>

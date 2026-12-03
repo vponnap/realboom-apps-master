@@ -1,0 +1,230 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminChangeRequests.kicker' | translate"
+    [title]="detail?.request?.title || ('adminChangeRequests.title' | translate)"
+    [subtitle]="detail?.request?.summary || ''"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <a class="btn btn-outline-secondary d-flex align-items-center gap-2" [routerLink]="['..']">
+        <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.back' | translate }}
+      </a>
+      <button *ngIf="detail" type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminChangeRequestDetail"></rou-screen-help>
+
+  <app-loading-state *ngIf="loading"></app-loading-state>
+  <app-empty-state *ngIf="notFound" icon="bi-search" [title]="'adminChangeRequests.detail.notFound' | translate"></app-empty-state>
+  <app-error-state *ngIf="errorMessage" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="detail && request as r">
+    <section class="wk-panel">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-file-earmark-diff" aria-hidden="true"></i> {{ r.title }}</h2>
+        <app-status-badge [tone]="statusTone(r.status)" [label]="statusLabel(r.status)"></app-status-badge>
+      </div>
+      <div class="cr-meta">
+        <span class="wk-chip wk-chip--neutral">{{ r.subjectType }}</span>
+        <code class="wk-mono cr-ltr">{{ r.subjectId }}</code>
+        <a *ngIf="configSubject as cs" class="cr-link" [routerLink]="['../../config-settings', cs.key]">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.openSubject' | translate }}
+        </a>
+      </div>
+      <p class="wk-hint cr-madeby">
+        {{ 'adminChangeRequests.detail.madeBy' | translate: { maker: who(r.maker), date: (r.createdAt | rouDate: 'medium') } }}
+      </p>
+      <blockquote *ngIf="r.makerComment" class="cr-quote">
+        <strong>{{ 'adminChangeRequests.detail.makerComment' | translate }}</strong>
+        <div>{{ r.makerComment }}</div>
+      </blockquote>
+      <blockquote *ngIf="r.checkerComment" class="cr-quote">
+        <strong>{{ 'adminChangeRequests.detail.checkerComment' | translate: { checker: who(r.checker) } }}</strong>
+        <div>{{ r.checkerComment }}</div>
+      </blockquote>
+      <div class="wk-actions cr-counters">
+        <span class="wk-chip wk-chip--success">{{ 'adminChangeRequests.detail.summary.added' | translate: { count: detail.diff.added } }}</span>
+        <span class="wk-chip wk-chip--danger">{{ 'adminChangeRequests.detail.summary.removed' | translate: { count: detail.diff.removed } }}</span>
+        <span class="wk-chip wk-chip--warning">{{ 'adminChangeRequests.detail.summary.changed' | translate: { count: detail.diff.changed } }}</span>
+      </div>
+    </section>
+
+    <section class="wk-panel" *ngIf="r.status === 'PENDING'">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-person-check" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.decision.title' | translate }}</h2>
+      </div>
+      <div *ngIf="makerBlocked" class="wk-note wk-note--warning" role="note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.decision.makerNote' | translate }}
+      </div>
+      <div *ngIf="!makerBlocked && !canDecide && !canWithdraw" class="wk-note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.decision.notOffered' | translate }}
+      </div>
+      <ng-container *ngIf="canDecide">
+        <label class="form-label" for="crd-comment">{{ 'adminChangeRequests.detail.decision.comment' | translate }}</label>
+        <textarea id="crd-comment" class="form-control" rows="3" [formControl]="comment" [maxlength]="commentMax"
+          [placeholder]="'adminChangeRequests.detail.decision.commentOptional' | translate"></textarea>
+        <p class="wk-hint mt-1">{{ 'adminChangeRequests.detail.decision.commentRequired' | translate }}</p>
+        <div class="wk-actions mt-3">
+          <ng-container *rouHasPrivilege="'WORKFLOW_CHANGE_REQUEST_APPROVE_CREATE'">
+            <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="approve()" [disabled]="busy || comment.invalid">
+              <i class="bi bi-check-lg" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.decision.approve' | translate }}
+            </button>
+          </ng-container>
+          <ng-container *rouHasPrivilege="'WORKFLOW_CHANGE_REQUEST_REJECT_CREATE'">
+            <button type="button" class="btn btn-danger d-flex align-items-center gap-2" (click)="reject()" [disabled]="rejectDisabled">
+              <i class="bi bi-x-lg" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.decision.reject' | translate }}
+            </button>
+          </ng-container>
+        </div>
+      </ng-container>
+      <ng-container *rouHasPrivilege="'WORKFLOW_CHANGE_REQUEST_WITHDRAW_CREATE'">
+        <div class="wk-actions mt-3" *ngIf="canWithdraw && !confirmingWithdraw">
+          <button type="button" class="btn btn-outline-secondary" (click)="withdraw()" [disabled]="busy">
+            {{ 'adminChangeRequests.detail.decision.withdraw' | translate }}
+          </button>
+        </div>
+      </ng-container>
+      <div *ngIf="confirmingWithdraw" id="crd-withdraw-bar" class="wk-note wk-note--warning mt-3" role="alertdialog" aria-live="assertive" tabindex="-1">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <div class="cr-bar">
+          <strong>{{ 'adminChangeRequests.detail.decision.withdrawTitle' | translate }}</strong>
+          <span>{{ 'adminChangeRequests.detail.decision.withdrawBody' | translate }}</span>
+          <div class="wk-actions mt-2">
+            <button type="button" class="btn btn-primary btn-sm" (click)="confirmWithdraw()" [disabled]="busy">
+              {{ 'adminChangeRequests.detail.decision.withdraw' | translate }}
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelWithdraw()">
+              {{ 'adminShared.buttons.cancel' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="decisionError" class="wk-note wk-note--danger mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ decisionError }}
+      </div>
+    </section>
+
+    <section class="wk-panel" *ngIf="showApply">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-gear-wide-connected" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.apply.title' | translate }}</h2>
+        <button *ngIf="r.status === 'APPLY_FAILED' || r.status === 'APPROVED'" type="button" class="btn btn-outline-secondary btn-sm" (click)="load()">
+          {{ 'adminChangeRequests.detail.apply.refreshStatus' | translate }}
+        </button>
+      </div>
+      <div *ngIf="r.status === 'STALE'" class="wk-note wk-note--warning" role="alert">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.apply.staleBody' | translate }}
+      </div>
+      <div *ngIf="r.status === 'APPLY_FAILED'" class="wk-note wk-note--danger" role="alert">
+        <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+        {{ (r.nextApplyAt ? 'adminChangeRequests.detail.apply.retrying' : 'adminChangeRequests.detail.apply.exhausted') | translate }}
+      </div>
+      <div *ngIf="r.status === 'APPROVED'" class="wk-note">
+        <i class="bi bi-hourglass-split" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.apply.waiting' | translate }}
+      </div>
+      <dl class="cr-dl">
+        <dt>{{ 'adminChangeRequests.detail.apply.decidedBy' | translate }}</dt>
+        <dd [attr.title]="r.checker">{{ r.checker ? who(r.checker) : ('adminShared.fields.none' | translate) }}</dd>
+        <dt>{{ 'adminChangeRequests.detail.apply.decidedAt' | translate }}</dt>
+        <dd>{{ r.decidedAt ? (r.decidedAt | rouDate: 'medium') : ('adminShared.fields.none' | translate) }}</dd>
+        <dt>{{ 'adminChangeRequests.detail.apply.appliedAt' | translate }}</dt>
+        <dd>{{ r.appliedAt ? (r.appliedAt | rouDate: 'medium') : ('adminShared.fields.none' | translate) }}</dd>
+        <dt>{{ 'adminChangeRequests.detail.apply.attempts' | translate }}</dt>
+        <dd>{{ r.applyAttempts }}</dd>
+        <dt>{{ 'adminChangeRequests.detail.apply.nextAttempt' | translate }}</dt>
+        <dd>{{ r.nextApplyAt ? (r.nextApplyAt | rouDate: 'medium') : ('adminShared.fields.none' | translate) }}</dd>
+        <ng-container *ngIf="r.applyError">
+          <dt>{{ 'adminChangeRequests.detail.apply.error' | translate }}</dt>
+          <dd class="wk-mono cr-ltr">{{ r.applyError }}</dd>
+        </ng-container>
+      </dl>
+    </section>
+
+    <section class="wk-panel">
+      <div class="cr-snapshots">
+        <div class="wk-section">
+          <h3 class="wk-section__title"><i class="bi bi-dash-circle" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.snapshots.before' | translate }}</h3>
+          <pre class="wk-pre cr-pre"><code><div *ngFor="let line of beforeLines; trackBy: trackIndex" [class]="lineClass(line, 'before')">{{ line.text }}</div></code></pre>
+        </div>
+        <div class="wk-section">
+          <h3 class="wk-section__title"><i class="bi bi-plus-circle" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.snapshots.after' | translate }}</h3>
+          <pre class="wk-pre cr-pre"><code><div *ngFor="let line of afterLines; trackBy: trackIndex" [class]="lineClass(line, 'after')">{{ line.text }}</div></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-surface cr-diff">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminChangeRequests.detail.diff.title' | translate }}</h2></div>
+        <label class="wk-inline-check">
+          <input type="checkbox" class="form-check-input mt-0" [(ngModel)]="showOnlyChanged" /> {{ 'adminChangeRequests.detail.diff.onlyChanged' | translate }}
+        </label>
+      </div>
+      <div class="table-surface__body">
+        <app-empty-state *ngIf="!entries.length" icon="bi-check2-circle" [title]="'adminChangeRequests.detail.diff.none' | translate"></app-empty-state>
+        <div class="table-frame" *ngIf="entries.length">
+          <table class="table table-hover align-top common-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'adminChangeRequests.detail.diff.path' | translate }}</th>
+                <th>{{ 'adminChangeRequests.detail.diff.change' | translate }}</th>
+                <th>{{ 'adminChangeRequests.detail.diff.before' | translate }}</th>
+                <th>{{ 'adminChangeRequests.detail.diff.after' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let e of entries">
+                <td class="wk-mono cr-ltr cr-break">{{ e.path }}</td>
+                <td><app-status-badge [tone]="diffTones[e.change]" [label]="diffKeys[e.change] | translate"></app-status-badge></td>
+                <td class="wk-mono cr-ltr cr-break cr-val cr-val--before">
+                  <ng-container *ngIf="e.change !== 'ADDED'; else dash">
+                    <span *ngIf="!isLong(e.before) || expanded.has(e.path + ':b'); else bshort">{{ valueText(e.before) }}</span>
+                    <ng-template #bshort>{{ valueText(e.before) | slice: 0 : previewMax }}…</ng-template>
+                    <button *ngIf="isLong(e.before)" type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="toggle(e.path + ':b')">
+                      {{ (expanded.has(e.path + ':b') ? 'adminChangeRequests.detail.diff.collapse' : 'adminChangeRequests.detail.diff.expand') | translate }}
+                    </button>
+                  </ng-container>
+                </td>
+                <td class="wk-mono cr-ltr cr-break cr-val cr-val--after">
+                  <ng-container *ngIf="e.change !== 'REMOVED'; else dash">
+                    <span *ngIf="!isLong(e.after) || expanded.has(e.path + ':a'); else ashort">{{ valueText(e.after) }}</span>
+                    <ng-template #ashort>{{ valueText(e.after) | slice: 0 : previewMax }}…</ng-template>
+                    <button *ngIf="isLong(e.after)" type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="toggle(e.path + ':a')">
+                      {{ (expanded.has(e.path + ':a') ? 'adminChangeRequests.detail.diff.collapse' : 'adminChangeRequests.detail.diff.expand') | translate }}
+                    </button>
+                  </ng-container>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #dash>{{ 'adminShared.fields.none' | translate }}</ng-template>
+      </div>
+    </section>
+
+    <section class="wk-panel">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-clock-history" aria-hidden="true"></i> {{ 'adminChangeRequests.detail.timeline.title' | translate }}</h2>
+      </div>
+      <div *ngIf="timelineError" class="wk-note wk-note--danger" role="alert">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ timelineError }}
+      </div>
+      <p *ngIf="!timelineError && (!timeline || !timeline.entries.length)" class="wk-hint">
+        {{ 'adminChangeRequests.detail.timeline.empty' | translate }}
+      </p>
+      <ol class="cr-timeline" *ngIf="timeline?.entries?.length">
+        <li *ngFor="let t of timeline!.entries; trackBy: trackIndex">
+          <div class="cr-tl-head">
+            <strong>{{ timelineLabel(t.type) }}</strong>
+            <app-status-badge *ngIf="t.decision" [tone]="decisionTone(t.decision)" [label]="t.decision"></app-status-badge>
+            <app-status-badge *ngIf="t.slaBreached" tone="danger" [label]="'adminChangeRequests.detail.timeline.slaBreached' | translate"></app-status-badge>
+            <span class="wk-hint">{{ t.at | rouDate: 'medium' }}</span>
+          </div>
+          <div *ngIf="t.actor" class="wk-hint">{{ 'adminChangeRequests.detail.timeline.actor' | translate: { actor: who(t.actor) } }}</div>
+          <div *ngIf="t.text" class="cr-tl-text">{{ t.text }}</div>
+        </li>
+      </ol>
+    </section>
+  </ng-container>
+</div>

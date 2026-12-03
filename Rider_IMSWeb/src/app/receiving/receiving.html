@@ -1,0 +1,150 @@
+<div class="receiving-page container-fluid py-4">
+
+  <app-page-header
+    kicker="Inventory"
+    title="Goods Receipt & Putaway"
+    subtitle="Open inbound receipts, receive lines against expected quantities, run QA release, and post/close into the stock ledger"
+    [lastUpdated]="null"
+    [loading]="false">
+    <button actions class="btn btn-primary d-flex align-items-center gap-2" (click)="toggleNewReceiptPanel()">
+      <i class="bi" [ngClass]="showNewReceiptPanel ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
+      New Receipt
+    </button>
+  </app-page-header>
+
+  <!-- ── New Receipt (inline expandable panel) ──────────────────────────── -->
+  <div class="card mb-4 new-receipt-panel" *ngIf="showNewReceiptPanel">
+    <h5 class="receiving-section-title mb-3">Open New Receipt</h5>
+
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Source Type <span class="text-danger">*</span></label>
+        <select class="form-select" [(ngModel)]="newReceipt.sourceType">
+          <option value="">Select source type...</option>
+          <option *ngFor="let s of sourceTypes" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Source Ref</label>
+        <input type="text" class="form-control" [(ngModel)]="newReceipt.sourceRef" placeholder="e.g. PO number, ASN id (optional)" />
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Supplier Ref</label>
+        <input type="text" class="form-control" [(ngModel)]="newReceipt.supplierRef" placeholder="Optional" />
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Legal Entity Id <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="newReceipt.legalEntityId" placeholder="Required" />
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Site Id <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="newReceipt.siteId" placeholder="Required" />
+      </div>
+
+      <ng-container *ngIf="isBlind">
+        <div class="col-12">
+          <div class="alert alert-warning mb-0 py-2 px-3 d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle"></i>
+            BLIND receipts require a reason and an approver -- the backend enforces this.
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Blind Reason <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="newReceipt.blindReason" placeholder="Why is this receipt unexpected?" />
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Blind Approver <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="newReceipt.blindApprover" placeholder="Approver id or name" />
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="creating" (click)="cancelNewReceipt()">Cancel</button>
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="creating" (click)="submitNewReceipt()">
+        <span *ngIf="creating" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!creating" class="bi bi-check2-circle"></i>
+        Open Receipt
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Open Receipt by Id ──────────────────────────────────────────────── -->
+  <div class="card mb-4">
+    <h5 class="receiving-section-title mb-2">Open Receipt by Id</h5>
+    <p class="receiving-session-note">
+      <i class="bi bi-info-circle me-1"></i>
+      IMS has no endpoint to list or search receipts -- if you already know a receipt's id, jump straight to it.
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+      <input
+        type="text"
+        class="form-control"
+        style="max-width: 420px;"
+        placeholder="Receipt id (UUID)"
+        [(ngModel)]="openByIdValue"
+        (keyup.enter)="openReceiptById()" />
+      <button type="button" class="btn btn-outline-primary d-flex align-items-center gap-2" [disabled]="openingById" (click)="openReceiptById()">
+        <span *ngIf="openingById" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!openingById" class="bi bi-arrow-right-circle"></i>
+        Open
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Recent Activity (session-only) ─────────────────────────────────── -->
+  <div class="table-surface">
+    <div class="table-surface__body">
+
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h5 class="receiving-section-title mb-0">Recent Receipts <span class="text-muted fw-normal">(this session)</span></h5>
+      </div>
+      <p class="receiving-session-note">
+        <i class="bi bi-info-circle me-1"></i>
+        This list only reflects receipts opened or created during this browser session and resets on page reload.
+        It is not a persisted history view, and a row's state may go stale once you leave its detail page.
+      </p>
+
+      <div class="empty-state" *ngIf="sessionReceipts.length === 0">
+        <div class="empty-state__icon"><i class="bi bi-box-seam"></i></div>
+        <h3>No receipts yet</h3>
+        <p>Open a new receipt or look one up by id to get started.</p>
+      </div>
+
+      <div class="table-frame" *ngIf="sessionReceipts.length > 0">
+        <table class="table table-hover common-table mb-0">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Source Type</th>
+              <th>Source Ref</th>
+              <th>Site Id</th>
+              <th>State</th>
+              <th>Lines</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of sessionReceipts" class="receipt-row" [routerLink]="[r.id]">
+              <td class="font-mono">{{ r.reference }}</td>
+              <td>{{ formatEnum(r.sourceType) }}</td>
+              <td>{{ r.sourceRef || '—' }}</td>
+              <td class="font-mono" [title]="r.siteId">{{ shortId(r.siteId) }}</td>
+              <td><span [ngClass]="getStatePillClass(r.state)">{{ formatEnum(r.state) }}</span></td>
+              <td>{{ r.lines.length }}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="row-action-btn" title="Open Receipt" [routerLink]="[r.id]" (click)="$event.stopPropagation()">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>

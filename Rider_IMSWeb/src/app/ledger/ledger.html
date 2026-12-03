@@ -1,0 +1,207 @@
+<div class="ledger-page container-fluid py-4">
+
+  <app-page-header
+    kicker="Inventory"
+    title="Stock Ledger"
+    subtitle="Query on-hand balances across every bucket and post or reverse manual stock movements"
+    [lastUpdated]="lastUpdated"
+    [loading]="loading">
+    <button actions class="btn btn-primary d-flex align-items-center gap-2" (click)="openPostMovementDialog()">
+      <i class="bi bi-plus-lg"></i>
+      Post Movement
+    </button>
+  </app-page-header>
+
+  <!-- ── Section 1: Stock Balances ──────────────────────────────────────── -->
+  <div class="table-surface mb-4">
+    <div class="table-surface__body">
+
+      <div class="ledger-filter-bar">
+        <div class="ledger-filter-grid">
+          <div class="ledger-filter-field">
+            <label>Legal Entity Id</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="filters.legalEntityId" placeholder="Optional" (keyup.enter)="applyFilters()" />
+          </div>
+          <div class="ledger-filter-field">
+            <label>Site Id</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="filters.siteId" placeholder="Optional" (keyup.enter)="applyFilters()" />
+          </div>
+          <div class="ledger-filter-field">
+            <label>Location Id</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="filters.locationId" placeholder="Optional" (keyup.enter)="applyFilters()" />
+          </div>
+          <div class="ledger-filter-field">
+            <label>Item Id</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="filters.itemId" placeholder="Optional" (keyup.enter)="applyFilters()" />
+          </div>
+          <div class="ledger-filter-field">
+            <label>Lot</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="filters.lot" placeholder="Optional" (keyup.enter)="applyFilters()" />
+          </div>
+          <div class="ledger-filter-field">
+            <label>Serial</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="filters.serial" placeholder="Optional" (keyup.enter)="applyFilters()" />
+          </div>
+        </div>
+        <div class="ledger-filter-actions">
+          <button type="button" class="btn btn-primary btn-sm" (click)="applyFilters()">
+            <i class="bi bi-funnel me-1"></i>Apply
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">
+            <i class="bi bi-x-circle me-1"></i>Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="app-state app-state--error" *ngIf="!loading && hasError">
+        <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+        <h3>Stock balances could not be loaded</h3>
+        <p>Check the connection or retry the request.</p>
+        <button class="btn btn-outline-primary btn-sm" (click)="fetchBalances(true)">
+          <i class="bi bi-arrow-clockwise me-1"></i>Retry
+        </button>
+      </div>
+
+      <div *ngIf="loading" class="table-skeleton" aria-label="Loading stock balances">
+        <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5,6,7,8]"></div>
+      </div>
+
+      <div class="table-frame" *ngIf="!hasError && !loading">
+        <table class="table table-hover common-table mb-0">
+          <thead>
+            <tr>
+              <th>Item Id</th>
+              <th>Legal Entity</th>
+              <th>Site</th>
+              <th>Location</th>
+              <th>Lot</th>
+              <th>Serial</th>
+              <th>Ownership</th>
+              <th>Status</th>
+              <th>Quantity</th>
+              <th>Updated At</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr *ngIf="balances.length === 0">
+              <td colspan="10">
+                <div class="empty-state">
+                  <div class="empty-state__icon"><i class="bi bi-boxes"></i></div>
+                  <h3>No stock buckets found</h3>
+                  <p>Try adjusting your filters, or post a movement to create balances.</p>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngFor="let b of balances">
+              <td class="font-mono" [title]="b.itemId">{{ shortId(b.itemId) }}</td>
+              <td class="font-mono" [title]="b.legalEntityId">{{ shortId(b.legalEntityId) }}</td>
+              <td class="font-mono" [title]="b.siteId">{{ shortId(b.siteId) }}</td>
+              <td class="font-mono" [title]="b.locationId">{{ shortId(b.locationId) }}</td>
+              <td>{{ b.lot || '—' }}</td>
+              <td>{{ b.serial || '—' }}</td>
+              <td><span [ngClass]="getOwnershipBadgeClass(b.ownership)">{{ b.ownership }}</span></td>
+              <td><span [ngClass]="getStatusPillClass(b.status)">{{ formatStatus(b.status) }}</span></td>
+              <td class="text-end fw-semibold">{{ b.quantity }}</td>
+              <td>{{ b.updatedAt | date:'MMM dd, yyyy, h:mm a' }}</td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <div class="fleet-footer" *ngIf="!hasError">
+        <span class="table-summary">
+          Showing {{ startItem }}–{{ endItem }} of {{ total }} stock bucket(s)
+        </span>
+        <div class="fleet-footer__controls">
+          <select class="fleet-page-size" [(ngModel)]="limit" (change)="onPageSizeChange()">
+            <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }} / page</option>
+          </select>
+          <ul class="fleet-pagination">
+            <li [class.disabled]="page === 1">
+              <button (click)="prevPage()" [disabled]="page === 1">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+            </li>
+            <li *ngFor="let p of pageNumbers" [class.active]="p === page">
+              <button (click)="goToPage(p)">{{ p }}</button>
+            </li>
+            <li [class.disabled]="page >= totalPages">
+              <button (click)="nextPage()" [disabled]="page >= totalPages">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Section 2: Recent Activity (session-only) ─────────────────────── -->
+  <div class="table-surface">
+    <div class="table-surface__body">
+
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h5 class="ledger-section-title mb-0">Recent Activity <span class="text-muted fw-normal">(this session)</span></h5>
+      </div>
+      <p class="ledger-session-note">
+        <i class="bi bi-info-circle me-1"></i>
+        IMS has no endpoint to browse historical movements or movement sets — this list only reflects movements
+        posted or reversed during this browser session and resets on page reload. It is not a persisted history view.
+      </p>
+
+      <div class="empty-state" *ngIf="sessionActivity.length === 0">
+        <div class="empty-state__icon"><i class="bi bi-journal-text"></i></div>
+        <h3>No activity yet</h3>
+        <p>Movements you post or reverse in this session will appear here.</p>
+      </div>
+
+      <div class="ledger-activity-list" *ngIf="sessionActivity.length > 0">
+        <div class="ledger-activity-card" *ngFor="let entry of sessionActivity">
+
+          <div class="ledger-activity-card__header">
+            <div class="ledger-activity-card__identity">
+              <span class="ledger-activity-card__set-id" [title]="entry.movementSet.id">
+                Set {{ shortId(entry.movementSet.id) }}
+              </span>
+              <span class="badge-status badge-reversal" *ngIf="entry.movementSet.reversalOfSetId" [title]="entry.movementSet.reversalOfSetId">
+                Reversal of {{ shortId(entry.movementSet.reversalOfSetId) }}
+              </span>
+              <span class="badge-status badge-reversed" *ngIf="reversedSetIds.has(entry.movementSet.id)">
+                Reversed
+              </span>
+            </div>
+            <div class="ledger-activity-card__meta">
+              <span><i class="bi bi-clock-history me-1"></i>{{ entry.movementSet.postedAt | date:'MMM dd, yyyy, h:mm:ss a' }}</span>
+              <span><i class="bi bi-list-ol me-1"></i>{{ entry.movements.length }} line(s)</span>
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm"
+              *ngIf="canReverse(entry)"
+              [disabled]="reversingSetId === entry.movementSet.id"
+              (click)="reverseMovementSet(entry)">
+              <span *ngIf="reversingSetId === entry.movementSet.id" class="spinner-border spinner-border-sm me-1"></span>
+              <i *ngIf="reversingSetId !== entry.movementSet.id" class="bi bi-arrow-counterclockwise me-1"></i>
+              Reverse
+            </button>
+          </div>
+
+          <div class="ledger-activity-line" *ngFor="let m of entry.movements">
+            <span class="ledger-activity-line__endpoint">{{ describeEndpoint(m.source) }}</span>
+            <i class="bi bi-arrow-right text-muted"></i>
+            <span class="ledger-activity-line__endpoint">{{ describeEndpoint(m.dest) }}</span>
+            <span class="ledger-activity-line__qty">Qty {{ m.quantity }}</span>
+            <span class="ledger-activity-line__reason text-muted">{{ m.reasonCode }}</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,40 @@
+# Standalone local run of the Onboarding microservice plus its own Postgres instance.
+# Follows Rider_PricingService's docker-compose.yml pattern, with its own DB name/volume/
+# port (5435, since 5433 is PricingService's and 5434 is Rider_WorkflowService's) so it can
+# run alongside the rest of the stack without colliding.
+#
+#   docker compose up -d --build
+#
+services:
+  onboarding-postgres:
+    image: postgres:16-alpine
+    container_name: rider-onboarding-postgres
+    environment:
+      POSTGRES_DB: rider_onboarding
+      POSTGRES_USER: rider
+      POSTGRES_PASSWORD: rider
+    ports:
+      - "5435:5432"
+    volumes:
+      - onboarding_postgres_data:/var/lib/postgresql/data
+
+  onboarding-service:
+    build: .
+    container_name: rider-onboarding-service
+    depends_on:
+      - onboarding-postgres
+    environment:
+      DATASOURCE_URL: jdbc:postgresql://onboarding-postgres:5432/rider_onboarding
+      DATASOURCE_USERNAME: rider
+      DATASOURCE_PASSWORD: rider
+      # Standalone local stack: the dev profile supplies dev-only placeholder secrets. For any real
+      # deployment use prod/staging and set (no defaults, startup fails if blank/short/placeholder):
+      #   JWT_SECRET (>=32 bytes, shared platform secret), ADMIN_JWT_SECRET (optional, must equal AdminAPI's
+      #   JWT_SECRET; falls back to JWT_SECRET), RIDER_INTERNAL_SERVICE_TOKEN (>=32 bytes, must equal the
+      #   customer/dispatch services' token), DATASOURCE_URL, DATASOURCE_USERNAME, DATASOURCE_PASSWORD.
+      SPRING_PROFILES_ACTIVE: dev
+    ports:
+      - "9112:9112"
+
+volumes:
+  onboarding_postgres_data:

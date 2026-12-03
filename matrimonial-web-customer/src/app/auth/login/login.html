@@ -1,0 +1,187 @@
+<main class="login-page">
+  <div class="login-topbar">
+    <a class="login-home-link" routerLink="/" data-testid="login-home-link">
+      <i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i>{{ 'customerApp.landing.backHome' | translate }}
+    </a>
+    <rou-language-switcher></rou-language-switcher>
+  </div>
+
+  <section class="login-card" [attr.aria-label]="i18n.ariaLabel | translate: { appName: branding.appName }">
+    <div class="login-brand">
+      <div class="login-logo-box">
+        <img
+          [src]="branding.logoImagePath"
+          [alt]="i18n.logoAlt | translate: { appName: branding.appName }"
+          class="login-logo"
+        />
+      </div>
+      <div class="login-brand-text">
+        <h1>{{ branding.appName }}</h1>
+        <p>{{ branding.tagline }}</p>
+      </div>
+    </div>
+
+    <div class="login-heading">
+      <h2>{{ titleKey | translate }}</h2>
+      <p>
+        {{ descriptionKey | translate: { destination: form.controls.email.value, appName: branding.appName } }}
+      </p>
+    </div>
+
+    <div *ngIf="notice" class="login-notice" [class.login-notice--warning]="notice.tone === 'warning'" role="status" data-testid="login-notice">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <span>{{ notice.key | translate: { appName: branding.appName } }}</span>
+    </div>
+
+    <div *ngIf="step === 'resetDone'" class="status-panel" role="status" data-testid="reset-done">
+      <div class="status-icon status-icon--success" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+      <button type="button" class="login-submit" data-testid="reset-done-sign-in" (click)="cancelReset()">
+        {{ i18n.resetDoneAction | translate }}
+      </button>
+    </div>
+
+    <form *ngIf="step !== 'resetDone'" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <ng-container *ngIf="step === 'destination'">
+        <div class="channel-toggle" role="tablist">
+          <button *ngIf="phoneLoginEnabled" type="button" role="tab" class="channel-btn" [class.active]="channel === 'phone'" [attr.aria-selected]="channel === 'phone'" (click)="setChannel('phone')">
+            <i class="bi bi-phone" aria-hidden="true"></i> {{ i18n.channelPhone | translate }}
+          </button>
+          <button type="button" role="tab" class="channel-btn" [class.active]="channel === 'email'" [attr.aria-selected]="channel === 'email'" (click)="setChannel('email')">
+            <i class="bi bi-envelope" aria-hidden="true"></i> {{ i18n.channelEmail | translate }}
+          </button>
+          <button type="button" role="tab" class="channel-btn" [class.active]="passwordMode" [attr.aria-selected]="passwordMode" (click)="setChannel('password')">
+            <i class="bi bi-lock" aria-hidden="true"></i> {{ i18n.channelPassword | translate }}
+          </button>
+        </div>
+
+        <div class="field-group" *ngIf="phoneLoginEnabled && channel === 'phone'">
+          <label class="label">{{ i18n.phoneLabel | translate }} <span aria-hidden="true">*</span></label>
+          <rou-phone-number-input class="login-phone" formControlName="phone" [showLabel]="false" [isRequired]="true"></rou-phone-number-input>
+          <p id="login-phone-error" class="field-error" *ngIf="destinationCtrl.touched && destinationCtrl.invalid">{{ i18n.phoneInvalid | translate }}</p>
+        </div>
+
+        <div class="field-group" *ngIf="channel === 'email' || passwordMode">
+          <label class="label" for="login-email">{{ i18n.emailLabel | translate }} <span aria-hidden="true">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
+            <input id="login-email" type="email" formControlName="email" class="input with-icon" autocomplete="email" required
+              [placeholder]="i18n.emailPlaceholder | translate" [attr.aria-invalid]="destinationCtrl.touched && destinationCtrl.invalid" aria-describedby="login-email-error" />
+          </div>
+          <p id="login-email-error" class="field-error" *ngIf="destinationCtrl.touched && destinationCtrl.invalid">{{ i18n.emailInvalid | translate }}</p>
+        </div>
+
+        <div class="field-group" *ngIf="passwordMode">
+          <label class="label" for="login-password">{{ i18n.passwordLabel | translate }} <span aria-hidden="true">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-lock input-icon" aria-hidden="true"></i>
+            <input id="login-password" [type]="visible.password ? 'text' : 'password'" formControlName="password" class="input with-icon with-suffix" autocomplete="current-password" required
+              [placeholder]="i18n.passwordPlaceholder | translate" [attr.aria-invalid]="passwordCtrl.touched && passwordCtrl.invalid" aria-describedby="login-password-error" />
+            <button type="button" class="input-suffix-btn" data-testid="toggle-password" (click)="toggleVisible('password')"
+              [attr.aria-label]="(visible.password ? i18n.hide : i18n.show) | translate" [attr.aria-pressed]="visible.password">
+              <i class="bi" [class.bi-eye]="!visible.password" [class.bi-eye-slash]="visible.password" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="login-password-error" class="field-error" *ngIf="passwordCtrl.touched && passwordCtrl.invalid">{{ i18n.passwordInvalid | translate }}</p>
+          <button type="button" class="text-button forgot-link" data-testid="forgot-password" [disabled]="loading" (click)="startReset()">
+            {{ i18n.forgotLink | translate }}
+          </button>
+        </div>
+      </ng-container>
+
+      <div class="field-group" *ngIf="step === 'resetEmail'">
+        <label class="label" for="reset-email">{{ i18n.emailLabel | translate }} <span aria-hidden="true">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
+          <input id="reset-email" type="email" formControlName="email" class="input with-icon" autocomplete="email" required
+            [placeholder]="i18n.emailPlaceholder | translate" [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid" aria-describedby="reset-email-error" />
+        </div>
+        <p id="reset-email-error" class="field-error" *ngIf="form.controls.email.touched && form.controls.email.invalid">{{ i18n.emailInvalid | translate }}</p>
+      </div>
+
+      <div class="field-group" *ngIf="step === 'otp' || step === 'resetCode'">
+        <label class="label" for="login-otp">{{ i18n.otpLabel | translate }} <span aria-hidden="true">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-key input-icon" aria-hidden="true"></i>
+          <input id="login-otp" type="text" formControlName="otp" class="input with-icon totp-input" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required
+            [attr.maxlength]="codeLength" [attr.aria-invalid]="otpCtrl.touched && otpCtrl.invalid" aria-describedby="login-otp-error" />
+        </div>
+        <p id="login-otp-error" class="field-error" *ngIf="otpCtrl.touched && otpCtrl.invalid">{{ i18n.otpInvalid | translate: { count: codeLength } }}</p>
+        <button type="button" class="text-button resend-button" [disabled]="loading || resendIn > 0" (click)="step === 'resetCode' ? sendResetCode() : sendCode()">
+          {{ (resendIn > 0 ? i18n.resendIn : i18n.resend) | translate: { seconds: resendIn } }}
+        </button>
+      </div>
+
+      <ng-container *ngIf="step === 'resetCode'">
+        <div class="field-group">
+          <label class="label" for="reset-new-password">{{ i18n.newPasswordLabel | translate }} <span aria-hidden="true">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-lock input-icon" aria-hidden="true"></i>
+            <input id="reset-new-password" [type]="visible.newPassword ? 'text' : 'password'" formControlName="newPassword" class="input with-icon with-suffix" autocomplete="new-password" required
+              [placeholder]="i18n.newPasswordPlaceholder | translate" [attr.aria-invalid]="newPasswordCtrl.touched && newPasswordCtrl.invalid" aria-describedby="reset-new-password-error" />
+            <button type="button" class="input-suffix-btn" data-testid="toggle-new-password" (click)="toggleVisible('newPassword')"
+              [attr.aria-label]="(visible.newPassword ? i18n.hide : i18n.show) | translate" [attr.aria-pressed]="visible.newPassword">
+              <i class="bi" [class.bi-eye]="!visible.newPassword" [class.bi-eye-slash]="visible.newPassword" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="reset-new-password-error" class="field-error" *ngIf="newPasswordCtrl.touched && newPasswordCtrl.invalid">{{ i18n.newPasswordInvalid | translate: { count: minPasswordLength } }}</p>
+        </div>
+        <div class="field-group">
+          <label class="label" for="reset-confirm-password">{{ i18n.confirmPasswordLabel | translate }} <span aria-hidden="true">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-lock input-icon" aria-hidden="true"></i>
+            <input id="reset-confirm-password" [type]="visible.confirmPassword ? 'text' : 'password'" formControlName="confirmPassword" class="input with-icon with-suffix" autocomplete="new-password" required
+              [attr.aria-invalid]="confirmPasswordCtrl.touched && (confirmPasswordCtrl.invalid || passwordsDiffer)" aria-describedby="reset-confirm-password-error" />
+            <button type="button" class="input-suffix-btn" data-testid="toggle-confirm-password" (click)="toggleVisible('confirmPassword')"
+              [attr.aria-label]="(visible.confirmPassword ? i18n.hide : i18n.show) | translate" [attr.aria-pressed]="visible.confirmPassword">
+              <i class="bi" [class.bi-eye]="!visible.confirmPassword" [class.bi-eye-slash]="visible.confirmPassword" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="reset-confirm-password-error" class="field-error" *ngIf="confirmPasswordCtrl.touched && (confirmPasswordCtrl.invalid || passwordsDiffer)">{{ i18n.confirmPasswordInvalid | translate }}</p>
+        </div>
+      </ng-container>
+
+      <div class="field-group" *ngIf="step === 'mfa'">
+        <label class="label" for="login-totp">{{ i18n.totpLabel | translate }} <span aria-hidden="true">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-shield-lock input-icon" aria-hidden="true"></i>
+          <input id="login-totp" type="text" formControlName="totpCode" class="input with-icon totp-input" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required
+            [attr.maxlength]="codeLength" [attr.aria-invalid]="totpCtrl.touched && totpCtrl.invalid" aria-describedby="login-totp-error" />
+        </div>
+        <p id="login-totp-error" class="field-error" *ngIf="totpCtrl.touched && totpCtrl.invalid">{{ i18n.totpInvalid | translate: { count: codeLength } }}</p>
+      </div>
+
+      <div *ngIf="errorMessage" class="login-error" role="alert" data-testid="login-error">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <button type="submit" class="login-submit" [disabled]="loading" [attr.aria-busy]="loading">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ submitKey(loading) | translate }}
+      </button>
+
+      <button *ngIf="step !== 'destination' && !resetting" type="button" class="text-button back-button" [disabled]="loading" (click)="backToDestination()">
+        <i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i>
+        {{ i18n.back | translate }}
+      </button>
+      <button *ngIf="resetting" type="button" class="text-button back-button" data-testid="back-to-sign-in" [disabled]="loading" (click)="cancelReset()">
+        <i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i>
+        {{ i18n.backToSignIn | translate }}
+      </button>
+    </form>
+
+    <p class="consent create-account" *ngIf="registrationOffered && step === 'destination'" data-testid="create-account">
+      {{ 'customerApp.login.createAccount.prompt' | translate }}
+      <a routerLink="/register" data-testid="create-account-link">{{ 'customerApp.login.createAccount.link' | translate }}</a>
+    </p>
+
+    <p class="consent">
+      {{ 'customerApp.legal.consentBefore' | translate }}
+      <a routerLink="/legal/terms" target="_blank" rel="noopener">{{ 'customerApp.legal.termsLink' | translate }}</a>
+      {{ 'customerApp.legal.consentAnd' | translate }}
+      <a routerLink="/legal/privacy" target="_blank" rel="noopener">{{ 'customerApp.legal.privacyLink' | translate }}</a>{{ 'customerApp.legal.consentAfter' | translate }}
+    </p>
+  </section>
+
+  <footer class="powered-by"><span>{{ branding.poweredBy }}</span></footer>
+</main>

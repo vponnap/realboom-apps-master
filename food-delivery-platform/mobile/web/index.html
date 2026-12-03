@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Foodora food delivery customer app">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Foodora">
+  <title>Foodora</title>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    window._openRazorpay = function (optionsJson, onSuccess, onError) {
+      var settled = false;
+      function fail(kind, message) {
+        if (settled) return;
+        settled = true;
+        onError(kind, message);
+      }
+
+      try {
+        var options = JSON.parse(optionsJson);
+        options.handler = function (response) {
+          if (settled) return;
+          settled = true;
+          onSuccess(
+            response.razorpay_payment_id || '',
+            response.razorpay_order_id || '',
+            response.razorpay_signature || ''
+          );
+        };
+        options.modal = {
+          ondismiss: function () {
+            fail('dismissed', 'Payment cancelled. Your order remains unpaid.');
+          }
+        };
+
+        var checkout = new Razorpay(options);
+        checkout.on('payment.failed', function (response) {
+          fail(
+            'failed',
+            (response.error && response.error.description) || 'Payment failed.'
+          );
+        });
+        checkout.open();
+      } catch (error) {
+        fail('failed', error.message || 'Could not open the payment window.');
+      }
+    };
+  </script>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

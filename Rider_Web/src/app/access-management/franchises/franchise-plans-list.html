@@ -1,0 +1,246 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="'nav.items.franchisePlans' | translate"
+  [subtitle]="'accessManagement.franchisePlans.subtitle' | translate">
+</rou-page-header>
+
+<!-- The plans, the fees by type and the "which plan applies" check each get their own tab, so the list is not buried under two panels -->
+<div class="franchise-tabs" role="tablist" [attr.aria-label]="'nav.items.franchisePlans' | translate">
+  <button type="button" role="tab" class="franchise-tab" id="plans-tab-list" [class.active]="view === 'plans'" [attr.aria-selected]="view === 'plans'"
+          aria-controls="plans-panel" (click)="selectView('plans')">
+    <i class="bi bi-list-ul"></i><span>{{ 'nav.items.franchisePlans' | translate }}</span><span class="franchise-tab__count">{{ total }}</span>
+  </button>
+  <ng-container *rouHasPrivilege="[privileges.createPlan, privileges.updatePlan]">
+    <button type="button" role="tab" class="franchise-tab" id="plans-tab-fees" [class.active]="view === 'fees'" [attr.aria-selected]="view === 'fees'"
+            aria-controls="plans-panel" (click)="selectView('fees')">
+      <i class="bi bi-sliders"></i><span>{{ 'accessManagement.franchisePlans.byType.title' | translate }}</span>
+    </button>
+  </ng-container>
+  <ng-container *rouHasPrivilege="locationPrivileges.resolvePlan">
+    <button type="button" role="tab" class="franchise-tab" id="plans-tab-resolve" [class.active]="view === 'resolve'" [attr.aria-selected]="view === 'resolve'"
+            aria-controls="plans-panel" (click)="selectView('resolve')">
+      <i class="bi bi-search"></i><span>{{ 'accessManagement.franchisePlans.resolve.title' | translate }}</span>
+    </button>
+  </ng-container>
+</div>
+
+<div class="table-surface" id="plans-panel" role="tabpanel">
+  <div class="table-surface__header" *ngIf="view === 'plans'">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: total } }}</span>
+    </div>
+  </div>
+
+  <div class="table-surface__body">
+    <app-franchise-type-fees *ngIf="view === 'fees'" [applications]="applications" [countries]="countries" [defaultCurrency]="defaultCurrency"
+                             (saved)="load(page)"></app-franchise-type-fees>
+    <!-- Which plan applies to a place? -->
+    <ng-container *ngIf="view === 'resolve'">
+    <section class="plan-resolve" *rouHasPrivilege="locationPrivileges.resolvePlan">
+      <header class="plan-resolve__head">
+        <h2>{{ 'accessManagement.franchisePlans.resolve.title' | translate }}</h2>
+        <p>{{ 'accessManagement.franchisePlans.resolve.hint' | translate }}</p>
+      </header>
+
+      <div class="plan-resolve__filters">
+        <div class="plan-resolve__field">
+          <label for="resolve-application">{{ 'accessManagement.franchises.application' | translate }}</label>
+          <rou-searchable-select
+            [(ngModel)]="resolveForm.applicationCode"
+            name="resolveApplication"
+            inputId="resolve-application"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchises.chooseApplication' | translate">
+            <rou-ss-option *ngFor="let application of applications" [value]="application.code" [label]="application.name || application.code"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <ng-container *ngIf="canPickPlaces">
+          <div class="plan-resolve__field">
+            <label for="resolve-country">{{ 'accessManagement.franchisePlans.country' | translate }}</label>
+            <rou-searchable-select
+              [(ngModel)]="resolveForm.countryCode"
+              (ngModelChange)="onResolveCountryChange()"
+              name="resolveCountry"
+              inputId="resolve-country"
+              [allowOther]="false"
+              [placeholder]="'accessManagement.franchisePlans.noCountry' | translate">
+              <rou-ss-option *ngFor="let country of countries" [value]="country.code" [label]="country.name + ' (' + country.code + ')'"></rou-ss-option>
+            </rou-searchable-select>
+          </div>
+          <div class="plan-resolve__field plan-resolve__place">
+            <label>{{ 'accessManagement.franchisePlans.place' | translate }}</label>
+            <app-location-picker [countryCode]="resolveForm.countryCode" (selected)="onResolvePlacePicked($event)"></app-location-picker>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="plan-resolve__actions">
+        <button type="button" class="btn-accent" [disabled]="resolving" (click)="resolve()">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          {{ 'accessManagement.franchisePlans.resolve.check' | translate }}
+        </button>
+      </div>
+
+      <p class="plan-resolve__error" role="alert" *ngIf="resolveError">{{ resolveError }}</p>
+
+      <div class="plan-resolve__result" *ngIf="resolution as found">
+        <div class="plan-resolve__summary">
+          <span class="plan-resolve__rule">{{ ruleLabel(found.rule) }}</span>
+          <div class="plan-resolve__stat">
+            <span>{{ 'accessManagement.franchisePlans.byType.fee' | translate }}</span>
+            <strong>{{ money(found.plan.fee) }}</strong>
+          </div>
+          <div class="plan-resolve__stat">
+            <span>{{ 'accessManagement.franchises.agentLimit' | translate }}</span>
+            <strong>{{ found.plan.agentLimit }}</strong>
+          </div>
+        </div>
+
+        <dl class="plan-resolve__facts">
+          <ng-container *ngIf="found.place.length > 0">
+            <dt>{{ 'accessManagement.franchisePlans.place' | translate }}</dt>
+            <dd class="plan-resolve__path">
+              <ng-container *ngFor="let step of found.place; let last = last">
+                <span>{{ step.name }}</span><i class="bi bi-chevron-right" aria-hidden="true" *ngIf="!last"></i>
+              </ng-container>
+            </dd>
+          </ng-container>
+          <dt>{{ 'accessManagement.franchisePlans.resolve.matched' | translate }}</dt>
+          <dd>{{ region(found.plan) }}</dd>
+        </dl>
+
+        <p class="plan-resolve__note" *ngIf="found.inherited && found.source">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          {{ 'accessManagement.franchisePlans.resolve.inheritedFrom' | translate: { name: found.source.name } }}
+        </p>
+        <p class="plan-resolve__note" *ngIf="found.inherited && !found.source && found.rule !== 'GENERAL'">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          {{ 'accessManagement.franchisePlans.resolve.inheritedCountry' | translate }}
+        </p>
+        <p class="plan-resolve__note" *ngIf="!found.inherited">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          {{ 'accessManagement.franchisePlans.resolve.own' | translate }}
+        </p>
+      </div>
+    </section>
+    </ng-container>
+
+    <ng-container *ngIf="view === 'plans'">
+    <!-- Filters -->
+    <section class="franchise-filters">
+      <label>{{ 'accessManagement.franchises.application' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="filters.applicationCode"
+          name="filterApplication"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchisePlans.anyApplication' | translate">
+          <rou-ss-option *ngFor="let application of applications" [value]="application.code" [label]="application.name || application.code"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label>{{ 'accessManagement.franchisePlans.scope' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="filters.scope"
+          name="filterScope"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchisePlans.anyScope' | translate">
+          <rou-ss-option *ngFor="let scope of scopes" [value]="scope" [label]="scopeLabel(scope)"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label>{{ 'accessManagement.franchiseLocations.type' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="filters.locationType"
+          name="filterLocationType"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchiseLocations.anyType' | translate">
+          <rou-ss-option *ngFor="let type of types" [value]="type" [label]="typeLabel(type)"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label>{{ 'accessManagement.franchiseLocations.level' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="filters.level"
+          name="filterPlanLevel"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchiseLocations.anyLevel' | translate">
+          <rou-ss-option *ngFor="let level of levels" [value]="level" [label]="levelLabel(level)"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <ng-container *ngIf="filterStates.length > 0">
+        <label>{{ 'accessManagement.franchisePlans.state' | translate }}
+          <rou-searchable-select
+            [(ngModel)]="filters.stateId"
+            (ngModelChange)="onFilterStateChange()"
+            name="filterState"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchisePlans.allStates' | translate">
+            <rou-ss-option *ngFor="let state of filterStates" [value]="state.id" [label]="state.name + ' (' + state.countryCode + ')'"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+        <label *ngIf="filterDistricts.length > 0">{{ 'accessManagement.franchisePlans.district' | translate }}
+          <rou-searchable-select
+            [(ngModel)]="filters.districtId"
+            name="filterDistrict"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchisePlans.allDistricts' | translate">
+            <rou-ss-option *ngFor="let district of filterDistricts" [value]="district.id" [label]="district.name"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+      </ng-container>
+      <label>{{ 'accessManagement.franchiseLocations.search' | translate }}
+        <input class="input" type="search" [(ngModel)]="filters.q" (keyup.enter)="load()" name="filterPlanText"
+               [placeholder]="'accessManagement.franchisePlans.searchPlaceholder' | translate" />
+      </label>
+      <div class="franchise-actions">
+        <button type="button" class="btn-accent" (click)="load()">{{ 'accessManagement.franchiseLocations.apply' | translate }}</button>
+        <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'shared.listPage.clear' | translate }}</button>
+      </div>
+    </section>
+
+    <rou-common-table
+      [columns]="columns"
+      [rows]="plans"
+      [isLoading]="isLoading"
+      [hasError]="hasError"
+      [emptyMessage]="'accessManagement.franchisePlans.emptyMessage' | translate"
+      [errorMessage]="'accessManagement.franchisePlans.errorMessage' | translate">
+      <ng-template rouCell="applicationCode" let-plan>{{ nameOf(plan.applicationCode) }}</ng-template>
+      <ng-template rouCell="scope" let-plan>
+        <span class="franchise-badge franchise-badge--rule">{{ scopeLabel(scopeOf(plan)) }}</span>
+      </ng-template>
+      <ng-template rouCell="area" let-plan>{{ region(plan) }}</ng-template>
+      <ng-template rouCell="type" let-plan>
+        <ng-container *ngIf="plan.locationType || plan.scopeType">
+          <span class="franchise-badge">{{ typeLabel(plan.locationType || plan.scopeType) }}</span>
+          <span class="franchise-badge franchise-badge--level" *ngIf="plan.locationLevel">{{ levelLabel(plan.locationLevel) }}</span>
+        </ng-container>
+      </ng-template>
+      <ng-template rouCell="fee" let-plan>{{ money(plan.fee) }}</ng-template>
+      <ng-template #rowActions let-plan>
+        <ng-container *rouHasPrivilege="privileges.updatePlan">
+          <ng-container *rouHasPrivilege="privileges.readPlan">
+            <button type="button" class="row-action-btn" [title]="'shared.listPage.rowActions.edit' | translate" (click)="editPlan(plan)">
+              <i class="bi bi-pencil"></i>
+            </button>
+          </ng-container>
+        </ng-container>
+        <ng-container *rouHasPrivilege="privileges.deletePlan">
+          <button type="button" class="row-action-btn danger" [title]="'shared.listPage.rowActions.delete' | translate" (click)="confirmDelete(plan)">
+            <i class="bi bi-trash"></i>
+          </button>
+        </ng-container>
+      </ng-template>
+    </rou-common-table>
+
+    <rou-table-footer
+      [page]="page"
+      [size]="pageSize"
+      [itemCount]="plans.length"
+      [hasMore]="page + 1 < pageCount"
+      [totalItems]="total"
+      [loading]="isLoading"
+      [sizeOptions]="pageSizeOptions"
+      (pageChange)="goToPage($event)"
+      (sizeChange)="onPageSizeChange($event)">
+    </rou-table-footer>
+    </ng-container>
+  </div>
+</div>

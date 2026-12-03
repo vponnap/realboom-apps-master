@@ -1,0 +1,39 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.matchDigest.kicker' | translate"
+  [title]="'matrimonyOps.matchDigest.title' | translate"
+  [subtitle]="'matrimonyOps.matchDigest.subtitle' | translate"
+></rou-page-header>
+
+<app-screen-help screen="matchDigest"></app-screen-help>
+
+<div class="card digest-card">
+  <div class="digest-icon">
+    <i class="bi bi-envelope-paper-heart"></i>
+  </div>
+  <h3>{{ 'matrimonyOps.matchDigest.heading' | translate }}</h3>
+  <p class="digest-copy">
+    {{ 'matrimonyOps.matchDigest.copy' | translate }}
+  </p>
+
+  <button type="button" *rouHasPrivilege="'MATRIMONY_MATCH_DIGEST_SEND'" class="btn-primary" [disabled]="sending" (click)="send()">
+    @if (sending) {
+      <span class="spinner-border spinner-border-sm me-2"></span>
+    } @else {
+      <i class="bi bi-send"></i>
+    }
+    {{ 'matrimonyOps.matchDigest.sendNow' | translate }}
+  </button>
+
+  @if (lastResult) {
+    <div class="digest-result">
+      <div class="digest-result-item">
+        <span class="digest-result-value">{{ lastResult.profilesConsidered }}</span>
+        <span class="digest-result-label">{{ 'matrimonyOps.matchDigest.profilesConsidered' | translate }}</span>
+      </div>
+      <div class="digest-result-item">
+        <span class="digest-result-value">{{ lastResult.digestsSent }}</span>
+        <span class="digest-result-label">{{ 'matrimonyOps.matchDigest.digestsSent' | translate }}</span>
+      </div>
+    </div>
+  }
+</div>

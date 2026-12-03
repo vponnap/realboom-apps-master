@@ -1,0 +1,15 @@
+<div class="bar-chart" role="list">
+  @for (item of items; track item.label) {
+    <div class="bar-row" role="listitem" [attr.aria-label]="'matrimonyOps.shared.charts.barAria' | translate: { label: item.label, value: item.value }">
+      <span class="bar-label">{{ item.label }}</span>
+      <div class="bar-track">
+        <div
+          class="bar-fill"
+          [style.width.%]="pct(item.value)"
+          [style.background]="item.color ?? 'var(--brand-gradient)'"
+        ></div>
+      </div>
+      <span class="bar-value">{{ item.value }}</span>
+    </div>
+  }
+</div>

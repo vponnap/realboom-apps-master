@@ -1,0 +1,63 @@
+@use '../../franchise-admin/franchise-admin.ui' as fa;
+
+// the cash operation screens share the franchise screens' table, filter and empty-state styles
+@include fa.fa;
+
+.fa-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 32rem;
+}
+
+.lc-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.lc-total {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--rou-border, #dee2e6);
+  border-radius: .75rem;
+
+  strong {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.lc-total--ok strong {
+  color: var(--rou-success, #198754);
+}
+
+.lc-total--bad strong {
+  color: var(--rou-danger, #dc3545);
+}
+
+.oh-holdings {
+  margin-top: 2rem;
+
+  &__title {
+    font-size: 1.125rem;
+    margin: 0 0 0.25rem;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  &__pager {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+}

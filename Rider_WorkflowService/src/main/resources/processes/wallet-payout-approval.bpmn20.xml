@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:rider="http://rider.com/workflow/extensions"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Maker-checker approval of an agent or franchise earnings payout (docs/FRANCHISE_PLAN.md step 9). Rider_WalletService submits
+      it with flowKey wallet-payout-approval and subject type WALLET_EARNINGS_PAYOUT, using the requester's own token (the maker:
+      the agent or the franchise owner), and a callbackUrl pointing at its POST /api/v1/wallet/internal/payouts/approvals/apply:
+
+        Start -> "Review payout" -> (APPROVED) -> Approved   (ChangeRequestService then calls the wallet, which posts EARNINGS_PAYOUT)
+                                 \-(REJECTED) -> Rejected
+
+      The step is offered to the WALLET_APPROVER role, the same reviewers as the other wallet money movements (wallet-approval).
+      To decide from Change Requests a reviewer also needs the change-request approve/reject privileges at the gateway. An admin
+      can change the role, add an SLA or the notification settings in the step-settings editor (Workflow > Definitions).
+      The instance runs with fourEyes=true and makerId=<maker>, so the requester can never decide their own payout.
+
+      As in wallet-approval there is NO workflowCallbackListener on the end events: ChangeRequestService completes the step,
+      knows the outcome and tells the wallet to apply it. rider:outcome states how each end event ends.
+    -->
+    <process id="wallet-payout-approval" name="Wallet payout approval" isExecutable="true">
+
+        <startEvent id="startEvent" name="Payout requested"/>
+
+        <userTask id="reviewChange" name="Review payout" flowable:candidateGroups="WALLET_APPROVER"
+                  rider:notifyChannels="IN_APP,FCM_PUSH"/>
+
+        <exclusiveGateway id="decisionGateway" name="Approved?"/>
+
+        <endEvent id="endApproved" name="Approved" rider:outcome="APPROVED"/>
+
+        <endEvent id="endRejected" name="Rejected" rider:outcome="REJECTED"/>
+
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="reviewChange"/>
+        <sequenceFlow id="flowReviewed" sourceRef="reviewChange" targetRef="decisionGateway"/>
+
+        <sequenceFlow id="flowApproved" name="Approved" sourceRef="decisionGateway" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVED'}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowRejected" name="Rejected" sourceRef="decisionGateway" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'REJECTED'}]]></conditionExpression>
+        </sequenceFlow>
+
+    </process>
+</definitions>

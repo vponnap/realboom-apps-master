@@ -1,0 +1,310 @@
+{
+  "properties": [
+    {
+      "name": "app.razorpay.key-id",
+      "type": "java.lang.String",
+      "description": "Razorpay API key ID (rzp_test_… or rzp_live_…).",
+      "sourceType": "com.rider.admin.shared.config.RazorpayProperties"
+    },
+    {
+      "name": "app.razorpay.key-secret",
+      "type": "java.lang.String",
+      "description": "Razorpay API key secret. Never expose this to the client.",
+      "sourceType": "com.rider.admin.shared.config.RazorpayProperties"
+    },
+    {
+      "name": "app.razorpay.webhook-secret",
+      "type": "java.lang.String",
+      "description": "Razorpay webhook signature secret used to verify incoming webhook events.",
+      "sourceType": "com.rider.admin.shared.config.RazorpayProperties"
+    },
+    {
+      "name": "app.razorpay.gateway-url",
+      "type": "java.lang.String",
+      "description": "Base URL of the payment gateway-backend service (e.g. http://35.154.15.238:9005/api/payment).",
+      "sourceType": "com.rider.admin.shared.config.RazorpayProperties"
+    },
+    {
+      "name": "app.fcm.credentials-path",
+      "type": "java.lang.String",
+      "description": "Classpath or file-system path to the Firebase service account JSON.",
+      "sourceType": "com.rider.admin.shared.config.FcmProperties"
+    },
+    {
+      "name": "app.fcm.credentials-base64",
+      "type": "java.lang.String",
+      "description": "Base64-encoded Firebase service account JSON (overrides credentials-path when set).",
+      "sourceType": "com.rider.admin.shared.config.FcmProperties"
+    },
+    {
+      "name": "app.fcm.max-tokens-per-batch",
+      "type": "java.lang.Integer",
+      "description": "Maximum FCM registration tokens sent in a single multicast batch.",
+      "sourceType": "com.rider.admin.shared.config.FcmProperties"
+    },
+    {
+      "name": "app.security.jwt-secret",
+      "type": "java.lang.String",
+      "description": "HMAC secret used to sign and verify JWT tokens.",
+      "sourceType": "com.rider.admin.shared.config.JwtProperties"
+    },
+    {
+      "name": "app.security.jwt-expiry-seconds",
+      "type": "java.lang.Long",
+      "description": "Access token validity in seconds.",
+      "sourceType": "com.rider.admin.shared.config.JwtProperties"
+    },
+    {
+      "name": "app.security.jwt-refresh-expiry-seconds",
+      "type": "java.lang.Long",
+      "description": "Refresh token validity in seconds.",
+      "sourceType": "com.rider.admin.shared.config.JwtProperties"
+    },
+    {
+      "name": "app.cors.allowed-origins",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Comma-separated list of origins allowed by the CORS policy.",
+      "sourceType": "com.rider.admin.shared.config.CorsProperties"
+    },
+    {
+      "name": "app.rate-limit.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Master switch to enable or disable all rate limiting.",
+      "sourceType": "com.rider.admin.shared.config.RateLimitProperties"
+    },
+    {
+      "name": "app.rate-limit.auth.limit",
+      "type": "java.lang.Integer",
+      "description": "Max auth requests per window.",
+      "sourceType": "com.rider.admin.shared.config.RateLimitProperties"
+    },
+    {
+      "name": "app.rate-limit.auth.window-seconds",
+      "type": "java.lang.Integer",
+      "description": "Auth rate-limit window in seconds.",
+      "sourceType": "com.rider.admin.shared.config.RateLimitProperties"
+    },
+    {
+      "name": "app.rate-limit.api.limit",
+      "type": "java.lang.Integer",
+      "description": "Max general API requests per window.",
+      "sourceType": "com.rider.admin.shared.config.RateLimitProperties"
+    },
+    {
+      "name": "app.rate-limit.api.window-seconds",
+      "type": "java.lang.Integer",
+      "description": "General API rate-limit window in seconds.",
+      "sourceType": "com.rider.admin.shared.config.RateLimitProperties"
+    },
+    {
+      "name": "app.aws.access-key",
+      "type": "java.lang.String",
+      "description": "AWS IAM access key ID.",
+      "sourceType": "com.rider.admin.shared.config.AwsProperties"
+    },
+    {
+      "name": "app.aws.secret-key",
+      "type": "java.lang.String",
+      "description": "AWS IAM secret access key.",
+      "sourceType": "com.rider.admin.shared.config.AwsProperties"
+    },
+    {
+      "name": "app.aws.region",
+      "type": "java.lang.String",
+      "description": "AWS region (e.g. ap-south-1).",
+      "sourceType": "com.rider.admin.shared.config.AwsProperties"
+    },
+    {
+      "name": "app.aws.s3-bucket-kyc",
+      "type": "java.lang.String",
+      "description": "S3 bucket name for driver KYC documents.",
+      "sourceType": "com.rider.admin.shared.config.AwsProperties"
+    },
+    {
+      "name": "app.aws.s3-bucket-invoices",
+      "type": "java.lang.String",
+      "description": "S3 bucket name for ride invoices.",
+      "sourceType": "com.rider.admin.shared.config.AwsProperties"
+    },
+    {
+      "name": "app.mail.from",
+      "type": "java.lang.String",
+      "description": "Default from-address used by the legacy mail helper.",
+      "sourceType": "com.rider.admin.shared.config.MailProperties"
+    },
+    {
+      "name": "app.sms.api-key",
+      "type": "java.lang.String",
+      "description": "API key for the legacy SMS gateway.",
+      "sourceType": "com.rider.admin.shared.config.SmsProperties"
+    },
+    {
+      "name": "app.sms.sender-id",
+      "type": "java.lang.String",
+      "description": "DLT-registered sender ID for the legacy SMS gateway.",
+      "sourceType": "com.rider.admin.shared.config.SmsProperties"
+    },
+    {
+      "name": "app.sms.url",
+      "type": "java.lang.String",
+      "description": "Endpoint URL for the legacy SMS gateway.",
+      "sourceType": "com.rider.admin.shared.config.SmsProperties"
+    },
+    {
+      "name": "notification.email.from-address",
+      "type": "java.lang.String",
+      "description": "From-address used in all outbound notification emails.",
+      "sourceType": "com.rider.admin.shared.notification.email.EmailProperties"
+    },
+    {
+      "name": "notification.email.from-name",
+      "type": "java.lang.String",
+      "description": "Display name used in all outbound notification emails.",
+      "sourceType": "com.rider.admin.shared.notification.email.EmailProperties"
+    },
+    {
+      "name": "notification.email.ses.access-key",
+      "type": "java.lang.String",
+      "description": "AWS access key for Amazon SES.",
+      "sourceType": "com.rider.admin.shared.notification.email.EmailProperties"
+    },
+    {
+      "name": "notification.email.ses.secret-key",
+      "type": "java.lang.String",
+      "description": "AWS secret key for Amazon SES.",
+      "sourceType": "com.rider.admin.shared.notification.email.EmailProperties"
+    },
+    {
+      "name": "notification.email.ses.region",
+      "type": "java.lang.String",
+      "description": "AWS region for Amazon SES.",
+      "sourceType": "com.rider.admin.shared.notification.email.EmailProperties"
+    },
+    {
+      "name": "notification.email.mailgun.api-key",
+      "type": "java.lang.String",
+      "description": "Mailgun API key.",
+      "sourceType": "com.rider.admin.shared.notification.email.EmailProperties"
+    },
+    {
+      "name": "notification.email.mailgun.domain",
+      "type": "java.lang.String",
+      "description": "Mailgun sending domain.",
+      "sourceType": "com.rider.admin.shared.notification.email.EmailProperties"
+    },
+    {
+      "name": "notification.email.mailgun.base-url",
+      "type": "java.lang.String",
+      "description": "Mailgun API base URL.",
+      "sourceType": "com.rider.admin.shared.notification.email.EmailProperties"
+    },
+    {
+      "name": "notification.sms.twilio.account-sid",
+      "type": "java.lang.String",
+      "description": "Twilio Account SID for SMS.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.twilio.auth-token",
+      "type": "java.lang.String",
+      "description": "Twilio Auth Token for SMS.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.twilio.from-number",
+      "type": "java.lang.String",
+      "description": "Twilio phone number for outbound SMS.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.digimiles.username",
+      "type": "java.lang.String",
+      "description": "Digimiles SMS username.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.digimiles.password",
+      "type": "java.lang.String",
+      "description": "Digimiles SMS password.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.digimiles.sender-id",
+      "type": "java.lang.String",
+      "description": "DLT-registered sender ID for Digimiles.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.digimiles.dlt-transactional-template-id",
+      "type": "java.lang.String",
+      "description": "DLT template ID for transactional SMS.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.digimiles.dlt-driver-template-id",
+      "type": "java.lang.String",
+      "description": "DLT template ID for driver SMS.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.digimiles.dlt-payout-template-id",
+      "type": "java.lang.String",
+      "description": "DLT template ID for payout SMS.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.sms.digimiles.dlt-broadcast-template-id",
+      "type": "java.lang.String",
+      "description": "DLT template ID for broadcast SMS.",
+      "sourceType": "com.rider.admin.shared.notification.sms.SmsProviderProperties"
+    },
+    {
+      "name": "notification.whatsapp.twilio.account-sid",
+      "type": "java.lang.String",
+      "description": "Twilio Account SID for WhatsApp.",
+      "sourceType": "com.rider.admin.shared.notification.whatsapp.WhatsAppProperties"
+    },
+    {
+      "name": "notification.whatsapp.twilio.auth-token",
+      "type": "java.lang.String",
+      "description": "Twilio Auth Token for WhatsApp.",
+      "sourceType": "com.rider.admin.shared.notification.whatsapp.WhatsAppProperties"
+    },
+    {
+      "name": "notification.whatsapp.twilio.from-number",
+      "type": "java.lang.String",
+      "description": "Twilio WhatsApp sandbox number (whatsapp:+1…).",
+      "sourceType": "com.rider.admin.shared.notification.whatsapp.WhatsAppProperties"
+    },
+    {
+      "name": "notification.whatsapp.meta.access-token",
+      "type": "java.lang.String",
+      "description": "Meta Cloud API access token.",
+      "sourceType": "com.rider.admin.shared.notification.whatsapp.WhatsAppProperties"
+    },
+    {
+      "name": "notification.whatsapp.meta.phone-number-id",
+      "type": "java.lang.String",
+      "description": "Meta Cloud API phone number ID.",
+      "sourceType": "com.rider.admin.shared.notification.whatsapp.WhatsAppProperties"
+    },
+    {
+      "name": "notification.whatsapp.meta.business-account-id",
+      "type": "java.lang.String",
+      "description": "Meta WhatsApp Business Account ID.",
+      "sourceType": "com.rider.admin.shared.notification.whatsapp.WhatsAppProperties"
+    },
+    {
+      "name": "notification.whatsapp.digimiles.api-key",
+      "type": "java.lang.String",
+      "description": "Digimiles WhatsApp API key.",
+      "sourceType": "com.rider.admin.shared.notification.whatsapp.WhatsAppProperties"
+    },
+    {
+      "name": "notification.whatsapp.digimiles.sender-id",
+      "type": "java.lang.String",
+      "description": "Digimiles WhatsApp sender ID.",
+      "sourceType": "com.rider.admin.shared.notification.whatsapp.WhatsAppProperties"
+    }
+  ]
+}

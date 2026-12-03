@@ -1,0 +1,193 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminConfigVehicleTypes.kicker' | translate"
+    [title]="'adminConfigVehicleTypes.title' | translate"
+    [subtitle]="'adminConfigVehicleTypes.subtitle' | translate"
+    [lastUpdated]="lastUpdated()"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated() | rouDate:'shortTime') }"
+    [loading]="loading()"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions" [hidden]="drawerOpen()">
+      <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+      <ng-container *rouHasPrivilege="'CONFIG_VEHICLE_TYPE_CREATE'">
+        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="openCreate()">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'adminConfigVehicleTypes.add' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </rou-page-header>
+
+  <div [hidden]="drawerOpen()">
+    <div class="wk-note cfg-confirm" id="cfgConfirmBar" tabindex="-1" role="alert" aria-live="polite" *ngIf="pending() as p"
+         [class.wk-note--warning]="p.variant === 'warning'" [class.wk-note--danger]="p.variant === 'danger'">
+      <div class="cfg-confirm__text">
+        <strong>{{ p.titleKey | translate: p.params }}</strong>
+        <span>{{ p.messageKey | translate: p.params }}</span>
+      </div>
+      <div class="wk-actions">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelPending()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+        <button type="button" class="btn btn-sm" [ngClass]="p.variant === 'danger' ? 'btn-danger' : 'btn-primary'" (click)="confirmPending()">
+          {{ (p.confirmKey || 'adminConfigContent.confirmAction') | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div class="wk-filters">
+      <div class="wk-filter-row">
+        <label class="wk-field wk-field--grow">
+          <span class="wk-field__label">{{ 'adminShared.fields.search' | translate }}</span>
+          <span class="wk-search">
+            <i class="bi bi-search wk-search__icon" aria-hidden="true"></i>
+            <input type="search" class="form-control form-control-sm wk-search__input" name="q" [value]="query()"
+                   (input)="setQuery($any($event.target).value)"
+                   [placeholder]="'adminConfigVehicleTypes.search' | translate" [attr.aria-label]="'adminConfigVehicleTypes.search' | translate" />
+          </span>
+        </label>
+        <span class="wk-hint cfg-count">{{ 'adminConfigContent.resultsCount' | translate: { count: visible().length } }}</span>
+      </div>
+    </div>
+
+    <app-loading-state *ngIf="loading() && !types().length"></app-loading-state>
+    <app-error-state *ngIf="loadError() && !loading()" [message]="loadError()" (retry)="load()"></app-error-state>
+
+    <div class="table-surface" *ngIf="!loadError()">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminConfigVehicleTypes.title' | translate }}</h2></div>
+        <span class="wk-chip wk-chip--neutral">{{ visible().length }}</span>
+      </div>
+      <div class="table-surface__body">
+        <rou-common-table [columns]="columns" [rows]="visible()" [isLoading]="loading()" [hasError]="false"
+                          [emptyMessage]="'adminConfigVehicleTypes.empty' | translate" [showActionsColumn]="true"
+                          [clickableRows]="canUpdate" (rowClick)="openEdit($event)">
+          <ng-template #rowActions let-t>
+            <div class="wk-actions wk-nowrap" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" [checked]="t.active" [disabled]="busyCode() === t.code || !canToggle(t)"
+                       (click)="$event.preventDefault(); toggleActive(t)"
+                       [attr.aria-label]="(t.active ? 'adminConfigVehicleTypes.defaultOn' : 'adminConfigVehicleTypes.defaultOff') | translate" />
+              </div>
+              <ng-container *rouHasPrivilege="'CONFIG_VEHICLE_TYPE_UPDATE'">
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openEdit(t)">{{ 'adminShared.buttons.edit' | translate }}</button>
+              </ng-container>
+            </div>
+          </ng-template>
+        </rou-common-table>
+      </div>
+    </div>
+  </div>
+
+  <section class="wk-panel cfg-form" *ngIf="drawerOpen()" aria-labelledby="cfgFormTitle">
+    <header class="wk-panel__head">
+      <h3 class="wk-panel__title" id="cfgFormTitle" #formHeading tabindex="-1">
+        <i class="bi bi-truck-front" aria-hidden="true"></i> {{ (editing() ? 'adminConfigVehicleTypes.edit' : 'adminConfigVehicleTypes.add') | translate }}
+      </h3>
+      <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="closeDrawer()" [disabled]="saving()">
+        <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminConfigContent.backToList' | translate }}
+      </button>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="save()" id="vehicleTypeForm" novalidate>
+      <section class="wk-section">
+        <h4 class="wk-section__title"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'adminConfigContent.sections.details' | translate }}</h4>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="vtName">{{ 'adminConfigVehicleTypes.name' | translate }}</label>
+            <input id="vtName" class="form-control" formControlName="name" [maxlength]="nameMax"
+                   [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid" />
+            <div class="invalid-feedback d-block" *ngIf="form.controls.name.touched && form.controls.name.errors as e">
+              {{ e['server'] || ('adminShared.validation.required' | translate: { field: ('adminConfigVehicleTypes.name' | translate) }) }}
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="vtCode">{{ 'adminConfigVehicleTypes.code' | translate }}</label>
+            <input id="vtCode" class="form-control" formControlName="code" autocomplete="off" (input)="upperCode()"
+                   [class.is-invalid]="form.controls.code.touched && form.controls.code.invalid" />
+            <div class="form-text">{{ 'adminConfigVehicleTypes.codeHint' | translate }}</div>
+            <div class="invalid-feedback d-block" *ngIf="form.controls.code.touched && form.controls.code.errors as e">
+              {{ e['server'] || ('adminConfigVehicleTypes.codeInvalid' | translate) }}
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="vtCategory">{{ 'adminConfigVehicleTypes.category' | translate }}</label>
+            <select id="vtCategory" class="form-select" formControlName="category">
+              <option *ngFor="let c of categories" [value]="c.value">{{ c.labelKey | translate }}</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="vtIcon">{{ 'adminConfigVehicleTypes.icon' | translate }}</label>
+            <input id="vtIcon" class="form-control" formControlName="icon" [maxlength]="iconMax" autocomplete="off"
+                   [class.is-invalid]="form.controls.icon.touched && form.controls.icon.invalid" />
+            <div class="form-text">{{ 'adminConfigVehicleTypes.iconHint' | translate }}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wk-section">
+        <h4 class="wk-section__title"><i class="bi bi-people" aria-hidden="true"></i> {{ 'adminConfigVehicleTypes.sections.capacity' | translate }}</h4>
+        <div class="row g-3 align-items-end">
+          <div class="col-sm-4">
+            <label class="form-label" for="vtCapacity">{{ 'adminConfigVehicleTypes.capacity' | translate }}</label>
+            <input id="vtCapacity" type="number" class="form-control" formControlName="passengerCapacity" [min]="capacityMin" [max]="capacityMax" step="1"
+                   [class.is-invalid]="form.controls.passengerCapacity.touched && form.controls.passengerCapacity.invalid" />
+            <div class="form-text">{{ 'adminConfigVehicleTypes.capacityHint' | translate }}</div>
+            <div class="invalid-feedback d-block" *ngIf="form.controls.passengerCapacity.touched && form.controls.passengerCapacity.errors as e">
+              {{ e['server'] || ('adminConfigVehicleTypes.capacityRange' | translate: { min: capacityMin, max: capacityMax }) }}
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label" for="vtOrder">{{ 'adminConfigVehicleTypes.sortOrder' | translate }}</label>
+            <input id="vtOrder" type="number" class="form-control" formControlName="sortOrder" step="1" />
+          </div>
+          <div class="col-sm-4">
+            <div class="form-check form-switch">
+              <input id="vtAc" class="form-check-input" type="checkbox" formControlName="airConditioned" />
+              <label class="form-check-label" for="vtAc">{{ 'adminConfigVehicleTypes.airConditioned' | translate }}</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wk-section">
+        <h4 class="wk-section__title"><i class="bi bi-toggles" aria-hidden="true"></i> {{ 'adminConfigVehicleTypes.sections.availability' | translate }}</h4>
+        <div class="form-check form-switch">
+          <input id="vtActive" class="form-check-input" type="checkbox" formControlName="active" />
+          <label class="form-check-label" for="vtActive">{{ 'adminConfigVehicleTypes.defaultOn' | translate }}</label>
+        </div>
+        <div class="form-text">{{ 'adminConfigVehicleTypes.defaultHint' | translate }}</div>
+      </section>
+    </form>
+
+    <section class="wk-section" *ngIf="editing() && canViewCitySwitches">
+      <h4 class="wk-section__title"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ 'adminConfigVehicleTypes.sections.cities' | translate }}</h4>
+      <p class="wk-hint">{{ 'adminConfigVehicleTypes.citiesHint' | translate }}</p>
+      <app-loading-state *ngIf="citiesLoading() && !cities().length"></app-loading-state>
+      <div class="wk-hint" *ngIf="!citiesLoading() && !cities().length">{{ 'adminConfigVehicleTypes.citiesEmpty' | translate }}</div>
+      <div class="vt-cities" *ngIf="cities().length">
+        <div class="vt-city" *ngFor="let city of cities()">
+          <span class="vt-city__name">
+            <strong>{{ city.name }}</strong>
+            <span class="wk-hint">
+              {{ city.code }} · {{ (cityOverrides(city.code) ? 'adminConfigVehicleTypes.cityOwnSwitch' : 'adminConfigVehicleTypes.cityFollowsDefault') | translate }}
+            </span>
+          </span>
+          <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" role="switch" [checked]="cityAvailable(city.code)"
+                   [disabled]="busyCity() === city.code || !canSwitchCities"
+                   (click)="$event.preventDefault(); toggleCity(city)"
+                   [attr.aria-label]="('adminConfigVehicleTypes.availableIn' | translate: { city: city.name })" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wk-actions cfg-form__footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="closeDrawer()" [disabled]="saving()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+      <button type="submit" form="vehicleTypeForm" class="btn btn-primary" [disabled]="saving()">
+        <span class="spinner-border spinner-border-sm me-1" *ngIf="saving()" aria-hidden="true"></span>
+        {{ 'adminShared.buttons.save' | translate }}
+      </button>
+    </div>
+  </section>
+</div>

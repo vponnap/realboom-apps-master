@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Default approval flow for onboarding types that need human review (the Driver type in
+      Rider_OnboardingService's default seeder). Two reviewers' decisions, in order:
+
+        Start -> "Verify documents" -> (APPROVED) -> "Final approval" -> (APPROVED) -> Approved
+                                     \-(REJECTED) -> Rejected          \-(REJECTED) -> Rejected
+
+      Every task is completed with the variable "decision" = APPROVED or REJECTED (and an optional
+      "reason"), the same contract as generic-review, so Rider_OnboardingService's Approve / Reject
+      buttons work unchanged: Approve moves the application to the next step, Reject ends it. Only
+      the two end events call back to the onboarding service, so the applicant's status changes once,
+      when the last step is decided.
+
+      This is a starting point. Edit it in the admin console (Workflow > Definitions) - add or remove
+      steps, rename them - without touching the onboarding service; a type picks its process by key.
+    -->
+    <process id="onboarding-two-step-review" name="Onboarding two-step review" isExecutable="true">
+
+        <startEvent id="startEvent" name="Submitted"/>
+
+        <userTask id="documentCheck" name="Verify documents"/>
+
+        <exclusiveGateway id="documentDecision" name="Documents OK?"/>
+
+        <userTask id="finalApproval" name="Final approval"/>
+
+        <exclusiveGateway id="finalDecision" name="Approve?"/>
+
+        <endEvent id="endApproved" name="Approved">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <endEvent id="endRejected" name="Rejected">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="documentCheck"/>
+        <sequenceFlow id="flowDocumentsDecided" sourceRef="documentCheck" targetRef="documentDecision"/>
+
+        <sequenceFlow id="flowDocumentsOk" name="Approved" sourceRef="documentDecision" targetRef="finalApproval">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVED'}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowDocumentsRejected" name="Rejected" sourceRef="documentDecision" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'REJECTED'}]]></conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flowFinalDecided" sourceRef="finalApproval" targetRef="finalDecision"/>
+
+        <sequenceFlow id="flowFinalApproved" name="Approved" sourceRef="finalDecision" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVED'}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowFinalRejected" name="Rejected" sourceRef="finalDecision" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'REJECTED'}]]></conditionExpression>
+        </sequenceFlow>
+
+    </process>
+</definitions>

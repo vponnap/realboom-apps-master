@@ -1,0 +1,141 @@
+// The sign-up screens reuse the login card (backdrop, fields, buttons) from login.scss; this adds only what a longer form needs.
+// Logical properties keep it correct in right-to-left languages; spacing follows one scale (0.5 / 0.75 / 1rem).
+.register-card {
+  width: min(100%, 560px);
+}
+
+.register-step {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--edu-muted, #667085);
+}
+
+.register-state {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 1rem;
+  color: var(--edu-muted, #667085);
+}
+
+.register-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+}
+
+.field-group--wide {
+  grid-column: 1 / -1;
+}
+
+.register-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  input {
+    margin-block-start: 0.2rem;
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+  }
+}
+
+select.input {
+  appearance: auto;
+}
+
+.register-link {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.register-signin {
+  margin-block-start: 1rem;
+  text-align: center;
+}
+
+.register-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.register-next {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(27, 42, 74, 0.12);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+  }
+
+  .bi {
+    margin-block-start: 0.1rem;
+    color: var(--button-accent-start, #d4a017);
+  }
+}
+
+@media (max-width: 620px) {
+  .register-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field-hint {
+  margin: 0.28rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-muted, #64748b);
+}
+
+// the rejection list on step 2: one line per thing to fix
+.register-issues {
+  margin: 0.4rem 0 0;
+  padding-inline-start: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+// "Change my details" becomes the main action when the details themselves have to be corrected
+.login-submit.register-fix {
+  margin-top: 0.75rem;
+}
+
+// The shared phone picker (flag, calling code, number) fills the field like the text inputs beside it. The screen shows its own
+// translated message under the field (it also fires when Continue is pressed without touching the picker), as the login screen does.
+.register-phone {
+  display: block;
+  width: 100%;
+
+  ::ng-deep .phone-number-input__error {
+    display: none;
+  }
+}
+
+// The shared searchable drop-down takes the look of the text inputs beside it (same height, border, radius, background, size).
+.register-select {
+  display: block;
+  width: 100%;
+  --rou-ss-min-height: 44px;
+  --rou-ss-border-width: 1px;
+  --rou-ss-border: rgba(17, 42, 82, 0.16);
+  --rou-ss-radius: 10px;
+  --rou-ss-bg: #edf4ff;
+  --rou-ss-color: #101828;
+  --rou-ss-font-size: 0.88rem;
+  --rou-ss-padding: 0.64rem 0.9rem;
+}

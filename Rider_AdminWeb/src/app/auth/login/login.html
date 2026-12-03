@@ -1,0 +1,156 @@
+<main class="login-page">
+  <section class="login-shell" [attr.aria-label]="'auth.login.ariaLabel' | translate: { appName }">
+    <div class="login-story">
+      <div class="story-badge">{{ 'auth.login.story.badge' | translate: { appName } }}</div>
+
+      <h1>{{ 'auth.login.story.headline' | translate }}</h1>
+
+      <p class="story-copy">
+        {{ 'auth.login.story.copy' | translate }}
+      </p>
+
+      <div class="feature-list" [attr.aria-label]="'auth.login.features.ariaLabel' | translate">
+        <div class="feature-row">
+          <span>01</span>
+          <p>{{ 'auth.login.features.workspace' | translate }}</p>
+        </div>
+        <div class="feature-row">
+          <span>02</span>
+          <p>{{ 'auth.login.features.approvals' | translate }}</p>
+        </div>
+        <div class="feature-row">
+          <span>03</span>
+          <p>{{ 'auth.login.features.support' | translate }}</p>
+        </div>
+      </div>
+
+      <div class="story-stats" [attr.aria-label]="'auth.login.stats.ariaLabel' | translate">
+        <div>
+          <strong>24/7</strong>
+          <span>{{ 'auth.login.stats.operatorAccess' | translate }}</span>
+        </div>
+        <div>
+          <strong>99.9%</strong>
+          <span>{{ 'auth.login.stats.serviceUptime' | translate }}</span>
+        </div>
+        <div>
+          <strong>{{ 'auth.login.stats.secure' | translate }}</strong>
+          <span>{{ 'auth.login.stats.protectedSignIn' | translate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="login-panel" [attr.aria-label]="'auth.login.panelAriaLabel' | translate">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-logo-box">
+            <img src="assets/bestride-logo.svg" [alt]="'auth.login.logoAlt' | translate: { appName }" class="login-logo" />
+          </div>
+          <div>
+            <h2>{{ 'auth.login.brand.title' | translate: { appName } }}</h2>
+            <p>{{ 'auth.login.brand.tagline' | translate: { appName } }}</p>
+          </div>
+        </div>
+
+        <div class="login-heading">
+          <h3>{{ 'auth.login.heading.title' | translate }}</h3>
+          <p>{{ 'auth.login.heading.subtitle' | translate }}</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="field-group">
+            <label class="label" for="email">{{ 'auth.login.form.identifier.label' | translate }} <span>*</span></label>
+            <div class="input-wrapper">
+              <i class="bi bi-person input-icon"></i>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="admin@bestride.in"
+                class="input with-icon"
+                autocomplete="email"
+              />
+            </div>
+            <p class="field-error" *ngIf="emailCtrl?.touched && emailCtrl?.errors?.['required']">
+              {{ 'auth.login.form.identifier.required' | translate }}
+            </p>
+            <p class="field-error" *ngIf="emailCtrl?.touched && emailCtrl?.errors?.['email']">
+              {{ 'auth.login.form.identifier.invalid' | translate }}
+            </p>
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="password">{{ 'auth.login.form.password.label' | translate }} <span>*</span></label>
+            <div class="input-wrapper">
+              <i class="bi bi-lock input-icon"></i>
+              <input
+                id="password"
+                [type]="hidePassword ? 'password' : 'text'"
+                formControlName="password"
+                [placeholder]="'auth.login.form.password.placeholder' | translate"
+                class="input with-icon with-suffix"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="input-suffix-btn"
+                (click)="hidePassword = !hidePassword"
+                tabindex="-1"
+                [attr.aria-label]="(hidePassword ? 'auth.login.form.password.show' : 'auth.login.form.password.hide') | translate"
+              >
+                <i class="bi" [class.bi-eye]="hidePassword" [class.bi-eye-slash]="!hidePassword"></i>
+              </button>
+            </div>
+            <p class="field-error" *ngIf="passwordCtrl?.touched && passwordCtrl?.errors?.['required']">
+              {{ 'auth.login.form.password.required' | translate }}
+            </p>
+            <p class="field-hint" *ngIf="!passwordCtrl?.touched || !passwordCtrl?.errors?.['minlength']">
+              {{ 'auth.login.form.password.minLength' | translate }}
+            </p>
+            <p class="field-error" *ngIf="passwordCtrl?.touched && passwordCtrl?.errors?.['minlength']">
+              {{ 'auth.login.form.password.minLength' | translate }}
+            </p>
+          </div>
+
+          <div class="field-group" *ngIf="showTotp">
+            <label class="label" for="totp">{{ 'auth.login.form.totp.label' | translate }}</label>
+            <div class="input-wrapper">
+              <i class="bi bi-shield-lock input-icon"></i>
+              <input
+                id="totp"
+                type="text"
+                formControlName="totp_code"
+                placeholder="123456"
+                class="input with-icon"
+                maxlength="6"
+                autocomplete="one-time-code"
+              />
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-option">
+              <input type="checkbox" />
+              <span>{{ 'auth.login.form.rememberMe' | translate }}</span>
+            </label>
+            <button type="button" class="text-button" (click)="goToForgotPassword()">{{ 'auth.login.form.forgotPassword' | translate }}</button>
+          </div>
+
+          <button type="submit" class="login-submit" [disabled]="loading || form.invalid">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm"></span>
+            {{ (loading ? 'auth.login.actions.signingIn' : (showTotp ? 'auth.login.actions.verifyAndSignIn' : 'auth.login.actions.login')) | translate }}
+          </button>
+        </form>
+
+        <p class="create-account">{{ 'auth.login.links.noAccount' | translate }} <a routerLink="/vendor/register">{{ 'auth.login.links.createNew' | translate }}</a></p>
+
+        <div class="trust-row" [attr.aria-label]="'auth.login.trust.ariaLabel' | translate">
+          <span><i class="bi bi-lock-fill"></i> {{ 'auth.login.trust.ssl' | translate }}</span>
+          <span><i class="bi bi-check-square-fill"></i> {{ 'auth.login.trust.soc2' | translate }}</span>
+          <span><i class="bi bi-clock-fill"></i> {{ 'auth.login.trust.uptime' | translate }}</span>
+        </div>
+      </div>
+    </aside>
+  </section>
+  <span class="powered-by">{{ 'auth.login.poweredBy' | translate: { company: 'Heuristiq' } }}</span>
+</main>

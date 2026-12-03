@@ -1,0 +1,12 @@
+@use '../../../shared/styles/workspace-ui' as wk;
+
+@include wk.host;
+@include wk.money-field;
+@include wk.notes;
+@include wk.tabs;
+@include wk.text-utils;
+@include wk.table-utils;
+@include wk.touch;
+
+.value-form__fields { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.value-form__footer { justify-content: flex-end; margin-block-start: wk.$space-4; }

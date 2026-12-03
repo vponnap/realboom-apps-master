@@ -1,0 +1,323 @@
+.plans {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.plans-current,
+.plans-wait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.25rem;
+  background: var(--workspace-panel);
+
+  h2 {
+    margin: 0.3rem 0 0;
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    color: var(--edu-muted);
+  }
+}
+
+.plans-wait {
+  border-color: var(--button-accent-start);
+  background: var(--theme-highlight-soft);
+}
+
+.plans-wait__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.plans-current__badge {
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--bs-success, #198754);
+
+  &--off {
+    background: var(--edu-muted);
+  }
+}
+
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.1rem;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.25rem;
+  background: var(--workspace-panel);
+  position: relative;
+  text-align: center;
+
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  .btn-primary {
+    margin-top: 0.75rem;
+  }
+}
+
+.plan__price {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--button-accent-start);
+}
+
+.plan__duration {
+  margin: 0;
+  color: var(--edu-muted);
+}
+
+.plan--recommended {
+  border-color: var(--button-accent-start);
+  box-shadow: 0 0 0 1px var(--button-accent-start);
+}
+
+.plan--current {
+  background: var(--theme-highlight-soft);
+}
+
+.plan__ribbon {
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.15rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--button-accent-start);
+  white-space: nowrap;
+}
+
+.plan__tier {
+  align-self: center;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--edu-muted);
+  background: var(--theme-highlight-soft);
+}
+
+.plan__tagline {
+  margin: 0;
+  color: var(--edu-muted);
+  font-size: 0.9rem;
+}
+
+.plan__was {
+  margin-left: 0.4rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--edu-muted);
+  text-decoration: line-through;
+}
+
+.plan__save {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--bs-success, #198754);
+}
+
+.plan__permonth {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--edu-muted);
+}
+
+.plan__includes {
+  margin: 0.8rem 0 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--edu-muted);
+}
+
+.plan__benefits {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  text-align: left;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+
+    i {
+      margin-top: 0.15rem;
+      color: var(--bs-success, #198754);
+    }
+  }
+}
+
+.plan__benefit--off {
+  color: var(--edu-muted);
+
+  i {
+    color: var(--edu-muted) !important;
+  }
+}
+
+.plan__current {
+  margin: 0.6rem 0 0;
+  font-weight: 700;
+  color: var(--button-accent-start);
+}
+
+.plan-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  h2 {
+    margin: 0.5rem 0 0;
+    font-size: 1.15rem;
+  }
+}
+
+.plan-history__sub {
+  margin: 0 0 0.5rem;
+  color: var(--edu-muted);
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.history-item {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1rem;
+  background: var(--workspace-panel);
+
+  &--current {
+    border-color: var(--button-accent-start);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  &__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+
+    i {
+      color: var(--button-accent-start);
+    }
+  }
+
+  &__status {
+    padding: 0.1rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--edu-muted);
+    background: var(--theme-highlight-soft);
+
+    &[data-status='ACTIVE'] {
+      color: #fff;
+      background: var(--bs-success, #198754);
+    }
+  }
+
+  &__period {
+    margin: 0.35rem 0 0;
+    color: var(--edu-muted);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  &__facts {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    font-size: 0.9rem;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    i {
+      color: var(--edu-muted);
+    }
+  }
+}
+
+// Shown instead of the Buy / Extend buttons while plans are assigned by staff.
+.plans-note {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-block-end: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--theme-soft-border, rgba(27, 42, 74, 0.14));
+  border-inline-start: 4px solid var(--button-accent-start, #d4a017);
+  border-radius: 12px;
+  background: var(--theme-highlight-soft, rgba(212, 160, 23, 0.1));
+
+  > .bi {
+    margin-block-start: 0.15rem;
+    color: var(--button-accent-end, #a67d0e);
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: var(--edu-muted, #5a6a7e);
+  }
+}

@@ -1,0 +1,94 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminDrivers.page.kicker' | translate"
+    [title]="'adminDrivers.page.title' | translate"
+    [subtitle]="'adminDrivers.page.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="loadDrivers()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+      <button *rouHasPrivilege="'ADMIN_DRIVER_ONBOARDING_REGISTER'" type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="navigateToOnboard()">
+        <i class="bi bi-person-plus-fill" aria-hidden="true"></i> {{ 'adminDrivers.page.onboardDriver' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminDrivers"></rou-screen-help>
+
+  <!-- Stat cards -->
+  <rou-stat-cards *ngIf="!loading || drivers.length" [stats]="statCards" data-testid="driver-stats"></rou-stat-cards>
+
+  <div class="wk-note wk-note--info" *ngIf="vendorId">
+    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+    <div>
+      {{ 'adminDrivers.vendorFilter.showing' | translate }} <strong>{{ vendorId }}</strong>
+      <a [routerLink]="[]" [queryParams]="{ vendor_id: null }" class="ms-2">{{ 'adminDrivers.vendorFilter.clear' | translate }}</a>
+    </div>
+  </div>
+
+  <!-- Tabs + search -->
+  <div class="wk-toolbar">
+    <div class="tab-toggle">
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'pending'" (click)="setTab('pending')">
+        <i class="bi bi-clock-history" aria-hidden="true"></i> {{ 'adminDrivers.tabs.kycPending' | translate }}
+        <span class="wk-tab-count wk-tab-count--warn" *ngIf="totalPending > 0">{{ totalPending }}</span>
+      </button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+        <i class="bi bi-people-fill" aria-hidden="true"></i> {{ 'adminDrivers.tabs.all' | translate }}
+        <span class="wk-tab-count" *ngIf="activeTab === 'all' && total > 0">{{ total }}</span>
+      </button>
+    </div>
+    <div class="wk-search">
+      <i class="bi bi-search wk-search__icon" aria-hidden="true"></i>
+      <input type="search" class="form-control wk-search__input" [placeholder]="'adminDrivers.search.placeholder' | translate"
+        [attr.aria-label]="'adminDrivers.search.placeholder' | translate" [(ngModel)]="searchTerm" />
+    </div>
+  </div>
+
+  <!-- List -->
+  <section class="wk-list">
+    <div class="wk-list__head">
+      <h2 class="wk-list__title">
+        {{ (activeTab === 'pending' ? 'adminDrivers.tabs.kycPending' : 'adminDrivers.tabs.all') | translate }}
+        <span class="wk-chip wk-chip--brand">{{ total | number }}</span>
+      </h2>
+    </div>
+
+    <app-loading-state *ngIf="loading && !drivers.length" [label]="'adminDrivers.loading' | translate"></app-loading-state>
+    <app-error-state *ngIf="hasError && !loading" [title]="'adminDrivers.error.title' | translate"
+      [message]="'adminDrivers.error.body' | translate" (retry)="loadDrivers()"></app-error-state>
+
+    <rou-common-table *ngIf="!hasError" [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+      [emptyMessage]="'adminDrivers.empty.title' | translate" [showActionsColumn]="true"
+      [actionsLabel]="'adminDrivers.table.actions' | translate" [clickableRows]="true" (rowClick)="openDriver($event)">
+      <ng-template #rowActions let-driver>
+        <div class="wk-actions wk-nowrap" (click)="$event.stopPropagation()">
+          <span *ngIf="actionDriverId === idOf(driver)" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          <button type="button" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" (click)="openDriver(driver)">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            {{ (isKycPending(driver) ? 'adminDrivers.menu.review' : 'adminShared.buttons.view') | translate }}
+          </button>
+          <ng-container *rouHasPrivilege="'ADMIN_DRIVER_SUSPEND'">
+            <button type="button" *ngIf="driver.status === 'ACTIVE'" class="btn btn-outline-warning btn-sm" [disabled]="actionDriverId === idOf(driver)"
+              [title]="'adminDrivers.menu.suspend' | translate" [attr.aria-label]="'adminDrivers.menu.suspend' | translate" (click)="suspendDriver(driver, $event)">
+              <i class="bi bi-pause-circle" aria-hidden="true"></i>
+            </button>
+          </ng-container>
+          <ng-container *rouHasPrivilege="'ADMIN_DRIVER_REACTIVATE'">
+            <button type="button" *ngIf="driver.status === 'SUSPENDED'" class="btn btn-outline-success btn-sm" [disabled]="actionDriverId === idOf(driver)"
+              [title]="'adminDrivers.menu.activate' | translate" [attr.aria-label]="'adminDrivers.menu.activate' | translate" (click)="activateDriver(driver, $event)">
+              <i class="bi bi-play-circle" aria-hidden="true"></i>
+            </button>
+          </ng-container>
+        </div>
+      </ng-template>
+    </rou-common-table>
+
+    <rou-table-footer *ngIf="!hasError" [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="page * pageSize < total"
+      [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizeOptions" (pageChange)="onPage($event + 1)"
+      (sizeChange)="onPageSize($event)"></rou-table-footer>
+  </section>
+</div>

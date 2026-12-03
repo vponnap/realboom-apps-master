@@ -1,0 +1,63 @@
+<section class="wa">
+  <div class="wa__panes" [class.wa__panes--open]="partner">
+    <!-- Conversation list -->
+    <aside class="wa__list" [attr.aria-label]="'customerApp.messages.conversations' | translate">
+      <div class="wa__list-head">
+        <h2>{{ 'customerApp.messages.listTitle' | translate }}</h2>
+        <span class="wa__count" *ngIf="conversations.length">{{ conversations.length }}</span>
+      </div>
+
+      <div class="wa__search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" [value]="query" (input)="onSearch($event)" autocomplete="off"
+          [placeholder]="'customerApp.messages.search' | translate" [attr.aria-label]="'customerApp.messages.search' | translate" />
+      </div>
+
+      <p class="wa__note wa__note--error" *ngIf="failed && !loading" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>{{ 'customerApp.messages.errors.load' | translate }}
+      </p>
+      <p class="wa__note" *ngIf="noProfile">{{ 'customerApp.messages.noProfile' | translate }}</p>
+
+      <!-- Loading placeholders -->
+      <ul class="wa__rows" *ngIf="loading" aria-hidden="true">
+        <li class="wa__skeleton" *ngFor="let n of [1, 2, 3, 4, 5]"><span class="sk sk--avatar"></span><span class="sk-lines"><span class="sk"></span><span class="sk sk--short"></span></span></li>
+      </ul>
+
+      <div class="wa__empty" *ngIf="!loading && !failed && conversations.length === 0">
+        <span class="wa__empty-icon"><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+        <p>{{ 'customerApp.messages.empty' | translate }}</p>
+        <a class="btn-primary" routerLink="/interests" data-testid="empty-action">{{ 'customerApp.emptyActions.viewInterests' | translate }}</a>
+      </div>
+      <p class="wa__note" *ngIf="!loading && conversations.length > 0 && filtered.length === 0">{{ 'customerApp.messages.noMatches' | translate }}</p>
+
+      <ul class="wa__rows" *ngIf="!loading">
+        <li *ngFor="let c of filtered; trackBy: trackConversation">
+          <button type="button" class="wa-row" [class.wa-row--active]="c.id === activeId" [attr.aria-current]="c.id === activeId ? 'true' : null" (click)="open(c)">
+            <span class="wa-row__photo">
+              <app-profile-photo [profileId]="c.otherProfileId" [photoId]="c.otherProfilePhotoId || null" [alt]="c.otherProfileFullName"></app-profile-photo>
+              <span class="wa-row__online" *ngIf="c.otherProfileOnline" [attr.aria-label]="'customerApp.messages.online' | translate"></span>
+            </span>
+            <span class="wa-row__body">
+              <span class="wa-row__top">
+                <span class="wa-row__name">{{ c.otherProfileFullName }}</span>
+                <span class="wa-row__time" *ngIf="c.lastMessageAt">{{ listTime(c.lastMessageAt) }}</span>
+              </span>
+              <span class="wa-row__preview">{{ c.lastMessagePreview || ('customerApp.messages.noMessagesShort' | translate) }}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Open thread, or the landing panel -->
+    <div class="wa__thread">
+      <app-chat-thread *ngIf="partner && ownProfileId" [partner]="partner" [conversationId]="activeId" [ownProfileId]="ownProfileId"
+        (sent)="onSent($event)" (closed)="close()"></app-chat-thread>
+      <div class="wa__landing" *ngIf="!partner">
+        <span class="wa__landing-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i></span>
+        <h3>{{ 'customerApp.nav.items.messages' | translate }}</h3>
+        <p>{{ 'customerApp.messages.choose' | translate }}</p>
+      </div>
+    </div>
+  </div>
+</section>

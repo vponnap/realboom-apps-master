@@ -1,0 +1,37 @@
+.qa-chart {
+  &__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-block-end: 0.5rem; }
+  &__svg { inline-size: 100%; block-size: 180px; display: block; overflow: visible; }
+  &__axis { stroke: var(--qa-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  &__tooltip { margin: 0.4rem 0 0; min-block-size: 1.4em; font-size: 0.85rem; color: var(--qa-muted); }
+  &__table { inline-size: 100%; margin-block-start: 0.5rem; th, td { text-align: start; } .qa-num { text-align: end; font-variant-numeric: tabular-nums; } }
+  &__toggle { font-size: 0.8rem; padding: 0.25rem 0.7rem; }
+}
+
+.qa-bar {
+  outline: none;
+  // 2px gap between stacked fills: the segment strokes use the surface colour.
+  &__segment { stroke: var(--card-surface, #fff); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  &:hover .qa-bar__segment, &:focus .qa-bar__segment { opacity: 0.85; }
+}
+
+.qa-line__point { stroke: var(--card-surface, #fff); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
+
+.qa-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+
+  &--column { flex-direction: column; }
+  &__swatch { display: inline-block; inline-size: 0.7rem; block-size: 0.7rem; border-radius: 3px; margin-inline-end: 0.35rem; }
+}
+
+.qa-donut {
+  &__body { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; }
+  &__svg { inline-size: 160px; block-size: 160px; }
+  &__value { font-size: 1.7rem; font-weight: 800; fill: var(--qa-ink); }
+  &__caption { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; fill: var(--qa-muted); }
+}

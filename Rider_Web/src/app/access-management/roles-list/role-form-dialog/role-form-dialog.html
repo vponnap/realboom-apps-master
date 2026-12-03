@@ -1,0 +1,214 @@
+<!-- ── Dialog mode (opened via MatDialog.open) — unchanged chrome ─────────── -->
+<div class="role-dialog" *ngIf="!isPageMode">
+  <div class="role-dialog__header">
+    <div class="role-dialog__header-icon"><i class="bi bi-shield-lock"></i></div>
+    <div class="role-dialog__header-text">
+      <h2>{{ title }}</h2>
+      <p>{{ 'accessManagement.roles.form.dialogSubtitle' | translate }}</p>
+    </div>
+    <button type="button" class="role-dialog__close" (click)="cancel()" [title]="'shared.appDialog.defaultCancel' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="role-dialog__body">
+    <ng-container *ngTemplateOutlet="bodyTpl"></ng-container>
+  </div>
+
+  <div class="role-dialog__footer">
+    <button type="button" class="btn-cancel" (click)="cancel()">{{ 'shared.adminCrud.cancel' | translate }}</button>
+    <ng-container *rouHasPrivilege="savePrivileges">
+      <button type="button" class="btn-accent" [disabled]="!canSubmit || isLoadingRole || isSaving" (click)="submit()">
+        {{ (isSaving ? 'shared.adminCrud.saving' : (data.mode === 'create' ? 'accessManagement.roles.form.createRole' : 'accessManagement.roles.form.updateRole')) | translate }}
+      </button>
+    </ng-container>
+  </div>
+</div>
+
+<!-- ── Page mode (activated as a route) — mirrors template-form's tf-page layout ── -->
+<div class="role-dialog--page tf-page" *ngIf="isPageMode">
+  <div class="tf-page-header">
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="tf-back-btn" (click)="cancel()" [title]="'shared.adminCrud.backToList' | translate">
+        <i class="bi bi-arrow-left-short"></i>
+      </button>
+      <div>
+        <h1 class="tf-title">{{ title }}</h1>
+        <nav class="tf-breadcrumb">
+          <span>{{ 'nav.sections.accessManagement' | translate }}</span>
+          <i class="bi bi-chevron-right tf-bc-sep"></i>
+          <span (click)="cancel()" class="tf-bc-link">{{ 'nav.items.roles' | translate }}</span>
+          <i class="bi bi-chevron-right tf-bc-sep"></i>
+          <span class="tf-bc-active">{{ title }}</span>
+        </nav>
+      </div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="tf-dirty-pill" *ngIf="hasChanges">
+        <i class="bi bi-dot"></i> {{ 'shared.adminCrud.unsavedChanges' | translate }}
+      </span>
+      <button class="btn btn-outline-secondary btn-sm px-3" (click)="cancel()" type="button">{{ 'shared.adminCrud.cancel' | translate }}</button>
+      <ng-container *rouHasPrivilege="savePrivileges">
+        <button class="btn btn-primary btn-sm px-4" (click)="submit()" [disabled]="!canSubmit || isLoadingRole || isSaving" type="button">
+          <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2" role="status"></span>
+          <i *ngIf="!isSaving" class="bi bi-check-lg me-1"></i>
+          {{ (data.mode === 'edit' ? 'shared.adminCrud.update' : 'shared.adminCrud.save') | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="card tf-card">
+    <div class="tf-card-header">
+      <i class="bi bi-shield-lock me-2"></i>{{ 'accessManagement.roles.form.dialogSubtitle' | translate }}
+    </div>
+    <div class="role-dialog__body">
+      <ng-container *ngTemplateOutlet="bodyTpl"></ng-container>
+    </div>
+  </div>
+</div>
+
+<!-- ── Shared body markup (rendered by both modes above) ──────────────────── -->
+<ng-template #bodyTpl>
+  <section class="role-step">
+    <div class="role-step__header">
+      <span class="role-step__badge">1</span>
+      <h3>{{ 'accessManagement.roles.form.roleDetails' | translate }}</h3>
+    </div>
+    <p class="perm-empty" *ngIf="isLoadingRole">{{ 'accessManagement.roles.form.loadingRole' | translate }}</p>
+    <div class="role-step__grid" *ngIf="!isLoadingRole">
+      <div class="field">
+        <label>{{ 'accessManagement.roles.fields.code' | translate }}<span>*</span></label>
+        <input type="text" [(ngModel)]="code" [attr.maxlength]="codeMaxLength" [attr.aria-invalid]="codeError ? 'true' : null"
+               [placeholder]="'accessManagement.roles.form.codePlaceholder' | translate">
+        <small class="role-step__error" role="alert" *ngIf="codeError as errorKey">{{ errorKey | translate }}</small>
+      </div>
+      <div class="field">
+        <label>{{ 'accessManagement.roles.fields.name' | translate }}</label>
+        <input type="text" [(ngModel)]="name" [placeholder]="'accessManagement.roles.form.namePlaceholder' | translate">
+      </div>
+      <div class="field">
+        <label>{{ 'accessManagement.roles.fields.description' | translate }}</label>
+        <input type="text" [(ngModel)]="description" [placeholder]="'accessManagement.roles.form.descriptionPlaceholder' | translate">
+      </div>
+    </div>
+    <label class="role-step__checkbox" *ngIf="canSetSystemRole">
+      <input type="checkbox" [(ngModel)]="systemRole">
+      <span>{{ 'accessManagement.roles.form.systemRoleCheckbox' | translate }}</span>
+    </label>
+  </section>
+
+  <section class="role-step">
+    <div class="role-step__header">
+      <span class="role-step__badge">2</span>
+      <h3>{{ 'accessManagement.roles.form.configurePermissions' | translate }}</h3>
+    </div>
+
+    <!-- Simple view: areas and features with None / View / Manage. Advanced view: every technical permission code. -->
+    <div class="role-access-switch">
+      <button type="button" class="btn-secondary" (click)="showAdvanced = !showAdvanced">
+        <i class="bi" [class.bi-sliders]="!showAdvanced" [class.bi-ui-checks-grid]="showAdvanced"></i>
+        {{ (showAdvanced ? 'accessManagement.roles.access.useSimple' : 'accessManagement.roles.access.useAdvanced') | translate }}
+      </button>
+    </div>
+
+    <app-role-access-picker *ngIf="!showAdvanced && !isLoadingPermissions" [permissions]="allPermissions"
+                            [selected]="selectedCodes" (selectedChange)="onAccessChange($event)"></app-role-access-picker>
+    <div class="role-access-skeleton" *ngIf="!showAdvanced && isLoadingPermissions" aria-busy="true"
+         [attr.aria-label]="'accessManagement.roles.form.loadingPermissions' | translate">
+      <span class="role-access-skeleton__bar"></span>
+      <span class="role-access-skeleton__row" *ngFor="let row of [1, 2, 3, 4, 5]"></span>
+    </div>
+
+    <ng-container *ngIf="showAdvanced">
+    <div class="perm-filter-bar">
+      <rou-searchable-select
+        class="perm-select"
+        [(ngModel)]="moduleDraft"
+        [allowOther]="false"
+        [placeholder]="'accessManagement.roles.form.allModules' | translate">
+        <rou-ss-option *ngFor="let m of moduleOptions" [value]="m" [label]="m"></rou-ss-option>
+      </rou-searchable-select>
+      <rou-searchable-select
+        class="perm-select"
+        [(ngModel)]="resourceDraft"
+        [allowOther]="false"
+        [placeholder]="'accessManagement.roles.form.allResources' | translate">
+        <rou-ss-option *ngFor="let r of resourceOptions" [value]="r" [label]="r"></rou-ss-option>
+      </rou-searchable-select>
+      <input
+        type="text"
+        class="perm-search-input"
+        [placeholder]="'accessManagement.roles.form.searchPlaceholder' | translate"
+        [(ngModel)]="searchDraft"
+        (keyup.enter)="searchPermissions()">
+      <button type="button" class="btn-search" (click)="searchPermissions()">
+        <i class="bi bi-search"></i> {{ 'shared.listPage.filter' | translate }}
+      </button>
+      <button type="button" class="btn-reset" (click)="resetPermissionFilter()">
+        <i class="bi bi-x-lg"></i> {{ 'accessManagement.roles.form.reset' | translate }}
+      </button>
+    </div>
+
+    <div class="perm-table-wrap">
+      <table class="common-table">
+        <thead>
+          <tr>
+            <th class="perm-col-select">
+              <input type="checkbox" [checked]="isAllPageSelected" (change)="toggleAllOnPage()">
+            </th>
+            <th>{{ 'accessManagement.roles.fields.code' | translate }}</th>
+            <th>{{ 'accessManagement.roles.form.module' | translate }}</th>
+            <th>{{ 'accessManagement.roles.form.resource' | translate }}</th>
+            <th>{{ 'accessManagement.roles.form.action' | translate }}</th>
+            <th>{{ 'accessManagement.roles.fields.description' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of pagedPermissions">
+            <td class="perm-col-select">
+              <input type="checkbox" [checked]="isSelected(p)" (change)="toggle(p)">
+            </td>
+            <td>{{ p.code }}</td>
+            <td>{{ p.module || '—' }}</td>
+            <td>{{ p.resource || '—' }}</td>
+            <td>{{ p.action || '—' }}</td>
+            <td>{{ p.displayName || p.description || '—' }}</td>
+          </tr>
+          <tr *ngIf="!isLoadingPermissions && filteredPermissions.length === 0">
+            <td colspan="6" class="perm-empty">{{ 'accessManagement.roles.form.noPermissionsMatch' | translate }}</td>
+          </tr>
+          <tr *ngIf="isLoadingPermissions">
+            <td colspan="6" class="perm-empty">{{ 'accessManagement.roles.form.loadingPermissions' | translate }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="perm-select-matching" *ngIf="filteredPermissions.length > pagedPermissions.length">
+      <button type="button" class="perm-link-btn" (click)="toggleAllFiltered()">
+        {{ (isAllFilteredSelected ? 'accessManagement.roles.form.clearAllMatching' : 'accessManagement.roles.form.selectAllMatching') | translate: { count: filteredPermissions.length } }}
+      </button>
+    </div>
+
+    <div class="fleet-footer" *ngIf="filteredPermissions.length > 0">
+      <span class="table-summary">{{ 'accessManagement.roles.form.showingRange' | translate: { from: permRangeStart, to: permRangeEnd, total: filteredPermissions.length } }}</span>
+      <div class="fleet-footer__controls">
+        <rou-searchable-select
+          class="fleet-page-size"
+          [ngModel]="permPageSize"
+          (ngModelChange)="onPermPageSizeChange($event)"
+          [allowOther]="false">
+          <rou-ss-option *ngFor="let size of permPageSizes" [value]="size" [label]="'shared.listPage.perPage' | translate: { count: size }"></rou-ss-option>
+        </rou-searchable-select>
+        <ul class="fleet-pagination">
+          <li [class.disabled]="permPage === 0"><button type="button" (click)="goToPermPage(permPage - 1)"><i class="bi bi-chevron-left"></i></button></li>
+          <li *ngFor="let n of permPageNumbers" [class.active]="n === permPage + 1"><button type="button" (click)="goToPermPage(n - 1)">{{ n }}</button></li>
+          <li [class.disabled]="permPage + 1 >= permTotalPages"><button type="button" (click)="goToPermPage(permPage + 1)"><i class="bi bi-chevron-right"></i></button></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="perm-count">{{ 'accessManagement.roles.form.permissionsSelected' | translate: { count: selectedCodes.size } }}</p>
+    </ng-container>
+  </section>
+</ng-template>

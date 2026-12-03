@@ -1,0 +1,47 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.quality.kicker' | translate"
+  [title]="'matrimonyOps.agent.quality.ratings.title' | translate"
+  [subtitle]="'matrimonyOps.agent.quality.ratings.subtitle' | translate"
+  [loading]="loading"
+>
+</rou-page-header>
+
+<div class="card">
+  <form [formGroup]="form" (ngSubmit)="load()">
+    <div class="form-group">
+      <label for="rating-agent">{{ 'matrimonyOps.agent.quality.ratings.agent' | translate }}</label>
+      <input id="rating-agent" type="text" class="form-control" maxlength="255" formControlName="agentUserId" />
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn-primary" [disabled]="loading">{{ 'matrimonyOps.agent.quality.ratings.show' | translate }}</button>
+    </div>
+  </form>
+</div>
+
+@if (summary) {
+  <div class="card">
+    @if (summary.count === 0) {
+      <p class="stat-hint">{{ 'matrimonyOps.agent.quality.ratings.none' | translate }}</p>
+    } @else {
+      <h4><i class="bi bi-star-fill"></i> {{ summary.average | number: '1.1-2' }} / 5</h4>
+      <p class="stat-hint">{{ 'matrimonyOps.agent.quality.ratings.basedOn' | translate: { count: summary.count } }}</p>
+      <ul class="list-unstyled">
+        @for (score of scores; track score) {
+          <li>{{ score }} <i class="bi bi-star-fill"></i> &ndash; {{ count(score) }}</li>
+        }
+      </ul>
+      <h5>{{ 'matrimonyOps.agent.quality.ratings.recent' | translate }}</h5>
+      <ul class="list-unstyled">
+        @for (rating of summary.recent; track $index) {
+          <li>
+            <strong>{{ rating.score }}/5</strong>
+            <span class="stat-hint">{{ rating.createdAt | date: 'mediumDate' }}</span>
+            @if (rating.comment) {
+              <div>{{ rating.comment }}</div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

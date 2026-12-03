@@ -1,0 +1,80 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminSos.kicker' | translate"
+  [title]="'adminSos.title' | translate"
+  [subtitle]="'adminSos.subtitle' | translate"
+  [lastUpdated]="lastUpdated"
+  [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+  [loading]="loading"
+  [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  <div actions class="wk-actions">
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+<rou-screen-help screen="adminSos"></rou-screen-help>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <rou-searchable-select
+    class="w-auto"
+    [(ngModel)]="status"
+    (ngModelChange)="onFilter()"
+    [ariaLabel]="'adminSos.filters.status' | translate"
+    [allowOther]="false"
+    [placeholder]="'adminSos.filters.allStatuses' | translate">
+    <rou-ss-option *ngFor="let s of statuses" [value]="s" [label]="statusLabel(s)"></rou-ss-option>
+  </rou-searchable-select>
+  <rou-searchable-select
+    class="w-auto"
+    [(ngModel)]="userType"
+    (ngModelChange)="onFilter()"
+    [ariaLabel]="'adminSos.filters.userType' | translate"
+    [allowOther]="false"
+    [placeholder]="'adminSos.filters.allUserTypes' | translate">
+    <rou-ss-option *ngFor="let t of userTypes" [value]="t" [label]="userTypeLabel(t)"></rou-ss-option>
+  </rou-searchable-select>
+</div>
+
+<app-inline-confirm *ngIf="pending as p"
+  [title]="(p.target === 'RESOLVED' ? 'adminSos.confirm.resolveTitle' : 'adminSos.confirm.acknowledgeTitle') | translate"
+  [message]="'adminSos.confirm.message' | translate: { ride: p.alert.rideId || ('adminShared.fields.none' | translate) }"
+  [confirmLabel]="(p.target === 'RESOLVED' ? 'adminSos.actions.resolve' : 'adminSos.actions.acknowledge') | translate"
+  [withReason]="true" [reasonRequired]="false" [reasonLabel]="'adminSos.confirm.note' | translate"
+  [maxLength]="noteMax" [busy]="saving" (confirmed)="confirm($event)" (cancelled)="cancelAsk()"></app-inline-confirm>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <h3 class="wk-panel__title">
+      {{ 'adminSos.title' | translate }}
+      <span class="wk-chip wk-chip--brand">{{ 'adminSos.count' | translate: { count: total } }}</span>
+    </h3>
+  </div>
+  <div class="table-surface__body">
+    <app-loading-state *ngIf="loading && !rows.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+    <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+    <rou-common-table *ngIf="!errorMessage" [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+      [emptyMessage]="'adminSos.empty' | translate" [showActionsColumn]="true">
+      <ng-template #rowActions let-a>
+        <a *ngIf="mapUrl(a) as url" class="btn btn-sm btn-outline-secondary me-1" [href]="url" target="_blank" rel="noopener noreferrer">
+          {{ 'adminSos.openMap' | translate }}
+        </a>
+<ng-container *rouHasPrivilege="'RIDE_SOS_STATUS_UPDATE'">
+        <button type="button" class="btn btn-sm btn-outline-primary me-1" *ngIf="canAcknowledge(a)" [disabled]="saving" (click)="ask(a, 'ACKNOWLEDGED')">
+          {{ 'adminSos.actions.acknowledge' | translate }}
+        </button>
+</ng-container>
+<ng-container *rouHasPrivilege="'RIDE_SOS_STATUS_UPDATE'">
+        <button type="button" class="btn btn-sm btn-primary" *ngIf="canResolve(a)" [disabled]="saving" (click)="ask(a, 'RESOLVED')">
+          {{ 'adminSos.actions.resolve' | translate }}
+        </button>
+</ng-container>
+      </ng-template>
+    </rou-common-table>
+    <rou-table-footer *ngIf="!errorMessage" [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="page * pageSize < total"
+      [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizeOptions" (pageChange)="onPage($event + 1)"
+      (sizeChange)="onPageSize($event)"></rou-table-footer>
+  </div>
+</div>
+</div>

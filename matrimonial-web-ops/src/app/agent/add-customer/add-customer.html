@@ -1,0 +1,115 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.addCustomer.kicker' | translate"
+  [title]="'matrimonyOps.agent.addCustomer.title' | translate"
+  [subtitle]="'matrimonyOps.agent.addCustomer.subtitle' | translate"
+>
+  <div actions>
+    <a routerLink=".." class="btn-secondary"><i class="bi bi-arrow-left"></i> {{ 'matrimonyOps.agent.addCustomer.back' | translate }}</a>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="addCustomer"></app-screen-help>
+
+@if (created) {
+  <div class="card result-card">
+    <h4><i class="bi bi-check-circle"></i> {{ 'matrimonyOps.agent.addCustomer.created.title' | translate: { email: created.email } }}</h4>
+    <p>{{ 'matrimonyOps.agent.addCustomer.created.signInNote' | translate }}</p>
+    @if (feeRecordedParams(created).amount) {
+      <p
+        [innerHTML]="'matrimonyOps.agent.addCustomer.created.feeRecorded' | translate: feeRecordedParams(created)"
+      ></p>
+    }
+    @if (created.accountStatus === 'ACTIVE') {
+      <p [innerHTML]="'matrimonyOps.agent.addCustomer.created.activated' | translate"></p>
+    } @else {
+      <p [innerHTML]="'matrimonyOps.agent.addCustomer.created.awaiting' | translate"></p>
+    }
+    <div class="actions">
+      <button type="button" *rouHasPrivilege="'MATRIMONY_AGENT_CUSTOMER_CREATE'" class="btn-primary" (click)="addAnother()">{{ 'matrimonyOps.agent.addCustomer.addAnother' | translate }}</button>
+      <a routerLink="../profile-media" [queryParams]="{ customer: created.userId }" class="btn-secondary">{{ 'matrimonyOps.agent.customerMedia.addLink' | translate }}</a>
+      <a routerLink="../consent" [queryParams]="{ customer: created.userId }" class="btn-secondary">{{ 'matrimonyOps.agent.addCustomer.recordConsent' | translate }}</a>
+      <a routerLink=".." class="btn-secondary">{{ 'matrimonyOps.agent.addCustomer.backToDashboard' | translate }}</a>
+    </div>
+  </div>
+} @else if (state === 'loading') {
+  <div class="card state-card" role="status">
+    <span class="spinner-border spinner-border-sm me-2"></span>
+    {{ 'matrimonyOps.agent.addCustomer.loading' | translate }}
+  </div>
+} @else if (state === 'error') {
+  <div class="card state-card" role="alert">
+    <div class="form-error">{{ loadError }}</div>
+    <div class="actions">
+      <button type="button" class="btn-primary" (click)="loadSteps()">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.agent.addCustomer.retry' | translate }}
+      </button>
+    </div>
+  </div>
+} @else {
+  <form *rouHasPrivilege="'MATRIMONY_AGENT_CUSTOMER_CREATE'" class="card form-card" novalidate (ngSubmit)="submit()">
+    <rou-onboarding-form
+      #mainForm
+      [steps]="mainSteps"
+      [optionOverrides]="optionOverrides"
+      [suggestions]="suggestions"
+      [searchableFields]="searchableFields"
+      [loadingFields]="loadingFields"
+      [failedFields]="failedFields"
+      (retryField)="retryOptions()"
+      [dependsOn]="dependsOn"
+      [optionLabel]="optionLabel"
+      [dateLimits]="dateLimits"
+      (answersChange)="onMainAnswers($event)"
+    ></rou-onboarding-form>
+
+    @if (feeApplies) {
+      <h4><i class="bi bi-cash-coin"></i> {{ 'matrimonyOps.agent.addCustomer.sections.fee' | translate }}</h4>
+      <div class="fee-box">
+        @if (plans.length) {
+          <label class="plan-label" for="plan-select">{{ 'matrimonyOps.agent.addCustomer.fee.planLabel' | translate }}</label>
+          <select id="plan-select" class="form-select plan-select" (change)="onPlanChange($any($event.target).value)">
+            <option value="">{{ 'matrimonyOps.agent.addCustomer.fee.planPlaceholder' | translate }}</option>
+            @for (plan of plans; track plan.id) {
+              <option [value]="plan.id" [selected]="plan.id === planId">{{ planLabel(plan) }}</option>
+            }
+          </select>
+        }
+        <div class="fee-caption">{{ 'matrimonyOps.agent.addCustomer.fee.amountToCollect' | translate }}</div>
+        <div class="fee-amount">{{ amountToCollect | rouMoney }}</div>
+        <p>
+          {{
+            (approvalRequired ? 'matrimonyOps.agent.addCustomer.fee.collectedNote' : 'matrimonyOps.agent.addCustomer.fee.collectedNoteActivates')
+              | translate
+          }}
+        </p>
+        <rou-onboarding-form
+          #paymentForm
+          [steps]="paymentSteps"
+          [hideStepTitles]="true"
+          [hiddenFields]="paymentHidden"
+          [optionOverrides]="optionOverrides"
+          [optionLabel]="optionLabel"
+          (answersChange)="onPaymentAnswers($event)"
+        ></rou-onboarding-form>
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="form-error">{{ errorMessage }}</div>
+    }
+
+    <div class="actions">
+      <button type="submit" class="btn-primary" [disabled]="saving">
+        @if (saving) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+        }
+        {{ 'matrimonyOps.agent.addCustomer.submit' | translate }}
+      </button>
+    </div>
+
+    <div class="note-box">
+      <i class="bi bi-info-circle"></i>
+      <span>{{ 'matrimonyOps.agent.addCustomer.note' | translate }}</span>
+    </div>
+  </form>
+}

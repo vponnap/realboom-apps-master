@@ -1,0 +1,62 @@
+@use '../../styles/workspace-ui' as wk;
+
+// Same look and gap as rou-shared-lib's rou-screen-help (Rider_Web screens): a soft brand-tinted card, 1rem below it.
+:host {
+  display: block;
+}
+
+.sh {
+  margin: 0 0 wk.$note-gap;
+  border: 1px solid color-mix(in srgb, #{wk.$brand} 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #{wk.$brand} 5%, transparent);
+  color: wk.$ink;
+  font-family: wk.$font;
+}
+
+.sh__toggle {
+  display: flex;
+  align-items: center;
+  gap: wk.$space-2;
+  width: 100%;
+  min-height: wk.$touch-target;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: start;
+  cursor: pointer;
+
+  span { flex: 1; }
+
+  > i:first-child { color: wk.$brand; }
+
+  &:focus-visible { @include wk.focus-ring; }
+}
+
+.sh__body {
+  padding: 0 wk.$space-4 wk.$space-3;
+  font-size: 0.85rem;
+}
+
+.sh__what {
+  margin: 0 0 0.4rem;
+}
+
+.sh__steps {
+  margin: 0 0 wk.$space-2;
+  padding-inline-start: wk.$space-5;
+
+  li { margin-block-end: 0.15rem; }
+}
+
+.sh__tip {
+  margin: 0;
+  font-size: 0.8rem;
+  color: wk.$muted;
+
+  i { margin-inline-end: wk.$space-1; }
+}

@@ -1,0 +1,34 @@
+// Chart panel: title + frequency/format selectors above an ApexCharts chart (the chart follows the host theme through
+// ThemeService). Colours come from the Rider_Web theme variables.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.apx-chart {
+  display: flex;
+  justify-content: center;
+}
+
+.graph-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--edu-ink, inherit);
+}
+
+.graph-toolbar {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--workspace-panel, transparent);
+}
+
+.graph-selector {
+  width: 150px;
+}
+
+.filter {
+  width: 200px !important;
+}

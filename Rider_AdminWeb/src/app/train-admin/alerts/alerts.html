@@ -1,0 +1,49 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminTrainAlerts.kicker' | translate"
+  [title]="'adminTrainAlerts.title' | translate"
+  [subtitle]="'adminTrainAlerts.subtitle' | translate"
+  [lastUpdated]="lastUpdated"
+  [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+  [loading]="loading"
+  [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  <div actions class="wk-actions">
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+<rou-screen-help screen="adminTrainAlerts"></rou-screen-help>
+
+<div class="wk-note" role="note" *ngIf="limitReached">
+  <i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminTrainAlerts.limit' | translate }}
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3" role="group" [attr.aria-label]="'adminTrainAlerts.filterSeverity' | translate">
+  <button *ngFor="let s of severities" type="button" class="btn btn-sm"
+    [class.btn-primary]="severity === s" [class.btn-outline-secondary]="severity !== s"
+    [attr.aria-pressed]="severity === s" (click)="select(s)">
+    {{ severityLabel(s) }} <span class="wk-chip">{{ count(s) }}</span>
+  </button>
+</div>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <h3 class="wk-panel__title">
+      {{ 'adminTrainAlerts.title' | translate }}
+      <span class="wk-chip wk-chip--brand">{{ 'adminTrainAlerts.count' | translate: { count: rows.length } }}</span>
+    </h3>
+  </div>
+  <div class="table-surface__body">
+    <app-loading-state *ngIf="loading && !all.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+    <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+    <rou-common-table *ngIf="!errorMessage" [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+      [emptyMessage]="'adminTrainAlerts.empty' | translate" [showActionsColumn]="true">
+      <ng-template #rowActions let-row>
+        <a *ngIf="link(row.type) as target" class="btn btn-sm btn-outline-primary" [routerLink]="target">{{ 'adminTrainAlerts.open' | translate }}</a>
+      </ng-template>
+    </rou-common-table>
+  </div>
+</div>
+</div>

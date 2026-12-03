@@ -1,0 +1,62 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+@include wk.list;
+
+.driver-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+
+  &__main { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+
+  &__avatar {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--rou-primary), #16a34a);
+  }
+
+  &__text { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+  &__name { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; color: wk.$ink; }
+  &__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+}
+
+.doc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid wk.$soft-border;
+
+  &:last-child { border-bottom: 0; }
+}
+
+.doc-list__meta { display: flex; align-items: center; gap: 0.5rem; }
+
+.doc-store__title {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: wk.$muted;
+}
+
+.wk-card .wk-section__title { margin-bottom: 0.9rem; }

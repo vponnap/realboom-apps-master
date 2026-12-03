@@ -1,0 +1,48 @@
+<div class="qa-chart">
+  <div class="qa-chart__head">
+    <ul class="qa-legend">
+      <li *ngFor="let s of statuses"><span class="qa-legend__swatch" [style.background]="colors[s]"></span>{{ statusKeys[s] | translate }}</li>
+    </ul>
+    <button type="button" class="btn-secondary qa-chart__toggle" (click)="showTable = !showTable" [attr.aria-pressed]="showTable">
+      {{ (showTable ? 'qaDashboard.charts.showChart' : 'qaDashboard.charts.showTable') | translate }}
+    </button>
+  </div>
+
+  <p class="qa-state" *ngIf="bars.length === 0">{{ 'qaDashboard.charts.empty' | translate }}</p>
+
+  <ng-container *ngIf="bars.length > 0 && !showTable">
+    <svg class="qa-chart__svg" role="img" [attr.viewBox]="'0 0 ' + view.width + ' ' + view.height" preserveAspectRatio="none"
+         [attr.aria-label]="'qaDashboard.charts.releaseLabel' | translate">
+      <line class="qa-chart__axis" [attr.x1]="view.paddingX" [attr.x2]="view.width - view.paddingX"
+            [attr.y1]="view.height - view.paddingBottom" [attr.y2]="view.height - view.paddingBottom"></line>
+      <g *ngFor="let bar of bars; trackBy: trackByRelease" class="qa-bar" (mouseenter)="hovered = bar" (mouseleave)="hovered = null"
+         (focus)="hovered = bar" (blur)="hovered = null" tabindex="0">
+        <rect *ngFor="let seg of bar.segments" [attr.x]="bar.x" [attr.width]="bar.width" [attr.y]="seg.y" [attr.height]="seg.height"
+              [attr.fill]="colors[seg.status]" rx="3" class="qa-bar__segment"></rect>
+        <rect [attr.x]="bar.x - 2" [attr.width]="bar.width + 4" y="0" [attr.height]="view.height" fill="transparent"></rect>
+      </g>
+    </svg>
+    <p class="qa-chart__tooltip" aria-live="polite">
+      <ng-container *ngIf="hovered as bar; else hint">
+        <strong>{{ bar.release }}</strong>
+        {{ 'qaDashboard.charts.tooltip' | translate: { passed: countOf(bar, 'PASSED'), failed: countOf(bar, 'FAILED'), skipped: countOf(bar, 'SKIPPED') } }}
+      </ng-container>
+      <ng-template #hint>{{ 'qaDashboard.charts.hoverHint' | translate }}</ng-template>
+    </p>
+  </ng-container>
+
+  <table class="common-table qa-chart__table" *ngIf="bars.length > 0 && showTable">
+    <thead>
+      <tr>
+        <th>{{ 'qaDashboard.columns.release' | translate }}</th>
+        <th class="qa-num" *ngFor="let s of statuses">{{ statusKeys[s] | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let bar of bars; trackBy: trackByRelease">
+        <td class="qa-mono">{{ bar.release }}</td>
+        <td class="qa-num" *ngFor="let s of statuses">{{ countOf(bar, s) }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

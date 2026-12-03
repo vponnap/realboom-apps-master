@@ -1,0 +1,55 @@
+<section class="credits">
+  <rou-page-header
+    [kicker]="'customerApp.nav.sections.more' | translate"
+    [title]="'customerApp.credits.title' | translate"
+    [subtitle]="'customerApp.credits.subtitle' | translate"
+    [loading]="loading">
+  </rou-page-header>
+  <rou-screen-help screen="credits"></rou-screen-help>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.credits.errors.load' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="load()">{{ 'customerApp.connections.retry' | translate }}</button>
+  </div>
+
+  <div class="credits-balance" *ngIf="summary as s">
+    <div class="credits-balance__main">
+      <span>{{ 'customerApp.credits.balance' | translate }}</span>
+      <strong>{{ money(s.balance) }}</strong>
+    </div>
+    <div class="credits-balance__side" *ngIf="hasHeld(s)">
+      <span>{{ 'customerApp.credits.held' | translate }}</span>
+      <strong>{{ money(s.held) }}</strong>
+    </div>
+  </div>
+
+  <ul class="credits-apps" *ngIf="summary && summary.perApp.length > 0">
+    <li *ngFor="let a of summary.perApp">
+      <strong>{{ a.appCode }}</strong>
+      <span>{{ 'customerApp.credits.in' | translate }}: {{ money(a.totalCredit) }}</span>
+      <span>{{ 'customerApp.credits.out' | translate }}: {{ money(a.totalDebit) }}</span>
+    </li>
+  </ul>
+
+  <h2 class="credits__heading">{{ 'customerApp.credits.history' | translate }}</h2>
+  <rou-common-table
+    [columns]="columns"
+    [rows]="rows"
+    [isLoading]="entriesLoading"
+    [hasError]="entriesFailed"
+    [errorMessage]="'customerApp.credits.errors.history' | translate"
+    [emptyMessage]="'customerApp.credits.empty' | translate"
+    [showActionsColumn]="false">
+  </rou-common-table>
+
+  <nav class="cu-pager" *ngIf="rows.length > 0 && (page > 0 || hasMore)" [attr.aria-label]="'customerApp.connections.pager' | translate">
+    <button type="button" class="btn-secondary" [disabled]="page === 0 || entriesLoading" (click)="loadEntries(page - 1)">
+      <i class="bi bi-chevron-left flip-rtl" aria-hidden="true"></i> {{ 'customerApp.interests.previous' | translate }}
+    </button>
+    <span>{{ page + 1 }}</span>
+    <button type="button" class="btn-secondary" [disabled]="!hasMore || entriesLoading" (click)="loadEntries(page + 1)">
+      {{ 'customerApp.interests.next' | translate }} <i class="bi bi-chevron-right flip-rtl" aria-hidden="true"></i>
+    </button>
+  </nav>
+</section>

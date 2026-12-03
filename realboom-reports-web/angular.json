@@ -1,0 +1,222 @@
+{
+	"$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+	"version": 1,
+	"cli": {
+		"packageManager": "npm",
+		"analytics": false
+	},
+	"newProjectRoot": "projects",
+	"projects": {
+		"realboom-reports-web": {
+			"projectType": "application",
+			"schematics": {
+				"@schematics/angular:component": {
+					"style": "scss",
+					"standalone": false
+				},
+				"@schematics/angular:directive": {
+					"standalone": false
+				},
+				"@schematics/angular:pipe": {
+					"standalone": false
+				}
+			},
+			"root": "",
+			"sourceRoot": "src",
+			"prefix": "app",
+			"architect": {
+				"build": {
+					"builder": "@angular-architects/native-federation-v4:build",
+					"options": {
+						"cacheExternalArtifacts": true
+					},
+					"configurations": {
+						"production": {
+							"target": "realboom-reports-web:esbuild:production"
+						},
+						"adityarailcab": {
+							"target": "realboom-reports-web:esbuild:adityarailcab"
+						},
+						"realboom": {
+							"target": "realboom-reports-web:esbuild:realboom"
+						},
+						"development": {
+							"target": "realboom-reports-web:esbuild:development",
+							"dev": true
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"serve": {
+					"builder": "@angular-architects/native-federation-v4:build",
+					"options": {
+						"target": "realboom-reports-web:serve-original:development",
+						"rebuildDelay": 500,
+						"cacheExternalArtifacts": true,
+						"dev": true,
+						"devServer": true,
+						"port": 0
+					}
+				},
+				"test": {
+					"builder": "@angular/build:unit-test",
+					"options": {
+						"buildTarget": "realboom-reports-web:esbuild:test",
+						"coverageInclude": [
+							"src/app/**/*.ts",
+							"src/app/**/*.html"
+						],
+						"coverageThresholds": {
+							"statements": 97,
+							"branches": 91,
+							"functions": 95,
+							"lines": 98
+						},
+						"coverageExclude": [
+							"src/**/*.spec.ts",
+							"src/testing/**",
+							"src/main.ts",
+							"src/environments/**",
+							"src/app/app-module.ts",
+							"src/app/remote-entry/reports-remote-entry-module.ts",
+							"src/app/reports-generic/reports-generic.module.ts",
+							"src/app/reports-generic/reports-generic-routing.module.ts",
+							"src/app/shared/shared.module.ts"
+						]
+					}
+				},
+				"esbuild": {
+					"builder": "@angular/build:application",
+					"options": {
+						"browser": "src/main.ts",
+						"polyfills": [
+							"zone.js"
+						],
+						"tsConfig": "tsconfig.app.json",
+						"inlineStyleLanguage": "scss",
+						"assets": [
+							{
+								"glob": "**/*",
+								"input": "public"
+							},
+							{
+								"glob": "**/*",
+								"input": "src/assets",
+								"output": "assets"
+							},
+							{
+								"glob": "{css,plugins}/**/*",
+								"input": "node_modules/luckysheet/dist",
+								"output": "luckysheet"
+							},
+							{
+								"glob": "luckysheet.umd.js",
+								"input": "node_modules/luckysheet/dist",
+								"output": "luckysheet"
+							}
+						],
+						"styles": [
+							"node_modules/bootstrap/dist/css/bootstrap.min.css",
+							"node_modules/bootstrap-icons/font/bootstrap-icons.css",
+							"node_modules/rou-shared-lib/theme/styles.scss",
+							"node_modules/rou-shared-lib/theme/typography.scss",
+							"src/styles.scss"
+						]
+					},
+					"configurations": {
+						"production": {
+							"budgets": [
+								{
+									"type": "initial",
+									"maximumWarning": "2MB",
+									"maximumError": "5MB"
+								},
+								{
+									"type": "anyComponentStyle",
+									"maximumWarning": "48kB",
+									"maximumError": "80kB"
+								}
+							],
+							"outputHashing": "all",
+							"optimization": {
+								"scripts": true,
+								"styles": {
+									"minify": true,
+									"inlineCritical": false
+								},
+								"fonts": true
+							}
+						},
+						"development": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.development.ts"
+								}
+							]
+						},
+						"adityarailcab": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.adityarailcab.ts"
+								}
+							]
+						},
+						"realboom": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.realboom.ts"
+								}
+							]
+						},
+						"test": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.development.ts"
+								}
+							],
+							"polyfills": []
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"serve-original": {
+					"builder": "@angular/build:dev-server",
+					"options": {
+						"port": 4300
+					},
+					"configurations": {
+						"production": {
+							"buildTarget": "realboom-reports-web:esbuild:production"
+						},
+						"development": {
+							"buildTarget": "realboom-reports-web:esbuild:development"
+						},
+						"adityarailcab": {
+							"buildTarget": "realboom-reports-web:esbuild:adityarailcab"
+						},
+						"realboom": {
+							"buildTarget": "realboom-reports-web:esbuild:realboom"
+						}
+					},
+					"defaultConfiguration": "development"
+				}
+			}
+		}
+	}
+}

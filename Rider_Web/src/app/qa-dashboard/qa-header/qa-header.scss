@@ -1,0 +1,26 @@
+.qa-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+.qa-switch {
+  display: inline-flex;
+  border: 1px solid var(--qa-border);
+  border-radius: 999px;
+  overflow: hidden;
+
+  &__option {
+    padding: 0.4rem 1.1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-weight: 600;
+
+    &--active { background: var(--button-accent-end, #0b6e4f); color: #fff; }
+  }
+}

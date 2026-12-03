@@ -1,0 +1,848 @@
+/*
+ * The operations portal's global design system (tokens, buttons, tables, forms, ...), written as a
+ * mixin so it can be scoped. It is always included inside :where(.pkm-ops-host) - zero specificity, so
+ * every rule keeps the specificity it had when it was global - and never at :root: inside Rider_Web
+ * these rules must not touch the host's own pages. Standalone, <html> carries the class; inside the host
+ * the remote's shell element and the portal's dialog panes carry it.
+ */
+@mixin ops-styles {
+  /* ---- Design tokens ----
+     Every colour is an alias of the shared theme's CSS variables (rou-shared-lib theme/styles.scss, set on <html>
+     by RouThemeService), so choosing a theme in Rider_Web / Rider_AdminWeb restyles the portal too. The second
+     argument of each var() is the Pasupu Kumkuma (light) value, used only when the portal runs standalone with
+     no host theme. The portal has no light/dark switch or accent palette of its own any more. */
+  & {
+    --kumkum: var(--rou-primary, #a31621);
+    --kumkum-dark: var(--rou-primary-dark, #7a0f18);
+    --kumkum-light: var(--rou-primary-light, #c53a45);
+    --kumkum-soft: var(--rou-primary-soft, #fbe7e9);
+    /* The primary hue as readable text/link colour (lighter than --kumkum on dark themes). */
+    --link: var(--rou-link, #a31621);
+    --on-primary: var(--rou-on-primary, #ffffff);
+
+    --pasupu: var(--rou-secondary, #e8a33d);
+    --pasupu-dark: var(--rou-secondary-dark, #c27f1e);
+    --pasupu-soft: var(--rou-secondary-soft, #fdf1dd);
+    --on-pasupu: var(--rou-on-secondary, #2b1810);
+
+    --haldi: var(--rou-secondary-dark, #c27f1e);
+    --haldi-soft: var(--rou-secondary-soft, #fdf1dd);
+
+    /* Status colours: the theme's pill text colours are the AA-checked ones for text. */
+    --success: var(--theme-success-pill-text, #2f7343);
+    --warning: var(--theme-pending-pill-text, #8f5b00);
+    --danger: var(--danger-text, #b3261e);
+    --info: #3f6fa8;
+
+    --success-soft: var(--theme-success-pill-bg, #e3f2e6);
+    --warning-soft: var(--theme-pending-pill-bg, #fbf0dc);
+    --info-soft: color-mix(in srgb, var(--info) 14%, transparent);
+
+    /* Neutrals map onto the theme's ink, panel and table tokens. */
+    --gray-50: var(--theme-table-head, #faf7f2);
+    --gray-100: var(--theme-soft-surface, #f3eee6);
+    --gray-200: var(--theme-table-border, #e8dfd1);
+    --gray-300: var(--field-border, #9c8a72);
+    --gray-400: var(--field-placeholder, #7d6b53);
+    --gray-500: var(--edu-muted, #6b5a45);
+    --gray-600: var(--edu-muted, #6b5a45);
+    --gray-700: var(--edu-ink, #2b1810);
+    --gray-800: var(--edu-ink, #2b1810);
+    --gray-900: var(--edu-ink, #2b1810);
+
+    --app-bg: transparent;
+    --surface: var(--workspace-panel, #ffffff);
+    --surface-variant: var(--theme-soft-surface, #f3eee6);
+    --card: var(--workspace-panel, #ffffff);
+    --divider: var(--theme-soft-border, #e8dfd1);
+    --border: var(--field-border, #9c8a72);
+
+    --text-primary: var(--edu-ink, #2b1810);
+    --text-secondary: var(--edu-muted, #6b5a45);
+    --text-muted: var(--edu-muted, #7d6b53);
+
+    --brand-gradient: linear-gradient(
+      135deg,
+      var(--theme-hero-start, #7a0f18),
+      var(--theme-hero-mid, #a31621) 60%,
+      var(--theme-hero-end, #c27f1e)
+    );
+    --shadow-soft: var(--theme-soft-shadow, 0 8px 24px rgba(122, 15, 24, 0.08));
+    --radius-md: 14px;
+    --radius-lg: 20px;
+
+    --fs-display: 24px;
+    --fs-title: 19px;
+    --fs-subtitle: 15px;
+    --fs-body: 13.5px;
+    --fs-caption: 12px;
+  }
+
+  /* ---- mat-slide-toggle's "on" state is otherwise compiled once, at build time,
+     from $kumkum-palette - it would silently stay vermilion under every accent
+     palette below without this. Material itself emits these as plain --mat-*
+     custom properties (see @angular/material's token-utils.values mixin), so
+     redeclaring them here at :root, in terms of var(--kumkum)/var(--kumkum-light),
+     is enough to make the one native Material color a palette follows the rest
+     of the app automatically - no per-palette repetition needed. ---- */
+  & {
+    --mat-slide-toggle-selected-handle-color: var(--kumkum);
+    --mat-slide-toggle-selected-focus-handle-color: var(--kumkum);
+    --mat-slide-toggle-selected-hover-handle-color: var(--kumkum);
+    --mat-slide-toggle-selected-pressed-handle-color: var(--kumkum);
+    --mat-slide-toggle-selected-track-color: var(--kumkum-light);
+    --mat-slide-toggle-selected-focus-track-color: var(--kumkum-light);
+    --mat-slide-toggle-selected-hover-track-color: var(--kumkum-light);
+    --mat-slide-toggle-selected-pressed-track-color: var(--kumkum-light);
+    --mat-slide-toggle-selected-focus-state-layer-color: var(--kumkum);
+    --mat-slide-toggle-selected-hover-state-layer-color: var(--kumkum);
+    --mat-slide-toggle-selected-pressed-state-layer-color: var(--kumkum);
+  }
+
+  /* Global so it's referenceable by name from any component-scoped stylesheet
+     (e.g. layout.scss's per-page fade, a tab-switch fade) without each one
+     needing its own copy - Angular only rewrites @keyframes names it finds
+     inside emulated-encapsulation component styles, never a plain global one. */
+  @keyframes page-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  & {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
+  }
+
+
+  /* ---- Thin, branded scrollbars everywhere (Chrome/Edge + Firefox) ---- */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-300) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--gray-300);
+    border-radius: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--kumkum-light);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+  }
+
+  h1 {
+    font-size: var(--fs-display);
+  }
+
+  h2 {
+    font-size: var(--fs-title);
+  }
+
+  h3,
+  h4 {
+    font-size: var(--fs-subtitle);
+  }
+
+  h5,
+  h6 {
+    font-size: var(--fs-body);
+  }
+
+  a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  /* ---- Buttons ---- */
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-outline-danger,
+  .btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      opacity 0.15s ease;
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--kumkum), var(--pasupu-dark));
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(163, 22, 33, 0.28);
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+
+    &:hover:not(:disabled) {
+      background: var(--gray-100);
+      transform: translateY(-1px);
+    }
+  }
+
+  .btn-accent {
+    background: linear-gradient(135deg, var(--pasupu), var(--haldi));
+    color: var(--on-pasupu);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: #94201a;
+      transform: translateY(-1px);
+    }
+  }
+
+  .btn-outline-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+
+    &:hover:not(:disabled) {
+      background: var(--danger-soft);
+      transform: translateY(-1px);
+    }
+  }
+
+  .btn-block {
+    width: 100%;
+  }
+
+  .btn-link-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--kumkum);
+    }
+  }
+
+  /* ---- Cards ---- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    // Bootstrap ships its own ".card" component with a fixed text color
+    // (via --bs-card-color / --bs-body-color, which never responds to our
+    // [data-theme] toggle) — our class name collides with it, so anything
+    // relying on plain inheritance inside a .card silently used Bootstrap's
+    // fixed color instead of ours. Setting it explicitly here overrides that
+    // for every descendant that doesn't set its own color.
+    color: var(--text-primary);
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-soft);
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: var(--pasupu-soft);
+      color: var(--kumkum);
+      flex-shrink: 0;
+    }
+
+    .stat-value {
+      font-family: 'Poppins', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+  }
+
+  /* ---- Badges / status pills ---- */
+  .badge-success,
+  .badge-warning,
+  .badge-danger,
+  .badge-info,
+  .badge-gray {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .badge-success {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .badge-warning {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  .badge-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .badge-info {
+    background: var(--info-soft);
+    color: var(--info);
+  }
+  .badge-gray {
+    background: var(--gray-100);
+    color: var(--text-secondary);
+  }
+
+  .status-pill {
+    @extend .badge-gray;
+
+    &.status-pending_review,
+    &.status-pending,
+    &.status-created {
+      @extend .badge-warning;
+    }
+    &.status-approved,
+    &.status-accepted,
+    &.status-actioned,
+    &.status-active,
+    &.status-succeeded {
+      @extend .badge-success;
+    }
+    &.status-rejected,
+    &.status-declined,
+    &.status-deactivated,
+    &.status-suspended,
+    &.status-failed {
+      @extend .badge-danger;
+    }
+    // A cancelled or expired checkout isn't a failure - nobody was charged - so it reads
+    // as neutral rather than red, same as a dismissed report.
+    &.status-dismissed,
+    &.status-cancelled,
+    &.status-expired,
+    &.status-refunded {
+      @extend .badge-gray;
+    }
+  }
+
+  /* ---- Tables ----
+     List screens render rou-common-table / rou-table-footer from rou-shared-lib, whose theme
+     (loaded globally via angular.json) styles the table frame, rows and footer. Only the pieces
+     the screens still put inside a row's actions template are kept here. */
+  .row-action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: var(--kumkum-soft);
+      color: var(--kumkum);
+      border-color: var(--kumkum-soft);
+      transform: scale(1.06);
+    }
+
+    &.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+  }
+
+  /* ---- Empty / error / loading states ---- */
+  .empty-state,
+  .app-state {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: var(--fs-body);
+
+    i {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--gray-100);
+      color: var(--text-muted);
+      font-size: 24px;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .app-state--error i {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .skeleton-bar {
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 37%, var(--gray-100) 63%);
+    background-size: 400% 100%;
+    animation: skeleton-shimmer 1.4s ease infinite;
+  }
+
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0 50%;
+    }
+  }
+
+  /* ---- Tabs ---- */
+  .tab-toggle {
+    display: inline-flex;
+    background: var(--gray-100);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 18px;
+    gap: 2px;
+  }
+
+  .tab-btn {
+    border: none;
+    background: none;
+    padding: 8px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &.active {
+      background: var(--surface);
+      color: var(--kumkum);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  .text-muted {
+    color: var(--text-muted);
+  }
+
+  /* ---- Search / filters ---- */
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    i {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+  }
+
+  .search-input {
+    padding: 9px 14px 9px 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 13.5px;
+    width: 100%;
+
+    &:focus {
+      outline: none;
+      border-color: var(--kumkum);
+    }
+  }
+
+  /* ---- Form controls (used across all reactive forms, not just login) ---- */
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 14px;
+    color: var(--text-primary);
+
+    &:focus {
+      outline: none;
+      border-color: var(--kumkum);
+      box-shadow: 0 0 0 3px rgba(163, 22, 33, 0.1);
+    }
+  }
+
+  .input-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    > i {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .form-control {
+      padding-left: 40px;
+      padding-right: 40px;
+    }
+
+    .input-icon-btn {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: none;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+
+      &:hover {
+        background: var(--gray-100);
+        color: var(--text-secondary);
+      }
+    }
+  }
+
+  .field-error {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .form-error {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  /* ---- Header notifications panel (mat-menu renders via CDK Overlay,
+     outside the Header component's own view — must be global) ---- */
+  .notifications-panel {
+    width: 300px;
+    max-width: 300px;
+  }
+
+  .notifications-header {
+    padding: 12px 16px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .notifications-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: 13px;
+
+    i {
+      font-size: 22px;
+    }
+  }
+
+  .notification-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: none;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-primary);
+
+    i:first-child {
+      color: var(--kumkum);
+      font-size: 15px;
+      width: 18px;
+      flex-shrink: 0;
+    }
+
+    span {
+      flex: 1;
+    }
+
+    &:hover {
+      background: var(--pasupu-soft);
+    }
+
+    &.unread {
+      background: var(--pasupu-soft);
+
+      span {
+        font-weight: 600;
+      }
+    }
+  }
+
+  .notification-arrow {
+    color: var(--text-muted) !important;
+    font-size: 12px !important;
+    width: auto !important;
+    flex-shrink: 0;
+  }
+
+  .view-all-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-top: 1px solid var(--divider);
+    background: none;
+    color: var(--kumkum);
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--gray-50);
+    }
+  }
+
+  /* Both custom panels are designed edge-to-edge — override MDC's default
+     .mat-mdc-menu-content padding so the header/list blocks reach the edges. */
+  .notifications-panel .mat-mdc-menu-content,
+  .user-menu-panel .mat-mdc-menu-content {
+    padding: 0 !important;
+  }
+
+  /* ---- Header profile/user menu panel (mat-menu via CDK Overlay, global) ---- */
+  .user-menu-panel {
+    width: 260px;
+    max-width: 260px;
+  }
+
+  .user-menu-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--brand-gradient);
+  }
+
+  .user-menu-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  .user-menu-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .user-menu-email {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .user-menu-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    background: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-primary);
+
+    i {
+      font-size: 15px;
+      width: 18px;
+    }
+
+    &--danger {
+      color: var(--danger);
+
+      &:hover {
+        background: var(--danger-soft);
+      }
+    }
+  }
+
+  .user-menu-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+
+    i {
+      font-size: 14px;
+      width: 18px;
+      color: var(--kumkum);
+    }
+
+    span {
+      flex: 1;
+    }
+  }
+
+  /* Collapsed sidebar rail: the tooltip is the only place the journey copy can
+     live, so it needs room to breathe (Material's default caps at one short line). */
+  .journey-tooltip .mdc-tooltip__surface,
+  .journey-tooltip {
+    max-width: 320px !important;
+    white-space: normal;
+    line-height: 1.45;
+    font-size: 12px;
+  }
+}

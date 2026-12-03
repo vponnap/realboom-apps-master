@@ -1,0 +1,186 @@
+<section class="table-surface loaded" *ngIf="visible" [attr.aria-labelledby]="headingId" [attr.data-testid]="'loaded-' + mode">
+  <div class="table-surface__header">
+    <h3 class="table-heading loaded__heading" [id]="headingId">
+      <button type="button" class="loaded__toggle" data-testid="loaded-toggle" [attr.aria-expanded]="expanded" [attr.aria-controls]="bodyId" (click)="toggleSection()">
+        <i class="bi" [ngClass]="expanded ? 'bi-chevron-down' : 'bi-chevron-right'" aria-hidden="true"></i>
+        {{ 'orgStructure.import.loaded.title' | translate }}
+      </button>
+    </h3>
+    <ng-container *ngIf="!isLadders">
+      <a *rouHasPrivilege="unitPrivilege" class="btn-secondary" data-testid="loaded-open-chart" [routerLink]="chartRoute">
+        <i class="bi bi-diagram-3" aria-hidden="true"></i> {{ 'orgStructure.import.loaded.openChart' | translate }}
+      </a>
+    </ng-container>
+  </div>
+
+  <div class="table-surface__body" [id]="bodyId" *ngIf="expanded">
+    <div class="loaded__skeleton" role="status" aria-live="polite" data-testid="loaded-loading" *ngIf="state === 'loading'">
+      <span class="loaded__bar" aria-hidden="true"></span><span class="loaded__bar" aria-hidden="true"></span>
+      <span>{{ 'orgStructure.import.loaded.loading' | translate }}</span>
+    </div>
+
+    <div class="loaded__error" role="alert" data-testid="loaded-error" *ngIf="state === 'error'">
+      <span><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ 'orgStructure.import.loaded.error' | translate }}</span>
+      <button type="button" class="btn-secondary" data-testid="loaded-retry" (click)="retry()">{{ 'orgStructure.import.loaded.retry' | translate }}</button>
+    </div>
+
+    <!-- a figure, or "at least" a figure when more exist than were read -->
+    <ng-template #figure let-count let-atLeast="atLeast">
+      <ng-container *ngIf="atLeast; else exact"><span [attr.title]="'orgStructure.import.loaded.atLeast' | translate">{{ 'orgStructure.import.loaded.atLeastValue' | translate: { count: count } }}</span></ng-container>
+      <ng-template #exact>{{ count }}</ng-template>
+    </ng-template>
+
+    <ng-container *ngIf="state === 'ready'">
+      <!-- step 1: ladders and their job titles -->
+      <ng-container *ngIf="isLadders">
+        <p class="loaded__muted" data-testid="loaded-empty" *ngIf="ladders.length === 0">{{ 'orgStructure.import.loaded.empty.ladders' | translate }}</p>
+        <ng-container *ngIf="ladders.length > 0">
+          <dl class="loaded__tiles" data-testid="loaded-summary">
+            <div><dt>{{ 'orgStructure.import.loaded.tiles.ladders' | translate }}</dt><dd>{{ ladders.length }}</dd></div>
+            <div *ngIf="positionsReadable"><dt>{{ 'orgStructure.import.loaded.tiles.positions' | translate }}</dt><dd>{{ positionTotal }}</dd></div>
+          </dl>
+          <article class="loaded__card" *ngFor="let item of ladders" [attr.data-testid]="'loaded-ladder-' + item.ladder.id">
+            <h4 class="loaded__card-title">
+              {{ item.ladder.name }}
+              <span class="loaded__muted" *ngIf="item.positions">{{ 'orgStructure.import.steps.facts.positions' | translate: { count: item.positions.length } }}</span>
+            </h4>
+            <div class="table-frame" *ngIf="item.positions && item.positions.length > 0">
+              <table class="common-table loaded__table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="loaded__wide">{{ 'orgStructure.import.ladders.columns.position' | translate }}</th>
+                    <th scope="col" class="loaded__num">{{ 'orgStructure.import.ladders.columns.rank' | translate }}</th>
+                    <th scope="col" class="loaded__narrow">{{ 'orgStructure.import.ladders.columns.managerial' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let position of item.positions">
+                    <td>{{ position.name }}</td>
+                    <td class="loaded__num">{{ position.rank }}</td>
+                    <td class="loaded__narrow">{{ (position.managerial ? 'orgStructure.import.loaded.yes' : 'orgStructure.import.loaded.no') | translate }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </ng-container>
+      </ng-container>
+
+      <!-- step 2: the department tree -->
+      <ng-container *ngIf="isDepartments">
+        <p class="loaded__muted" data-testid="loaded-empty" *ngIf="root.nodes.length === 0">{{ 'orgStructure.import.loaded.empty.departments' | translate }}</p>
+        <ng-container *ngIf="root.nodes.length > 0">
+          <dl class="loaded__tiles" data-testid="loaded-summary">
+            <div>
+              <dt>{{ 'orgStructure.import.loaded.tiles.departments' | translate }}</dt>
+              <dd><ng-container *ngTemplateOutlet="figure; context: { $implicit: departmentSummary.departments, atLeast: departmentSummary.atLeast }"></ng-container></dd>
+            </div>
+            <div [class.loaded__tile--warn]="departmentSummary.withoutLadder > 0">
+              <dt>{{ 'orgStructure.import.loaded.tiles.withoutLadder' | translate }}</dt>
+              <dd><ng-container *ngTemplateOutlet="figure; context: { $implicit: departmentSummary.withoutLadder, atLeast: departmentSummary.atLeast }"></ng-container></dd>
+            </div>
+          </dl>
+          <div class="table-frame">
+            <table class="common-table loaded__table" data-testid="loaded-tree">
+              <thead>
+                <tr>
+                  <th scope="col" class="loaded__code">{{ 'orgStructure.chart.columns.code' | translate }}</th>
+                  <th scope="col" class="loaded__wide">{{ 'orgStructure.chart.columns.name' | translate }}</th>
+                  <th scope="col">{{ 'orgStructure.import.loaded.columns.type' | translate }}</th>
+                  <th scope="col">{{ 'orgStructure.import.departments.columns.ladder' | translate }}</th>
+                  <th scope="col">{{ 'orgStructure.import.loaded.columns.head' | translate }}</th>
+                  <th scope="col" class="loaded__num">{{ 'orgStructure.import.loaded.columns.headcount' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let row of rows">
+                  <tr *ngIf="row.kind === 'unit'" [attr.data-testid]="'loaded-unit-' + row.node.unit.code">
+                    <td class="loaded__tree-cell" [style.padding-inline-start.rem]="0.5 + row.node.depth * 1.25">
+                      <button type="button" class="loaded__expander" *ngIf="row.node.unit.childCount > 0" data-testid="loaded-expander"
+                              [attr.aria-expanded]="row.node.open"
+                              [attr.aria-label]="(row.node.open ? 'orgStructure.import.loaded.collapse' : 'orgStructure.import.loaded.expand') | translate: { name: row.node.unit.name }"
+                              (click)="toggleNode(row.node)">
+                        <i class="bi" [ngClass]="row.node.open ? 'bi-chevron-down' : 'bi-chevron-right'" aria-hidden="true"></i>
+                      </button>
+                      <span class="loaded__spacer" *ngIf="row.node.unit.childCount === 0"></span>
+                      {{ row.node.unit.code }}
+                    </td>
+                    <td>{{ row.node.unit.name }}</td>
+                    <td>{{ row.node.unit.unitType }}</td>
+                    <td>
+                      <ng-container *ngIf="ladderName(row.node.unit) as name; else noName">{{ name }}</ng-container>
+                      <ng-template #noName>
+                        <span class="loaded__warn" *ngIf="row.node.unit.ladderId === null || row.node.unit.ladderId === undefined" data-testid="loaded-no-ladder">
+                          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ 'orgStructure.import.loaded.noLadder' | translate }}
+                        </span>
+                      </ng-template>
+                    </td>
+                    <td>{{ row.node.unit.headName }}</td>
+                    <td class="loaded__num">{{ row.node.unit.headcount }}</td>
+                  </tr>
+                  <tr *ngIf="row.kind === 'loading'">
+                    <td colspan="6" [style.padding-inline-start.rem]="0.5 + row.depth * 1.25"><span role="status" aria-live="polite">{{ 'orgStructure.import.loaded.loading' | translate }}</span></td>
+                  </tr>
+                  <tr *ngIf="row.kind === 'failed'">
+                    <td colspan="6" [style.padding-inline-start.rem]="0.5 + row.depth * 1.25" role="alert" data-testid="loaded-children-error">
+                      {{ 'orgStructure.import.loaded.childrenError' | translate: { name: row.node.unit.name } }}
+                      <button type="button" class="btn-secondary" (click)="toggleNode(row.node); toggleNode(row.node)">{{ 'orgStructure.import.loaded.retry' | translate }}</button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="row.kind === 'more'">
+                    <td colspan="6" [style.padding-inline-start.rem]="0.5 + row.depth * 1.25">
+                      <button type="button" class="btn-secondary" data-testid="loaded-show-more" (click)="showMore(row.level)">
+                        {{ 'orgStructure.import.loaded.showMore' | translate: { count: row.hidden } }}
+                      </button>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+      </ng-container>
+
+      <!-- step 3: the people, department by department -->
+      <ng-container *ngIf="isEmployees">
+        <p class="loaded__muted" data-testid="loaded-empty" *ngIf="employeeSummary.employees === 0">{{ 'orgStructure.import.loaded.empty.employees' | translate }}</p>
+        <ng-container *ngIf="employeeSummary.employees > 0">
+          <dl class="loaded__tiles" data-testid="loaded-summary">
+            <div><dt>{{ 'orgStructure.import.loaded.tiles.employees' | translate }}</dt><dd>{{ employeeSummary.employees }}</dd></div>
+            <div>
+              <dt>{{ 'orgStructure.import.loaded.tiles.departmentsWithPeople' | translate }}</dt>
+              <dd><ng-container *ngTemplateOutlet="figure; context: { $implicit: employeeSummary.departments, atLeast: employeeSummary.atLeast }"></ng-container></dd>
+            </div>
+            <div>
+              <dt>{{ 'orgStructure.import.loaded.tiles.heads' | translate }}</dt>
+              <dd><ng-container *ngTemplateOutlet="figure; context: { $implicit: employeeSummary.heads, atLeast: employeeSummary.atLeast }"></ng-container></dd>
+            </div>
+          </dl>
+          <div class="table-frame">
+            <table class="common-table loaded__table" data-testid="loaded-people">
+              <thead>
+                <tr>
+                  <th scope="col" class="loaded__wide">{{ 'orgStructure.import.loaded.columns.department' | translate }}</th>
+                  <th scope="col">{{ 'orgStructure.import.loaded.columns.head' | translate }}</th>
+                  <th scope="col" class="loaded__num">{{ 'orgStructure.import.loaded.columns.headcount' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let unit of employeeRows">
+                  <td>{{ unit.name }} ({{ unit.code }})</td>
+                  <td>{{ unit.headName }}</td>
+                  <td class="loaded__num">{{ unit.headcount }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="loaded__more" *ngIf="employeeUnits.length > employeeShown">
+            <button type="button" class="btn-secondary" data-testid="loaded-show-more" (click)="showMoreEmployees()">
+              {{ 'orgStructure.import.loaded.showMore' | translate: { count: employeeUnits.length - employeeShown } }}
+            </button>
+          </div>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </div>
+</section>

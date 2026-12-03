@@ -1,0 +1,23 @@
+<div class="application-select" [class.is-disabled]="disabled">
+  <label class="application-select__label" *ngIf="label" [attr.for]="inputId">
+    {{ label }}<span *ngIf="required" class="application-select__required">*</span>
+  </label>
+
+  <select
+    class="application-select__control"
+    [id]="inputId"
+    [disabled]="disabled"
+    [required]="required"
+    [attr.aria-invalid]="failed && all.length === 0 ? true : null"
+    (change)="select($any($event.target).value)"
+    (blur)="touch()"
+  >
+    <option value="" [selected]="value === ''">{{ placeholder }}</option>
+    <option *ngIf="valueOutsideOptions" [value]="value" [selected]="true">{{ value }}</option>
+    <option *ngFor="let app of options" [value]="app.code" [selected]="app.code === value">{{ labelOf(app) }}</option>
+  </select>
+
+  <div class="application-select__message" *ngIf="message" [class.is-error]="failed && all.length === 0" role="status">
+    {{ message }}
+  </div>
+</div>

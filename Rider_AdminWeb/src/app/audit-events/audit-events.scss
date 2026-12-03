@@ -1,0 +1,13 @@
+@use '../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+@include wk.list;
+
+.ae-tabs { margin-bottom: 1rem; }
+
+// Time-order toggle sits at the end of the list head.
+.ae-sort { margin-inline-start: auto; }
+
+.ae-skeleton { padding: 1rem 1.25rem; }
+.wk-list__body .app-state { margin: 1rem 1.25rem; }
+.wk-list__body .table-frame { margin: 0; }

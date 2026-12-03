@@ -1,0 +1,698 @@
+/*
+ * System configuration wizard. Colours come from the host theme variables (light/dark follows the host); RTL safe
+ * (logical properties only). Responsive against the CONTAINER (the content area Rider_Web gives the remote, so the
+ * sidebar being expanded or collapsed is already accounted for), with viewport fallbacks for old browsers:
+ *   - form container >= 860px  : 264px vertical step rail + the card filling all the remaining width (no max width)
+ *   - form container <  860px  : compact step bar above the full-width card
+ *   - card body: 1 field column, 2 from 560px, auto-fill ~320px columns from 700px (2/3/4 as the width allows);
+ *     review summary: 1 column, 2 from 520px, auto-fill ~280px columns from 860px
+ *   - form container <  576px  : phone layout (16px card padding)
+ *   - footer: see _rpt-form-layout.scss (its own container queries at 720px / 480px)
+ * Spacing uses one scale (--rpt-space-*: 4/8/12/16/24/32px): 16px between fields, 24px between blocks,
+ * 32px clear space above the footer.
+ */
+@use '../../shared/stepper/rpt-stepper-layout' as stepper;
+@use '../../shared/stepper/rpt-form-layout' as form;
+
+:host {
+  display: block;
+  @include form.rpt-spacing-tokens;
+  --sc-accent: var(--rou-primary, var(--theme-hero-start, #0b6e4f));
+  --sc-accent-soft: var(--rou-primary-soft, var(--theme-highlight-soft, rgba(11, 110, 79, 0.08)));
+  --sc-border: var(--workspace-border, rgba(11, 110, 79, 0.12));
+  --sc-panel: var(--workspace-panel, var(--bs-body-bg, #fff));
+  --sc-soft: var(--theme-soft-surface, #f0f4f8);
+  --sc-ink: var(--edu-ink, #1b2a4a);
+  --sc-muted: var(--edu-muted, #5a6a7e);
+  --sc-danger: var(--danger-text, #b91c1c);
+  --sc-ok: var(--theme-success-pill-text, #15803d);
+  --sc-pad: var(--rpt-space-xl);
+  /* sticky footer height (bar + 16px inset + one reason line): a focused field scrolls clear of it */
+  --sc-footer-space: 128px;
+}
+
+@mixin phone {
+  @container rpt-stepper (max-width: 575.98px) {
+    @content;
+  }
+
+  @supports not (container-type: inline-size) {
+    @media (max-width: 575.98px) {
+      @content;
+    }
+  }
+}
+
+@mixin panel-two-columns($min: 560px) {
+  @container sc-panel (min-width: #{$min}) {
+    @content;
+  }
+
+  @supports not (container-type: inline-size) {
+    @media (min-width: 768px) {
+      @content;
+    }
+  }
+}
+
+.sc-page {
+  padding: var(--rpt-space-sm) 0 var(--rpt-space-xl);
+  color: var(--sc-ink);
+  min-width: 0;
+}
+
+.sc-form {
+  @include stepper.rpt-stepper-container;
+}
+
+/* full width of the Rider_Web content area: fixed-width rail, the card takes all the rest */
+.sc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rpt-space-lg);
+  align-items: start;
+}
+
+@include stepper.rpt-stepper-wide {
+  .sc-layout {
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: var(--rpt-space-xl);
+  }
+
+  .sc-stepper {
+    position: sticky;
+    top: var(--rpt-space-lg);
+  }
+}
+
+.sc-card {
+  background: var(--sc-panel);
+  border: 1px solid var(--sc-border);
+  border-radius: 16px;
+  box-shadow: var(--theme-soft-shadow, 0 2px 12px rgba(0, 53, 128, 0.07));
+}
+
+.sc-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sc-panel-head {
+  padding: var(--rpt-space-xl) var(--sc-pad) 0;
+}
+
+.sc-step-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--sc-ink);
+}
+
+.sc-step-desc {
+  margin: var(--rpt-space-xs) 0 0;
+  font-size: 13px;
+  color: var(--sc-muted);
+}
+
+.sc-panel-body {
+  container-type: inline-size;
+  container-name: sc-panel;
+  isolation: isolate;
+  /* 32px clear space between the last row and the footer bar */
+  padding: var(--rpt-space-xl) var(--sc-pad) var(--rpt-space-2xl);
+
+  /* a field reached with Tab or a validation jump scrolls clear of the sticky footer */
+  :focus {
+    scroll-margin-bottom: var(--sc-footer-space);
+  }
+}
+
+.sc-step {
+  min-width: 0;
+}
+
+@include phone {
+  .sc-panel {
+    --sc-pad: var(--rpt-space-lg);
+    --sc-footer-space: 200px;
+  }
+}
+
+.sc-muted {
+  color: var(--sc-muted);
+}
+
+/* ---------- fields ---------- */
+/*
+ * Field grid, driven by the card body's width: 1 column, 2 from 560px, then as many ~320px columns as fit
+ * (2 at ~700px, 3 from ~1000px, 4 from ~1340px). `.sc-span-2` = always a full row; `.sc-wide` = two cells.
+ */
+.sc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--rpt-space-xl);
+  align-items: start;
+}
+
+@include panel-two-columns {
+  .sc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sc-wide {
+    grid-column: span 2;
+  }
+}
+
+@include panel-two-columns(700px) {
+  .sc-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}
+
+.sc-span-2 {
+  grid-column: 1 / -1;
+
+  /* a single-line input alone on its row stays readable instead of stretching across the screen */
+  > .form-control,
+  > .form-select,
+  > .input-group {
+    max-width: 960px;
+  }
+}
+
+.sc-field {
+  min-width: 0;
+  margin-bottom: var(--rpt-space-lg);
+}
+
+/* consecutive upload blocks (drop zone + its error) get the block gap */
+.sc-upload {
+  margin-bottom: var(--rpt-space-xl);
+
+  .invalid-feedback {
+    margin-top: var(--rpt-space-sm);
+  }
+}
+
+.sc-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sc-ink);
+
+  &.required-label::after {
+    content: ' *';
+    color: var(--sc-danger);
+  }
+}
+
+.sc-label-row {
+  margin-bottom: var(--rpt-space-md);
+}
+
+.sc-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sc-muted);
+}
+
+.sc-hint-top {
+  margin: -2px 0 var(--rpt-space-sm);
+}
+
+.sc-hint-block {
+  margin: var(--rpt-space-lg) 0;
+}
+
+.sc-gap {
+  margin-top: var(--rpt-space-xl);
+}
+
+.sc-gap-sm {
+  margin-top: var(--rpt-space-lg);
+}
+
+.custom-field {
+  width: 100%;
+  min-width: 0;
+}
+
+app-doc-upload {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.input-group {
+  flex-wrap: nowrap;
+}
+
+.input-group-text {
+  background: var(--sc-soft);
+  border-color: var(--field-border, var(--sc-border));
+  color: var(--sc-muted);
+}
+
+.sc-eye {
+  min-width: 44px;
+  color: var(--sc-muted);
+  border-color: var(--field-border, var(--sc-border));
+}
+
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+
+/* a row of actions (connection tests) closes a block: 8px above, 24px below */
+.sc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rpt-space-sm) var(--rpt-space-md);
+  margin: var(--rpt-space-sm) 0 var(--rpt-space-xl);
+
+  &:empty {
+    display: none;
+  }
+
+  .invalid-feedback {
+    flex: 1 1 14rem;
+    width: auto;
+    margin: 0;
+  }
+}
+
+@include phone {
+  .sc-btn {
+    min-height: 44px;
+  }
+}
+
+.sc-ok-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sc-ok);
+}
+
+.invalid-feedback,
+.sc-hint-error {
+  color: var(--sc-danger);
+  font-size: 12px;
+}
+
+.sc-hint-error {
+  margin-top: var(--rpt-space-sm);
+}
+
+.invalid-feedback i,
+.sc-hint-error i {
+  margin-inline-end: var(--rpt-space-xs);
+}
+
+/* the failure table scrolls on its own, never the page */
+.failure-table-wrapper {
+  max-width: 100%;
+  margin: var(--rpt-space-sm) 0 var(--rpt-space-xl);
+  overflow-x: auto;
+  border: 1px solid var(--sc-border);
+  border-radius: 12px;
+
+  table {
+    width: 100%;
+    background: transparent;
+  }
+
+  th {
+    white-space: nowrap;
+    background: var(--theme-table-head, var(--sc-soft));
+    color: var(--theme-table-head-text, var(--sc-muted));
+  }
+
+  td {
+    color: var(--sc-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .sc-reason-cell {
+    min-width: 14rem;
+  }
+}
+
+/* ---------- selectable cards (storage providers, report formats) ---------- */
+.selected-providers-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--rpt-space-lg);
+  padding: var(--rpt-space-md) var(--rpt-space-lg);
+  border: 1px solid var(--sc-border);
+  border-radius: 12px;
+  background: var(--sc-soft);
+}
+
+.sc-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--rpt-space-md);
+  margin-bottom: var(--rpt-space-sm);
+}
+
+.provider-card,
+.report-format-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rpt-space-sm);
+  min-height: 44px;
+  padding: var(--rpt-space-lg);
+  cursor: pointer;
+  text-align: center;
+  border: 1.5px solid var(--sc-border);
+  border-radius: 14px;
+  background: var(--sc-panel);
+
+  &:hover {
+    border-color: var(--sc-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-accent);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    border-color: var(--sc-accent);
+    background: var(--sc-accent-soft);
+  }
+
+  .sc-choice-icon {
+    font-size: 26px;
+    line-height: 1;
+    color: var(--sc-muted);
+  }
+
+  &.active .sc-choice-icon {
+    color: var(--sc-accent);
+  }
+}
+
+.sc-choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sc-provider-title,
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sc-ink);
+}
+
+.section-subtitle {
+  font-size: 12px;
+  color: var(--sc-muted);
+}
+
+.checkmark-icon {
+  position: absolute;
+  top: var(--rpt-space-sm);
+  inset-inline-end: var(--rpt-space-sm);
+  font-size: 18px;
+  color: var(--sc-ok);
+}
+
+.cloud-theme {
+  background: var(--theme-pending-pill-bg, #dbeafe);
+  color: var(--theme-pending-pill-text, #1d4ed8);
+}
+
+.local-theme,
+.sftp-theme {
+  background: var(--sc-accent-soft);
+  color: var(--sc-accent);
+}
+
+.aws-card,
+.local-card,
+.sftp-card {
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-space-md);
+  margin-top: var(--rpt-space-xl);
+  padding: var(--rpt-space-md) var(--rpt-space-lg);
+  border: 1px solid var(--sc-border);
+  border-radius: 14px;
+  background: var(--sc-soft);
+}
+
+.icon-wrapper {
+  flex-shrink: 0;
+  color: var(--sc-accent);
+}
+
+.sc-banner-title {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sc-banner-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sc-muted);
+}
+
+.text-local,
+.text-sftp {
+  color: var(--sc-accent);
+}
+
+/* ---------- review summary ---------- */
+.sc-review-card {
+  margin-bottom: var(--rpt-space-lg);
+  padding: var(--rpt-space-lg) var(--rpt-space-xl);
+  border: 1px solid var(--sc-border);
+  border-radius: 14px;
+  background: var(--sc-panel);
+}
+
+@include phone {
+  .sc-review-card {
+    padding: var(--rpt-space-lg);
+  }
+}
+
+.sc-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rpt-space-xs) var(--rpt-space-md);
+  margin-bottom: var(--rpt-space-md);
+}
+
+.sc-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sc-ink);
+}
+
+.sc-summary-num {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sc-accent-soft);
+  color: var(--sc-accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sc-summary-sub {
+  margin: calc(-1 * var(--rpt-space-sm)) 0 var(--rpt-space-md);
+  font-size: 13px;
+  color: var(--sc-muted);
+}
+
+.edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rpt-space-xs);
+  min-height: 44px;
+  padding: 0 var(--rpt-space-sm);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--sc-accent);
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-accent);
+    outline-offset: 1px;
+  }
+}
+
+.sc-dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rpt-space-lg) var(--rpt-space-xl);
+  margin: 0;
+}
+
+@include panel-two-columns(520px) {
+  .sc-dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* wide cards: as many ~280px columns as fit (3 from ~880px, 4 from ~1180px) */
+@include panel-two-columns(860px) {
+  .sc-dl {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+.sc-dl-item {
+  min-width: 0;
+
+  dt {
+    margin-bottom: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--sc-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--sc-ink);
+    overflow-wrap: anywhere;
+  }
+}
+
+.sc-dl-wide {
+  grid-column: 1 / -1;
+}
+
+.sc-secret {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  letter-spacing: 0.08em;
+}
+
+.sc-chip {
+  display: inline-block;
+  margin-block-end: var(--rpt-space-xs);
+  margin-inline-end: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--sc-accent-soft);
+  color: var(--sc-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.reviewprovider-cloudcard,
+.reviewprovider-localcard,
+.reviewprovider-sftpcard {
+  margin-top: var(--rpt-space-md);
+  padding: var(--rpt-space-md) var(--rpt-space-lg);
+  border: 1px solid var(--sc-border);
+  border-radius: 12px;
+  background: var(--sc-soft);
+}
+
+.sc-provider-head {
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-space-sm);
+  margin: 0 0 var(--rpt-space-md);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sc-ink);
+}
+
+.ready-save-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rpt-space-md);
+  padding: var(--rpt-space-md) var(--rpt-space-lg);
+  border: 1px solid var(--sc-ok);
+  border-radius: 14px;
+  background: var(--sc-soft);
+
+  .readyicon {
+    font-size: 20px;
+    line-height: 1.2;
+    color: var(--sc-ok);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.readytitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sc-ink);
+}
+
+.readysubtitle {
+  font-size: 13px;
+  color: var(--sc-muted);
+}
+
+/* ---------- footer: shared sticky bar (see _rpt-form-layout.scss) ---------- */
+@include form.rpt-form-footer(var(--sc-panel), var(--sc-border));
+
+/* Cancel is secondary: a quiet text button, kept apart from the Previous / Next group */
+.rpt-form-footer__cancel {
+  color: var(--sc-muted);
+  text-decoration: none;
+  padding-inline: var(--rpt-space-sm);
+
+  &:hover {
+    color: var(--sc-ink);
+    text-decoration: underline;
+  }
+}
+
+:host-context([dir='rtl']) .sc-nav-icon {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .provider-card,
+  .report-format-card {
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+}

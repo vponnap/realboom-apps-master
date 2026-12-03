@@ -1,0 +1,207 @@
+<div class="dialog-container">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-left">
+      <div class="ticket-id-row">
+        <span class="ticket-id-label">{{ displayTicketId }}</span>
+        <span class="status-badge" [ngClass]="getStatusBadgeClass(status)">
+          {{ statusLabel(status) }}
+        </span>
+        <span class="sla-badge" *ngIf="(ticket.sla_breached || ticket.slaBreach) && canResolve">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ 'adminSupport.dialog.slaBreached' | translate }}
+        </span>
+      </div>
+      <p class="ticket-subject mb-1" *ngIf="ticket.subject">{{ ticket.subject }}</p>
+      <p class="ticket-meta">
+        <span *ngIf="ticket.category; else issueTypeMeta">{{ categoryLabel(ticket.category) }}</span>
+        <ng-template #issueTypeMeta>{{ issueTypeLabel(ticket.issueType || ticket.issue_type) }}</ng-template>
+        &bull; {{ 'adminSupport.dialog.requester' | translate: { type: requesterTypeLabel(requesterType) } }}
+        <span *ngIf="rideId"> &bull; {{ 'adminSupport.dialog.ride' | translate: { id: rideId } }}</span>
+        <span *ngIf="ticket.assignedTo"> &bull; {{ 'adminSupport.dialog.assignedTo' | translate: { id: ticket.assignedTo } }}</span>
+      </p>
+    </div>
+    <div class="header-actions">
+      <button
+        *rouHasPrivilege="'ADMIN_SUPPORT_TICKET_ASSIGN'"
+        type="button"
+        class="btn btn-sm btn-outline-secondary me-2"
+        [disabled]="isAssigning || !canResolve"
+        (click)="assign()"
+      >
+        <i class="bi bi-person-check me-1"></i>{{ 'adminSupport.dialog.assign' | translate }}
+      </button>
+      <ng-container *ngIf="canResolve">
+        <button *rouHasPrivilege="'ADMIN_SUPPORT_TICKET_RESOLVE'" type="button" class="btn btn-sm btn-success me-2" (click)="openResolvePanel()">
+          <i class="bi bi-check-circle me-1"></i>{{ 'adminSupport.dialog.resolve' | translate }}
+        </button>
+      </ng-container>
+      <ng-container *ngIf="canEscalate">
+        <button *rouHasPrivilege="'ADMIN_SUPPORT_TICKET_ESCALATE'" type="button" class="btn btn-sm btn-warning me-2" (click)="openEscalatePanel()">
+          <i class="bi bi-arrow-up-circle me-1"></i>{{ 'adminSupport.dialog.escalate' | translate }}
+        </button>
+      </ng-container>
+      <button type="button" class="btn-icon-close" (click)="close()" [title]="'adminSupport.dialog.close' | translate" [attr.aria-label]="'adminSupport.dialog.close' | translate">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Message Thread (oldest first, newest at the bottom) -->
+  <div class="message-thread" role="log" [attr.aria-label]="'adminSupport.dialog.threadAria' | translate" aria-live="polite">
+    <div class="loading-messages" *ngIf="isLoadingMessages && messages.length === 0">
+      <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+      {{ 'adminSupport.dialog.loadingMessages' | translate }}
+    </div>
+    <div class="no-messages" *ngIf="!isLoadingMessages && messages.length === 0">
+      <i class="bi bi-chat-dots fs-3 mb-2 d-block text-muted"></i>
+      {{ 'adminSupport.dialog.noMessages' | translate }}
+    </div>
+    <div
+      *ngFor="let msg of messages"
+      class="message-row"
+      [class.message-right]="isRightAlign(msg)"
+    >
+      <div class="message-bubble" [ngClass]="getMessageClass(msg)">
+        <div class="sender-label">
+          {{ senderDisplay(msg) }}
+          <span class="internal-tag" *ngIf="msg.internal">{{ 'adminSupport.dialog.internalTag' | translate }}</span>
+        </div>
+        <div class="message-text">{{ msg.text }}</div>
+        <div class="message-time" *ngIf="msg.sentAt">{{ msg.sentAt | rouDate: messageTimeFormat }}</div>
+      </div>
+    </div>
+    <div #threadEnd></div>
+  </div>
+
+  <!-- Reply box (active tickets only) -->
+  <ng-container *rouHasPrivilege="'ADMIN_SUPPORT_TICKET_MESSAGE_CREATE'">
+    <div class="reply-composer" *ngIf="canReply; else threadClosed" [class.reply-composer--internal]="internalNote">
+      <div class="reply-row">
+        <label class="visually-hidden" for="supportReplyInput">{{ 'adminSupport.dialog.inputLabel' | translate }}</label>
+        <textarea
+          id="supportReplyInput"
+          class="form-control"
+          rows="2"
+          [maxlength]="messageMaxLength"
+          [placeholder]="(internalNote ? 'adminSupport.dialog.notePlaceholder' : 'adminSupport.dialog.inputPlaceholder') | translate"
+          [(ngModel)]="newMessage"
+          (keydown)="onSendKeydown($event)"
+        ></textarea>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="sendMessage()"
+          [disabled]="isSending || !newMessage.trim()"
+          [title]="(internalNote ? 'adminSupport.dialog.saveNote' : 'adminSupport.dialog.send') | translate"
+          [attr.aria-label]="(internalNote ? 'adminSupport.dialog.saveNote' : 'adminSupport.dialog.send') | translate"
+        >
+          <span *ngIf="isSending" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="!isSending" class="bi" [ngClass]="internalNote ? 'bi-journal-text' : 'bi-send'"></i>
+        </button>
+      </div>
+      <div class="reply-meta">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="supportInternalNote" [(ngModel)]="internalNote" />
+          <label class="form-check-label" for="supportInternalNote">{{ 'adminSupport.dialog.internalToggle' | translate }}</label>
+        </div>
+        <span *ngIf="internalNote">{{ 'adminSupport.dialog.internalHint' | translate }}</span>
+        <span>{{ 'adminSupport.dialog.charCount' | translate: { count: newMessage.length, max: messageMaxLength } }}</span>
+      </div>
+    </div>
+    <ng-template #threadClosed>
+      <div class="thread-closed-note">{{ 'adminSupport.dialog.threadClosed' | translate }}</div>
+    </ng-template>
+  </ng-container>
+
+  <!-- Resolution Details (resolved tickets) -->
+  <div class="resolution-details" *ngIf="!canResolve && resolutionText">
+    <div class="resolution-header">
+      <i class="bi bi-check-circle-fill text-success me-2"></i>
+      {{ 'adminSupport.dialog.resolutionDetails' | translate }}
+    </div>
+    <p class="resolution-text">{{ resolutionText }}</p>
+    <div class="resolution-meta" *ngIf="ticket.action_taken">
+      <span class="meta-pill">{{ 'adminSupport.dialog.action' | translate: { action: actionTakenLabel(ticket.action_taken) | uppercase } }}</span>
+      <span class="meta-pill refund-pill" *ngIf="ticket.refund_initiated && ticket.refund_id">
+        {{ 'adminSupport.dialog.refundId' | translate: { id: ticket.refund_id } }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Resolve Sub-Panel -->
+  <div class="action-panel resolve-panel" *ngIf="isResolveOpen">
+    <div class="action-panel-header">
+      <span class="fw-bold"><i class="bi bi-check-circle text-success me-2"></i>{{ 'adminSupport.resolve.title' | translate }}</span>
+      <button type="button" class="btn-icon-close" [attr.aria-label]="'adminSupport.resolve.closeAria' | translate" (click)="closeResolvePanel()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="action-panel-body">
+      <div class="mb-3">
+        <label class="form-label">{{ 'adminSupport.resolve.note' | translate }} <span class="text-danger">*</span></label>
+        <textarea
+          class="form-control"
+          rows="3"
+          [placeholder]="'adminSupport.resolve.notePlaceholder' | translate"
+          [(ngModel)]="resolveData.resolution_text"
+        ></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ 'adminSupport.resolve.actionTaken' | translate }}</label>
+        <rou-searchable-select [(ngModel)]="resolveData.action_taken" [allowOther]="false">
+          <rou-ss-option value="none" [label]="'adminSupport.resolve.actionNone' | translate"></rou-ss-option>
+          <rou-ss-option value="warning" [label]="'adminSupport.resolve.actionWarning' | translate"></rou-ss-option>
+          <rou-ss-option value="refund" [label]="'adminSupport.resolve.actionRefund' | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </div>
+      <div class="mb-3 refund-amount-section" *ngIf="resolveData.action_taken === 'refund'">
+        <label class="form-label">{{ 'adminSupport.resolve.refundAmount' | translate }} <span class="text-danger">*</span></label>
+        <div class="input-group">
+          <span class="input-group-text">₹</span>
+          <input
+            type="number"
+            class="form-control"
+            placeholder="0.00"
+            min="1"
+            step="0.01"
+            [(ngModel)]="resolveData.refund_amount"
+          />
+        </div>
+        <div class="form-text text-info">
+          <i class="bi bi-info-circle me-1"></i>{{ 'adminSupport.resolve.refundNote' | translate }}
+        </div>
+      </div>
+      <div class="action-panel-footer">
+        <button class="btn btn-sm btn-outline-secondary" (click)="closeResolvePanel()">{{ 'adminSupport.common.cancel' | translate }}</button>
+        <button class="btn btn-sm btn-success" (click)="onResolve()" [disabled]="isResolving">
+          <span *ngIf="isResolving" class="spinner-border spinner-border-sm me-1" role="status"></span>
+          {{ (isResolving ? 'adminSupport.resolve.submitting' : 'adminSupport.dialog.confirmResolve') | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escalate Sub-Panel -->
+  <div class="action-panel escalate-panel" *ngIf="isEscalateOpen">
+    <div class="action-panel-header escalate-header">
+      <span class="fw-bold"><i class="bi bi-exclamation-triangle text-warning me-2"></i>{{ 'adminSupport.escalate.title' | translate }}</span>
+      <button type="button" class="btn-icon-close" [attr.aria-label]="'adminSupport.escalate.closeAria' | translate" (click)="closeEscalatePanel()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="action-panel-body">
+      <div class="mb-3">
+        <label class="form-label">{{ 'adminSupport.escalate.reason' | translate }} <span class="text-danger">*</span></label>
+        <textarea
+          class="form-control"
+          rows="3"
+          [placeholder]="'adminSupport.escalate.reasonPlaceholder' | translate"
+          [(ngModel)]="escalateNote"
+        ></textarea>
+      </div>
+      <div class="action-panel-footer">
+        <button class="btn btn-sm btn-outline-secondary" (click)="closeEscalatePanel()">{{ 'adminSupport.common.cancel' | translate }}</button>
+        <button class="btn btn-sm btn-warning" (click)="onEscalate()" [disabled]="isEscalating">
+          <span *ngIf="isEscalating" class="spinner-border spinner-border-sm me-1" role="status"></span>
+          {{ (isEscalating ? 'adminSupport.escalate.submitting' : 'adminSupport.dialog.confirmEscalate') | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

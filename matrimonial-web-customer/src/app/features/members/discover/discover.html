@@ -1,0 +1,122 @@
+<section class="discover">
+  <rou-page-header
+    [kicker]="'customerApp.nav.items.search' | translate"
+    [title]="'customerApp.members.title' | translate"
+    [subtitle]="'customerApp.members.subtitle' | translate"
+    [loading]="loading">
+  </rou-page-header>
+  <rou-screen-help screen="discover"></rou-screen-help>
+
+  <div class="discover-tabs" role="tablist">
+    <button *ngFor="let t of tabs" type="button" role="tab" class="discover-tab" [class.active]="tab === t"
+      [attr.aria-selected]="tab === t" (click)="setTab(t)">
+      {{ 'customerApp.members.tabs.' + t | translate }}
+    </button>
+  </div>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.members.errors.load' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="tab === 'suggested' ? loadSuggestions() : search(page)">{{ 'customerApp.members.retry' | translate }}</button>
+  </div>
+
+  <!-- Suggested -->
+  <ng-container *ngIf="tab === 'suggested'">
+    <div class="discover-grid" *ngIf="loading && suggested.length === 0" aria-hidden="true">
+      <div class="cu-skel-card" *ngFor="let n of skeletons"><span class="cu-skel"></span><span class="cu-skel"></span><span class="cu-skel cu-skel--short"></span></div>
+    </div>
+    <div class="cu-empty" *ngIf="!loading && !failed && suggested.length === 0">
+      <span class="cu-empty__icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+      <p>{{ 'customerApp.members.noSuggestions' | translate }}</p>
+    </div>
+    <div class="discover-grid" *ngIf="suggested.length > 0">
+      <app-member-card *ngFor="let m of suggested; trackBy: trackMember" [member]="m" [dismissible]="true"
+        [busy]="dismissingId === m.profileId" (dismissed)="dismiss($event)"></app-member-card>
+    </div>
+  </ng-container>
+
+  <!-- Search -->
+  <ng-container *ngIf="tab === 'search'">
+    <form class="discover-filters" [formGroup]="form" (ngSubmit)="search(0)" novalidate>
+      <div class="discover-filters__grid">
+        <div class="discover-field discover-field--wide">
+          <label for="sf-name">{{ 'customerApp.members.filters.name' | translate }}</label>
+          <input id="sf-name" type="search" formControlName="name" class="form-control" />
+        </div>
+        <div class="discover-field">
+          <label for="sf-min">{{ 'customerApp.members.filters.minAge' | translate }}</label>
+          <input id="sf-min" type="number" formControlName="minAge" class="form-control" [min]="ageRange.min" [max]="ageRange.max" inputmode="numeric" />
+        </div>
+        <div class="discover-field">
+          <label for="sf-max">{{ 'customerApp.members.filters.maxAge' | translate }}</label>
+          <input id="sf-max" type="number" formControlName="maxAge" class="form-control" [min]="ageRange.min" [max]="ageRange.max" inputmode="numeric" />
+        </div>
+        <div class="discover-field" *ngFor="let f of textFilters">
+          <label [for]="'sf-' + f.key">{{ f.labelKey | translate }}</label>
+          <ng-container *ngIf="listFor(f.key) | async as list">
+            <rou-searchable-select [formControlName]="f.key" [inputId]="'sf-' + f.key"
+              [placeholder]="'customerApp.members.filters.any' | translate" [allowOther]="false" [options]="list.values"
+              [loading]="list.status === 'loading'" [loadFailed]="list.status === 'failed'" [blockedHint]="blockedHint(f.key)"
+              [showUnavailableNotice]="false" (retry)="retryList(f.key)"></rou-searchable-select>
+          </ng-container>
+        </div>
+        <div class="discover-field">
+          <label for="sf-diet">{{ 'customerApp.profile.fields.diet' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="sf-diet"
+            formControlName="diet"
+            [allowOther]="false"
+            [placeholder]="'customerApp.members.filters.any' | translate">
+            <rou-ss-option *ngFor="let v of diets" [value]="v" [label]="enumKey('Diet', v) | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div class="discover-field">
+          <label for="sf-family">{{ 'customerApp.profile.fields.familyType' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="sf-family"
+            formControlName="familyType"
+            [allowOther]="false"
+            [placeholder]="'customerApp.members.filters.any' | translate">
+            <rou-ss-option *ngFor="let v of familyTypes" [value]="v" [label]="enumKey('FamilyType', v) | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+      </div>
+      <p class="discover__error" *ngIf="form.hasError('ageOrder') && form.touched" data-testid="age-order-error">{{ 'customerApp.members.errors.ageOrder' | translate }}</p>
+      <p class="discover__error" *ngIf="form.invalid && !form.hasError('ageOrder') && form.touched">{{ 'customerApp.members.errors.age' | translate: { min: ageRange.min, max: ageRange.max } }}</p>
+      <div class="discover-filters__actions">
+        <button type="button" class="btn-secondary" [disabled]="!filtersUsed" (click)="reset()">{{ 'customerApp.members.filters.reset' | translate }}</button>
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          <i class="bi bi-search" aria-hidden="true"></i> {{ 'customerApp.members.filters.search' | translate }}
+        </button>
+      </div>
+    </form>
+
+    <div class="discover-grid" *ngIf="loading && results.length === 0" aria-hidden="true">
+      <div class="cu-skel-card" *ngFor="let n of skeletons"><span class="cu-skel"></span><span class="cu-skel"></span><span class="cu-skel cu-skel--short"></span></div>
+    </div>
+    <div class="cu-empty" *ngIf="searched && !loading && !failed && results.length === 0">
+      <span class="cu-empty__icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <p>{{ 'customerApp.members.noResults' | translate }}</p>
+    </div>
+    <div class="cu-empty" *ngIf="!searched && !loading">
+      <span class="cu-empty__icon"><i class="bi bi-search-heart" aria-hidden="true"></i></span>
+      <p>{{ 'customerApp.members.searchHint' | translate }}</p>
+    </div>
+
+    <div class="discover-grid" *ngIf="results.length > 0">
+      <app-member-card *ngFor="let m of results; trackBy: trackMember" [member]="m"></app-member-card>
+    </div>
+
+    <nav class="cu-pager" *ngIf="results.length > 0 && (page > 0 || hasMore)" [attr.aria-label]="'customerApp.members.pager' | translate">
+      <button type="button" class="btn-secondary" [disabled]="page === 0 || loading" (click)="search(page - 1)">
+        <i class="bi bi-chevron-left flip-rtl" aria-hidden="true"></i> {{ 'customerApp.members.previous' | translate }}
+      </button>
+      <span>{{ 'customerApp.members.resultCount' | translate: { count: total } }}</span>
+      <button type="button" class="btn-secondary" [disabled]="!hasMore || loading" (click)="search(page + 1)">
+        {{ 'customerApp.members.next' | translate }} <i class="bi bi-chevron-right flip-rtl" aria-hidden="true"></i>
+      </button>
+    </nav>
+  </ng-container>
+</section>

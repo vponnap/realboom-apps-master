@@ -1,0 +1,79 @@
+<section class="table-surface oa" *rouHasPrivilege="privileges.list">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'accessManagement.organizations.applications.title' | translate }}</span>
+    </div>
+  </div>
+
+  <div class="table-surface__body">
+    <p class="oa__hint">{{ 'accessManagement.organizations.applications.hint' | translate }}</p>
+
+    <form class="oa__add" *rouHasPrivilege="privileges.subscribe" (ngSubmit)="subscribe()">
+      <rou-searchable-select
+        name="application"
+        [(ngModel)]="selectedCode"
+        [ariaLabel]="'accessManagement.organizations.applications.application' | translate"
+        [allowOther]="false"
+        [placeholder]="'accessManagement.organizations.applications.chooseApplication' | translate">
+        <rou-ss-option *ngFor="let application of choices" [value]="application.code" [label]="(application.name || application.code) + ' (' + application.code + ')'"></rou-ss-option>
+      </rou-searchable-select>
+      <input class="input" type="number" min="0" name="maxUsers" [(ngModel)]="maxUsers"
+             [placeholder]="'accessManagement.organizations.applications.maxUsers' | translate" />
+      <input class="input" type="date" name="validUntil" [(ngModel)]="validUntil"
+             [attr.aria-label]="'accessManagement.organizations.applications.validUntil' | translate" />
+      <button type="submit" class="btn-accent" [disabled]="busy || !selectedCode">
+        <i class="bi bi-plus-lg"></i> {{ 'accessManagement.organizations.applications.subscribe' | translate }}
+      </button>
+    </form>
+
+    <p class="oa__muted" *ngIf="isLoading">{{ 'shared.adminCrud.loading' | translate }}</p>
+    <p class="oa__muted" *ngIf="!isLoading && rows.length === 0">{{ 'accessManagement.organizations.applications.empty' | translate }}</p>
+
+    <div class="table-frame" *ngIf="rows.length">
+      <table class="common-table oa__table">
+        <thead>
+          <tr>
+            <th>{{ 'accessManagement.organizations.applications.application' | translate }}</th>
+            <th>{{ 'accessManagement.organizations.applications.status' | translate }}</th>
+            <th>{{ 'accessManagement.organizations.applications.maxUsers' | translate }}</th>
+            <th>{{ 'accessManagement.organizations.applications.validUntil' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows; trackBy: trackRow" [class.oa__row--cancelled]="row.subscription.status === cancelled">
+            <td>
+              <strong>{{ row.applicationName || row.subscription.applicationCode }}</strong>
+              <small class="oa__code">{{ row.subscription.applicationCode }}</small>
+            </td>
+            <td>
+              <span class="oa__status oa__status--{{ row.subscription.status }}">
+                {{ 'accessManagement.organizations.applications.statuses.' + row.subscription.status | translate }}
+              </span>
+            </td>
+            <td>{{ row.subscription.maxUsers ?? ('accessManagement.organizations.applications.noLimit' | translate) }}</td>
+            <td>{{ row.subscription.validUntil ?? ('accessManagement.organizations.applications.noEnd' | translate) }}</td>
+            <td class="oa__actions">
+              <ng-container *rouHasPrivilege="privileges.update">
+                <button type="button" class="btn-secondary" *ngIf="row.subscription.status === active" [disabled]="busy" (click)="setStatus(row, suspended)">
+                  {{ 'accessManagement.organizations.applications.suspend' | translate }}
+                </button>
+                <button type="button" class="btn-secondary" *ngIf="row.subscription.status === suspended" [disabled]="busy" (click)="setStatus(row, active)">
+                  {{ 'accessManagement.organizations.applications.resume' | translate }}
+                </button>
+                <button type="button" class="btn-secondary" *ngIf="row.subscription.status === cancelled" [disabled]="busy" (click)="setStatus(row, active)">
+                  {{ 'accessManagement.organizations.applications.reactivate' | translate }}
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="privileges.cancel">
+                <button type="button" class="btn-secondary danger" *ngIf="row.subscription.status !== cancelled" [disabled]="busy" (click)="cancel(row)">
+                  {{ 'accessManagement.organizations.applications.cancel' | translate }}
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

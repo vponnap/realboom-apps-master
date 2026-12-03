@@ -1,0 +1,76 @@
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: 100%;
+}
+
+.people__code {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px dashed var(--button-accent-start);
+  border-radius: 1rem;
+  background: var(--theme-highlight-soft);
+
+  strong {
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+.people__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1rem;
+  background: var(--workspace-panel);
+}
+
+.person__photo {
+  flex: none;
+  width: 3.6rem;
+  height: 4.4rem;
+  border-radius: 0.7rem;
+  overflow: hidden;
+}
+
+.person__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 10rem;
+}
+
+.person__name {
+  font-weight: 700;
+  color: var(--edu-ink);
+  text-decoration: none;
+}
+
+a.person__name:hover,
+a.person__name:focus-visible {
+  text-decoration: underline;
+}
+
+.person__when,
+.person__reward {
+  font-size: 0.8rem;
+  color: var(--edu-muted);
+}
+

@@ -1,0 +1,126 @@
+.interests {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.interests-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.interests-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--theme-highlight-soft);
+}
+
+.interests-tab {
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--button-accent-start), var(--button-accent-end));
+  }
+}
+
+.interests-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 11rem;
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+}
+
+.interests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.interest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.1rem;
+  background: var(--workspace-panel);
+  box-shadow: var(--theme-soft-shadow, 0 4px 16px rgba(16, 24, 40, 0.05));
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--button-accent-start) 40%, var(--workspace-border));
+  }
+}
+
+.interest__photo {
+  flex: none;
+  width: 4.2rem;
+  height: 5.2rem;
+  border-radius: 0.85rem;
+  overflow: hidden;
+}
+
+.interest__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 10rem;
+}
+
+.interest__name {
+  font-weight: 700;
+  color: var(--edu-ink);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.interest__when {
+  font-size: 0.8rem;
+  color: var(--edu-muted);
+}
+
+.interest__status {
+  align-self: flex-start;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--theme-highlight-soft);
+}
+
+.interest__status--success { background: color-mix(in srgb, var(--bs-success, #198754) 14%, transparent); color: var(--bs-success, #198754); }
+.interest__status--warning { background: color-mix(in srgb, #d99a00 16%, transparent); color: var(--bs-warning-text-emphasis, #8a6500); }
+.interest__status--danger { background: var(--danger-soft, rgba(220, 38, 38, 0.12)); color: var(--danger-text, #b91c1c); }
+
+.interest__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+

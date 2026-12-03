@@ -1,0 +1,92 @@
+<div class="inapp-page container-fluid py-4">
+
+  <rou-page-header
+    [kicker]="'notifications.kicker' | translate"
+    [title]="'notifications.title' | translate"
+    [subtitle]="'notifications.subtitle' | translate">
+  </rou-page-header>
+
+<rou-screen-help screen="inAppNotifications"></rou-screen-help>
+
+  <!-- Tabs + Mark all -->
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div class="filter-tabs">
+      <button class="filter-tab-btn" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+        {{ 'notifications.tabs.all' | translate }}
+        <span class="tab-count">{{ notifications.length }}</span>
+      </button>
+      <button class="filter-tab-btn" [class.active]="activeTab === 'unread'" (click)="setTab('unread')">
+        {{ 'notifications.tabs.unread' | translate }}
+        <span class="tab-count tab-count--warn" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </button>
+    </div>
+
+    <ng-container *rouHasPrivilege="['NMS_IN_APP_NOTIFICATION_MARK_ALL_READ', 'NMS_IN_APP_ACCESS', 'NMS_MANAGE']">
+      <button class="fn-secondary-btn" (click)="markAllRead()" [disabled]="unreadCount === 0">
+        <i class="bi bi-check2-all"></i> {{ 'notifications.markAllRead' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <!-- Loading skeleton -->
+  <ng-container *ngIf="isLoading && notifications.length === 0">
+    <div class="inapp-skeleton-card" *ngFor="let i of [1,2,3,4,5]">
+      <div class="sk-icon"></div>
+      <div class="sk-body">
+        <div class="sk-line sk-line--title"></div>
+        <div class="sk-line sk-line--msg"></div>
+        <div class="sk-line sk-line--time"></div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- List -->
+  <ng-container *ngIf="!isLoading || notifications.length > 0">
+    <ng-container *ngIf="filtered.length > 0; else emptyState">
+      <div class="inapp-card" [class.inapp-card--unread]="!n.read"
+        *ngFor="let n of filtered" (click)="onItemClick(n)">
+
+        <div class="inapp-icon" [ngClass]="notificationIconColor(n.type)">
+          <i class="bi" [ngClass]="notificationIcon(n.type)"></i>
+        </div>
+
+        <div class="inapp-body">
+          <div class="inapp-top">
+            <span class="inapp-title">{{ n.title }}</span>
+            <span class="role-chip ms-2">{{ typeLabel(n.type) }}</span>
+            <span class="status-pill status-pill--new ms-auto" *ngIf="!n.read">{{ 'notifications.new' | translate }}</span>
+          </div>
+          <p class="inapp-message">{{ n.message }}</p>
+          <div class="inapp-meta">
+            <span><i class="bi bi-clock me-1"></i>{{ formatDate(n.createdAt) }}</span>
+            <span *ngIf="n.referenceId" class="ms-3">
+              <i class="bi bi-link-45deg me-1"></i>{{ n.referenceType }} · {{ n.referenceId | slice:0:8 }}
+            </span>
+          </div>
+        </div>
+
+        <i class="bi bi-chevron-right inapp-chevron" *ngIf="n.referenceId"></i>
+      </div>
+    </ng-container>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <div class="empty-state__icon"><i class="bi bi-bell-slash"></i></div>
+        <h3>{{ (activeTab === 'unread' ? 'notifications.empty.unreadTitle' : 'notifications.empty.allTitle') | translate }}</h3>
+        <p>{{ (activeTab === 'unread' ? 'notifications.empty.unreadMessage' : 'notifications.empty.allMessage') | translate }}</p>
+      </div>
+    </ng-template>
+  </ng-container>
+
+  <!-- Load more -->
+  <div class="text-center mt-4" *ngIf="hasMore && !isLoading">
+    <button class="fn-secondary-btn" (click)="loadMore()">
+      <i class="bi bi-arrow-down"></i> {{ 'notifications.loadMore' | translate }}
+    </button>
+  </div>
+
+  <div class="d-flex justify-content-center mt-3" *ngIf="isLoading && notifications.length > 0">
+    <div class="spinner-border spinner-border-sm" style="color:#003580" role="status"></div>
+  </div>
+
+</div>

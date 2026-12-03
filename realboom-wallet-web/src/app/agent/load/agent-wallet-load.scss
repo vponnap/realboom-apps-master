@@ -1,0 +1,118 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// Only what is specific to "load credits": the customer lookup, the chosen customer card and the funding-source
+// options. Page rhythm, panels, step badges, notes, field errors and buttons come from the kit.
+
+.lookup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: wk.$control-gap;
+
+  .input {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex: 0 0 auto;
+  }
+
+  @include wk.phone {
+    .input,
+    > button {
+      flex: 1 1 100%;
+      min-height: wk.$touch-target;
+    }
+  }
+}
+
+.lookup-message {
+  margin-block: wk.$space-2 0;
+}
+
+.lookup-results {
+  display: grid;
+  gap: wk.$space-2;
+  margin: wk.$space-3 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lookup-result,
+.chosen-customer {
+  display: flex;
+  align-items: center;
+  gap: wk.$space-3;
+  width: 100%;
+  min-height: wk.$touch-target;
+  padding: wk.$space-3;
+  border: 1px solid wk.$soft-border;
+  border-radius: wk.$control-radius;
+  background: wk.$soft-surface;
+  color: wk.$ink;
+  text-align: start;
+}
+
+.lookup-result {
+  cursor: pointer;
+
+  &:hover {
+    border-color: color-mix(in srgb, #{wk.$brand} 40%, transparent);
+  }
+
+  &:focus-visible { @include wk.focus-ring; }
+}
+
+.lookup-result__text,
+.chosen-customer__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chosen-customer {
+  flex-wrap: wrap;
+
+  > i {
+    font-size: 1.4rem;
+    color: wk.$brand;
+  }
+}
+
+.funding-source {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.funding-option {
+  display: flex;
+  align-items: flex-start;
+  gap: wk.$space-3;
+  margin-block-end: wk.$space-2;
+  padding: wk.$space-3;
+  border: 1px solid wk.$soft-border;
+  border-radius: wk.$control-radius;
+  cursor: pointer;
+
+  > input { margin-block-start: 0.2rem; }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+.load-actions {
+  justify-content: flex-end;
+}

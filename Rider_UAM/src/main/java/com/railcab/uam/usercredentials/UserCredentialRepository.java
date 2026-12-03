@@ -1,0 +1,19 @@
+package com.railcab.uam.usercredentials;
+
+import com.railcab.uam.usercredentials.UserCredential;
+import com.railcab.uam.enums.UamEnums.AuthProvider;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserCredentialRepository {
+    UserCredential save(UserCredential credential);
+
+    Optional<UserCredential> findById(String id);
+
+    List<UserCredential> findByUserId(String userId);
+
+    Optional<UserCredential> findByUserIdAndProvider(String userId, AuthProvider provider);
+
+    Optional<UserCredential> findByProviderAndProviderUserId(AuthProvider provider, String providerUserId);
+}

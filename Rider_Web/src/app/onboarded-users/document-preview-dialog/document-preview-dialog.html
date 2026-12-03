@@ -1,0 +1,40 @@
+<div class="doc-dialog">
+  <div class="doc-header">
+    <div class="doc-heading">
+      <h2>{{ data.title }}</h2>
+      <p *ngIf="data.fileName">{{ data.fileName }}</p>
+    </div>
+    <button type="button" class="doc-close" [attr.aria-label]="'onboardingSubmissions.documents.close' | translate" (click)="close()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="doc-body">
+    <div class="doc-state" *ngIf="loading">
+      <div class="spinner-border" role="status"></div>
+      <span>{{ 'onboardingSubmissions.documents.loading' | translate }}</span>
+    </div>
+
+    <div class="doc-state doc-error" *ngIf="failed">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span>{{ 'onboardingSubmissions.documents.openFailed' | translate }}</span>
+      <small class="doc-error-detail" *ngIf="errorDetail">{{ errorDetail }}</small>
+    </div>
+
+    <img *ngIf="!loading && !failed && kind === 'image'" class="doc-image" [src]="objectUrl" [alt]="data.title" />
+
+    <iframe *ngIf="!loading && !failed && kind === 'pdf'" class="doc-pdf" [src]="pdfUrl" [title]="data.title"></iframe>
+
+    <div class="doc-state" *ngIf="!loading && !failed && kind === 'other'">
+      <i class="bi bi-file-earmark"></i>
+      <span>{{ 'onboardingSubmissions.documents.unsupported' | translate }}</span>
+    </div>
+  </div>
+
+  <div class="doc-actions">
+    <a class="btn-secondary" *ngIf="objectUrl" [href]="objectUrl" [attr.download]="data.fileName || data.title">
+      <i class="bi bi-download"></i> {{ 'onboardingSubmissions.documents.download' | translate }}
+    </a>
+    <button type="button" class="btn-accent" (click)="close()">{{ 'onboardingSubmissions.documents.close' | translate }}</button>
+  </div>
+</div>

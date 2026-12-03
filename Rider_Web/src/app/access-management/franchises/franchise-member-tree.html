@@ -1,0 +1,108 @@
+<div class="mt">
+  <div class="mt__filters">
+    <input class="input mt__search" type="search" [value]="query" (input)="setQuery($any($event.target).value)"
+           [placeholder]="'accessManagement.franchiseMembers.tree.search' | translate"
+           [attr.aria-label]="'accessManagement.franchiseMembers.tree.search' | translate" />
+    <rou-searchable-select class="mt__app" [ngModel]="applicationCode" (ngModelChange)="setApplication($event)" name="treeApplication"
+                           [allowOther]="false" [placeholder]="'accessManagement.franchiseMembers.allApplications' | translate">
+      <rou-ss-option value="" [label]="'accessManagement.franchiseMembers.allApplications' | translate"></rou-ss-option>
+      <rou-ss-option *ngFor="let code of applicationCodes" [value]="code" [label]="appName(code)"></rou-ss-option>
+    </rou-searchable-select>
+    <ng-container *ngIf="!orgWide">
+      <a *rouHasPrivilege="privileges.addAgent" class="btn-secondary" routerLink="/access-management/my-franchises">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> {{ 'accessManagement.franchiseMembers.addAgent' | translate }}
+      </a>
+    </ng-container>
+  </div>
+
+  <p class="franchise-state" *ngIf="isLoading">{{ 'accessManagement.franchiseMembers.loading' | translate }}</p>
+  <p class="franchise-state franchise-state--error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+  <p class="franchise-state" *ngIf="!isLoading && !errorMessage && allowed && franchises.length === 0" data-testid="tree-empty">
+    {{ (orgWide ? 'accessManagement.franchiseMembers.tree.noFranchisesOrg' : 'accessManagement.franchiseMembers.noFranchises') | translate }}
+  </p>
+  <p class="franchise-state" *ngIf="!isLoading && franchises.length > 0 && tree.length === 0">{{ 'accessManagement.franchiseMembers.tree.noMatch' | translate }}</p>
+
+  <section class="mt__app-group" *ngFor="let group of tree; trackBy: trackApplication" data-testid="tree-application">
+    <button type="button" class="mt__app-head" [attr.aria-expanded]="!isFolded(group.applicationCode)" (click)="toggleApplication(group.applicationCode)">
+      <i class="bi" [class.bi-chevron-down]="!isFolded(group.applicationCode)" [class.bi-chevron-right]="isFolded(group.applicationCode)" aria-hidden="true"></i>
+      <span class="mt__app-name">{{ appName(group.applicationCode) }}</span>
+      <span class="mt__count">{{ 'accessManagement.franchiseMembers.tree.franchiseCount' | translate: { count: group.franchises.length } }}</span>
+      <span class="franchise-usage mt__usage">
+        {{ (isDriverApplication(group.applicationCode) ? 'accessManagement.franchiseMembers.driverUsage' : 'accessManagement.franchiseMembers.usage') | translate: { used: group.used, limit: group.limit } }}
+        <span class="usage-bar"><span [style.width.%]="usagePercent(group.used, group.limit)"></span></span>
+      </span>
+    </button>
+
+    <div class="mt__franchises" *ngIf="!isFolded(group.applicationCode)">
+      <div class="mt__franchise" *ngFor="let row of group.franchises; trackBy: trackFranchise" data-testid="tree-franchise">
+        <div class="mt__franchise-head">
+          <button type="button" class="mt__toggle" data-testid="tree-toggle" [attr.aria-expanded]="!!branch(group.applicationCode, row.franchise.unitId)"
+                  (click)="toggleFranchise(group.applicationCode, row)">
+            <i class="bi" [class.bi-chevron-down]="branch(group.applicationCode, row.franchise.unitId)" [class.bi-chevron-right]="!branch(group.applicationCode, row.franchise.unitId)" aria-hidden="true"></i>
+            <strong>{{ row.franchise.code }}</strong>
+          </button>
+          <span class="mt__owner"><i class="bi bi-person" aria-hidden="true"></i> {{ ownerOf(row.franchise) }}</span>
+          <span class="franchise-badge" [class.franchise-badge--off]="row.franchise.status !== 'ACTIVE'">{{ franchiseStatus(row.franchise.status) }}</span>
+          <span class="mt__place" *ngIf="row.application.locationName"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ row.application.locationName }}</span>
+          <span class="franchise-usage mt__usage">
+            {{ (isDriverApplication(group.applicationCode) ? 'accessManagement.franchiseMembers.driverUsage' : 'accessManagement.franchiseMembers.usage') | translate: { used: row.application.agentCount, limit: row.application.agentLimit } }}
+            <span class="usage-bar"><span [style.width.%]="usagePercent(row.application.agentCount, row.application.agentLimit)"></span></span>
+          </span>
+          <ng-container *ngIf="isDriverApplication(group.applicationCode)">
+            <a *rouHasPrivilege="orgWide ? 'DRIVER_ONBOARDING_SUBMISSION_CREATE' : 'FRANCHISE_DRIVER_ONBOARDING_CREATE'"
+               class="btn-secondary" [routerLink]="orgWide ? '/admin/drivers/onboard' : '/admin/franchise-drivers/onboard'"
+               [queryParams]="{ franchiseId: row.franchise.unitId, franchiseCode: row.franchise.code }" data-testid="tree-onboard-driver">
+              {{ 'accessManagement.franchiseDrivers.onboard' | translate }}
+            </a>
+          </ng-container>
+          <ng-container *ngIf="orgWide && !isDriverApplication(group.applicationCode)">
+            <button *rouHasPrivilege="privileges.adminAddAgent" type="button" class="row-action-btn" data-testid="tree-add-agent"
+                    [title]="'accessManagement.franchiseMembers.addAgent' | translate" (click)="addAgent(row)">
+              <i class="bi bi-person-plus"></i>
+            </button>
+          </ng-container>
+        </div>
+
+        <div class="mt__agents" *ngIf="branch(group.applicationCode, row.franchise.unitId) as b">
+          <p class="franchise-state" *ngIf="b.loading && !b.members.length">{{ 'accessManagement.franchiseMembers.loading' | translate }}</p>
+          <p class="franchise-state franchise-state--error" *ngIf="b.failed" role="alert">{{ 'accessManagement.franchiseMembers.errors.generic' | translate }}</p>
+          <p class="franchise-state" *ngIf="!b.loading && !b.failed && !b.members.length">{{ (isDriverApplication(group.applicationCode) ? 'accessManagement.franchiseDrivers.noDrivers' : 'accessManagement.franchiseMembers.noMembers') | translate }}</p>
+          <table class="mt__table" *ngIf="b.members.length">
+            <thead>
+              <tr>
+                <th>{{ 'accessManagement.franchiseMembers.name' | translate }}</th>
+                <th>{{ 'accessManagement.franchiseMembers.email' | translate }}</th>
+                <th>{{ 'accessManagement.franchiseMembers.phone' | translate }}</th>
+                <th>{{ 'accessManagement.franchiseMembers.type' | translate }}</th>
+                <th>{{ 'accessManagement.franchiseMembers.status' | translate }}</th>
+                <th>{{ 'accessManagement.franchiseMembers.onboarded' | translate }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let member of b.members; trackBy: trackMember" data-testid="tree-member">
+                <td>{{ member.fullName }}</td>
+                <td>{{ member.email }}</td>
+                <td>{{ member.phone || '—' }}</td>
+                <td>{{ typeLabel(member.memberType) }}</td>
+                <td>{{ statusLabel(member.status) }}</td>
+                <td>{{ day(member.onboardedAt) }}</td>
+                <td class="mt__actions">
+                  <ng-container *rouHasPrivilege="removePrivilege">
+                    <button *ngIf="canRemove(member)" type="button" class="row-action-btn danger" data-testid="tree-remove-agent"
+                            [title]="'accessManagement.franchises.removeAgent.button' | translate" (click)="removeAgent(group.applicationCode, row, member)">
+                      <i class="bi bi-person-dash"></i>
+                    </button>
+                  </ng-container>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <button type="button" class="btn-secondary mt__more" *ngIf="hasMore(b)" [disabled]="b.loading" (click)="showMore(group.applicationCode, row.franchise.unitId)">
+            {{ 'accessManagement.franchiseMembers.tree.showMore' | translate: { shown: b.members.length, total: b.total } }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

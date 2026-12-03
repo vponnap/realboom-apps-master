@@ -1,0 +1,36 @@
+<div class="route-progress-bar" [class.active]="routeLoading"></div>
+<rou-toast-host [dismissLabel]="'adminShared.toast.dismiss' | translate"></rou-toast-host>
+<div class="layout-wrapper">
+  <!-- Mobile overlay -->
+  <div
+    *ngIf="mobileOpen"
+    class="mobile-overlay"
+    role="button"
+    tabindex="0"
+    [attr.aria-label]="'adminLayout.closeNavigation' | translate"
+    (click)="closeMobile()"
+    (keyup.enter)="closeMobile()"
+    (keyup.space)="closeMobile()"
+  ></div>
+
+  <!-- Sidebar -->
+  <!-- <app-sidebar
+    [collapsed]="collapsed"
+    [mobileOpen]="mobileOpen"
+    (toggle)="toggleSidebar()"
+    (closeMobile)="closeMobile()"
+  ></app-sidebar> -->
+
+  <!-- Main content -->
+  <!-- <div class="main-content" [class.sidebar-collapsed]="collapsed"> -->
+    <!-- <app-header
+      [title]="pageTitle"
+      [breadcrumbs]="breadcrumbs"
+      (menuClick)="openMobile()"
+    ></app-header> -->
+<!-- class="page-content" -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  <!-- </div> -->
+</div>

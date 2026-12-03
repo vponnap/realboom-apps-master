@@ -1,0 +1,211 @@
+.settings-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-card {
+  padding: 28px 32px;
+  height: 100%;
+}
+
+h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+
+  i {
+    color: var(--kumkum);
+  }
+}
+
+.card-copy {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.policy-updated-tag {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--gray-100);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.settings-subsection {
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--divider);
+
+  &:first-of-type {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+  }
+}
+
+.subsection-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.theme-options {
+  display: flex;
+  gap: 12px;
+  max-width: 400px;
+}
+
+.theme-option {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+
+  i {
+    font-size: 19px;
+  }
+
+  &:hover {
+    border-color: var(--kumkum);
+  }
+
+  &.active {
+    border-color: var(--kumkum);
+    background: var(--pasupu-soft);
+    color: var(--kumkum);
+    box-shadow: 0 4px 12px rgba(163, 22, 33, 0.12);
+  }
+}
+
+.palette-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.palette-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 96px;
+  padding: 14px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: var(--kumkum);
+  }
+
+  &.active {
+    border-color: var(--kumkum);
+    background: var(--pasupu-soft);
+    color: var(--kumkum);
+    box-shadow: 0 4px 12px rgba(163, 22, 33, 0.12);
+  }
+}
+
+.palette-swatches {
+  display: flex;
+}
+
+.palette-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+
+  &:not(:first-child) {
+    margin-left: -6px;
+  }
+}
+
+.section-loading {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.policy-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-hint {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.form-group-checkbox {
+  grid-column: 1 / -1;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--kumkum);
+    cursor: pointer;
+  }
+}
+
+.policy-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}

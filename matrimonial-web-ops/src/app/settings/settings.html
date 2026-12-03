@@ -1,0 +1,69 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.settings.kicker' | translate"
+  [title]="'matrimonyOps.settings.title' | translate"
+  [subtitle]="'matrimonyOps.settings.subtitle' | translate"
+></rou-page-header>
+
+<app-screen-help screen="settings"></app-screen-help>
+
+<div class="settings-page">
+  <div class="card settings-card">
+    <div class="card-title-row">
+      <div>
+        <h4><i class="bi bi-shield-lock"></i> {{ 'matrimonyOps.settings.securityPolicy' | translate }}</h4>
+        <p class="card-copy">{{ 'matrimonyOps.settings.policyCopy' | translate }}</p>
+      </div>
+      @if (policy && !policyLoading) {
+        <span class="policy-updated-tag">
+          {{ 'matrimonyOps.settings.updated' | translate: { date: (policy.updatedAt | date: 'MMM d, y') } }}
+        </span>
+      }
+    </div>
+
+    @if (policyLoading) {
+      <div class="section-loading">
+        <span class="spinner-border spinner-border-sm"></span>
+      </div>
+    } @else {
+      <form [formGroup]="policyForm" (ngSubmit)="savePolicy()">
+        <div class="policy-fields">
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.settings.sessionTimeout' | translate }}</label>
+            <input type="number" class="form-control" formControlName="sessionTimeoutMinutes" />
+            <span class="field-hint">{{ 'matrimonyOps.settings.sessionTimeoutRange' | translate }}</span>
+            @if (policyForm.get('sessionTimeoutMinutes')?.touched && policyForm.get('sessionTimeoutMinutes')?.invalid) {
+              <div class="field-error">{{ 'matrimonyOps.settings.sessionTimeoutError' | translate }}</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'matrimonyOps.settings.passwordRotation' | translate }}</label>
+            <input type="number" class="form-control" formControlName="passwordRotationDays" />
+            <span class="field-hint">{{ 'matrimonyOps.settings.passwordRotationRange' | translate }}</span>
+            @if (policyForm.get('passwordRotationDays')?.touched && policyForm.get('passwordRotationDays')?.invalid) {
+              <div class="field-error">{{ 'matrimonyOps.settings.passwordRotationError' | translate }}</div>
+            }
+          </div>
+
+          <div class="form-group form-group-checkbox">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="forcePasswordChangeOnFirstLogin" />
+              {{ 'matrimonyOps.settings.forcePasswordChange' | translate }}
+            </label>
+            <span class="field-hint">{{ 'matrimonyOps.settings.forcePasswordChangeHint' | translate }}</span>
+          </div>
+        </div>
+
+        <div class="policy-actions">
+          <button type="submit" *rouHasPrivilege="'MATRIMONY_SECURITY_POLICY_UPDATE'" class="btn-primary" [disabled]="savingPolicy || policyForm.invalid">
+            @if (savingPolicy) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.settings.savePolicy' | translate }}
+          </button>
+          <button type="button" *rouHasPrivilege="'MATRIMONY_SECURITY_POLICY_UPDATE'" class="btn-secondary" (click)="resetPolicyForm()">{{ 'matrimonyOps.shared.common.reset' | translate }}</button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

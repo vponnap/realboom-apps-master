@@ -1,0 +1,165 @@
+<div class="admin-user-dialog">
+
+  <!-- Dialog header -->
+  <div class="dialog-header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-person-plus-fill dialog-icon"></i>
+      <h2 class="dialog-title mb-0">{{ (isEdit ? 'adminUsers.dialog.editTitle' : 'adminUsers.dialog.createTitle') | translate }}</h2>
+    </div>
+    <button class="btn btn-link close-btn p-0" type="button" (click)="cancel()" [title]="'adminUsers.common.close' | translate" [attr.aria-label]="'adminUsers.dialog.closeAria' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="form" (ngSubmit)="submit()" class="dialog-body">
+
+    <!-- Full Name -->
+    <div class="mb-3">
+      <label class="form-label required-label">{{ 'adminUsers.dialog.fullName' | translate }}</label>
+      <input
+        type="text"
+        class="form-control"
+        [class.is-invalid]="hasError('fullName', 'required')"
+        [placeholder]="'adminUsers.dialog.fullNamePlaceholder' | translate"
+        formControlName="fullName"
+      />
+      <div *ngIf="hasError('fullName', 'required')" class="invalid-feedback">
+        {{ 'adminUsers.dialog.nameRequired' | translate }}
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="mb-3">
+      <label class="form-label required-label">{{ 'adminUsers.dialog.email' | translate }}</label>
+      <input
+        type="email"
+        class="form-control"
+        [class.is-invalid]="hasError('email', 'required') || hasError('email', 'email')"
+        placeholder="user@bestride.in"
+        formControlName="email"
+      />
+      <div *ngIf="hasError('email', 'required')" class="invalid-feedback">
+        {{ 'adminUsers.dialog.emailRequired' | translate }}
+      </div>
+      <div *ngIf="hasError('email', 'email')" class="invalid-feedback">
+        {{ 'adminUsers.dialog.emailInvalid' | translate }}
+      </div>
+      <div class="field-helper" *ngIf="isEdit">{{ 'adminUsers.dialog.emailLocked' | translate }}</div>
+    </div>
+
+    <!-- Temporary Password -->
+    <div class="mb-3" *ngIf="!isEdit">
+      <label class="form-label required-label">{{ 'adminUsers.dialog.tempPassword' | translate }}</label>
+      <input
+        type="password"
+        class="form-control"
+        [class.is-invalid]="hasError('password', 'required') || hasError('password', 'minlength')"
+        [placeholder]="'adminUsers.dialog.passwordPlaceholder' | translate"
+        formControlName="password"
+      />
+      <div *ngIf="hasError('password', 'required')" class="invalid-feedback">
+        {{ 'adminUsers.dialog.passwordRequired' | translate }}
+      </div>
+      <div *ngIf="hasError('password', 'minlength')" class="invalid-feedback">
+        {{ 'adminUsers.dialog.passwordMin' | translate }}
+      </div>
+      <div class="field-helper">{{ 'adminUsers.dialog.passwordHelper' | translate }}</div>
+    </div>
+
+    <!-- Role -->
+    <div class="mb-3">
+      <label class="form-label required-label">{{ 'adminUsers.dialog.role' | translate }}</label>
+      <rou-searchable-select
+       
+        [hasError]="!!(hasError('role', 'required'))"
+        formControlName="role"
+        [allowOther]="false"
+        [placeholder]="'adminUsers.dialog.selectRole' | translate">
+        <rou-ss-option *ngFor="let r of roleOptions" [value]="r.value" [label]="r.labelKey | translate"></rou-ss-option>
+      </rou-searchable-select>
+      <div *ngIf="hasError('role', 'required')" class="invalid-feedback">
+        {{ 'adminUsers.dialog.roleRequired' | translate }}
+      </div>
+      <div class="field-helper">{{ 'adminUsers.dialog.roleHelper' | translate }}</div>
+    </div>
+
+    <!-- Phone -->
+    <div class="mb-3">
+      <label class="form-label" [class.required-label]="!isEdit">
+        {{ 'adminUsers.dialog.phone' | translate }} <span class="optional-label" *ngIf="isEdit">{{ 'adminUsers.dialog.optional' | translate }}</span>
+      </label>
+      <rou-phone-number-input
+        class="phone-field"
+        formControlName="phone"
+        [showLabel]="false"
+        [isRequired]="!isEdit"
+      ></rou-phone-number-input>
+      <div *ngIf="hasError('phone', 'required')" class="invalid-feedback d-block">
+        {{ 'adminUsers.dialog.phoneRequired' | translate }}
+      </div>
+      <div *ngIf="hasError('phone', 'pattern') || hasError('phone', 'phone')" class="invalid-feedback d-block">
+        {{ 'adminUsers.dialog.phoneInvalid' | translate }}
+      </div>
+    </div>
+
+    <!-- Permissions -->
+    <div class="permissions-section mb-3">
+      <button
+        type="button"
+        class="btn btn-link permissions-toggle w-100 d-flex align-items-center justify-content-between p-0"
+        (click)="togglePermissions()"
+      >
+        <span class="d-flex align-items-center gap-2">
+          <i class="bi bi-shield-check"></i>
+          {{ 'adminUsers.dialog.managePermissions' | translate }}
+        </span>
+        <span class="perm-count-badge">{{ 'adminUsers.dialog.permsSelected' | translate: { count: selectedPermissions.length } }}</span>
+      </button>
+
+      <div *ngIf="showPermissions" class="permissions-grid mt-3">
+        <label
+          *ngFor="let perm of permissionsList"
+          class="perm-item"
+        >
+          <input
+            type="checkbox"
+            class="form-check-input"
+            [checked]="isPermissionSelected(perm.id)"
+            (change)="togglePermission(perm.id)"
+          />
+          <span class="perm-label">{{ perm.labelKey | translate }}</span>
+        </label>
+      </div>
+      <div class="field-helper mt-2" *ngIf="!showPermissions">
+        {{ 'adminUsers.dialog.permsExpandHint' | translate }}
+      </div>
+    </div>
+
+    <!-- Info note -->
+    <div class="info-note mb-4">
+      <i class="bi bi-envelope-fill info-icon"></i>
+      <p class="mb-0" *ngIf="!isEdit">
+        {{ 'adminUsers.dialog.infoCreate' | translate }}
+      </p>
+      <p class="mb-0" *ngIf="isEdit">
+        {{ 'adminUsers.dialog.infoEdit' | translate }}
+      </p>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-3 align-items-center">
+      <span class="tf-dirty-pill" *ngIf="hasChanges">
+        <i class="bi bi-dot"></i> {{ 'adminUsers.dialog.unsaved' | translate }}
+      </span>
+      <button type="button" class="btn btn-secondary-custom flex-fill" [disabled]="isSubmitting" (click)="cancel()">
+        {{ 'adminUsers.common.cancel' | translate }}
+      </button>
+      <button type="submit" class="btn btn-primary-custom flex-fill" [disabled]="isSubmitting || form.invalid">
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status"></span>
+        {{ (isSubmitting ? (isEdit ? 'adminUsers.dialog.saving' : 'adminUsers.dialog.creating') : (isEdit ? 'adminUsers.dialog.saveChanges' : 'adminUsers.dialog.createAndSend')) | translate }}
+      </button>
+    </div>
+
+  </form>
+</div>

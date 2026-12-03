@@ -1,0 +1,4 @@
+rootProject.name = 'realboom-report-service'
+
+// Shared timeout/bulkhead/circuit-breaker/retry wrapper (composite build), used for service-to-service calls.
+includeBuild('../Rider_ResilientClient')

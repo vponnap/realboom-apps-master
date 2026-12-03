@@ -1,0 +1,111 @@
+<main class="login-page">
+  <rou-language-switcher></rou-language-switcher>
+
+  <section class="login-card register-card" [attr.aria-label]="i18n.ariaLabel | translate: { appName: branding.appName }">
+    <div class="login-brand">
+      <div class="login-logo-box">
+        <img [src]="branding.logoImagePath" [alt]="i18n.logoAlt | translate: { appName: branding.appName }" class="login-logo" />
+      </div>
+      <div class="login-brand-text">
+        <h1>{{ branding.appName }}</h1>
+        <p>{{ branding.tagline }}</p>
+      </div>
+    </div>
+
+    <div class="login-heading">
+      <p class="register-step" data-testid="register-step">{{ i18n.stepOf | translate: { step: 1, total: 2 } }}</p>
+      <h2>{{ i18n.title | translate }}</h2>
+      <p>{{ i18n.subtitle | translate }}</p>
+    </div>
+
+    <div class="register-state" *ngIf="state === 'loading'" role="status" data-testid="register-loading">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ i18n.loading | translate }}
+    </div>
+
+    <div class="status-panel" *ngIf="state === 'disabled'" role="status" data-testid="register-disabled">
+      <div class="status-icon" aria-hidden="true"><i class="bi bi-person-lock"></i></div>
+      <p class="status-eyebrow">{{ i18n.disabledTitle | translate }}</p>
+      <p class="status-note">{{ i18n.disabledText | translate }}</p>
+      <a routerLink="/login" class="login-submit register-link">{{ i18n.signIn | translate }}</a>
+    </div>
+
+    <div class="login-error" *ngIf="state === 'failed'" role="alert" data-testid="register-load-failed">
+      <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+      <span>{{ i18n.loadFailed | translate }}</span>
+      <button type="button" class="text-button" (click)="load()">{{ i18n.retry | translate }}</button>
+    </div>
+
+    <form *ngIf="state === 'ready'" [formGroup]="form" (ngSubmit)="submit()" novalidate data-testid="register-form">
+      <div class="register-grid">
+        <div class="field-group" *ngFor="let field of fields" [class.field-group--wide]="field.type === 'CHECKBOX'">
+          <ng-container [ngSwitch]="field.type">
+            <label *ngSwitchCase="'CHECKBOX'" class="register-check">
+              <input type="checkbox" [formControlName]="field.key" [attr.data-testid]="'field-' + field.key" />
+              <span>{{ field.label }}</span>
+            </label>
+
+            <ng-container *ngSwitchDefault>
+              <label class="label" [for]="'reg-' + field.key">{{ field.label }} <span *ngIf="field.required" aria-hidden="true">*</span></label>
+              <rou-phone-number-input *ngIf="field.type === 'PHONE'; else notPhone" class="register-phone" [formControlName]="field.key"
+                [showLabel]="false" [isRequired]="!!field.required" [defaultCountry]="countryIso" [attr.data-testid]="'field-' + field.key"></rou-phone-number-input>
+              <ng-template #notPhone>
+              <rou-searchable-select
+                *ngIf="field.type === 'SELECT'; else plain"
+                [inputId]="'reg-' + field.key"
+                [formControlName]="field.key"
+                [attr.data-testid]="'field-' + field.key"
+                [attr.aria-invalid]="showError(field)"
+                [allowOther]="false"
+                [placeholder]="i18n.choose | translate">
+                <rou-ss-option *ngFor="let option of field.options" [value]="option" [label]="optionLabel(field, option)"></rou-ss-option>
+              </rou-searchable-select>
+              <ng-template #plain>
+                <ng-container *ngIf="isReference(field); else textInput">
+                  <ng-container *ngIf="listFor(field) | async as list">
+                    <rou-searchable-select [formControlName]="field.key" [inputId]="'reg-' + field.key"
+                      [options]="list.values" [loading]="list.status === 'loading'" [loadFailed]="list.status === 'failed'"
+                      [blockedHint]="blockedHint(field)" [showUnavailableNotice]="!blockedHint(field) && list.status !== 'loaded'"
+                      [hasError]="!!(showError(field))" (retry)="retryList(field)" [attr.data-testid]="'field-' + field.key"></rou-searchable-select>
+                  </ng-container>
+                </ng-container>
+                <ng-template #textInput>
+                  <input class="input" [id]="'reg-' + field.key" [formControlName]="field.key" [attr.data-testid]="'field-' + field.key"
+                    [type]="field.type === 'EMAIL' ? 'email' : field.type === 'DATE' ? 'date' : field.type === 'PHONE' ? 'tel' : field.type === 'NUMBER' || field.type === 'CURRENCY' ? 'number' : 'text'"
+                    [attr.autocomplete]="field.type === 'EMAIL' ? 'email' : field.type === 'PHONE' ? 'tel' : 'off'"
+                    [attr.maxlength]="field.maxLength" [attr.aria-invalid]="showError(field)"
+                    [attr.max]="field.type === 'DATE' && field.key === dateOfBirthKey ? birthDateBounds.max : null"
+                    [attr.min]="field.type === 'DATE' && field.key === dateOfBirthKey ? birthDateBounds.min : null" />
+                </ng-template>
+              </ng-template>
+              </ng-template>
+            </ng-container>
+          </ng-container>
+          <p class="field-error" *ngIf="showError(field)" [attr.data-testid]="'error-' + field.key">{{ errorFor(field) }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="login-error" role="alert" data-testid="register-error">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <button type="submit" class="login-submit" [disabled]="loading" [attr.aria-busy]="loading" data-testid="register-submit">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ (loading ? i18n.continuing : i18n.continue) | translate }}
+      </button>
+    </form>
+
+    <p class="consent register-signin">
+      {{ i18n.haveAccount | translate }}
+      <a routerLink="/login" data-testid="register-sign-in">{{ i18n.signIn | translate }}</a>
+    </p>
+    <p class="consent">
+      {{ 'customerApp.legal.consentBefore' | translate }}
+      <a routerLink="/legal/terms" target="_blank" rel="noopener">{{ 'customerApp.legal.termsLink' | translate }}</a>
+      {{ 'customerApp.legal.consentAnd' | translate }}
+      <a routerLink="/legal/privacy" target="_blank" rel="noopener">{{ 'customerApp.legal.privacyLink' | translate }}</a>{{ 'customerApp.legal.consentAfter' | translate }}
+    </p>
+  </section>
+
+  <span class="powered-by">{{ branding.poweredBy }}</span>
+</main>

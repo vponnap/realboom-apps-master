@@ -1,0 +1,11 @@
+package com.railcab.uam.util;
+
+import com.railcab.uam.helper.NotificationPreference;
+import jakarta.persistence.Converter;
+
+@Converter(autoApply = false)
+public class NotificationPreferenceAttributeConverter extends AbstractJsonAttributeConverter<NotificationPreference> {
+    public NotificationPreferenceAttributeConverter() {
+        super(NotificationPreference.class);
+    }
+}

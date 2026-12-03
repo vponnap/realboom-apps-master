@@ -1,0 +1,160 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
+    id 'jacoco'
+}
+
+group = 'com.rider'
+version = '0.0.1'
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+repositories { mavenCentral() }
+ext {
+    springCloudVersion = "2023.0.3"
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
+}
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    //Eureka Service Registry
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+    // Backs the pooled Lettuce connection factory in RedisConfig. Lettuce already multiplexes
+    // regular commands over a single shared connection (it doesn't need a pool for throughput
+    // the way a JDBC driver does), but with virtual threads driving much higher request
+    // concurrency, a small pool of connections means one dropped connection doesn't take every
+    // in-flight Redis command down with it.
+    implementation 'org.apache.commons:commons-pool2'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
+
+    // API docs — /v3/api-docs + /swagger-ui.html, auto-versioned under /api/v1 by
+    // ApiVersionConfig same as every other @RestController here (see that class's javadoc).
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+
+    // Kafka event bus — same plain spring-kafka + KafkaTemplate<String,String>/JSON pattern as
+    // Rider_BookingsAPI's EventBusPublisher/KafkaEventBusPublisher (see com.rider.rideservice.events).
+    // Producer-only in this service: ride-created (async dispatch kickoff) and ride-lifecycle
+    // (durable fan-out of every state transition).
+    implementation 'org.springframework.kafka:spring-kafka'
+
+    // Shared timeout/bulkhead/circuit-breaker/retry wrapper + correlation-id propagation (composite
+    // build, see settings.gradle). Brings resilience4j 2.2.0 core transitively; used by every
+    // synchronous outbound client via ResilientCaller (rider.downstream.*).
+    implementation 'com.railcab:realboom-resilient-client'
+    implementation 'com.railcab:realboom-config-client'
+    // Phone parsing/E.164/validation for any country (composite build)
+    implementation 'com.railcab:realboom-phone'
+
+    // JJWT — JWT generation and validation (same scheme as the monolith)
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+    // ShedLock — prevents duplicate scheduled job execution across instances
+    implementation 'net.javacrumbs.shedlock:shedlock-spring:5.13.0'
+    implementation 'net.javacrumbs.shedlock:shedlock-provider-jdbc-template:5.13.0'
+
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'org.flywaydb:flyway-core'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+
+    implementation 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Real PostgreSQL for the migration test (downloads the binaries once; no Docker needed).
+    testImplementation 'io.zonky.test:embedded-postgres:2.0.7'
+    // The default binaries cover x86-64 only. This one lets the test also run on an ARM Linux build server; elsewhere it is not used.
+    testRuntimeOnly 'io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8:14.10.1'
+    testRuntimeOnly 'com.h2database:h2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+}
+
+tasks.named('test') { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += '-parameters' }
+
+// Full javadoc — every type/member (down to private) across the whole service.
+tasks.named('javadoc') {
+    source = sourceSets.main.allJava
+    classpath = sourceSets.main.compileClasspath
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    failOnError = false
+}
+
+// Entity-only javadoc, extracted into its own output directory so a developer who just
+// wants the persistence-model shape (RideRequestEntity, TripHistoryEntity, SosAlertEntity,
+// RideLifecycleEntryEntity, plus the chat/location entities) doesn't have to wade through
+// the full controller/service/client javadoc to find it.
+tasks.register('javadocEntities', Javadoc) {
+    dependsOn tasks.named('compileJava')
+    source = sourceSets.main.allJava.matching { include '**/entity/**' }
+    // Entity classes reference sibling packages (model, etc.) that aren't part of `source`
+    // here — resolve those via the already-compiled classes rather than failing to link.
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output.classesDirs
+    destinationDir = file("${buildDir}/docs/javadoc-entities")
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    title = 'Rider_RideService — Entity Reference'
+    failOnError = false
+}
+
+// Ships the javadoc inside the boot jar as static content, served publicly at
+// /javadoc/index.html (through the gateway: /api/<service>/javadoc/).
+tasks.named('bootJar') {
+    from(tasks.named('javadoc')) {
+        into 'BOOT-INF/classes/static/javadoc'
+    }
+}
+
+// ── Code coverage (JaCoCo) ───────────────────────────────────────────────────────────────────────
+// Run:  ./gradlew test jacocoTestReport      HTML report: build/reports/jacoco/test/html/index.html
+//       (XML for CI/Sonar: build/reports/jacoco/test/jacocoTestReport.xml)
+// Coverage is produced only when jacocoTestReport is asked for, so a plain `./gradlew test` is not slowed down.
+jacoco {
+    toolVersion = '0.8.13' // first line of releases with full Java 21+ support on current JDKs
+}
+
+tasks.named('jacocoTestReport') {
+    // mustRunAfter, not dependsOn: as a finalizer of `test` it must still run when a test fails
+    mustRunAfter tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+}
+
+// With -Pcoverage the report is written even when a test fails (known failures would otherwise stop `jacocoTestReport`).
+// Without it a plain `./gradlew test` stays as fast as before.
+tasks.named('test') {
+    if (project.hasProperty('coverage') || gradle.startParameter.taskNames.any { it == 'coverage' || it.endsWith(':coverage') }) {
+        finalizedBy tasks.named('jacocoTestReport')
+    }
+}
+
+// One-word entry point: ./gradlew coverage  (runs the tests, then writes build/reports/jacoco/test/html/index.html even if a test fails)
+tasks.register('coverage') {
+    group = 'verification'
+    description = 'Runs the tests and writes the JaCoCo coverage report (HTML + XML).'
+    // jacocoTestReport is attached to `test` as a finalizer (see above), so it also runs when a test fails
+    dependsOn tasks.named('test')
+}

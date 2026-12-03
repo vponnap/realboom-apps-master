@@ -1,0 +1,90 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+  - /etc/prometheus/alerts-extra.yml
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Java services: they push OTLP metrics to the collector, which exposes them here.
+  - job_name: realboom-uat-otel-collector
+    static_configs:
+      - targets: ['realboom-uat-otel-collector:8889']
+
+  # EC2 host (node_exporter runs on the host network so it sees the real NICs and disks).
+  - job_name: node
+    static_configs:
+      - targets: ['host.docker.internal:9400']
+
+  # Docker containers (CPU, memory, restarts, network).
+  - job_name: cadvisor
+    static_configs:
+      - targets: ['realboom-uat-cadvisor:8080']
+
+  - job_name: postgres
+    static_configs:
+      - targets: ['realboom-uat-postgres-exporter:9187']
+
+  - job_name: kafka
+    static_configs:
+      - targets: ['realboom-uat-kafka-exporter:9308']
+
+  - job_name: elasticsearch
+    static_configs:
+      - targets: ['realboom-uat-elasticsearch-exporter:9114']
+
+  # One redis_exporter, several Redis servers (multi-target mode).
+  - job_name: redis
+    metrics_path: /scrape
+    static_configs:
+      - targets:
+          - redis://realboom-uat-redis:6379
+          - redis://realboom-uat-search-redis-container:6379
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: realboom-uat-redis-exporter:9121
+
+  # The monitoring stack itself.
+  - job_name: loki
+    static_configs:
+      - targets: ['realboom-uat-loki:3100']
+
+  - job_name: alloy
+    static_configs:
+      - targets: ['realboom-uat-alloy:12345']
+
+  - job_name: grafana
+    static_configs:
+      - targets: ['realboom-uat-grafana:3000']
+
+  - job_name: otel-collector-internal
+    static_configs:
+      - targets: ['realboom-uat-otel-collector:8888']
+
+  # External availability and TLS expiry: the blackbox exporter calls these URLs like a user would.
+  - job_name: blackbox
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://pasupukumkuma.net
+          - https://ops.pasupukumkuma.net
+          - http://realboom-uat-gateway-container:8999/actuator/health
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: realboom-uat-blackbox-exporter:9115

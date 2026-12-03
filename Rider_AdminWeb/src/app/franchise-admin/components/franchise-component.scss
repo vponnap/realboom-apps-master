@@ -1,0 +1,12 @@
+@use '../../shared/styles/workspace-ui' as wk;
+@use '../franchise-admin.ui' as fa;
+
+@include wk.host;
+@include wk.text-utils;
+@include wk.notes;
+@include wk.filters;
+@include wk.table-utils;
+@include fa.fa-controls;
+@include fa.fa-form;
+@include fa.fa-filters;
+@include fa.fa-form-page;

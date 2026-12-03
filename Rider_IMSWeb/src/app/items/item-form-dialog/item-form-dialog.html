@@ -1,0 +1,155 @@
+<div class="item-dialog">
+
+  <!-- Header -->
+  <div class="dialog-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon">
+        <i class="bi bi-box-seam"></i>
+      </div>
+      <div>
+        <h2 class="dialog-title mb-0">{{ dialogTitle }}</h2>
+        <p class="dialog-subtitle mb-0">{{ isEditMode ? data.item?.sku : 'Create a new SKU' }}</p>
+      </div>
+    </div>
+    <button type="button" class="close-btn" (click)="cancel()" title="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="dialog-body">
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="row g-3">
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">SKU <span class="text-danger" *ngIf="!isEditMode">*</span></label>
+          <input
+            type="text"
+            class="form-control font-monospace text-uppercase"
+            [class.is-invalid]="hasError('sku', 'required')"
+            formControlName="sku"
+            placeholder="SKU-00123" />
+          <div class="invalid-feedback">SKU is required</div>
+          <!-- SKU is immutable after creation; the backend does not accept it on update. -->
+          <div class="form-hint" *ngIf="isEditMode">SKU cannot be changed after creation.</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Item Type <span class="text-danger" *ngIf="!isEditMode">*</span></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="hasError('itemType', 'required')"
+            formControlName="itemType">
+            <option *ngFor="let t of itemTypes" [value]="t">{{ t }}</option>
+          </select>
+          <div class="invalid-feedback">Item type is required</div>
+          <!-- itemType is immutable after creation, same as sku. -->
+          <div class="form-hint" *ngIf="isEditMode">Item type cannot be changed after creation.</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            [class.is-invalid]="hasError('description', 'required')"
+            formControlName="description"
+            placeholder="Describe the item" />
+          <div class="invalid-feedback">Description is required</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Base UOM <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            [class.is-invalid]="hasError('baseUom', 'required')"
+            formControlName="baseUom"
+            placeholder="EA, KG, L..." />
+          <div class="invalid-feedback">Base UOM is required</div>
+          <!-- The backend locks baseUom once stock movements exist for this item; the form
+               doesn't pre-check this, the ProblemDetail error surfaces if rejected. -->
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Tracking Mode <span class="text-danger">*</span></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="hasError('trackingMode', 'required')"
+            formControlName="trackingMode">
+            <option *ngFor="let m of trackingModes" [value]="m">{{ m }}</option>
+          </select>
+          <div class="invalid-feedback">Tracking mode is required</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Hazmat Class <span class="text-danger">*</span></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="hasError('hazmatClass', 'required')"
+            formControlName="hazmatClass">
+            <option *ngFor="let h of hazmatClasses" [value]="h">{{ h }}</option>
+          </select>
+          <div class="invalid-feedback">Hazmat class is required</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Temperature Band <span class="text-danger">*</span></label>
+          <select
+            class="form-select"
+            [class.is-invalid]="hasError('temperatureBand', 'required')"
+            formControlName="temperatureBand">
+            <option *ngFor="let b of temperatureBands" [value]="b">{{ b }}</option>
+          </select>
+          <div class="invalid-feedback">Temperature band is required</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Category Id</label>
+          <input
+            type="text"
+            class="form-control"
+            formControlName="categoryId"
+            placeholder="Optional" />
+        </div>
+
+        <div class="col-12 col-md-3 d-flex align-items-end">
+          <div class="form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              id="perishable"
+              formControlName="perishable" />
+            <label class="form-check-label form-label fw-semibold" for="perishable">Perishable</label>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="form-label fw-semibold">Shelf Life (Days)</label>
+          <input
+            type="number"
+            min="0"
+            class="form-control"
+            formControlName="shelfLifeDays"
+            placeholder="e.g. 90" />
+        </div>
+
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button
+          type="submit"
+          class="btn btn-primary-item d-flex align-items-center gap-2"
+          [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status"></span>
+          <i *ngIf="!loading" class="bi bi-check2-circle"></i>
+          {{ isEditMode ? 'Save Changes' : 'Create Item' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="cancel()" [disabled]="loading">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>

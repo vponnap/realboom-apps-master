@@ -1,0 +1,79 @@
+/*
+ * Job execution log dialog. Renders in the overlay, so the component uses ViewEncapsulation.None and every selector
+ * hangs off .joblogs-view. Host variables give light/dark; logical properties give RTL.
+ */
+/* The content scrolls inside its own box, so the dialog pane itself must not scroll as well. */
+.rpt-dialog-pane.report-template-preview-dialog {
+  overflow: hidden;
+}
+
+.joblogs-view {
+  height: 100%;
+  overflow: auto;
+  background: var(--workspace-panel, var(--bs-body-bg, #fff));
+  color: var(--edu-ink, #212529);
+
+  .kpi-card {
+    background: var(--theme-soft-surface, var(--bs-tertiary-bg, #ffffff));
+    border: 1px solid var(--theme-soft-border, var(--bs-border-color, #e3e8ef));
+    border-radius: 12px;
+    padding: 16px;
+    height: 100%;
+  }
+
+  .kpi-label,
+  .meta-label {
+    font-size: 12px;
+    color: var(--edu-muted, #6c757d);
+  }
+
+  .kpi-label {
+    margin-block-end: 6px;
+  }
+
+  .kpi-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--edu-ink, #212529);
+  }
+
+  .meta-value {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .card {
+    background: var(--workspace-panel, var(--bs-card-bg, #fff));
+    border: 1px solid var(--workspace-border, var(--bs-border-color, #e3e8ef));
+    border-radius: var(--rou-panel-radius, 14px);
+    color: var(--edu-ink, inherit);
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: var(--theme-soft-surface, var(--bs-tertiary-bg, #f6f8fb)) !important;
+    border-block-end: 1px solid var(--workspace-border, var(--bs-border-color, #e3e8ef));
+    color: var(--edu-ink, inherit);
+  }
+
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--edu-ink, inherit);
+    --bs-table-border-color: var(--theme-table-border, var(--bs-border-color, #e3e8ef));
+
+    thead th {
+      background: var(--theme-table-head, var(--bs-tertiary-bg, #f1f4f9));
+      color: var(--theme-table-head-text, var(--edu-muted, #5a6a7e));
+    }
+  }
+
+  .close-icon {
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--edu-muted, #6c757d);
+
+    &:hover {
+      color: var(--edu-ink, #000);
+    }
+  }
+}

@@ -1,0 +1,102 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.metric {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 132px;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.metric:hover { transform: translateY(-2px); box-shadow: 0 12px 28px #10182814; }
+.metric mat-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  background: var(--brand-50);
+  color: var(--brand-500);
+  padding: 12px;
+  border-radius: 12px;
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+}
+.metric > div { min-width: 0; }
+.metric b {
+  display: block;
+  font-size: 28px;
+}
+.metric span {
+  color: #6b7280;
+}
+.table {
+  overflow: auto;
+}
+.chart {
+  height: 220px;
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  overflow-x: auto;
+  margin-bottom: 24px;
+}
+.column {
+  height: 190px;
+  min-width: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+}
+.fill {
+  width: 22px;
+  min-height: 2px;
+  background: var(--brand-gradient);
+  border-radius: 5px 5px 0 0;
+}
+.column small {
+  font-size: 10px;
+  transform: rotate(-45deg);
+  margin-top: 12px;
+}
+.breakdowns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.breakdowns p {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--slate-200);
+  padding: 11px 4px;
+}
+@media (max-width: 1200px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .metrics { grid-template-columns: 1fr; }
+  .breakdowns {
+    grid-template-columns: 1fr;
+  }
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr 0.7fr;
+  gap: 16px;
+  padding: 12px;
+  border-top: 1px solid #eee;
+  min-width: 650px;
+}
+.head {
+  border: 0;
+}
+.pill {
+  font-size: 12px;
+  color: #116149;
+  background: #dcfce7;
+  padding: 4px 8px;
+  border-radius: 99px;
+  width: max-content;
+}

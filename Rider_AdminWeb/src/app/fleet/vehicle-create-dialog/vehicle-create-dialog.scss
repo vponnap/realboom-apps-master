@@ -1,0 +1,277 @@
+@use "sass:color";
+@use '../vehicle-detail-dialog/vehicle-detail-dialog';
+
+$primary: var(--rou-primary);
+
+// ── Step indicators ───────────────────────────────────────────
+.step-indicators {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.step-indicator-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.step-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+
+  &.step-active {
+    background: $primary;
+    color: #fff;
+  }
+
+  &.step-complete {
+    background: #22c55e;
+    color: #fff;
+  }
+
+  &.step-inactive {
+    background: #f3f4f6;
+    color: #9ca3af;
+  }
+}
+
+.step-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.text-primary-wizard {
+  color: $primary !important;
+}
+
+.step-connector {
+  height: 2px;
+  flex: 1;
+  min-width: 20px;
+  background: var(--workspace-border);
+  margin: 0 8px;
+}
+
+// ── Step content animation ─────────────────────────────────────
+.step-content {
+  animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Step heading ──────────────────────────────────────────────
+.step-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: $primary;
+}
+
+.step-desc {
+  font-size: 0.875rem;
+  color: var(--edu-muted);
+  margin: 0;
+}
+
+// ── Form labels ───────────────────────────────────────────────
+.form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--edu-ink);
+  margin-bottom: 5px;
+}
+
+.form-control,
+.form-select {
+  border-radius: 8px;
+  border-color: var(--field-border);
+  color: var(--edu-ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+  min-height: 40px;
+
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 0.18rem rgba(30, 58, 95, 0.12);
+  }
+}
+
+// ── Primary button ────────────────────────────────────────────
+.btn-primary-wizard {
+  background: $primary;
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 9px 20px;
+  border-radius: 8px;
+  transition: background 0.15s;
+
+  &:hover,
+  &:focus {
+    background: color-mix(in srgb, var(--rou-primary) 92%, #000);
+    color: #fff;
+  }
+
+  &:disabled {
+    background: color-mix(in srgb, var(--rou-primary) 75%, #fff);
+    cursor: not-allowed;
+  }
+}
+
+.bg-primary-wizard {
+  background-color: $primary !important;
+}
+
+// ── Document cards ────────────────────────────────────────────
+.doc-card {
+  background: var(--theme-soft-surface);
+  border: 2px dashed var(--workspace-border);
+  border-radius: 12px;
+  padding: 14px;
+  height: 100%;
+  transition: border-color 0.15s, background 0.15s;
+
+  &.doc-card-uploaded {
+    border-color: #22c55e;
+    border-style: solid;
+    background: #f0fdf4;
+  }
+}
+
+.doc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.doc-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--edu-ink);
+}
+
+.doc-preview {
+  margin-bottom: 6px;
+}
+
+.doc-view-link {
+  font-size: 0.78rem;
+  color: $primary;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.doc-upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--workspace-panel);
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  padding: 5px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $primary;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover {
+    background: var(--theme-soft-surface);
+    border-color: $primary;
+  }
+}
+
+// ── Badges ────────────────────────────────────────────────────
+.badge-success {
+  display: inline-flex;
+  align-items: center;
+  background: #dcfce7;
+  color: #15803d;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.badge-gray {
+  display: inline-block;
+  background: var(--theme-soft-surface);
+  color: var(--edu-muted);
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+// ── Completion ────────────────────────────────────────────────
+.success-icon-wrap {
+  width: 64px;
+  height: 64px;
+  background: #dcfce7;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-icon {
+  font-size: 2rem;
+  color: #22c55e;
+}
+
+.completion-summary {
+  background: var(--theme-soft-surface);
+  border: 1px solid var(--workspace-border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--workspace-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+// Mirrors Rider_Web nms-templates/template-form .tf-dirty-pill (shared "Unsaved changes" badge).
+.tf-dirty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  i {
+    font-size: 20px;
+    line-height: 1;
+  }
+}

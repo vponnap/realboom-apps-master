@@ -1,0 +1,46 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'walletNav.sections.agent' | translate"
+    [title]="'teamMovement.title' | translate"
+    [subtitle]="'teamMovement.subtitle' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <a class="btn-secondary" [routerLink]="routes.team" *rouHasPrivilege="privileges.teamList">
+        <i class="bi bi-diagram-3" aria-hidden="true"></i> {{ 'teamMovement.backToTeam' | translate }}
+      </a>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="agentTeamMovement"></app-screen-help>
+
+  <div class="table-surface">
+    <div class="table-surface__body">
+      <form class="list-filters" [formGroup]="filters" (ngSubmit)="load()" autocomplete="off">
+        <rou-searchable-select
+          inputId="mv-app"
+          formControlName="app"
+          [ariaLabel]="'teamMovement.filters.app' | translate"
+          [allowOther]="false"
+          [placeholder]="'teamMovement.filters.allApps' | translate">
+          <rou-ss-option *ngFor="let app of apps" [value]="app" [label]="app"></rou-ss-option>
+        </rou-searchable-select>
+        <input id="mv-from" class="input" type="date" formControlName="from"
+               [title]="'teamMovement.filters.from' | translate" [attr.aria-label]="'teamMovement.filters.from' | translate" />
+        <input id="mv-to" class="input" type="date" formControlName="to"
+               [title]="'teamMovement.filters.to' | translate" [attr.aria-label]="'teamMovement.filters.to' | translate" />
+        <button type="submit" class="btn-accent" [disabled]="loading">
+          <span class="spinner-border spinner-border-sm" *ngIf="loading" aria-hidden="true"></span>
+          <i class="bi bi-funnel" *ngIf="!loading" aria-hidden="true"></i>
+          {{ 'teamMovement.filters.apply' | translate }}
+        </button>
+      </form>
+
+      <div class="wk-note wk-note--warning" role="alert" *ngIf="errorKey">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorKey | translate }}
+        <button type="button" class="btn-secondary btn-sm" (click)="load()">{{ 'teamMovement.retry' | translate }}</button>
+      </div>
+
+      <app-loading-state *ngIf="loading && !view" [label]="'teamMovement.loading' | translate"></app-loading-state>
+      <app-team-movement-table [view]="view" [rootLabel]="'teamMovement.you' | translate"></app-team-movement-table>
+    </div>
+  </div>
+</div>

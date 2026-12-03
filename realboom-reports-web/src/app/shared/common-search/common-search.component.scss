@@ -1,0 +1,31 @@
+// Inline filter bar. Same layout as the Rider_Web lists (each of those defines `.list-filters` in its own stylesheet):
+// controls share the row, wrap on narrow screens, and the Filter / Clear buttons sit in line with them. A cap on the
+// control width keeps a list with a single filter (the application picker) from stretching across the whole page.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+
+  .input {
+    flex: 1 1 160px;
+    min-width: 140px;
+    max-width: 280px;
+    width: auto;
+  }
+
+  input[type='date'] {
+    min-width: 10.5rem;
+  }
+
+  button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+
+  .input {
+    flex: 1 1 160px;
+    min-width: 140px;
+  }
+}
+
+.dms-approval-note {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--rou-primary) 20%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rou-primary) 6%, transparent);
+  color: var(--edu-ink);
+  font-size: 0.9rem;
+
+  .bi {
+    font-size: 1.1rem;
+    color: var(--rou-link);
+  }
+}

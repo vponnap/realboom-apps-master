@@ -1,0 +1,295 @@
+<div class="transfer-detail-page container-fluid py-4">
+
+  <app-page-header
+    kicker="Inventory"
+    [title]="transfer ? ('Transfer ' + shortId(transfer.id)) : 'Transfer'"
+    subtitle="Inter-site transfer workflow: release, despatch, receive, and close"
+    [lastUpdated]="null"
+    [loading]="loading">
+    <button actions class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i>
+      Back to Transfers
+    </button>
+  </app-page-header>
+
+  <!-- Error State -->
+  <div class="app-state app-state--error" *ngIf="!loading && hasError">
+    <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+    <h3>Transfer could not be loaded</h3>
+    <p>Check the transfer id or retry the request.</p>
+    <button class="btn btn-outline-primary btn-sm" (click)="fetchTransfer()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Retry
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="table-surface" *ngIf="loading">
+    <div class="table-surface__body d-flex align-items-center justify-content-center py-5">
+      <div class="d-flex flex-column align-items-center gap-3">
+        <div class="spinner-border text-primary" role="status"></div>
+        <span class="text-muted">Loading transfer...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading && !hasError && transfer">
+
+    <!-- Status + Lifecycle Actions -->
+    <div class="table-surface mb-4">
+      <div class="table-surface__body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <span [ngClass]="getStatePillClass(transfer.state)">{{ formatEnum(transfer.state) }}</span>
+            <span class="badge-discrepancy" *ngIf="transfer.discrepancyNoted">
+              <i class="bi bi-exclamation-triangle me-1"></i>Discrepancy Noted
+            </span>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+
+            <button *ngIf="isDraft()" class="btn btn-primary-transfer btn-sm" [disabled]="actionLoading" (click)="releaseTransfer()">
+              <i class="bi bi-send-check me-1"></i>Release
+            </button>
+
+            <button *ngIf="isReleased()" class="btn btn-primary-transfer btn-sm" [disabled]="actionLoading" (click)="toggleDespatchPanel()">
+              <i class="bi bi-truck me-1"></i>Despatch
+            </button>
+
+            <button *ngIf="isInTransit()" class="btn btn-success btn-sm" [disabled]="actionLoading" (click)="receiveTransfer()">
+              <i class="bi bi-box-arrow-in-down me-1"></i>Receive
+            </button>
+
+            <button *ngIf="isReceived()" class="btn btn-success btn-sm" [disabled]="actionLoading" (click)="closeTransfer()">
+              <i class="bi bi-check2-circle me-1"></i>Close
+            </button>
+
+            <button *ngIf="canCancel()" class="btn btn-danger btn-sm" [disabled]="actionLoading" (click)="cancelTransfer()">
+              <i class="bi bi-x-octagon me-1"></i>Cancel
+            </button>
+
+            <span *ngIf="actionLoading" class="d-flex align-items-center gap-1 text-muted small">
+              <span class="spinner-border spinner-border-sm"></span>Working...
+            </span>
+          </div>
+        </div>
+
+        <div class="alert alert-info mt-3 mb-0" *ngIf="isTerminal()">
+          <i class="bi bi-info-circle me-2"></i>
+          This transfer is {{ formatEnum(transfer.state) }}, a terminal state. No further workflow actions are available.
+        </div>
+
+        <!-- Despatch panel (inline, expandable -- no separate dialog component in this module) -->
+        <div class="despatch-panel mt-3" *ngIf="showDespatchPanel">
+          <h6 class="section-title"><i class="bi bi-truck me-2"></i>Despatch Transfer</h6>
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold">Price Method</label>
+              <select class="form-select" [(ngModel)]="despatchForm.priceMethod">
+                <option *ngFor="let m of priceMethods" [value]="m">{{ formatEnum(m) }}</option>
+              </select>
+              <small class="form-text-hint" *ngIf="isCrossEntity">
+                This looks like a cross-entity transfer -- a price method other than Not Applicable is expected.
+              </small>
+            </div>
+            <ng-container *ngIf="despatchForm.priceMethod !== 'NOT_APPLICABLE'">
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold">Transfer Price <span class="text-danger">*</span></label>
+                <input type="number" min="0" step="any" class="form-control" [(ngModel)]="despatchForm.transferPrice" placeholder="0.00" />
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label fw-semibold">Currency <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="despatchForm.currency" placeholder="e.g. INR" />
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label fw-semibold">FX Rate</label>
+                <input type="number" min="0" step="any" class="form-control" [(ngModel)]="despatchForm.fxRate" placeholder="Optional" />
+              </div>
+            </ng-container>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-outline-secondary" [disabled]="despatching" (click)="cancelDespatchPanel()">Cancel</button>
+            <button type="button" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="despatching" (click)="submitDespatch()">
+              <span *ngIf="despatching" class="spinner-border spinner-border-sm"></span>
+              <i *ngIf="!despatching" class="bi bi-check2-circle"></i>
+              Confirm Despatch
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Movement -->
+    <div class="table-surface mb-4">
+      <div class="table-surface__body">
+        <h6 class="section-title"><i class="bi bi-signpost-split me-2"></i>Movement</h6>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="movement-block">
+              <div class="movement-block__label">Source</div>
+              <div class="detail-field">
+                <label class="field-label">Legal Entity Id</label>
+                <span class="field-value font-mono" [title]="transfer.sourceEntityId">{{ transfer.sourceEntityId ? shortId(transfer.sourceEntityId) : 'N/A' }}</span>
+              </div>
+              <div class="detail-field">
+                <label class="field-label">Site Id</label>
+                <span class="field-value font-mono" [title]="transfer.sourceSiteId">{{ shortId(transfer.sourceSiteId) }}</span>
+              </div>
+              <div class="detail-field">
+                <label class="field-label">Location Id</label>
+                <span class="field-value font-mono" [title]="transfer.sourceLocationId">{{ shortId(transfer.sourceLocationId) }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="movement-block">
+              <div class="movement-block__label">Destination</div>
+              <div class="detail-field">
+                <label class="field-label">Legal Entity Id</label>
+                <span class="field-value font-mono" [title]="transfer.destEntityId">{{ transfer.destEntityId ? shortId(transfer.destEntityId) : 'N/A' }}</span>
+              </div>
+              <div class="detail-field">
+                <label class="field-label">Site Id</label>
+                <span class="field-value font-mono" [title]="transfer.destSiteId">{{ shortId(transfer.destSiteId) }}</span>
+              </div>
+              <div class="detail-field">
+                <label class="field-label">Location Id</label>
+                <span class="field-value font-mono" [title]="transfer.destLocationId">{{ transfer.destLocationId ? shortId(transfer.destLocationId) : 'Not yet received' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Item Id</label>
+              <span class="field-value font-mono" [title]="transfer.itemId">{{ shortId(transfer.itemId) }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Quantity</label>
+              <span class="field-value">{{ transfer.quantity }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Lot</label>
+              <span class="field-value">{{ transfer.lot || '—' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Serial</label>
+              <span class="field-value">{{ transfer.serial || '—' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3" *ngIf="transfer.actualReceivedQuantity !== null">
+            <div class="detail-field">
+              <label class="field-label">Actual Received Qty</label>
+              <span class="field-value">{{ transfer.actualReceivedQuantity }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing (shown once despatched) -->
+    <div class="table-surface mb-4" *ngIf="transfer.despatchedAt">
+      <div class="table-surface__body">
+        <h6 class="section-title"><i class="bi bi-currency-exchange me-2"></i>Pricing</h6>
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Price Method</label>
+              <span class="field-value">{{ formatEnum(transfer.priceMethod) }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Transfer Price</label>
+              <span class="field-value">{{ transfer.transferPrice ?? 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Currency</label>
+              <span class="field-value">{{ transfer.currency || 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">FX Rate</label>
+              <span class="field-value">{{ transfer.fxRate ?? 'N/A' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="table-surface mb-4">
+      <div class="table-surface__body">
+        <h6 class="section-title"><i class="bi bi-clock-history me-2"></i>Timeline</h6>
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Despatched At</label>
+              <span class="field-value">{{ transfer.despatchedAt ? (transfer.despatchedAt | date:'MMM dd, yyyy HH:mm') : 'Not yet despatched' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Received At</label>
+              <span class="field-value">{{ transfer.receivedAt ? (transfer.receivedAt | date:'MMM dd, yyyy HH:mm') : 'Not yet received' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Despatch Movement Set</label>
+              <span class="field-value font-mono" [title]="transfer.despatchMovementSetId">{{ transfer.despatchMovementSetId ? shortId(transfer.despatchMovementSetId) : 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Receipt Movement Set</label>
+              <span class="field-value font-mono" [title]="transfer.receiptMovementSetId">{{ transfer.receiptMovementSetId ? shortId(transfer.receiptMovementSetId) : 'N/A' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit -->
+    <div class="table-surface">
+      <div class="table-surface__body">
+        <h6 class="section-title"><i class="bi bi-person-badge me-2"></i>Audit Information</h6>
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Created By</label>
+              <span class="field-value">{{ transfer.audit.createdBy || 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Created At</label>
+              <span class="field-value">{{ transfer.audit.createdAt ? (transfer.audit.createdAt | date:'MMM dd, yyyy HH:mm') : 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Updated By</label>
+              <span class="field-value">{{ transfer.audit.updatedBy || 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-field">
+              <label class="field-label">Updated At</label>
+              <span class="field-value">{{ transfer.audit.updatedAt ? (transfer.audit.updatedAt | date:'MMM dd, yyyy HH:mm') : 'N/A' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

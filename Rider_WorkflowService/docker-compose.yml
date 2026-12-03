@@ -1,0 +1,35 @@
+# Standalone local run of the Workflow microservice plus its own Postgres instance.
+# Postgres service config follows Rider_PricingService's docker-compose.yml pattern, but with
+# its own DB name/volume/port (5434, vs PricingService's 5433) so it can run alongside both
+# the monolith's stack and PricingService's stack without colliding.
+#
+#   docker compose up -d --build
+#
+services:
+  workflow-postgres:
+    image: postgres:16-alpine
+    container_name: rider-workflow-postgres
+    environment:
+      POSTGRES_DB: rider_workflow
+      POSTGRES_USER: rider
+      POSTGRES_PASSWORD: rider
+    ports:
+      - "5434:5432"
+    volumes:
+      - workflow_postgres_data:/var/lib/postgresql/data
+
+  workflow-service:
+    build: .
+    container_name: rider-workflow-service
+    depends_on:
+      - workflow-postgres
+    environment:
+      DATASOURCE_URL: jdbc:postgresql://workflow-postgres:5432/rider_workflow
+      DATASOURCE_USERNAME: rider
+      DATASOURCE_PASSWORD: rider
+      SPRING_PROFILES_ACTIVE: prod
+    ports:
+      - "9119:9119"
+
+volumes:
+  workflow_postgres_data:

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+  <!-- One repeating unit of a festive toran: a marigold garland swag with a mango leaf and a hanging bell-flower. Original artwork. -->
+  <path d="M0 10 Q 120 70 240 10" fill="none" stroke="#f4b223" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#f7c948">
+    <circle cx="10" cy="15" r="7"/><circle cx="40" cy="30" r="7"/><circle cx="72" cy="41" r="7"/><circle cx="104" cy="47" r="7"/>
+    <circle cx="136" cy="47" r="7"/><circle cx="168" cy="41" r="7"/><circle cx="200" cy="30" r="7"/><circle cx="230" cy="15" r="7"/>
+  </g>
+  <g fill="#ef7d16">
+    <circle cx="25" cy="23" r="6"/><circle cx="56" cy="36" r="6"/><circle cx="88" cy="45" r="6"/><circle cx="120" cy="48" r="6"/>
+    <circle cx="152" cy="45" r="6"/><circle cx="184" cy="36" r="6"/><circle cx="215" cy="23" r="6"/>
+  </g>
+  <path d="M120 54 C 136 70 134 92 120 108 C 106 92 104 70 120 54 Z" fill="#2f9e5b"/>
+  <path d="M120 58 L 120 104" stroke="#1f7a43" stroke-width="1.5"/>
+  <path d="M0 8 C 10 22 8 38 0 50" fill="#2f9e5b" opacity="0.9"/>
+  <path d="M240 8 C 230 22 232 38 240 50" fill="#2f9e5b" opacity="0.9"/>
+</svg>

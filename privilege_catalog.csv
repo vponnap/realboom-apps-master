@@ -1,0 +1,867 @@
+privilegeId,name,operation,service,apipath,module,submodule,description
+135,ADMIN_ANALYTICS_CUSTOMERS_READ,READ,admin,/api/v1/admin/analytics/customers,ADMINISTRATION,DASHBOARD,Allows viewing customer analytics.
+131,ADMIN_ANALYTICS_DRIVERS_READ,READ,admin,/api/v1/admin/analytics/drivers,ADMINISTRATION,DASHBOARD,Allows viewing driver analytics.
+136,ADMIN_ANALYTICS_EXPORT,READ,admin,/api/v1/admin/analytics/export,ADMINISTRATION,DASHBOARD,Allows exporting analytics data.
+132,ADMIN_ANALYTICS_REVENUE_READ,READ,admin,/api/v1/admin/analytics/revenue,ADMINISTRATION,DASHBOARD,Allows viewing revenue analytics.
+130,ADMIN_ANALYTICS_RIDES_READ,READ,admin,/api/v1/admin/analytics/rides,ADMINISTRATION,DASHBOARD,Allows viewing ride analytics.
+129,ADMIN_ANALYTICS_SUMMARY_READ,READ,admin,/api/v1/admin/analytics/summary,ADMINISTRATION,DASHBOARD,Allows viewing the admin analytics summary dashboard.
+133,ADMIN_ANALYTICS_VENDORS_READ,READ,admin,/api/v1/admin/analytics/vendors,ADMINISTRATION,DASHBOARD,Allows viewing vendor analytics.
+134,ADMIN_ANALYTICS_ZONES_READ,READ,admin,/api/v1/admin/analytics/zones,ADMINISTRATION,DASHBOARD,Allows viewing zone analytics.
+86,ADMIN_AUDIT_ACCESS,MANAGE,admin,/api/v1/admin/audit-logs/**,REPORTING,REPORT,Read admin-panel audit logs.
+143,ADMIN_AUTH_CHANGE_PASSWORD,UPDATE,admin,/api/v1/auth/change-password,ADMINISTRATION,MASTER,Allows an admin-panel user to change their password.
+146,ADMIN_AUTH_DISABLE_TOTP,UPDATE,admin,/api/v1/auth/disable-totp,ADMINISTRATION,MASTER,Allows an admin-panel user to disable TOTP-based MFA.
+142,ADMIN_AUTH_LOGIN,CREATE,admin,/api/v1/auth/login,ADMINISTRATION,MASTER,Allows an admin-panel user to log in.
+147,ADMIN_AUTH_LOGOUT,UPDATE,admin,/api/v1/auth/logout,ADMINISTRATION,MASTER,Allows an admin-panel user to log out.
+150,ADMIN_AUTH_PROFILE_AVATAR_DELETE,DELETE,admin,/api/v1/auth/profile/avatar,ADMINISTRATION,MASTER,Allows an admin-panel user to delete their profile avatar.
+149,ADMIN_AUTH_PROFILE_AVATAR_UPLOAD,CREATE,admin,/api/v1/auth/profile/avatar,ADMINISTRATION,MASTER,Allows an admin-panel user to upload their profile avatar.
+148,ADMIN_AUTH_PROFILE_UPDATE,UPDATE,admin,/api/v1/auth/profile,ADMINISTRATION,MASTER,Allows an admin-panel user to update their own profile.
+144,ADMIN_AUTH_SETUP_TOTP,CREATE,admin,/api/v1/auth/setup-totp,ADMINISTRATION,MASTER,Allows an admin-panel user to set up TOTP-based MFA.
+145,ADMIN_AUTH_VERIFY_TOTP,UPDATE,admin,/api/v1/auth/verify-totp,ADMINISTRATION,MASTER,Allows an admin-panel user to verify a TOTP code.
+137,ADMIN_DASHBOARD_SUMMARY_READ,READ,admin,/api/v1/admin/dashboard/summary,ADMINISTRATION,DASHBOARD,Allows viewing the admin dashboard summary.
+186,ADMIN_DISPUTE_LIST,LIST,admin,/api/v1/admin/disputes,BUSINESS,TRANSACTION,Allows listing earnings disputes.
+187,ADMIN_DISPUTE_RESOLVE,CREATE,admin,/api/v1/admin/disputes/{id}/resolve,BUSINESS,TRANSACTION,Allows resolving an earnings dispute.
+215,ADMIN_DOCUMENT_PROXY_READ,READ,admin,/api/v1/documents/{*path},BUSINESS,TRANSACTION,Allows fetching a document proxied through the admin panel.
+92,ADMIN_DRIVERS_MANAGE,MANAGE,admin,/api/v1/admin/drivers/**,ADMINISTRATION,MASTER,Manage driver accounts.
+159,ADMIN_DRIVER_APPROVE,CREATE,admin,/api/v1/admin/drivers/{id}/approve,ADMINISTRATION,MASTER,Allows approving a driver.
+163,ADMIN_DRIVER_BGV_CLEAR,CREATE,admin,/api/v1/admin/drivers/{id}/bgv-clear,ADMINISTRATION,MASTER,Allows marking a driver's background verification as cleared.
+167,ADMIN_DRIVER_DEVICE_TOKEN_DELETE,DELETE,admin,/api/v1/driver/device-token,ADMINISTRATION,MASTER,Allows removing a driver's push-notification device token.
+166,ADMIN_DRIVER_DEVICE_TOKEN_REGISTER,CREATE,admin,/api/v1/driver/device-token,ADMINISTRATION,MASTER,Allows registering a driver's push-notification device token.
+165,ADMIN_DRIVER_DMS_DOCUMENTS_READ,READ,admin,/api/v1/admin/drivers/{id}/dms-documents,ADMINISTRATION,MASTER,Allows viewing a driver's documents stored in DMS.
+181,ADMIN_DRIVER_EARNINGS_READ,READ,admin,/api/v1/admin/earnings/driver/{driverId},BUSINESS,TRANSACTION,Allows viewing a driver's earnings.
+152,ADMIN_DRIVER_LIST,LIST,admin,/api/v1/admin/drivers,ADMINISTRATION,MASTER,Allows listing and searching drivers.
+157,ADMIN_DRIVER_ONBOARDING_DOCUMENT_UPLOAD,CREATE,admin,/api/v1/admin/drivers/onboarding/documents/upload,ADMINISTRATION,MASTER,Allows uploading a driver's onboarding documents.
+156,ADMIN_DRIVER_ONBOARDING_REGISTER,CREATE,admin,/api/v1/admin/drivers/onboarding/register,ADMINISTRATION,MASTER,Allows registering a new driver during onboarding.
+154,ADMIN_DRIVER_ONBOARDING_SEND_OTP,CREATE,admin,/api/v1/admin/drivers/onboarding/send-otp,ADMINISTRATION,MASTER,Allows sending an OTP during driver onboarding.
+158,ADMIN_DRIVER_ONBOARDING_STATUS_READ,READ,admin,/api/v1/admin/drivers/onboarding/status,ADMINISTRATION,MASTER,Allows viewing a driver's onboarding status.
+155,ADMIN_DRIVER_ONBOARDING_VERIFY_OTP,UPDATE,admin,/api/v1/admin/drivers/onboarding/verify-otp,ADMINISTRATION,MASTER,Allows verifying an OTP during driver onboarding.
+151,ADMIN_DRIVER_PENDING_LIST,LIST,admin,/api/v1/admin/drivers/pending,ADMINISTRATION,MASTER,Allows listing drivers pending approval.
+162,ADMIN_DRIVER_REACTIVATE,CREATE,admin,/api/v1/admin/drivers/{id}/reactivate,ADMINISTRATION,MASTER,Allows reactivating a suspended driver.
+153,ADMIN_DRIVER_READ,READ,admin,/api/v1/admin/drivers/{id},ADMINISTRATION,MASTER,Allows viewing a driver's details.
+160,ADMIN_DRIVER_REJECT,CREATE,admin,/api/v1/admin/drivers/{id}/reject,ADMINISTRATION,MASTER,Allows rejecting a driver.
+161,ADMIN_DRIVER_SUSPEND,CREATE,admin,/api/v1/admin/drivers/{id}/suspend,ADMINISTRATION,MASTER,Allows suspending a driver.
+164,ADMIN_DRIVER_SYNC_TO_BOOKINGS,UPDATE,admin,/api/v1/admin/drivers/{id}/sync-to-bookings,ADMINISTRATION,MASTER,Allows syncing a driver record to the Bookings service.
+174,ADMIN_FARE_CALCULATE,READ,admin,/api/v1/admin/fare/calculate,BUSINESS,CONFIGURATION,Allows calculating a fare estimate.
+169,ADMIN_FARE_CONFIG_CREATE,CREATE,admin,/api/v1/admin/fare/config,BUSINESS,CONFIGURATION,Allows creating fare configuration.
+168,ADMIN_FARE_CONFIG_READ,READ,admin,/api/v1/admin/fare/config,BUSINESS,CONFIGURATION,Allows viewing fare configuration.
+87,ADMIN_FARE_MANAGE,MANAGE,admin,/api/v1/admin/fare/**,BUSINESS,CONFIGURATION,Manage fare configuration.
+171,ADMIN_FARE_ZONE_CREATE,CREATE,admin,/api/v1/admin/fare/zones,BUSINESS,CONFIGURATION,Allows creating a fare zone.
+173,ADMIN_FARE_ZONE_DELETE,DELETE,admin,/api/v1/admin/fare/zones/{id},BUSINESS,CONFIGURATION,Allows deleting a fare zone.
+170,ADMIN_FARE_ZONE_LIST,LIST,admin,/api/v1/admin/fare/zones,BUSINESS,CONFIGURATION,Allows listing fare zones.
+172,ADMIN_FARE_ZONE_UPDATE,UPDATE,admin,/api/v1/admin/fare/zones/{id},BUSINESS,CONFIGURATION,Allows updating a fare zone.
+89,ADMIN_FINANCE_ACCESS,MANAGE,admin,/api/v1/admin/finance/**,BUSINESS,TRANSACTION,"Access finance dashboards and records. NOTE: FinanceController's other endpoints (gst-report, earnings/**, disputes/**, invoices/**) don't share a common '/finance' prefix, so this pattern only covers /finance/overview -- a pre-existing gap, not something introduced by versioning."
+179,ADMIN_FINANCE_OVERVIEW_READ,READ,admin,/api/v1/admin/finance/overview,BUSINESS,TRANSACTION,Allows viewing the finance overview dashboard.
+180,ADMIN_GST_REPORT_READ,READ,admin,/api/v1/admin/gst-report,BUSINESS,TRANSACTION,Allows viewing the GST report.
+190,ADMIN_INVOICE_GENERATE,CREATE,admin,/api/v1/admin/invoices/generate,BUSINESS,TRANSACTION,Allows generating a new invoice.
+188,ADMIN_INVOICE_LIST,LIST,admin,/api/v1/admin/invoices,BUSINESS,TRANSACTION,Allows listing invoices.
+191,ADMIN_INVOICE_PDF_READ,READ,admin,/api/v1/admin/invoices/{id}/pdf,BUSINESS,TRANSACTION,Allows downloading an invoice's PDF.
+189,ADMIN_INVOICE_READ,READ,admin,/api/v1/admin/invoices/{id},BUSINESS,TRANSACTION,Allows viewing an invoice's details.
+192,ADMIN_IN_APP_NOTIFICATION_LIST,LIST,admin,/api/v1/admin/in-app-notifications,CONFIGURATION,TRANSACTION,Allows listing admin-panel in-app notifications.
+195,ADMIN_IN_APP_NOTIFICATION_MARK_ALL_READ,UPDATE,admin,/api/v1/admin/in-app-notifications/read-all,CONFIGURATION,TRANSACTION,Allows marking all admin-panel notifications as read.
+194,ADMIN_IN_APP_NOTIFICATION_MARK_READ,UPDATE,admin,/api/v1/admin/in-app-notifications/{id}/read,CONFIGURATION,TRANSACTION,Allows marking an admin-panel notification as read.
+193,ADMIN_IN_APP_NOTIFICATION_UNREAD_COUNT,READ,admin,/api/v1/admin/in-app-notifications/unread-count,CONFIGURATION,TRANSACTION,Allows viewing the unread admin-panel notification count.
+95,ADMIN_NOTIFICATIONS_MANAGE,MANAGE,admin,/api/v1/admin/notifications/**,CONFIGURATION,CONFIGURATION,Manage/send admin-panel broadcast notifications.
+199,ADMIN_NOTIFICATION_CANCEL,UPDATE,admin,/api/v1/admin/notifications/{id}/cancel,CONFIGURATION,CONFIGURATION,Allows cancelling a scheduled broadcast notification.
+197,ADMIN_NOTIFICATION_LIST,LIST,admin,/api/v1/admin/notifications,CONFIGURATION,CONFIGURATION,Allows listing broadcast notifications.
+198,ADMIN_NOTIFICATION_READ,READ,admin,/api/v1/admin/notifications/{id},CONFIGURATION,CONFIGURATION,Allows viewing a broadcast notification's details.
+196,ADMIN_NOTIFICATION_SEND,CREATE,admin,/api/v1/admin/notifications/send,CONFIGURATION,CONFIGURATION,Allows sending a broadcast notification.
+200,ADMIN_NOTIFICATION_TEMPLATE_CREATE_ADMIN,CREATE,admin,/api/v1/admin/notifications/templates,CONFIGURATION,CONFIGURATION,Allows creating an admin-panel notification template.
+201,ADMIN_NOTIFICATION_TEMPLATE_LIST_ADMIN,LIST,admin,/api/v1/admin/notifications/templates,CONFIGURATION,CONFIGURATION,Allows listing admin-panel notification templates.
+205,ADMIN_PAYMENT_CHECK_STATUS,CREATE,admin,/api/v1/admin/payment/check-status,BUSINESS,TRANSACTION,Allows checking a payment's status via the admin panel.
+204,ADMIN_PAYMENT_CREATE,CREATE,admin,/api/v1/admin/payment/create-payment,BUSINESS,TRANSACTION,Allows creating a payment via the admin panel.
+208,ADMIN_PAYMENT_DASHBOARD_SUMMARY,READ,admin,/api/v1/admin/payment/dashboard/summary,BUSINESS,TRANSACTION,Allows viewing the admin-panel payment dashboard summary.
+207,ADMIN_PAYMENT_LIST,CREATE,admin,/api/v1/admin/payment/getall,BUSINESS,TRANSACTION,Allows listing payments via the admin panel.
+721,ADMIN_PAYMENT_REFUND,CREATE,admin,/api/v1/admin/payment/refund,BUSINESS,TRANSACTION,Allows refunding a payment from the admin panel.
+206,ADMIN_PAYMENT_SUBMIT,CREATE,admin,/api/v1/admin/payment/submit,BUSINESS,TRANSACTION,Allows submitting a payment via the admin panel.
+90,ADMIN_PAYOUTS_MANAGE,MANAGE,admin,/api/v1/admin/payouts/**,BUSINESS,TRANSACTION,Manage vendor/driver payouts.
+183,ADMIN_PAYOUT_INITIATE,CREATE,admin,/api/v1/admin/payouts/initiate,BUSINESS,TRANSACTION,Allows initiating a payout batch.
+184,ADMIN_PAYOUT_LIST,LIST,admin,/api/v1/admin/payouts,BUSINESS,TRANSACTION,Allows listing payout batches.
+185,ADMIN_PAYOUT_READ,READ,admin,/api/v1/admin/payouts/{batchId},BUSINESS,TRANSACTION,Allows viewing a payout batch's details.
+230,ADMIN_PLATFORM_USER_LIST,LIST,admin,/api/v1/admin/users,ADMINISTRATION,MASTER,Allows listing platform users via the admin panel.
+233,ADMIN_PLATFORM_USER_REACTIVATE,UPDATE,admin,/api/v1/admin/users/{id}/reactivate,ADMINISTRATION,MASTER,Allows reactivating a platform user via the admin panel.
+231,ADMIN_PLATFORM_USER_READ,READ,admin,/api/v1/admin/users/{id},ADMINISTRATION,MASTER,Allows viewing a platform user's details via the admin panel.
+232,ADMIN_PLATFORM_USER_SUSPEND,UPDATE,admin,/api/v1/admin/users/{id}/suspend,ADMINISTRATION,MASTER,Allows suspending a platform user via the admin panel.
+76,ADMIN_READ,READ,admin,/api/v1/admin/**,ADMINISTRATION,DASHBOARD,Admin dashboard read
+214,ADMIN_RIDE_CANCEL,CREATE,admin,/api/v1/admin/rides/{id}/cancel,BUSINESS,TRANSACTION,Allows cancelling a ride via the admin panel.
+694,ADMIN_RIDE_EXPORT,READ,admin,/api/v1/admin/rides/export,BUSINESS,TRANSACTION,Allows exporting the filtered rides list as CSV.
+212,ADMIN_RIDE_FORCE_COMPLETE,CREATE,admin,/api/v1/admin/rides/{id}/force-complete,BUSINESS,TRANSACTION,Allows force-completing a ride via the admin panel.
+209,ADMIN_RIDE_LIST,LIST,admin,/api/v1/admin/rides,BUSINESS,TRANSACTION,Allows listing rides via the admin panel.
+695,ADMIN_RIDE_OVERRIDE_CANCELLATION_FEE,CREATE,admin,/api/v1/admin/rides/{id}/cancellation-fee,BUSINESS,TRANSACTION,Allows overriding or waiving a cancelled ride's cancellation fee via the admin panel.
+211,ADMIN_RIDE_OVERRIDE_FARE,CREATE,admin,/api/v1/admin/rides/{id}/override-fare,BUSINESS,TRANSACTION,Allows overriding a ride's fare via the admin panel.
+210,ADMIN_RIDE_READ,READ,admin,/api/v1/admin/rides/{id},BUSINESS,TRANSACTION,Allows viewing a ride's details via the admin panel.
+213,ADMIN_RIDE_REASSIGN,CREATE,admin,/api/v1/admin/rides/{id}/reassign,BUSINESS,TRANSACTION,Allows reassigning a ride to a different driver via the admin panel.
+94,ADMIN_SETTINGS_MANAGE,MANAGE,admin,/api/v1/admin/config/**,CONFIGURATION,CONFIGURATION,Manage admin-panel system settings.
+202,ADMIN_SETTINGS_READ,READ,admin,/api/v1/admin/config,CONFIGURATION,CONFIGURATION,Allows viewing admin-panel system settings.
+203,ADMIN_SETTINGS_UPDATE,UPDATE,admin,/api/v1/admin/config,CONFIGURATION,CONFIGURATION,Allows updating admin-panel system settings.
+93,ADMIN_SUPPORT_MANAGE,MANAGE,admin,/api/v1/admin/support/**,BUSINESS,TRANSACTION,Manage support tickets.
+229,ADMIN_SUPPORT_REFUND_INITIATE,CREATE,admin,/api/v1/admin/support/refunds/initiate,BUSINESS,TRANSACTION,Allows initiating a refund from a support ticket.
+217,ADMIN_SUPPORT_REVIEW_CONFIRM,CREATE,admin,/api/v1/admin/support/reviews/{ticketId}/confirm,BUSINESS,TRANSACTION,Allows confirming a support ticket's resolution review.
+216,ADMIN_SUPPORT_REVIEW_LIST,LIST,admin,/api/v1/admin/support/reviews,BUSINESS,TRANSACTION,Allows listing support tickets pending resolution review.
+218,ADMIN_SUPPORT_REVIEW_REOPEN,CREATE,admin,/api/v1/admin/support/reviews/{ticketId}/reopen,BUSINESS,TRANSACTION,Allows reopening a support ticket after review.
+224,ADMIN_SUPPORT_TICKET_ASSIGN,CREATE,admin,/api/v1/admin/support/tickets/{id}/assign,BUSINESS,TRANSACTION,Allows assigning a support ticket.
+223,ADMIN_SUPPORT_TICKET_CREATE,CREATE,admin,/api/v1/admin/support/tickets,BUSINESS,TRANSACTION,Allows creating a support ticket via the admin panel.
+227,ADMIN_SUPPORT_TICKET_ESCALATE,CREATE,admin,/api/v1/admin/support/tickets/{id}/escalate,BUSINESS,TRANSACTION,Allows escalating a support ticket.
+220,ADMIN_SUPPORT_TICKET_LIST,LIST,admin,/api/v1/admin/support/tickets,BUSINESS,TRANSACTION,Allows listing support tickets.
+228,ADMIN_SUPPORT_TICKET_MESSAGE_CREATE,CREATE,admin,/api/v1/admin/support/tickets/{id}/messages,BUSINESS,TRANSACTION,Allows adding a message to a support ticket.
+221,ADMIN_SUPPORT_TICKET_READ,READ,admin,/api/v1/admin/support/tickets/{id},BUSINESS,TRANSACTION,Allows viewing a support ticket's details.
+226,ADMIN_SUPPORT_TICKET_REQUEST_RESOLUTION_REVIEW,CREATE,admin,/api/v1/admin/support/tickets/{id}/request-resolution-review,BUSINESS,TRANSACTION,Allows requesting resolution review for a support ticket.
+225,ADMIN_SUPPORT_TICKET_RESOLVE,CREATE,admin,/api/v1/admin/support/tickets/{id}/resolve,BUSINESS,TRANSACTION,Allows resolving a support ticket.
+222,ADMIN_SUPPORT_TICKET_SLA_REPORT,READ,admin,/api/v1/admin/support/tickets/sla-report,BUSINESS,TRANSACTION,Allows viewing the support ticket SLA report.
+178,ADMIN_SURGE_HISTORY_READ,LIST,admin,/api/v1/admin/surge/history,BUSINESS,CONFIGURATION,Allows viewing surge pricing history.
+88,ADMIN_SURGE_MANAGE,MANAGE,admin,/api/v1/admin/surge/**,BUSINESS,CONFIGURATION,Manage surge pricing configuration.
+175,ADMIN_SURGE_ZONE_LIST,LIST,admin,/api/v1/admin/surge/zones,BUSINESS,CONFIGURATION,Allows listing surge zones.
+177,ADMIN_SURGE_ZONE_OVERRIDE_CLEAR,DELETE,admin,/api/v1/admin/surge/zones/{zoneId}/override,BUSINESS,CONFIGURATION,Allows clearing a manual surge override for a zone.
+176,ADMIN_SURGE_ZONE_OVERRIDE_SET,CREATE,admin,/api/v1/admin/surge/zones/{zoneId}/override,BUSINESS,CONFIGURATION,Allows setting a manual surge override for a zone.
+85,ADMIN_USERS_MANAGE,MANAGE,admin,/api/v1/admin/admin-users/**,ADMINISTRATION,MASTER,Manage admin-panel user accounts.
+124,ADMIN_USER_CREATE,CREATE,admin,/api/v1/admin/admin-users,ADMINISTRATION,MASTER,Allows creating a new admin-panel user account.
+127,ADMIN_USER_DELETE,DELETE,admin,/api/v1/admin/admin-users/{id},ADMINISTRATION,MASTER,Allows deleting an admin-panel user account.
+123,ADMIN_USER_LIST,LIST,admin,/api/v1/admin/admin-users,ADMINISTRATION,MASTER,Allows listing and searching admin-panel user accounts.
+125,ADMIN_USER_READ,READ,admin,/api/v1/admin/admin-users/{id},ADMINISTRATION,MASTER,Allows viewing an admin-panel user account's details.
+128,ADMIN_USER_TOGGLE_STATUS,CREATE,admin,/api/v1/admin/admin-users/{id}/toggle-status,ADMINISTRATION,MASTER,Allows toggling an admin-panel user account's active status.
+126,ADMIN_USER_UPDATE,UPDATE,admin,/api/v1/admin/admin-users/{id},ADMINISTRATION,MASTER,Allows updating an admin-panel user account's details.
+239,ADMIN_VEHICLE_ACTIVATE,CREATE,admin,/api/v1/admin/vehicles/{id}/activate,ADMINISTRATION,MASTER,Allows activating a vehicle.
+234,ADMIN_VEHICLE_CREATE,CREATE,admin,/api/v1/admin/vehicles,ADMINISTRATION,MASTER,Allows registering a new vehicle.
+240,ADMIN_VEHICLE_DEACTIVATE,CREATE,admin,/api/v1/admin/vehicles/{id}/deactivate,ADMINISTRATION,MASTER,Allows deactivating a vehicle.
+241,ADMIN_VEHICLE_DOCUMENT_UPLOAD,CREATE,admin,/api/v1/admin/vehicles/{id}/documents/upload,ADMINISTRATION,MASTER,Allows uploading a vehicle's documents.
+235,ADMIN_VEHICLE_LIST,LIST,admin,/api/v1/admin/vehicles,ADMINISTRATION,MASTER,Allows listing vehicles.
+237,ADMIN_VEHICLE_MAINTENANCE_ALERTS_READ,READ,admin,/api/v1/admin/vehicles/maintenance-alerts,ADMINISTRATION,MASTER,Allows viewing vehicle maintenance alerts.
+236,ADMIN_VEHICLE_READ,READ,admin,/api/v1/admin/vehicles/{id},ADMINISTRATION,MASTER,Allows viewing a vehicle's details.
+242,ADMIN_VEHICLE_UPDATE_LOCATION,CREATE,admin,/api/v1/admin/vehicles/{id}/update-location,ADMINISTRATION,MASTER,Allows updating a vehicle's location.
+238,ADMIN_VEHICLE_VERIFY,CREATE,admin,/api/v1/admin/vehicles/{id}/verify,ADMINISTRATION,MASTER,Allows verifying a vehicle.
+91,ADMIN_VENDORS_MANAGE,MANAGE,admin,/api/v1/admin/vendors/**,ADMINISTRATION,MASTER,Manage vendor accounts.
+248,ADMIN_VENDOR_APPROVE,CREATE,admin,/api/v1/admin/vendors/{id}/approve,ADMINISTRATION,MASTER,Allows approving a vendor.
+182,ADMIN_VENDOR_EARNINGS_READ,READ,admin,/api/v1/admin/earnings/vendor/{vendorId},BUSINESS,TRANSACTION,Allows viewing a vendor's earnings.
+246,ADMIN_VENDOR_LIST,LIST,admin,/api/v1/admin/vendors,ADMINISTRATION,MASTER,Allows listing vendors.
+245,ADMIN_VENDOR_PENDING_LIST,LIST,admin,/api/v1/admin/vendors/pending-approval,ADMINISTRATION,MASTER,Allows listing vendors pending approval.
+244,ADMIN_VENDOR_PUBLIC_DOCUMENT_UPLOAD,CREATE,admin,/api/v1/admin/vendors/{id}/documents,ADMINISTRATION,MASTER,Allows a vendor to upload registration documents.
+243,ADMIN_VENDOR_PUBLIC_REGISTER,CREATE,admin,/api/v1/admin/vendors/register,ADMINISTRATION,MASTER,Allows a vendor to self-register.
+247,ADMIN_VENDOR_READ,READ,admin,/api/v1/admin/vendors/{id},ADMINISTRATION,MASTER,Allows viewing a vendor's details.
+249,ADMIN_VENDOR_REJECT,CREATE,admin,/api/v1/admin/vendors/{id}/reject,ADMINISTRATION,MASTER,Allows rejecting a vendor.
+250,ADMIN_VENDOR_SUSPEND,CREATE,admin,/api/v1/admin/vendors/{id}/suspend,ADMINISTRATION,MASTER,Allows suspending a vendor.
+252,ADMIN_WEBHOOK_NOTIFICATIONS,UPDATE,admin,/api/v1/admin/webhooks/notifications,BUSINESS,TRANSACTION,"Public notification-provider webhook (unauthenticated, HMAC-verified)."
+251,ADMIN_WEBHOOK_RAZORPAY,UPDATE,admin,/api/v1/admin/webhooks/razorpay,BUSINESS,TRANSACTION,"Public Razorpay payment webhook (unauthenticated, HMAC-verified)."
+219,ADMIN_WORKFLOW_CALLBACK,UPDATE,admin,/api/v1/api/internal/workflow-callback,ADMINISTRATION,DASHBOARD,Internal callback from the Workflow service into the admin panel.
+141,AUDIT_LOG_EXPORT,READ,admin,/api/v1/admin/audit-logs/export,REPORTING,REPORT,Allows exporting admin-panel audit logs.
+138,AUDIT_LOG_LIST_ADMIN,LIST,admin,/api/v1/admin/audit-logs,REPORTING,REPORT,Allows listing and searching admin-panel audit logs.
+140,AUDIT_LOG_READ_ADMIN,READ,admin,/api/v1/admin/audit-logs/{id},REPORTING,REPORT,Allows viewing a single admin-panel audit log entry.
+139,AUDIT_LOG_STATS_READ,READ,admin,/api/v1/admin/audit-logs/stats,REPORTING,REPORT,Allows viewing admin-panel audit log statistics.
+322,BOOKINGS_ADMIN_USER_BAN,UPDATE,bookings,/api/v1/admin/users/{id}/ban,ADMINISTRATION,MASTER,Allows banning a booking-platform user.
+323,BOOKINGS_ADMIN_USER_RESTORE,UPDATE,bookings,/api/v1/admin/users/{id}/restore,ADMINISTRATION,MASTER,Allows restoring a banned booking-platform user.
+324,BOOKINGS_ADMIN_USER_STATUS_READ,READ,bookings,/api/v1/admin/users/{id}/status,ADMINISTRATION,MASTER,Allows viewing a booking-platform user's status.
+321,BOOKINGS_ADMIN_USER_SUSPEND,UPDATE,bookings,/api/v1/admin/users/suspend,ADMINISTRATION,MASTER,Allows suspending a booking-platform user.
+301,BOOKINGS_CALCULATE_FARE,READ,bookings,/api/v1/booking/calculate-fare,BUSINESS,CONFIGURATION,Allows calculating a ride fare estimate.
+267,BOOKINGS_CALL_ANSWER,UPDATE,bookings,/api/v1/call/{rideId}/answer,BUSINESS,TRANSACTION,Allows answering an in-ride voice call.
+266,BOOKINGS_CALL_DECLINE,UPDATE,bookings,/api/v1/call/{rideId}/decline,BUSINESS,TRANSACTION,Allows declining an in-ride voice call.
+268,BOOKINGS_CALL_END,UPDATE,bookings,/api/v1/call/{rideId}/end,BUSINESS,TRANSACTION,Allows ending an in-ride voice call.
+265,BOOKINGS_CALL_INITIATE,CREATE,bookings,/api/v1/call/{rideId}/initiate,BUSINESS,TRANSACTION,Allows initiating an in-ride voice call.
+271,BOOKINGS_CANCELLATION_REASON_LIST,LIST,bookings,/api/v1/booking/cancellation-reasons,BUSINESS,CONFIGURATION,Allows listing ride cancellation reasons.
+270,BOOKINGS_CHAT_READ,READ,bookings,/api/v1/booking/{rideId}/chat,BUSINESS,TRANSACTION,Allows viewing an in-ride chat history.
+269,BOOKINGS_CHAT_SEND,CREATE,bookings,/api/v1/booking/{rideId}/chat,BUSINESS,TRANSACTION,Allows sending an in-ride chat message.
+272,BOOKINGS_CONFIRM_CASH_PAYMENT,UPDATE,bookings,/api/v1/booking/confirm-cash,BUSINESS,TRANSACTION,Allows confirming a cash payment for a ride.
+273,BOOKINGS_CONFIRM_UPI_PAYMENT,UPDATE,bookings,/api/v1/booking/confirm-upi,BUSINESS,TRANSACTION,Allows confirming a UPI payment for a ride.
+316,BOOKINGS_CORPORATE_CREATE,CREATE,bookings,/api/v1/corporate,BUSINESS,MASTER,Allows creating a corporate account.
+319,BOOKINGS_CORPORATE_CUSTOMER_READ,READ,bookings,/api/v1/corporate/customer/{customerId},BUSINESS,MASTER,Allows viewing a customer's corporate account.
+320,BOOKINGS_CORPORATE_CUSTOMER_UNENROLL,DELETE,bookings,/api/v1/corporate/customer/{customerId}/enroll,BUSINESS,MASTER,Allows removing a customer from a corporate account.
+317,BOOKINGS_CORPORATE_ENROLL,CREATE,bookings,/api/v1/corporate/enroll,BUSINESS,MASTER,Allows enrolling a customer into a corporate account.
+318,BOOKINGS_CORPORATE_READ,READ,bookings,/api/v1/corporate/{accountId},BUSINESS,MASTER,Allows viewing a corporate account's details.
+97,BOOKINGS_CUSTOMER_ACCESS,MANAGE,bookings,/api/v1/customer/**,BUSINESS,TRANSACTION,"Customer-only booking endpoints (lifecycle, profile, payment)."
+328,BOOKINGS_CUSTOMER_DELETE,DELETE,bookings,/api/v1/users/{userId},BUSINESS,MASTER,Allows deleting a customer account.
+335,BOOKINGS_CUSTOMER_FEEDBACK_CREATE,CREATE,bookings,/api/v1/users/feedback,BUSINESS,MASTER,Allows a customer to submit feedback.
+262,BOOKINGS_CUSTOMER_LOGIN_EMAIL_SEND_OTP,CREATE,bookings,/api/v1/auth/email/send_otp,BUSINESS,TRANSACTION,Allows sending an email login OTP to a customer.
+263,BOOKINGS_CUSTOMER_LOGIN_EMAIL_VERIFY_OTP,UPDATE,bookings,/api/v1/auth/email/verify_otp,BUSINESS,TRANSACTION,Allows verifying a customer email login OTP.
+264,BOOKINGS_CUSTOMER_LOGIN_GOOGLE,CREATE,bookings,/api/v1/auth/google,BUSINESS,TRANSACTION,Allows a customer to log in via Google.
+260,BOOKINGS_CUSTOMER_LOGIN_SEND_OTP,CREATE,bookings,/api/v1/auth/send_otp,BUSINESS,TRANSACTION,Allows sending a login OTP to a customer.
+261,BOOKINGS_CUSTOMER_LOGIN_VERIFY_OTP,UPDATE,bookings,/api/v1/auth/verify_otp,BUSINESS,TRANSACTION,Allows verifying a customer login OTP.
+327,BOOKINGS_CUSTOMER_PRIVACY_PREFERENCES_UPDATE,UPDATE,bookings,/api/v1/users/{userId}/privacy-preferences,BUSINESS,MASTER,Allows updating a customer's privacy preferences.
+329,BOOKINGS_CUSTOMER_PROFILE_IMAGE_READ,READ,bookings,/api/v1/users/{userId}/profile-image,BUSINESS,MASTER,Allows viewing a customer's profile image.
+330,BOOKINGS_CUSTOMER_PROFILE_IMAGE_UPLOAD,CREATE,bookings,/api/v1/users/{userId}/profile-image,BUSINESS,MASTER,Allows uploading a customer's profile image.
+325,BOOKINGS_CUSTOMER_PROFILE_READ,READ,bookings,/api/v1/users/profile/{userId},BUSINESS,MASTER,Allows viewing a customer's profile.
+326,BOOKINGS_CUSTOMER_PROFILE_UPDATE,UPDATE,bookings,/api/v1/users/profile,BUSINESS,MASTER,Allows updating a customer's profile.
+259,BOOKINGS_CUSTOMER_REGISTER,CREATE,bookings,/api/v1/auth/customer/register,BUSINESS,TRANSACTION,Allows a customer to register via the Bookings service.
+331,BOOKINGS_CUSTOMER_SAVED_PLACE_CREATE,CREATE,bookings,/api/v1/users/{userId}/saved-places,BUSINESS,MASTER,Allows adding a customer's saved place.
+332,BOOKINGS_CUSTOMER_SAVED_PLACE_DELETE,DELETE,bookings,/api/v1/users/{userId}/saved-places/{label},BUSINESS,MASTER,Allows deleting a customer's saved place.
+334,BOOKINGS_CUSTOMER_SEARCH_HISTORY_CREATE,CREATE,bookings,/api/v1/users/{userId}/search-history,BUSINESS,MASTER,Allows recording a customer's search history entry.
+333,BOOKINGS_CUSTOMER_SEARCH_HISTORY_READ,LIST,bookings,/api/v1/users/{userId}/search-history,BUSINESS,MASTER,Allows viewing a customer's search history.
+274,BOOKINGS_DEBUG_SEND_TEST_RIDE,CREATE,bookings,/api/v1/booking/debug/send-test-ride,BUSINESS,TRANSACTION,Dev-profile-only debug endpoint to send a test ride event.
+275,BOOKINGS_DRIVER_ACCEPT_RIDE,UPDATE,bookings,/api/v1/booking/accept-ride,BUSINESS,TRANSACTION,Allows a driver to accept a ride offer.
+96,BOOKINGS_DRIVER_ACCESS,MANAGE,bookings,/api/v1/driver/**,BUSINESS,TRANSACTION,"Driver-only booking endpoints (location, trip acceptance, earnings)."
+278,BOOKINGS_DRIVER_ARRIVED,UPDATE,bookings,/api/v1/booking/driver/arrived,BUSINESS,TRANSACTION,Allows a driver to mark themselves arrived at pickup.
+284,BOOKINGS_DRIVER_BOOKINGS_LIST,LIST,bookings,/api/v1/booking/driver/{driverId}/bookings,BUSINESS,TRANSACTION,Allows listing a driver's bookings.
+280,BOOKINGS_DRIVER_CANCEL_RIDE,UPDATE,bookings,/api/v1/booking/driver/cancel-ride,BUSINESS,TRANSACTION,Allows a driver to cancel a ride.
+290,BOOKINGS_DRIVER_DOCUMENTS_READ,READ,bookings,/api/v1/booking/driver/{driverId}/documents,BUSINESS,TRANSACTION,Allows viewing a driver's documents.
+293,BOOKINGS_DRIVER_DOCUMENT_UPLOAD,CREATE,bookings,/api/v1/booking/driver/{driverId}/documents/{documentType},BUSINESS,TRANSACTION,Allows uploading a driver's document.
+286,BOOKINGS_DRIVER_EARNINGS_READ,READ,bookings,/api/v1/booking/driver/{driverId}/earnings,BUSINESS,TRANSACTION,Allows viewing a driver's earnings.
+281,BOOKINGS_DRIVER_END_RIDE,UPDATE,bookings,/api/v1/booking/driver/end-ride,BUSINESS,TRANSACTION,Allows a driver to end a ride.
+277,BOOKINGS_DRIVER_EN_ROUTE,UPDATE,bookings,/api/v1/booking/driver/en-route,BUSINESS,TRANSACTION,Allows a driver to mark themselves en route to pickup.
+366,BOOKINGS_DRIVER_FCM_TOKEN_DELETE,DELETE,bookings,/api/v1/driver/fcm-token,CONFIGURATION,TRANSACTION,Allows removing a driver's push-notification device token.
+365,BOOKINGS_DRIVER_FCM_TOKEN_REGISTER,CREATE,bookings,/api/v1/driver/fcm-token,CONFIGURATION,TRANSACTION,Allows registering a driver's push-notification device token.
+340,BOOKINGS_DRIVER_INCENTIVE_CALCULATE,READ,bookings,/api/v1/driver/incentives/calculate/{driverId},BUSINESS,TRANSACTION,Allows calculating a driver's incentive.
+341,BOOKINGS_DRIVER_INCENTIVE_READ,READ,bookings,/api/v1/driver/incentives/{driverId},BUSINESS,TRANSACTION,Allows viewing a driver's incentives.
+342,BOOKINGS_DRIVER_INCENTIVE_WEEKLY_READ,READ,bookings,/api/v1/driver/incentives/{driverId}/weekly,BUSINESS,TRANSACTION,Allows viewing a driver's weekly incentives.
+310,BOOKINGS_DRIVER_LOCATION_READ,READ,bookings,/api/v1/booking/driver-location/{driverId},BUSINESS,TRANSACTION,Allows viewing a driver's live location during a ride.
+256,BOOKINGS_DRIVER_LOGIN_EMAIL_SEND_OTP,CREATE,bookings,/api/v1/auth/driver/login/email/send_otp,BUSINESS,TRANSACTION,Allows sending an email login OTP to a driver.
+257,BOOKINGS_DRIVER_LOGIN_EMAIL_VERIFY_OTP,UPDATE,bookings,/api/v1/auth/driver/login/email/verify_otp,BUSINESS,TRANSACTION,Allows verifying a driver email login OTP.
+258,BOOKINGS_DRIVER_LOGIN_GOOGLE,CREATE,bookings,/api/v1/auth/driver/login/google,BUSINESS,TRANSACTION,Allows a driver to log in via Google.
+254,BOOKINGS_DRIVER_LOGIN_SEND_OTP,CREATE,bookings,/api/v1/auth/driver/login/send_otp,BUSINESS,TRANSACTION,Allows sending a login OTP to a driver.
+255,BOOKINGS_DRIVER_LOGIN_VERIFY_OTP,UPDATE,bookings,/api/v1/auth/driver/login/verify_otp,BUSINESS,TRANSACTION,Allows verifying a driver login OTP.
+276,BOOKINGS_DRIVER_OTP_VERIFICATION,UPDATE,bookings,/api/v1/booking/otp-verification,BUSINESS,TRANSACTION,Allows a driver to verify a ride-start OTP.
+296,BOOKINGS_DRIVER_PAYMENTS_READ,READ,bookings,/api/v1/booking/driver/{driverId}/payments,BUSINESS,TRANSACTION,Allows viewing a driver's payments.
+300,BOOKINGS_DRIVER_PAYOUT_HISTORY_READ,LIST,bookings,/api/v1/booking/driver/{driverId}/payout-history,BUSINESS,TRANSACTION,Allows viewing a driver's payout history.
+299,BOOKINGS_DRIVER_PAYOUT_REQUEST,CREATE,bookings,/api/v1/booking/driver/{driverId}/payout-request,BUSINESS,TRANSACTION,Allows a driver to request a payout.
+295,BOOKINGS_DRIVER_PENDING_OFFER_READ,READ,bookings,/api/v1/booking/driver/{driverId}/pending-offer,BUSINESS,TRANSACTION,Allows viewing a driver's pending ride offer.
+298,BOOKINGS_DRIVER_PERFORMANCE_READ,READ,bookings,/api/v1/booking/driver/{driverId}/performance,BUSINESS,TRANSACTION,Allows viewing a driver's performance metrics.
+292,BOOKINGS_DRIVER_PROFILE_IMAGE_READ,READ,bookings,/api/v1/booking/driver/{driverId}/profile-image,BUSINESS,TRANSACTION,Allows viewing a driver's profile image.
+291,BOOKINGS_DRIVER_PROFILE_IMAGE_UPLOAD,CREATE,bookings,/api/v1/booking/driver/{driverId}/profile-image,BUSINESS,TRANSACTION,Allows uploading a driver's profile image.
+288,BOOKINGS_DRIVER_PROFILE_READ,READ,bookings,/api/v1/booking/driver/{driverId}/profile,BUSINESS,TRANSACTION,Allows viewing a driver's profile.
+289,BOOKINGS_DRIVER_PROFILE_UPDATE,UPDATE,bookings,/api/v1/booking/driver/{driverId}/profile,BUSINESS,TRANSACTION,Allows updating a driver's profile.
+253,BOOKINGS_DRIVER_REGISTER,CREATE,bookings,/api/v1/auth/driver/register,BUSINESS,TRANSACTION,Allows a driver to register via the Bookings service.
+294,BOOKINGS_DRIVER_RESET_STUCK_RIDE,UPDATE,bookings,/api/v1/booking/driver/{driverId}/reset-stuck-ride,BUSINESS,TRANSACTION,Allows resetting a driver's stuck ride state.
+297,BOOKINGS_DRIVER_RIDE_REQUEST_EVENTS,CREATE,bookings,/api/v1/booking/driver/{driverId}/ride-request-events,BUSINESS,TRANSACTION,Allows submitting ride-request events for a driver.
+283,BOOKINGS_DRIVER_SET_ONLINE_STATUS,UPDATE,bookings,/api/v1/booking/driver/{driverId}/online-status,BUSINESS,TRANSACTION,Allows setting a driver's online status.
+285,BOOKINGS_DRIVER_STATUS_READ,READ,bookings,/api/v1/booking/driver/{driverId}/status,BUSINESS,TRANSACTION,Allows viewing a driver's current status.
+282,BOOKINGS_DRIVER_TOGGLE_STATUS,UPDATE,bookings,/api/v1/booking/toggle-driver-status/{driverId},BUSINESS,TRANSACTION,Allows toggling a driver's online/offline status.
+287,BOOKINGS_DRIVER_TRIPS_TODAY_READ,READ,bookings,/api/v1/booking/driver/{driverId}/trips/today,BUSINESS,TRANSACTION,Allows viewing a driver's trips completed today.
+279,BOOKINGS_DRIVER_UPDATE_LOCATION,UPDATE,bookings,/api/v1/booking/update-location,BUSINESS,TRANSACTION,Allows a driver to update their live location.
+338,BOOKINGS_EMERGENCY_CONTACT_READ,READ,bookings,/api/v1/customer/{customerId}/emergency-contact,BUSINESS,TRANSACTION,Allows viewing a customer's emergency contact.
+339,BOOKINGS_EMERGENCY_CONTACT_UPDATE,UPDATE,bookings,/api/v1/customer/{customerId}/emergency-contact,BUSINESS,TRANSACTION,Allows updating a customer's emergency contact.
+314,BOOKINGS_INVOICE_READ,READ,bookings,/api/v1/booking/invoice/{rideId},BUSINESS,TRANSACTION,Allows viewing a ride's invoice.
+358,BOOKINGS_IRCTC_ADMIN_BOOKINGS_LIST,LIST,bookings,/api/v1/irctc/booking/admin/bookings,INTEGRATION,API,Allows an admin to list all IRCTC bookings.
+359,BOOKINGS_IRCTC_ADMIN_PAYMENTS_LIST,LIST,bookings,/api/v1/irctc/booking/admin/payments,INTEGRATION,API,Allows an admin to list all IRCTC booking payments.
+349,BOOKINGS_IRCTC_AVAILABILITY_READ,READ,bookings,/api/v1/irctc/availability/{trainNo}/{from}/{to}/{date}/{coach}/{quota},INTEGRATION,API,Allows checking IRCTC seat availability.
+355,BOOKINGS_IRCTC_BOOKING_INITIATE,CREATE,bookings,/api/v1/irctc/booking/initiate,INTEGRATION,API,Allows initiating an IRCTC train booking.
+356,BOOKINGS_IRCTC_BOOKING_PAYMENT_CONFIRM,UPDATE,bookings,/api/v1/irctc/booking/payments/confirm,INTEGRATION,API,Allows confirming payment for an IRCTC booking.
+361,BOOKINGS_IRCTC_BOOKING_PAYMENT_READ,READ,bookings,/api/v1/irctc/booking/payments/{clientTransactionId},INTEGRATION,API,Allows viewing an IRCTC booking payment's details.
+354,BOOKINGS_IRCTC_BOOKING_PNR_READ,READ,bookings,/api/v1/irctc/booking/pnr/{pnr},INTEGRATION,API,Allows viewing an IRCTC booking by PNR.
+360,BOOKINGS_IRCTC_BOOKING_READ,READ,bookings,/api/v1/irctc/booking/{clientTransactionId},INTEGRATION,API,Allows viewing an IRCTC booking's details.
+351,BOOKINGS_IRCTC_BOOKING_TRAINS_LIST,LIST,bookings,/api/v1/irctc/booking/trains,INTEGRATION,API,Allows listing IRCTC trains for booking.
+353,BOOKINGS_IRCTC_BOOKING_TRAIN_AVAILABILITY_READ,READ,bookings,/api/v1/irctc/booking/trains/{trainNo}/availability,INTEGRATION,API,Allows viewing an IRCTC train's booking availability.
+352,BOOKINGS_IRCTC_BOOKING_TRAIN_FARE_READ,READ,bookings,/api/v1/irctc/booking/trains/{trainNo}/fare,INTEGRATION,API,Allows viewing an IRCTC train's booking fare.
+357,BOOKINGS_IRCTC_CUSTOMER_BOOKINGS_LIST,LIST,bookings,/api/v1/irctc/booking/customer/{userId}/bookings,INTEGRATION,API,Allows listing a customer's IRCTC bookings.
+350,BOOKINGS_IRCTC_FARE_READ,READ,bookings,/api/v1/irctc/fare/{trainNo}/{date}/{from}/{to}/{cls}/{quota},INTEGRATION,API,Allows checking IRCTC fare.
+346,BOOKINGS_IRCTC_LIVE_STATION_READ,READ,bookings,/api/v1/irctc/live-station/{stnCode},INTEGRATION,API,Allows viewing live station data from IRCTC.
+343,BOOKINGS_IRCTC_PNR_READ,READ,bookings,/api/v1/irctc/pnr/{pnr},INTEGRATION,API,Allows viewing an IRCTC PNR's status.
+348,BOOKINGS_IRCTC_SEARCH_TRAINS,READ,bookings,/api/v1/irctc/search-trains,INTEGRATION,API,Allows searching IRCTC trains.
+347,BOOKINGS_IRCTC_TRAIN_HISTORY_READ,READ,bookings,/api/v1/irctc/train-history/{trainNo}/{date},INTEGRATION,API,Allows viewing an IRCTC train's history.
+344,BOOKINGS_IRCTC_TRAIN_INFO_READ,READ,bookings,/api/v1/irctc/train-info/{trainNumber},INTEGRATION,API,Allows viewing IRCTC train information.
+345,BOOKINGS_IRCTC_TRAIN_TRACK_READ,READ,bookings,/api/v1/irctc/track/{trainNumber}/{date},INTEGRATION,API,Allows tracking an IRCTC train's live location.
+78,BOOKINGS_MANAGE,MANAGE,bookings,/api/v1/**,BUSINESS,TRANSACTION,Manage bookings
+364,BOOKINGS_MAPS_REVERSE_GEOCODE,READ,bookings,/api/v1/booking/maps/reverse,INTEGRATION,API,Allows reverse-geocoding coordinates via the Maps integration.
+363,BOOKINGS_MAPS_ROUTE,READ,bookings,/api/v1/booking/maps/route,INTEGRATION,API,Allows computing a route via the Maps integration.
+362,BOOKINGS_MAPS_SEARCH,READ,bookings,/api/v1/booking/maps/search,INTEGRATION,API,Allows searching for a place via the Maps integration.
+311,BOOKINGS_NEARBY_VEHICLES_READ,READ,bookings,/api/v1/booking/nearby-vehicles,BUSINESS,TRANSACTION,Allows viewing nearby available vehicles.
+302,BOOKINGS_OFFER_LIST,LIST,bookings,/api/v1/booking/offers,BUSINESS,TRANSACTION,Allows listing available ride offers.
+336,BOOKINGS_PROFILE_IMAGE_LOCAL_READ,READ,bookings,/api/v1/profile-images/{productName}/{customerId}/{fileName},BUSINESS,MASTER,Allows fetching a locally-stored profile image.
+315,BOOKINGS_PROMO_VALIDATE,READ,bookings,/api/v1/booking/promo/validate,BUSINESS,TRANSACTION,Allows validating a promo code.
+77,BOOKINGS_READ,READ,bookings,/api/v1/**,BUSINESS,TRANSACTION,Read bookings
+308,BOOKINGS_REQUEST_RIDE,CREATE,bookings,/api/v1/booking/request-ride,BUSINESS,TRANSACTION,Allows a customer to request a ride.
+98,BOOKINGS_RIDES_ACCESS,MANAGE,bookings,/api/v1/booking/ride/**,BUSINESS,TRANSACTION,Shared ride-detail endpoints for customer and driver.
+303,BOOKINGS_RIDE_LIFECYCLE_READ,READ,bookings,/api/v1/booking/ride/{rideId}/lifecycle,BUSINESS,TRANSACTION,Allows viewing a ride's lifecycle history.
+309,BOOKINGS_RIDE_STATUS_READ,READ,bookings,/api/v1/booking/ride-status/{rideId},BUSINESS,TRANSACTION,Allows viewing a ride's current status.
+306,BOOKINGS_SCHEDULED_RIDE_DELETE,DELETE,bookings,/api/v1/booking/scheduled/{rideId},BUSINESS,TRANSACTION,Allows cancelling a scheduled ride.
+305,BOOKINGS_SCHEDULED_RIDE_LIST,LIST,bookings,/api/v1/booking/scheduled/user/{userId},BUSINESS,TRANSACTION,Allows listing a user's scheduled rides.
+304,BOOKINGS_SCHEDULE_FROM_PNR,CREATE,bookings,/api/v1/booking/schedule-from-pnr,BUSINESS,TRANSACTION,Allows scheduling a ride linked to a train PNR.
+307,BOOKINGS_SOS_ALERT,CREATE,bookings,/api/v1/booking/sos/alert,BUSINESS,TRANSACTION,Allows triggering an SOS alert during a ride.
+372,BOOKINGS_SPLIT_FARE_BY_RIDE_READ,READ,bookings,/api/v1/split-fare/ride/{rideId},BUSINESS,TRANSACTION,Allows viewing a ride's split-fare request.
+370,BOOKINGS_SPLIT_FARE_CONFIRM,UPDATE,bookings,/api/v1/split-fare/{splitId}/confirm/{phone},BUSINESS,TRANSACTION,Allows a participant to confirm their split-fare share.
+369,BOOKINGS_SPLIT_FARE_CREATE,CREATE,bookings,/api/v1/split-fare,BUSINESS,TRANSACTION,Allows creating a split-fare request for a ride.
+371,BOOKINGS_SPLIT_FARE_READ,READ,bookings,/api/v1/split-fare/{splitId},BUSINESS,TRANSACTION,Allows viewing a split-fare request's details.
+373,BOOKINGS_STATION_CREATE,CREATE,bookings,/api/v1/station,BUSINESS,CONFIGURATION,Allows creating a station.
+375,BOOKINGS_STATION_DELETE,DELETE,bookings,/api/v1/station/{stationCode},BUSINESS,CONFIGURATION,Allows deleting a station.
+376,BOOKINGS_STATION_LIST,LIST,bookings,/api/v1/station/list,BUSINESS,CONFIGURATION,Allows listing stations.
+377,BOOKINGS_STATION_QUEUE_JOIN,CREATE,bookings,/api/v1/station/{stationCode}/queue/join,BUSINESS,TRANSACTION,Allows a driver to join a station queue.
+378,BOOKINGS_STATION_QUEUE_LEAVE,DELETE,bookings,/api/v1/station/{stationCode}/queue/leave,BUSINESS,TRANSACTION,Allows a driver to leave a station queue.
+379,BOOKINGS_STATION_QUEUE_READ,READ,bookings,/api/v1/station/{stationCode}/queue,BUSINESS,TRANSACTION,Allows viewing a station's driver queue.
+374,BOOKINGS_STATION_UPDATE,UPDATE,bookings,/api/v1/station/{stationCode},BUSINESS,CONFIGURATION,Allows updating a station.
+380,BOOKINGS_SUPPORT_TICKET_CREATE,CREATE,bookings,/api/v1/support/tickets,BUSINESS,TRANSACTION,Allows a customer to create a support ticket.
+381,BOOKINGS_SUPPORT_TICKET_LIST,LIST,bookings,/api/v1/support/tickets/{userId},BUSINESS,TRANSACTION,Allows listing a user's support tickets.
+337,BOOKINGS_TRUSTED_CONTACT_ALERT_LIST,LIST,bookings,/api/v1/customer/{customerId}/trusted-alerts,BUSINESS,TRANSACTION,Allows listing a customer's trusted-contact alerts.
+312,BOOKINGS_USER_BOOKINGS_LIST,LIST,bookings,/api/v1/booking/user/{userId}/bookings,BUSINESS,TRANSACTION,Allows listing a customer's bookings.
+313,BOOKINGS_USER_CANCEL_RIDE,UPDATE,bookings,/api/v1/booking/user/cancel-ride,BUSINESS,TRANSACTION,Allows a customer to cancel a ride.
+368,BOOKINGS_USER_FCM_TOKEN_DELETE,DELETE,bookings,/api/v1/user/fcm-token,CONFIGURATION,TRANSACTION,Allows removing a customer's push-notification device token.
+367,BOOKINGS_USER_FCM_TOKEN_REGISTER,CREATE,bookings,/api/v1/user/fcm-token,CONFIGURATION,TRANSACTION,Allows registering a customer's push-notification device token.
+386,BOOKINGS_WALLET_BALANCE_READ,READ,bookings,/api/v1/booking/wallet/{userId}/balance,BUSINESS,TRANSACTION,Allows viewing a user's wallet balance.
+383,BOOKINGS_WALLET_CREATE_BOOKING_ORDER,CREATE,bookings,/api/v1/booking/wallet/create-booking-order,BUSINESS,TRANSACTION,Allows creating a booking payment order via the wallet.
+382,BOOKINGS_WALLET_CREATE_ORDER,CREATE,bookings,/api/v1/booking/wallet/create-order,BUSINESS,TRANSACTION,Allows creating a wallet top-up order.
+387,BOOKINGS_WALLET_TRANSACTIONS_READ,LIST,bookings,/api/v1/booking/wallet/{userId}/transactions,BUSINESS,TRANSACTION,Allows viewing a user's wallet transactions.
+384,BOOKINGS_WALLET_VERIFY_BOOKING_PAYMENT,UPDATE,bookings,/api/v1/booking/wallet/verify-booking-payment,BUSINESS,TRANSACTION,Allows verifying a booking payment made via the wallet.
+385,BOOKINGS_WALLET_VERIFY_PAYMENT,UPDATE,bookings,/api/v1/booking/wallet/verify-payment,BUSINESS,TRANSACTION,Allows verifying a wallet top-up payment.
+393,DMS_DOCUMENT_DELETE,DELETE,dms,/api/v1/dms/documents/metadata/{id},BUSINESS,TRANSACTION,Allows deleting a document.
+394,DMS_DOCUMENT_DOWNLOAD_URL,READ,dms,/api/v1/dms/documents/metadata/{id}/download-url,BUSINESS,TRANSACTION,Allows generating a document's download URL.
+395,DMS_DOCUMENT_LEGAL_HOLD_UPDATE,UPDATE,dms,/api/v1/dms/documents/metadata/{id}/legal-hold,BUSINESS,TRANSACTION,Allows placing or releasing a document's legal hold.
+391,DMS_DOCUMENT_METADATA_LIST,LIST,dms,/api/v1/dms/documents/metadata,BUSINESS,TRANSACTION,Allows listing document metadata.
+389,DMS_DOCUMENT_METADATA_READ,READ,dms,/api/v1/dms/documents/metadata/{id},BUSINESS,TRANSACTION,Allows viewing a document's metadata.
+397,DMS_DOCUMENT_PUBLIC_READ,READ,dms,/api/v1/dms/documents/public/{token},BUSINESS,TRANSACTION,Allows fetching a document via a pre-signed public token link.
+396,DMS_DOCUMENT_READ,READ,dms,/api/v1/dms/documents/{*path},BUSINESS,TRANSACTION,Allows fetching a stored document's content.
+390,DMS_DOCUMENT_REUPLOAD,UPDATE,dms,/api/v1/dms/documents/metadata/{id}/rupload,BUSINESS,TRANSACTION,Allows re-uploading a document's content.
+392,DMS_DOCUMENT_SEARCH,READ,dms,/api/v1/dms/documents/metadata/search,BUSINESS,TRANSACTION,Allows searching documents by metadata.
+388,DMS_DOCUMENT_UPLOAD,CREATE,dms,/api/v1/dms/documents,BUSINESS,TRANSACTION,Allows uploading a document to DMS.
+119,DMS_MANAGE,MANAGE,dms,/api/v1/dms/**,BUSINESS,TRANSACTION,"Upload, update, and delete documents in the Document Management Service."
+118,DMS_READ,READ,dms,/api/v1/dms/**,BUSINESS,TRANSACTION,Read documents stored in the Document Management Service.
+719,DMS_SEARCH_REINDEX_CREATE,CREATE,dms,/api/v1/dms/search/reindex,BUSINESS,TRANSACTION,Allows starting a re-index of documents into the search index.
+720,DMS_SEARCH_REINDEX_READ,READ,dms,/api/v1/dms/search/reindex,BUSINESS,TRANSACTION,Allows viewing the progress of the document search re-index.
+79,IRCTC_READ,READ,irctc,/api/v1/**,INTEGRATION,API,Read IRCTC integration
+752,MATRIMONY_AGENT_CREATE,CREATE,matrimony,/api/v1/matrimony/ops/agents,ADMINISTRATION,MASTER,Allows creating a matrimony agent account.
+807,MATRIMONY_AGENT_CUSTOMER_CREATE,CREATE,matrimony,/api/v1/matrimony/agent/customers,ADMINISTRATION,MASTER,Allows an agent to onboard a matrimony customer.
+753,MATRIMONY_AGENT_LIST,LIST,matrimony,/api/v1/matrimony/ops/agents,ADMINISTRATION,MASTER,Allows listing matrimony agents.
+805,MATRIMONY_AGENT_ONBOARDING_FEE_READ,READ,matrimony,/api/v1/matrimony/agent/onboarding-fee,ADMINISTRATION,MASTER,Allows an agent to view the matrimony onboarding fee.
+804,MATRIMONY_AGENT_PROFILE_READ,READ,matrimony,/api/v1/matrimony/agent/me,ADMINISTRATION,MASTER,Allows an agent to view their own matrimony agent profile.
+806,MATRIMONY_AGENT_REFERRAL_LIST,LIST,matrimony,/api/v1/matrimony/agent/referrals,ADMINISTRATION,MASTER,Allows an agent to list the customers they referred.
+799,MATRIMONY_ANALYTICS_DEMOGRAPHICS_READ,READ,matrimony,/api/v1/matrimony/ops/analytics/demographics,REPORTING,REPORT,Allows viewing matrimony member demographics.
+796,MATRIMONY_ANALYTICS_FUNNEL_READ,READ,matrimony,/api/v1/matrimony/ops/analytics/funnel,REPORTING,REPORT,Allows viewing the matrimony member funnel.
+797,MATRIMONY_ANALYTICS_OPS_PERFORMANCE_READ,READ,matrimony,/api/v1/matrimony/ops/analytics/ops-performance,REPORTING,REPORT,Allows viewing matrimony operations-staff throughput and SLA.
+798,MATRIMONY_ANALYTICS_REVENUE_READ,READ,matrimony,/api/v1/matrimony/ops/analytics/revenue,REPORTING,REPORT,Allows viewing matrimony revenue analytics.
+794,MATRIMONY_ANALYTICS_SUMMARY_READ,READ,matrimony,/api/v1/matrimony/ops/analytics/summary,REPORTING,REPORT,Allows viewing the matrimony dashboard totals.
+795,MATRIMONY_ANALYTICS_TIMESERIES_READ,READ,matrimony,/api/v1/matrimony/ops/analytics/timeseries,REPORTING,REPORT,Allows viewing the matrimony sign-up and activity time series.
+800,MATRIMONY_AUDIT_LOG_LIST,LIST,matrimony,/api/v1/matrimony/ops/audit-logs,SECURITY,TRANSACTION,Allows listing the matrimony operations audit log.
+778,MATRIMONY_BLOCK_LIST,LIST,matrimony,/api/v1/matrimony/ops/blocks,BUSINESS,TRANSACTION,Allows listing matrimony member blocks.
+750,MATRIMONY_CONFIG_OPTION_ACTIVATE,CREATE,matrimony,/api/v1/matrimony/ops/config/options/{id}/activate,CONFIGURATION,TRANSACTION,Allows activating a matrimony dropdown option.
+749,MATRIMONY_CONFIG_OPTION_CREATE,CREATE,matrimony,/api/v1/matrimony/ops/config/options,CONFIGURATION,TRANSACTION,Allows adding a matrimony dropdown option.
+751,MATRIMONY_CONFIG_OPTION_DEACTIVATE,CREATE,matrimony,/api/v1/matrimony/ops/config/options/{id}/deactivate,CONFIGURATION,TRANSACTION,Allows deactivating a matrimony dropdown option.
+748,MATRIMONY_CONFIG_OPTION_LIST,LIST,matrimony,/api/v1/matrimony/ops/config/options,CONFIGURATION,TRANSACTION,"Allows listing the matrimony dropdown options, active and inactive."
+789,MATRIMONY_CREDIT_PACK_CREATE,CREATE,matrimony,/api/v1/matrimony/ops/credit-packs,BUSINESS,CONFIGURATION,Allows creating a matrimony credit pack.
+790,MATRIMONY_CREDIT_PACK_DEACTIVATE,CREATE,matrimony,/api/v1/matrimony/ops/credit-packs/{id}/deactivate,BUSINESS,CONFIGURATION,Allows deactivating a matrimony credit pack.
+788,MATRIMONY_CREDIT_PACK_LIST,LIST,matrimony,/api/v1/matrimony/ops/credit-packs,BUSINESS,CONFIGURATION,Allows listing matrimony credit packs.
+758,MATRIMONY_CUSTOMER_ACTIVATE,CREATE,matrimony,/api/v1/matrimony/ops/customers/{userId}/activate,BUSINESS,TRANSACTION,Allows activating a matrimony customer account.
+759,MATRIMONY_CUSTOMER_CREDITS_GRANT,CREATE,matrimony,/api/v1/matrimony/ops/customers/{userId}/credits,BUSINESS,TRANSACTION,Allows granting contact credits to a matrimony customer.
+757,MATRIMONY_CUSTOMER_PENDING_ACTIVATION_LIST,LIST,matrimony,/api/v1/matrimony/ops/customers/pending-activation,BUSINESS,TRANSACTION,Allows listing matrimony customers awaiting activation.
+770,MATRIMONY_MATCH_DIGEST_SEND,CREATE,matrimony,/api/v1/matrimony/ops/matchmaking/digests/send,BUSINESS,TRANSACTION,Allows sending the matrimony daily-matches digest emails.
+801,MATRIMONY_OPS_NOTIFICATION_LIST,LIST,matrimony,/api/v1/matrimony/ops/notifications,BUSINESS,TRANSACTION,Allows listing the matrimony operations notifications of the caller.
+803,MATRIMONY_OPS_NOTIFICATION_READ_MARK,CREATE,matrimony,/api/v1/matrimony/ops/notifications/{notificationId}/read,BUSINESS,TRANSACTION,Allows marking a matrimony operations notification as read.
+802,MATRIMONY_OPS_NOTIFICATION_UNREAD_COUNT_READ,READ,matrimony,/api/v1/matrimony/ops/notifications/unread-count,BUSINESS,TRANSACTION,Allows reading the unread matrimony operations notification count.
+782,MATRIMONY_PAYMENT_LIST,LIST,matrimony,/api/v1/matrimony/ops/payments,BUSINESS,TRANSACTION,Allows listing matrimony payment transactions.
+783,MATRIMONY_PAYMENT_PROFILE_LIST,LIST,matrimony,/api/v1/matrimony/ops/payments/profile/{profileId},BUSINESS,TRANSACTION,Allows listing the payment transactions of one matrimony profile.
+784,MATRIMONY_PAYMENT_READ,READ,matrimony,/api/v1/matrimony/ops/payments/{transactionId},BUSINESS,TRANSACTION,Allows viewing a matrimony payment transaction.
+785,MATRIMONY_PAYMENT_RECHECK,CREATE,matrimony,/api/v1/matrimony/ops/payments/{transactionId}/recheck,BUSINESS,TRANSACTION,Allows re-checking a matrimony payment with the gateway.
+787,MATRIMONY_PAYMENT_REFUND,CREATE,matrimony,/api/v1/matrimony/ops/payments/{transactionId}/refund,BUSINESS,TRANSACTION,Allows refunding a matrimony payment.
+786,MATRIMONY_PAYMENT_STATUS_UPDATE,CREATE,matrimony,/api/v1/matrimony/ops/payments/{transactionId}/status,BUSINESS,TRANSACTION,Allows manually setting the status of a matrimony payment.
+772,MATRIMONY_PHOTO_READ,READ,matrimony,/api/v1/matrimony/ops/photos/{photoId},BUSINESS,TRANSACTION,Allows viewing a matrimony photo under review.
+774,MATRIMONY_PHOTO_REJECT,CREATE,matrimony,/api/v1/matrimony/ops/photos/{photoId}/reject,BUSINESS,TRANSACTION,Allows rejecting a matrimony photo.
+771,MATRIMONY_PHOTO_VERIFICATION_QUEUE_LIST,LIST,matrimony,/api/v1/matrimony/ops/photos/verification-queue,BUSINESS,TRANSACTION,Allows listing matrimony photos waiting for verification.
+773,MATRIMONY_PHOTO_VERIFY,CREATE,matrimony,/api/v1/matrimony/ops/photos/{photoId}/verify,BUSINESS,TRANSACTION,Allows verifying a matrimony photo.
+763,MATRIMONY_PROFILE_APPROVE,CREATE,matrimony,/api/v1/matrimony/ops/profiles/{profileId}/approve,BUSINESS,TRANSACTION,Allows approving a matrimony profile.
+762,MATRIMONY_PROFILE_READ,READ,matrimony,/api/v1/matrimony/ops/profiles/{profileId},BUSINESS,TRANSACTION,Allows viewing a matrimony profile as operations staff.
+764,MATRIMONY_PROFILE_REJECT,CREATE,matrimony,/api/v1/matrimony/ops/profiles/{profileId}/reject,BUSINESS,TRANSACTION,Allows rejecting a matrimony profile.
+760,MATRIMONY_PROFILE_REVIEW_QUEUE_LIST,LIST,matrimony,/api/v1/matrimony/ops/profiles/review-queue,BUSINESS,TRANSACTION,Allows listing matrimony profiles waiting for review.
+766,MATRIMONY_PROFILE_RM_ASSIGNMENT_READ,READ,matrimony,/api/v1/matrimony/ops/profiles/{profileId}/rm-assignment,BUSINESS,TRANSACTION,Allows viewing the relationship manager of a matrimony profile.
+765,MATRIMONY_PROFILE_RM_ASSIGNMENT_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/profiles/{profileId}/rm-assignment,BUSINESS,TRANSACTION,Allows assigning a relationship manager to a matrimony profile.
+768,MATRIMONY_PROFILE_RM_NOTE_CREATE,CREATE,matrimony,/api/v1/matrimony/ops/profiles/{profileId}/rm-notes,BUSINESS,TRANSACTION,Allows adding a relationship-manager note to a matrimony profile.
+769,MATRIMONY_PROFILE_RM_NOTE_LIST,LIST,matrimony,/api/v1/matrimony/ops/profiles/{profileId}/rm-notes,BUSINESS,TRANSACTION,Allows listing the relationship-manager notes of a matrimony profile.
+761,MATRIMONY_PROFILE_SEARCH,LIST,matrimony,/api/v1/matrimony/ops/profiles/search,BUSINESS,TRANSACTION,Allows searching matrimony profiles as operations staff.
+777,MATRIMONY_REPORT_ACTION,CREATE,matrimony,/api/v1/matrimony/ops/reports/{reportId}/action,BUSINESS,TRANSACTION,Allows taking action on a matrimony abuse report.
+776,MATRIMONY_REPORT_DISMISS,CREATE,matrimony,/api/v1/matrimony/ops/reports/{reportId}/dismiss,BUSINESS,TRANSACTION,Allows dismissing a matrimony abuse report.
+775,MATRIMONY_REPORT_LIST,LIST,matrimony,/api/v1/matrimony/ops/reports,BUSINESS,TRANSACTION,Allows listing matrimony abuse reports.
+767,MATRIMONY_RM_ASSIGNMENT_MINE_LIST,LIST,matrimony,/api/v1/matrimony/ops/rm-assignments/mine,BUSINESS,TRANSACTION,Allows listing the matrimony profiles assigned to the caller.
+746,MATRIMONY_SECURITY_POLICY_READ,READ,matrimony,/api/v1/matrimony/ops/security-policy,SECURITY,CONFIGURATION,Allows viewing the matrimony session and security policy.
+747,MATRIMONY_SECURITY_POLICY_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/security-policy,SECURITY,CONFIGURATION,Allows changing the matrimony session and security policy.
+745,MATRIMONY_SETTINGS_ACCOUNT_LIMITS_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/settings/account-limits,CONFIGURATION,CONFIGURATION,Allows changing the matrimony account and photo limits.
+740,MATRIMONY_SETTINGS_BOOST_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/settings/boost,CONFIGURATION,CONFIGURATION,Allows changing the matrimony profile-boost settings.
+739,MATRIMONY_SETTINGS_INTEREST_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/settings/interest,CONFIGURATION,CONFIGURATION,Allows changing the matrimony interest-request limits.
+738,MATRIMONY_SETTINGS_MATCHING_WEIGHTS_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/settings/matching-weights,CONFIGURATION,CONFIGURATION,Allows changing the matrimony match-scoring weights.
+743,MATRIMONY_SETTINGS_ONBOARDING_FEE_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/settings/onboarding-fee,CONFIGURATION,CONFIGURATION,Allows changing the matrimony agent onboarding fee.
+742,MATRIMONY_SETTINGS_PAYMENT_GATEWAY_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/settings/payment-gateway,CONFIGURATION,CONFIGURATION,Allows choosing the active matrimony payment gateway.
+744,MATRIMONY_SETTINGS_PROFILE_MODERATION_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/settings/profile-moderation,CONFIGURATION,CONFIGURATION,Allows changing the matrimony profile-moderation settings.
+741,MATRIMONY_SETTINGS_RATE_LIMITS_UPDATE,UPDATE,matrimony,/api/v1/matrimony/ops/settings/rate-limits,CONFIGURATION,CONFIGURATION,Allows changing the matrimony login and registration rate limits.
+737,MATRIMONY_SETTINGS_READ,READ,matrimony,/api/v1/matrimony/ops/settings,CONFIGURATION,CONFIGURATION,Allows viewing the matrimony operational settings.
+792,MATRIMONY_SUBSCRIPTION_PLAN_CREATE,CREATE,matrimony,/api/v1/matrimony/ops/subscription-plans,BUSINESS,CONFIGURATION,Allows creating a matrimony subscription plan.
+793,MATRIMONY_SUBSCRIPTION_PLAN_DEACTIVATE,CREATE,matrimony,/api/v1/matrimony/ops/subscription-plans/{id}/deactivate,BUSINESS,CONFIGURATION,Allows deactivating a matrimony subscription plan.
+791,MATRIMONY_SUBSCRIPTION_PLAN_LIST,LIST,matrimony,/api/v1/matrimony/ops/subscription-plans,BUSINESS,CONFIGURATION,Allows listing matrimony subscription plans.
+780,MATRIMONY_SUCCESS_STORY_APPROVE,CREATE,matrimony,/api/v1/matrimony/ops/success-stories/{storyId}/approve,BUSINESS,TRANSACTION,Allows approving a matrimony success story.
+781,MATRIMONY_SUCCESS_STORY_REJECT,CREATE,matrimony,/api/v1/matrimony/ops/success-stories/{storyId}/reject,BUSINESS,TRANSACTION,Allows rejecting a matrimony success story.
+779,MATRIMONY_SUCCESS_STORY_REVIEW_QUEUE_LIST,LIST,matrimony,/api/v1/matrimony/ops/success-stories/review-queue,BUSINESS,TRANSACTION,Allows listing matrimony success stories waiting for review.
+401,NMS_BROADCAST_CANCEL,UPDATE,nms,/api/v1/nms/broadcasts/{id}/cancel,CONFIGURATION,TRANSACTION,Allows cancelling a scheduled broadcast notification.
+398,NMS_BROADCAST_CREATE,CREATE,nms,/api/v1/nms/broadcasts,CONFIGURATION,TRANSACTION,Allows creating a broadcast notification.
+399,NMS_BROADCAST_LIST,LIST,nms,/api/v1/nms/broadcasts,CONFIGURATION,TRANSACTION,Allows listing broadcast notifications.
+400,NMS_BROADCAST_READ,READ,nms,/api/v1/nms/broadcasts/{id},CONFIGURATION,TRANSACTION,Allows viewing a broadcast notification's details.
+100,NMS_DEVICES_ACCESS,MANAGE,nms,/api/v1/nms/devices/**,CONFIGURATION,TRANSACTION,Self-service device-token registration for any authenticated user.
+403,NMS_DEVICE_FCM_TOKEN_DELETE,DELETE,nms,/api/v1/nms/devices/fcm-token,CONFIGURATION,TRANSACTION,Allows removing a push-notification device token.
+402,NMS_DEVICE_FCM_TOKEN_REGISTER,CREATE,nms,/api/v1/nms/devices/fcm-token,CONFIGURATION,TRANSACTION,Allows registering a push-notification device token.
+420,NMS_EVENT_ATTRIBUTES_READ,READ,nms,/api/v1/nms/events/{event}/attributes,CONFIGURATION,CONFIGURATION,Allows viewing a notification event's attributes.
+421,NMS_EVENT_CONFIG_READ,READ,nms,/api/v1/nms/events/config,CONFIGURATION,CONFIGURATION,Allows viewing notification event configuration.
+417,NMS_EVENT_CREATE,CREATE,nms,/api/v1/nms/events,CONFIGURATION,CONFIGURATION,Allows creating a notification event.
+419,NMS_EVENT_DELETE,DELETE,nms,/api/v1/nms/events/{id},CONFIGURATION,CONFIGURATION,Allows deleting a notification event.
+416,NMS_EVENT_LIST,LIST,nms,/api/v1/nms/events,CONFIGURATION,CONFIGURATION,Allows listing notification events.
+422,NMS_EVENT_RESET_DEFAULTS,UPDATE,nms,/api/v1/nms/events/reset-defaults,CONFIGURATION,CONFIGURATION,Allows resetting notification events to their defaults.
+418,NMS_EVENT_UPDATE,UPDATE,nms,/api/v1/nms/events/{id},CONFIGURATION,CONFIGURATION,Allows updating a notification event.
+99,NMS_IN_APP_ACCESS,MANAGE,nms,/api/v1/nms/in-app/notifications/**,CONFIGURATION,TRANSACTION,Self-service in-app notifications for any authenticated user.
+405,NMS_IN_APP_NOTIFICATION_LIST,LIST,nms,/api/v1/nms/in-app/notifications,CONFIGURATION,TRANSACTION,Allows listing in-app notifications.
+408,NMS_IN_APP_NOTIFICATION_MARK_ALL_READ,UPDATE,nms,/api/v1/nms/in-app/notifications/read-all,CONFIGURATION,TRANSACTION,Allows marking all in-app notifications as read.
+407,NMS_IN_APP_NOTIFICATION_MARK_READ,UPDATE,nms,/api/v1/nms/in-app/notifications/{id}/read,CONFIGURATION,TRANSACTION,Allows marking an in-app notification as read.
+406,NMS_IN_APP_NOTIFICATION_UNREAD_COUNT,READ,nms,/api/v1/nms/in-app/notifications/unread-count,CONFIGURATION,TRANSACTION,Allows viewing the unread in-app notification count.
+552,NMS_IN_APP_WS_CONNECT,READ,nms,/api/v1/nms/in-app/ws/**,CONFIGURATION,TRANSACTION,Allows opening the in-app notification WebSocket/SockJS connection.
+681,NMS_LOG_ATTEMPTS_BY_CORRELATION_READ,READ,nms,/api/v1/nms/logs/attempts/correlation/{correlationId},CONFIGURATION,TRANSACTION,Allows viewing every delivery attempt that shares a correlation id.
+680,NMS_LOG_ATTEMPTS_BY_MESSAGE_READ,READ,nms,/api/v1/nms/logs/attempts/message/{messageId},CONFIGURATION,TRANSACTION,"Allows viewing every delivery attempt of one notification message (channel, provider, status, failure reason)."
+412,NMS_LOG_BY_CHANNEL_LIST,LIST,nms,/api/v1/nms/logs/channel,CONFIGURATION,TRANSACTION,Allows listing notification logs by channel.
+411,NMS_LOG_BY_CORRELATION_READ,READ,nms,/api/v1/nms/logs/correlation/{correlationId},CONFIGURATION,TRANSACTION,Allows viewing notification logs by correlation id.
+410,NMS_LOG_BY_EVENT_LIST,LIST,nms,/api/v1/nms/logs/event,CONFIGURATION,TRANSACTION,Allows listing notification logs by event.
+413,NMS_LOG_BY_RANGE_LIST,LIST,nms,/api/v1/nms/logs/range,CONFIGURATION,TRANSACTION,Allows listing notification logs within a date range.
+409,NMS_LOG_LIST,LIST,nms,/api/v1/nms/logs,CONFIGURATION,TRANSACTION,Allows listing notification delivery logs.
+414,NMS_LOG_STATS_READ,READ,nms,/api/v1/nms/logs/stats,CONFIGURATION,TRANSACTION,Allows viewing notification log statistics.
+101,NMS_MANAGE,MANAGE,nms,/api/v1/nms/**,CONFIGURATION,CONFIGURATION,"Manage notification templates, events, and broadcast config."
+415,NMS_MESSAGE_LIST,LIST,nms,/api/v1/nms/messages,CONFIGURATION,TRANSACTION,Allows listing notification messages.
+404,NMS_NOTIFY_SEND,CREATE,nms,/api/v1/nms/notify,CONFIGURATION,TRANSACTION,Allows sending a notification.
+717,NMS_SEARCH_REINDEX_CREATE,CREATE,nms,/api/v1/nms/search/reindex,CONFIGURATION,CONFIGURATION,Allows starting a re-index of notification templates into the search index.
+718,NMS_SEARCH_REINDEX_READ,READ,nms,/api/v1/nms/search/reindex,CONFIGURATION,CONFIGURATION,Allows viewing the progress of the notification template search re-index.
+426,NMS_TEMPLATE_BY_EVENT_CHANNEL_READ,READ,nms,/api/v1/nms/templates/event/{event}/channel/{channel},CONFIGURATION,CONFIGURATION,Allows viewing a notification template by event and channel.
+425,NMS_TEMPLATE_BY_EVENT_READ,READ,nms,/api/v1/nms/templates/event/{event},CONFIGURATION,CONFIGURATION,Allows viewing notification templates by event.
+423,NMS_TEMPLATE_CREATE,CREATE,nms,/api/v1/nms/templates,CONFIGURATION,CONFIGURATION,Allows creating a notification template.
+429,NMS_TEMPLATE_DELETE,DELETE,nms,/api/v1/nms/templates/{id},CONFIGURATION,CONFIGURATION,Allows deleting a notification template.
+424,NMS_TEMPLATE_LIST,LIST,nms,/api/v1/nms/templates,CONFIGURATION,CONFIGURATION,Allows listing notification templates.
+427,NMS_TEMPLATE_READ,READ,nms,/api/v1/nms/templates/{id},CONFIGURATION,CONFIGURATION,Allows viewing a notification template's details.
+428,NMS_TEMPLATE_UPDATE,UPDATE,nms,/api/v1/nms/templates/{id},CONFIGURATION,CONFIGURATION,Allows updating a notification template.
+80,PAYMENTS_READ,READ,payment,/api/v1/payments/**,BUSINESS,TRANSACTION,Read payments
+82,PAYMENT_CHECK_STATUS,READ,payment,/api/v1/payments/check-status,BUSINESS,TRANSACTION,Allows checking a payment's status directly against the gateway.
+81,PAYMENT_CREATE_SESSION,CREATE,payment,/api/v1/payments/create-session,BUSINESS,TRANSACTION,Allows creating a new payment session with a gateway (Razorpay/PayU/Toucan).
+83,PAYMENT_READ,READ,payment,/api/v1/payments/{paymentId},BUSINESS,TRANSACTION,Allows viewing a payment transaction's stored record.
+84,PAYMENT_REFUND,UPDATE,payment,/api/v1/payments/refund,BUSINESS,TRANSACTION,Allows refunding a completed payment.
+697,PLATFORM_ELEVATED_ACCESS,MANAGE,platform,/api/v1/platform/elevated-access,ADMINISTRATION,MASTER,"Lets a role act on other users' records in services that otherwise limit callers to their own data (payments, workflow tasks). Grant to admin roles only."
+675,AUDIT_EVENT_BY_CORRELATION_READ,READ,rider-audit,/api/v1/audit/events/correlation/{correlationId},REPORTING,REPORT,Allows viewing every audit event of one request chain.
+676,AUDIT_EVENT_EXPORT,READ,rider-audit,/api/v1/audit/events/export,REPORTING,REPORT,Allows exporting audit events as CSV (without headers and bodies).
+677,AUDIT_EVENT_FACETS_READ,READ,rider-audit,/api/v1/audit/events/facets,REPORTING,REPORT,"Allows reading the filter values (roles, features, screens) of the audit screen."
+673,AUDIT_EVENT_LIST,LIST,rider-audit,/api/v1/audit/events,REPORTING,REPORT,Allows searching the central audit trail (events without headers and bodies).
+679,AUDIT_EVENT_PAYLOAD_EXPORT,READ,rider-audit,/api/v1/audit/events/export/payloads,REPORTING,REPORT,Allows exporting audit events together with their stored headers and bodies as CSV. Bodies are redacted but may still hold personal data.
+678,AUDIT_EVENT_PAYLOAD_READ,READ,rider-audit,/api/v1/audit/events/{id}/payload,REPORTING,REPORT,Allows viewing the stored request and response headers and bodies of an audit event. Bodies are redacted but may still hold personal data.
+674,AUDIT_EVENT_READ,READ,rider-audit,/api/v1/audit/events/{id},REPORTING,REPORT,Allows viewing one audit event (without its headers and bodies).
+670,CONFIG_APP_VERSION_CREATE,CREATE,rider-config,/api/v1/config/app-versions,CONFIGURATION,TRANSACTION,Allows creating an app version rule.
+672,CONFIG_APP_VERSION_DELETE,DELETE,rider-config,/api/v1/config/app-versions/{id},CONFIGURATION,TRANSACTION,Allows deleting an app version rule.
+669,CONFIG_APP_VERSION_DETAIL_READ,READ,rider-config,/api/v1/config/app-versions/{id},CONFIGURATION,TRANSACTION,Allows viewing an app version rule.
+668,CONFIG_APP_VERSION_LIST_READ,READ,rider-config,/api/v1/config/app-versions,CONFIGURATION,TRANSACTION,Allows listing app version rules.
+671,CONFIG_APP_VERSION_UPDATE,UPDATE,rider-config,/api/v1/config/app-versions/{id},CONFIGURATION,TRANSACTION,Allows editing an app version rule.
+660,CONFIG_BANNER_CREATE,CREATE,rider-config,/api/v1/config/banners,CONFIGURATION,TRANSACTION,Allows creating a banner.
+662,CONFIG_BANNER_DELETE,DELETE,rider-config,/api/v1/config/banners/{id},CONFIGURATION,TRANSACTION,Allows deleting a banner.
+659,CONFIG_BANNER_DETAIL_READ,READ,rider-config,/api/v1/config/banners/{id},CONFIGURATION,TRANSACTION,Allows viewing a banner.
+658,CONFIG_BANNER_LIST_READ,READ,rider-config,/api/v1/config/banners,CONFIGURATION,TRANSACTION,Allows listing banners.
+661,CONFIG_BANNER_UPDATE,UPDATE,rider-config,/api/v1/config/banners/{id},CONFIGURATION,TRANSACTION,Allows editing a banner.
+655,CONFIG_CITY_CREATE,CREATE,rider-config,/api/v1/config/cities,CONFIGURATION,TRANSACTION,Allows adding a city.
+657,CONFIG_CITY_DEACTIVATE_UPDATE,UPDATE,rider-config,/api/v1/config/cities/{code}/deactivate,CONFIGURATION,TRANSACTION,Allows deactivating a city.
+654,CONFIG_CITY_DETAIL_READ,READ,rider-config,/api/v1/config/cities/{code},CONFIGURATION,TRANSACTION,Allows viewing one city.
+653,CONFIG_CITY_LIST_READ,READ,rider-config,/api/v1/config/cities,CONFIGURATION,TRANSACTION,Allows listing cities.
+656,CONFIG_CITY_UPDATE,UPDATE,rider-config,/api/v1/config/cities/{code},CONFIGURATION,TRANSACTION,Allows editing a city.
+665,CONFIG_FAQ_CREATE,CREATE,rider-config,/api/v1/config/faqs,CONFIGURATION,TRANSACTION,Allows creating an FAQ.
+667,CONFIG_FAQ_DELETE,DELETE,rider-config,/api/v1/config/faqs/{id},CONFIGURATION,TRANSACTION,Allows deleting an FAQ.
+664,CONFIG_FAQ_DETAIL_READ,READ,rider-config,/api/v1/config/faqs/{id},CONFIGURATION,TRANSACTION,Allows viewing an FAQ.
+663,CONFIG_FAQ_LIST_READ,READ,rider-config,/api/v1/config/faqs,CONFIGURATION,TRANSACTION,Allows listing FAQs.
+666,CONFIG_FAQ_UPDATE,UPDATE,rider-config,/api/v1/config/faqs/{id},CONFIGURATION,TRANSACTION,Allows editing an FAQ.
+648,CONFIG_SETTING_DETAIL_READ,READ,rider-config,/api/v1/config/settings/{key},CONFIGURATION,TRANSACTION,"Allows viewing a setting with its global value, city overrides and last changes."
+651,CONFIG_SETTING_HISTORY_READ,READ,rider-config,/api/v1/config/settings/{key}/history,CONFIGURATION,TRANSACTION,Allows viewing the change history of a setting.
+647,CONFIG_SETTING_LIST_READ,READ,rider-config,/api/v1/config/settings,CONFIGURATION,TRANSACTION,Allows listing settings with their global values and city override counts.
+650,CONFIG_SETTING_OVERRIDE_DELETE,DELETE,rider-config,/api/v1/config/settings/{key}/cities/{cityCode},CONFIGURATION,TRANSACTION,Allows removing a city override so the city follows the global value again.
+652,CONFIG_SETTING_ROLLBACK_CREATE,CREATE,rider-config,/api/v1/config/settings/{key}/rollback,CONFIGURATION,TRANSACTION,Allows rolling a setting back to an earlier version.
+649,CONFIG_SETTING_UPDATE,UPDATE,rider-config,/api/v1/config/settings/{key},CONFIGURATION,TRANSACTION,Allows changing a setting globally or for one city. Risky settings go to a checker first.
+701,CUSTOMER_ADMIN_BLOCK,CREATE,rider-customer,/api/v1/customer/admin/customers/{customerId}/block,ADMINISTRATION,MASTER,Allows staff to block a customer account with a reason.
+699,CUSTOMER_ADMIN_LIST,LIST,rider-customer,/api/v1/customer/admin/customers,ADMINISTRATION,MASTER,Allows staff to search and list customers.
+700,CUSTOMER_ADMIN_READ,READ,rider-customer,/api/v1/customer/admin/customers/{customerId},ADMINISTRATION,MASTER,Allows staff to view a customer's details.
+722,CUSTOMER_ADMIN_STATS,READ,rider-customer,/api/v1/customer/admin/customers/stats,ADMINISTRATION,MASTER,Allows staff to view customer statistics.
+702,CUSTOMER_ADMIN_UNBLOCK,CREATE,rider-customer,/api/v1/customer/admin/customers/{customerId}/unblock,ADMINISTRATION,MASTER,Allows staff to unblock a customer account with a reason.
+504,RIDER_CUSTOMER_CORPORATE_CREATE,CREATE,rider-customer,/api/v1/customer/corporate,BUSINESS,MASTER,Allows creating a corporate account.
+507,RIDER_CUSTOMER_CORPORATE_CUSTOMER_READ,READ,rider-customer,/api/v1/customer/corporate/customer/{customerId},BUSINESS,MASTER,Allows viewing a customer's corporate account.
+508,RIDER_CUSTOMER_CORPORATE_CUSTOMER_UNENROLL,DELETE,rider-customer,/api/v1/customer/corporate/customer/{customerId}/enroll,BUSINESS,MASTER,Allows removing a customer from a corporate account.
+505,RIDER_CUSTOMER_CORPORATE_ENROLL,CREATE,rider-customer,/api/v1/customer/corporate/enroll,BUSINESS,MASTER,Allows enrolling a customer into a corporate account.
+506,RIDER_CUSTOMER_CORPORATE_READ,READ,rider-customer,/api/v1/customer/corporate/{accountId},BUSINESS,MASTER,Allows viewing a corporate account's details.
+509,RIDER_CUSTOMER_CREATE,CREATE,rider-customer,/api/v1/customer/customers,BUSINESS,MASTER,Allows creating a customer profile.
+526,RIDER_CUSTOMER_DRIVER_RATING_SUMMARY_READ,READ,rider-customer,/api/v1/customer/drivers/{driverId}/ratings/summary,BUSINESS,MASTER,Allows viewing a driver's rating summary.
+520,RIDER_CUSTOMER_EMERGENCY_CONTACT_UPDATE,UPDATE,rider-customer,/api/v1/customer/customers/{customerId}/emergency-contact,BUSINESS,MASTER,Allows updating a customer's emergency contact.
+519,RIDER_CUSTOMER_FCM_TOKEN_DELETE,DELETE,rider-customer,/api/v1/customer/customers/{customerId}/fcm-tokens/{token},BUSINESS,MASTER,Allows removing a customer's push-notification device token.
+518,RIDER_CUSTOMER_FCM_TOKEN_REGISTER,CREATE,rider-customer,/api/v1/customer/customers/{customerId}/fcm-tokens,BUSINESS,MASTER,Allows registering a customer's push-notification device token.
+523,RIDER_CUSTOMER_INVOICE_READ,READ,rider-customer,/api/v1/customer/customers/{customerId}/rides/{rideId}/invoice,BUSINESS,MASTER,Allows viewing a ride's invoice.
+115,RIDER_CUSTOMER_MANAGE,MANAGE,rider-customer,/api/v1/customer/**,BUSINESS,MASTER,"Manage customer profile, corporate account, rating, and support tickets."
+524,RIDER_CUSTOMER_OFFER_LIST,LIST,rider-customer,/api/v1/customer/offers,BUSINESS,MASTER,Allows listing available offers.
+512,RIDER_CUSTOMER_PRIVACY_PREFERENCES_UPDATE,UPDATE,rider-customer,/api/v1/customer/customers/{customerId}/privacy-preferences,BUSINESS,MASTER,Allows updating a customer's privacy preferences.
+513,RIDER_CUSTOMER_PROFILE_DELETE,DELETE,rider-customer,/api/v1/customer/customers/{customerId},BUSINESS,MASTER,Allows deleting a customer's profile.
+522,RIDER_CUSTOMER_PROFILE_IMAGE_READ,READ,rider-customer,/api/v1/customer/customers/{customerId}/profile-image,BUSINESS,MASTER,Allows viewing a customer's profile image.
+521,RIDER_CUSTOMER_PROFILE_IMAGE_UPLOAD,CREATE,rider-customer,/api/v1/customer/customers/{customerId}/profile-image,BUSINESS,MASTER,Allows uploading a customer's profile image.
+510,RIDER_CUSTOMER_PROFILE_READ,READ,rider-customer,/api/v1/customer/customers/{customerId},BUSINESS,MASTER,Allows viewing a customer's profile.
+511,RIDER_CUSTOMER_PROFILE_UPDATE,UPDATE,rider-customer,/api/v1/customer/customers/{customerId},BUSINESS,MASTER,Allows updating a customer's profile.
+527,RIDER_CUSTOMER_RATINGS_LIST,LIST,rider-customer,/api/v1/customer/customers/{customerId}/ratings,BUSINESS,MASTER,Allows listing a customer's given ratings.
+525,RIDER_CUSTOMER_RATING_CREATE,CREATE,rider-customer,/api/v1/customer/rides/{rideId}/rating,BUSINESS,MASTER,Allows submitting a ride rating.
+114,RIDER_CUSTOMER_READ,READ,rider-customer,/api/v1/customer/**,BUSINESS,MASTER,"Read customer profile, corporate account, rating, and support data."
+514,RIDER_CUSTOMER_SAVED_PLACES_READ,READ,rider-customer,/api/v1/customer/customers/{customerId}/saved-places,BUSINESS,MASTER,Allows viewing a customer's saved places.
+515,RIDER_CUSTOMER_SAVED_PLACES_UPDATE,UPDATE,rider-customer,/api/v1/customer/customers/{customerId}/saved-places,BUSINESS,MASTER,Allows updating a customer's saved places.
+516,RIDER_CUSTOMER_SEARCH_HISTORY_CREATE,CREATE,rider-customer,/api/v1/customer/customers/{customerId}/search-history,BUSINESS,MASTER,Allows recording a customer's search history entry.
+517,RIDER_CUSTOMER_SEARCH_HISTORY_READ,LIST,rider-customer,/api/v1/customer/customers/{customerId}/search-history,BUSINESS,MASTER,Allows viewing a customer's search history.
+528,RIDER_CUSTOMER_SUPPORT_TICKET_CREATE,CREATE,rider-customer,/api/v1/customer/support/tickets,BUSINESS,MASTER,Allows a customer to create a support ticket.
+530,RIDER_CUSTOMER_SUPPORT_TICKET_LIST,LIST,rider-customer,/api/v1/customer/support/tickets,BUSINESS,MASTER,Allows listing support tickets.
+529,RIDER_CUSTOMER_SUPPORT_TICKET_READ,READ,rider-customer,/api/v1/customer/support/tickets/{ticketId},BUSINESS,MASTER,Allows viewing a support ticket's details.
+531,RIDER_CUSTOMER_SUPPORT_TICKET_STATUS_UPDATE,UPDATE,rider-customer,/api/v1/customer/support/tickets/{ticketId}/status,BUSINESS,MASTER,Allows updating a support ticket's status.
+455,DISPATCH_DRIVER_ACCEPTANCE_RATE_READ,READ,rider-dispatch,/api/v1/dispatch/drivers/{driverId}/acceptance-rate,BUSINESS,TRANSACTION,Allows viewing a driver's offer acceptance rate.
+451,DISPATCH_DRIVER_CREATE,CREATE,rider-dispatch,/api/v1/dispatch/drivers,BUSINESS,TRANSACTION,Allows registering a driver in the Dispatch service.
+457,DISPATCH_DRIVER_DOCUMENTS_READ,READ,rider-dispatch,/api/v1/dispatch/drivers/{driverId}/documents,BUSINESS,TRANSACTION,Allows viewing a driver's documents in the Dispatch service.
+456,DISPATCH_DRIVER_DOCUMENT_UPLOAD,CREATE,rider-dispatch,/api/v1/dispatch/drivers/{driverId}/documents,BUSINESS,TRANSACTION,Allows uploading a driver's documents in the Dispatch service.
+453,DISPATCH_DRIVER_READ,READ,rider-dispatch,/api/v1/dispatch/drivers/{driverId},BUSINESS,TRANSACTION,Allows viewing a driver's dispatch record.
+454,DISPATCH_DRIVER_STATUS_UPDATE,CREATE,rider-dispatch,/api/v1/dispatch/drivers/{driverId}/status,BUSINESS,TRANSACTION,Allows updating a driver's dispatch availability status.
+452,DISPATCH_DRIVER_UPDATE,UPDATE,rider-dispatch,/api/v1/dispatch/drivers/{driverId},BUSINESS,TRANSACTION,Allows updating a driver's dispatch record.
+448,DISPATCH_OFFER_ACCEPT,CREATE,rider-dispatch,/api/v1/dispatch/offers/{rideId}/accept,BUSINESS,TRANSACTION,Allows a driver to accept a dispatch offer.
+449,DISPATCH_OFFER_DECLINE,CREATE,rider-dispatch,/api/v1/dispatch/offers/{rideId}/decline,BUSINESS,TRANSACTION,Allows a driver to decline a dispatch offer.
+450,DISPATCH_OFFER_PENDING_LIST,LIST,rider-dispatch,/api/v1/dispatch/offers/pending,BUSINESS,TRANSACTION,Allows listing pending dispatch offers.
+447,DISPATCH_RIDE_SEARCH_DRIVERS,CREATE,rider-dispatch,/api/v1/dispatch/rides/{rideId}/search,BUSINESS,TRANSACTION,Allows searching for drivers to dispatch to a ride.
+107,RIDER_DISPATCH_MANAGE,MANAGE,rider-dispatch,/api/v1/dispatch/**,BUSINESS,TRANSACTION,Manage ride dispatch and driver-offer assignment.
+106,RIDER_DISPATCH_READ,READ,rider-dispatch,/api/v1/dispatch/**,BUSINESS,TRANSACTION,Read dispatch and driver-offer assignment data.
+725,DRIVER_EARNINGS_PAYMENT_LIST,LIST,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/payments,BUSINESS,TRANSACTION,Allows a driver to list payments received for their rides.
+726,DRIVER_EARNINGS_PERFORMANCE_READ,READ,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/performance,BUSINESS,TRANSACTION,Allows a driver to view their performance statistics.
+723,DRIVER_EARNINGS_READ,READ,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/earnings,BUSINESS,TRANSACTION,Allows a driver to view their own earnings summary.
+724,DRIVER_EARNINGS_TRIPS_TODAY_LIST,LIST,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/trips-today,BUSINESS,TRANSACTION,Allows a driver to list their trips for today.
+727,DRIVER_INCENTIVE_CALCULATE,CREATE,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/incentives/calculate,BUSINESS,TRANSACTION,Allows calculating and awarding incentives for a driver.
+728,DRIVER_INCENTIVE_LIST,LIST,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/incentives,BUSINESS,TRANSACTION,Allows a driver to list their incentives.
+729,DRIVER_INCENTIVE_WEEKLY_LIST,LIST,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/incentives/weekly,BUSINESS,TRANSACTION,Allows a driver to list their incentives for a week.
+730,DRIVER_PAYOUT_REQUEST_CREATE,CREATE,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/payout-requests,BUSINESS,TRANSACTION,Allows a driver to request a payout of their earnings.
+731,DRIVER_PAYOUT_REQUEST_LIST,LIST,rider-driver-earnings,/api/v1/driver-earnings/drivers/{driverId}/payout-requests,BUSINESS,TRANSACTION,Allows a driver to list their payout requests.
+698,LOCATION_DRIVERS_LIVE_READ,READ,rider-location,/api/v1/location/drivers/live,BUSINESS,TRANSACTION,Allows viewing the live fleet map of recently active drivers.
+442,LOCATION_DRIVERS_NEARBY_READ,READ,rider-location,/api/v1/location/drivers/nearby,BUSINESS,TRANSACTION,Allows finding nearby drivers.
+441,LOCATION_DRIVER_DELETE,DELETE,rider-location,/api/v1/location/drivers/{driverId},BUSINESS,TRANSACTION,Allows clearing a driver's tracked location.
+439,LOCATION_DRIVER_PING,CREATE,rider-location,/api/v1/location/drivers/{driverId}/ping,BUSINESS,TRANSACTION,Allows a driver to report their live location.
+440,LOCATION_DRIVER_READ,READ,rider-location,/api/v1/location/drivers/{driverId},BUSINESS,TRANSACTION,Allows viewing a driver's last known location.
+444,LOCATION_GEOCODE_CREATE,CREATE,rider-location,/api/v1/location/geocode,BUSINESS,TRANSACTION,"Allows geocoding an address (POST, complex body)."
+443,LOCATION_GEOCODE_READ,READ,rider-location,/api/v1/location/geocode,BUSINESS,TRANSACTION,Allows geocoding an address (GET).
+445,LOCATION_REVERSE_GEOCODE,CREATE,rider-location,/api/v1/location/reverse-geocode,BUSINESS,TRANSACTION,Allows reverse-geocoding coordinates.
+446,LOCATION_ROUTE_COMPUTE,CREATE,rider-location,/api/v1/location/route,BUSINESS,TRANSACTION,Allows computing a route between locations.
+105,RIDER_LOCATION_MANAGE,MANAGE,rider-location,/api/v1/location/**,BUSINESS,TRANSACTION,Publish/update location tracking data in the Location service.
+104,RIDER_LOCATION_READ,READ,rider-location,/api/v1/location/**,BUSINESS,TRANSACTION,Read live driver/rider location data from the Location service.
+548,ONBOARDING_ACTIVE_SCHEMA_READ,READ,rider-onboarding,/api/v1/onboarding/{type}/active-schema,ADMINISTRATION,MASTER,Allows viewing the active onboarding schema for a type.
+538,ONBOARDING_ADMIN_REVIEW_APPROVE,UPDATE,rider-onboarding,/api/v1/onboarding/admin/onboarding-reviews/{submissionId}/approve,ADMINISTRATION,DASHBOARD,Admin-only: allows approving an onboarding submission.
+537,ONBOARDING_ADMIN_REVIEW_LIST,LIST,rider-onboarding,/api/v1/onboarding/admin/onboarding-reviews,ADMINISTRATION,DASHBOARD,Admin-only: allows listing onboarding submissions pending review.
+539,ONBOARDING_ADMIN_REVIEW_REJECT,UPDATE,rider-onboarding,/api/v1/onboarding/admin/onboarding-reviews/{submissionId}/reject,ADMINISTRATION,DASHBOARD,Admin-only: allows rejecting an onboarding submission.
+541,ONBOARDING_ADMIN_SCHEMA_CREATE,CREATE,rider-onboarding,/api/v1/onboarding/admin/onboarding-types/{type}/schemas,ADMINISTRATION,DASHBOARD,Admin-only: allows creating an onboarding schema.
+540,ONBOARDING_ADMIN_SCHEMA_LIST,LIST,rider-onboarding,/api/v1/onboarding/admin/onboarding-types/{type}/schemas,ADMINISTRATION,DASHBOARD,Admin-only: allows listing onboarding schemas for a type.
+543,ONBOARDING_ADMIN_SCHEMA_PUBLISH,UPDATE,rider-onboarding,/api/v1/onboarding/admin/onboarding-types/{type}/schemas/{version}/publish,ADMINISTRATION,DASHBOARD,Admin-only: allows publishing an onboarding schema version.
+542,ONBOARDING_ADMIN_SCHEMA_UPDATE,UPDATE,rider-onboarding,/api/v1/onboarding/admin/onboarding-types/{type}/schemas/{version},ADMINISTRATION,DASHBOARD,Admin-only: allows updating an onboarding schema version.
+545,ONBOARDING_ADMIN_TYPE_CREATE,CREATE,rider-onboarding,/api/v1/onboarding/admin/onboarding-types,ADMINISTRATION,DASHBOARD,Admin-only: allows creating an onboarding type.
+544,ONBOARDING_ADMIN_TYPE_LIST,LIST,rider-onboarding,/api/v1/onboarding/admin/onboarding-types,ADMINISTRATION,DASHBOARD,Admin-only: allows listing onboarding types.
+546,ONBOARDING_ADMIN_TYPE_REQUIRES_REVIEW_UPDATE,UPDATE,rider-onboarding,/api/v1/onboarding/admin/onboarding-types/{code}/requires-review,ADMINISTRATION,DASHBOARD,Admin-only: allows toggling whether an onboarding type requires review.
+547,ONBOARDING_INTERNAL_WORKFLOW_CALLBACK,UPDATE,rider-onboarding,/api/v1/internal/workflow-callback,ADMINISTRATION,DASHBOARD,Internal service-to-service callback from the Workflow service.
+549,ONBOARDING_SUBMISSION_CREATE,CREATE,rider-onboarding,/api/v1/onboarding/{type}/submissions,ADMINISTRATION,MASTER,Allows creating an onboarding submission.
+551,ONBOARDING_SUBMISSION_SUBMIT,UPDATE,rider-onboarding,/api/v1/onboarding/{type}/submissions/{id}/submit,ADMINISTRATION,MASTER,Allows submitting an onboarding submission for review.
+550,ONBOARDING_SUBMISSION_UPDATE,UPDATE,rider-onboarding,/api/v1/onboarding/{type}/submissions/{id},ADMINISTRATION,MASTER,Allows updating an onboarding submission.
+122,RIDER_ONBOARDING_ADMIN_ACCESS,MANAGE,rider-onboarding,/api/v1/onboarding/admin/**,ADMINISTRATION,DASHBOARD,"Admin-only onboarding review/schema/type management (AdminOnboardingReviewController, AdminOnboardingSchemaController, AdminOnboardingTypeController) -- split out from RIDER_ONBOARDING_MANAGE so an ordinary customer's own submission privilege doesn't also satisfy the gateway's check for these admin endpoints (the more specific pattern here now wins under PrivilegeBasedAccessFilter's specificity tie-break, mirroring RIDER_RIDE_ADMIN_ACCESS)."
+117,RIDER_ONBOARDING_MANAGE,MANAGE,rider-onboarding,/api/v1/onboarding/**,ADMINISTRATION,MASTER,Manage a customer's own onboarding submissions.
+116,RIDER_ONBOARDING_READ,READ,rider-onboarding,/api/v1/onboarding/**,ADMINISTRATION,MASTER,Read onboarding runtime submissions and review status.
+491,RIDER_PAYMENT_CREATE,CREATE,rider-payment,/api/v1/payment/payments,BUSINESS,TRANSACTION,Allows creating a payment.
+490,RIDER_PAYMENT_DRIVER_EARNINGS_READ,READ,rider-payment,/api/v1/payment/drivers/{driverId}/earnings,BUSINESS,TRANSACTION,Allows viewing a driver's earnings.
+486,RIDER_PAYMENT_DRIVER_INCENTIVE_CALCULATE,READ,rider-payment,/api/v1/payment/drivers/{driverId}/incentives/calculate,BUSINESS,TRANSACTION,Allows calculating a driver's incentive.
+487,RIDER_PAYMENT_DRIVER_INCENTIVE_READ,READ,rider-payment,/api/v1/payment/drivers/{driverId}/incentives,BUSINESS,TRANSACTION,Allows viewing a driver's incentives.
+488,RIDER_PAYMENT_DRIVER_PAYOUT_CREATE,CREATE,rider-payment,/api/v1/payment/drivers/{driverId}/payouts,BUSINESS,TRANSACTION,Allows creating a driver payout.
+489,RIDER_PAYMENT_DRIVER_PAYOUT_LIST,LIST,rider-payment,/api/v1/payment/drivers/{driverId}/payouts,BUSINESS,TRANSACTION,Allows listing a driver's payouts.
+113,RIDER_PAYMENT_MANAGE,MANAGE,rider-payment,/api/v1/payment/**,BUSINESS,TRANSACTION,"Manage payments, wallet, split-fare, driver payouts, and incentives."
+112,RIDER_PAYMENT_READ,READ,rider-payment,/api/v1/payment/**,BUSINESS,TRANSACTION,"Read payment, wallet, and split-fare records from the real Payment service."
+494,RIDER_PAYMENT_RECEIPT_READ,READ,rider-payment,/api/v1/payment/payments/{paymentId}/receipt,BUSINESS,TRANSACTION,Allows viewing a payment's receipt.
+492,RIDER_PAYMENT_RECORD_READ,READ,rider-payment,/api/v1/payment/payments/{paymentId},BUSINESS,TRANSACTION,Allows viewing a payment's details.
+495,RIDER_PAYMENT_REFUND,UPDATE,rider-payment,/api/v1/payment/payments/{paymentId}/refund,BUSINESS,TRANSACTION,Allows refunding a payment.
+496,RIDER_PAYMENT_SPLIT_FARE_CREATE,CREATE,rider-payment,/api/v1/payment/split-fare,BUSINESS,TRANSACTION,Allows creating a split-fare request.
+497,RIDER_PAYMENT_SPLIT_FARE_PAY,CREATE,rider-payment,/api/v1/payment/split-fare/{id}/participants/{participantOrder}/pay,BUSINESS,TRANSACTION,Allows a participant to pay their split-fare share.
+498,RIDER_PAYMENT_SPLIT_FARE_READ,READ,rider-payment,/api/v1/payment/split-fare/{id},BUSINESS,TRANSACTION,Allows viewing a split-fare request's details.
+499,RIDER_PAYMENT_WALLET_BALANCE_READ,READ,rider-payment,/api/v1/payment/wallet/{customerId}/balance,BUSINESS,TRANSACTION,Allows viewing a customer's wallet balance.
+500,RIDER_PAYMENT_WALLET_TOPUP,CREATE,rider-payment,/api/v1/payment/wallet/topup,BUSINESS,TRANSACTION,Allows topping up a customer's wallet.
+501,RIDER_PAYMENT_WALLET_TOPUP_READ,READ,rider-payment,/api/v1/payment/wallet/topup/{topupId},BUSINESS,TRANSACTION,Allows viewing a wallet top-up's status.
+502,RIDER_PAYMENT_WALLET_TOPUP_WEBHOOK,UPDATE,rider-payment,/api/v1/payment/wallet/topup/webhook,BUSINESS,TRANSACTION,"Public Razorpay wallet top-up webhook (unauthenticated, HMAC-verified)."
+493,RIDER_PAYMENT_WEBHOOK,UPDATE,rider-payment,/api/v1/payment/payments/webhook,BUSINESS,TRANSACTION,"Public Razorpay payment webhook (unauthenticated, HMAC-verified)."
+436,PRICING_ESTIMATE,CREATE,rider-pricing,/api/v1/pricing/estimate,BUSINESS,CONFIGURATION,Allows generating a fare estimate.
+434,PRICING_FARE_CONFIG_ACTIVATE,UPDATE,rider-pricing,/api/v1/pricing/fare-configs/{id}/activate,BUSINESS,CONFIGURATION,Allows activating a fare configuration.
+433,PRICING_FARE_CONFIG_CREATE,CREATE,rider-pricing,/api/v1/pricing/fare-configs,BUSINESS,CONFIGURATION,Allows creating a fare configuration.
+432,PRICING_FARE_CONFIG_LIST,LIST,rider-pricing,/api/v1/pricing/fare-configs,BUSINESS,CONFIGURATION,Allows listing fare configurations.
+712,PRICING_GEO_ZONE_CREATE,CREATE,rider-pricing,/api/v1/pricing/geo-zones,BUSINESS,CONFIGURATION,Allows creating a pricing geo-zone.
+714,PRICING_GEO_ZONE_DELETE,DELETE,rider-pricing,/api/v1/pricing/geo-zones/{id},BUSINESS,CONFIGURATION,Allows deleting a pricing geo-zone.
+713,PRICING_GEO_ZONE_UPDATE,UPDATE,rider-pricing,/api/v1/pricing/geo-zones/{id},BUSINESS,CONFIGURATION,Allows updating a pricing geo-zone and its polygon.
+435,PRICING_HEALTH_READ,READ,rider-pricing,/api/v1/pricing/health,BUSINESS,CONFIGURATION,Allows checking the Pricing service's health.
+438,PRICING_PROMO_VALIDATE,CREATE,rider-pricing,/api/v1/pricing/promo/validate,BUSINESS,CONFIGURATION,Allows validating a promo code.
+437,PRICING_QUOTE_VERIFY,CREATE,rider-pricing,/api/v1/pricing/quote/verify,BUSINESS,CONFIGURATION,Allows verifying a fare quote.
+103,RIDER_PRICING_MANAGE,MANAGE,rider-pricing,/api/v1/pricing/**,BUSINESS,CONFIGURATION,Manage fare/pricing configuration in the Pricing service.
+102,RIDER_PRICING_READ,READ,rider-pricing,/api/v1/pricing/**,BUSINESS,CONFIGURATION,Read fare/pricing configuration and quotes from the Pricing service.
+111,RIDER_RIDE_ADMIN_ACCESS,MANAGE,rider-ride,/api/v1/internal/admin/rides/**,ADMINISTRATION,DASHBOARD,Internal/admin ride oversight endpoints (InternalAdminRideController).
+110,RIDER_RIDE_DRIVER_ACCESS,MANAGE,rider-ride,/api/v1/ride/rides/driver-active,BUSINESS,TRANSACTION,Driver-only ride endpoint (ActiveDriverRideController: currently active ride for the authenticated driver).
+109,RIDER_RIDE_MANAGE,MANAGE,rider-ride,/api/v1/ride/**,BUSINESS,TRANSACTION,"Manage ride lifecycle, scheduled rides, chat, call, and SOS actions."
+108,RIDER_RIDE_READ,READ,rider-ride,/api/v1/ride/**,BUSINESS,TRANSACTION,"Read ride lifecycle, chat, call, and location data from the Ride service."
+472,RIDE_ACCEPT,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/accept,BUSINESS,TRANSACTION,Allows a driver to accept a ride.
+469,RIDE_ACTIVE_READ,READ,rider-ride,/api/v1/ride/rides/active,BUSINESS,TRANSACTION,Allows viewing the caller's active ride.
+484,RIDE_ADMIN_LIST,LIST,rider-ride,/api/v1/internal/admin/rides,ADMINISTRATION,DASHBOARD,Internal/admin oversight view: allows listing all rides.
+485,RIDE_ADMIN_READ,READ,rider-ride,/api/v1/internal/admin/rides/{rideId},ADMINISTRATION,DASHBOARD,Internal/admin oversight view: allows viewing any ride's details.
+471,RIDE_ASSIGN_DRIVER,UPDATE,rider-ride,/api/v1/ride/rides/{rideId}/assign-driver,BUSINESS,TRANSACTION,Allows assigning a driver to a ride.
+460,RIDE_CALL_ANSWER,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/call/answer,BUSINESS,TRANSACTION,Allows answering an in-ride voice call.
+459,RIDE_CALL_DECLINE,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/call/decline,BUSINESS,TRANSACTION,Allows declining an in-ride voice call.
+461,RIDE_CALL_END,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/call/end,BUSINESS,TRANSACTION,Allows ending an in-ride voice call.
+458,RIDE_CALL_INITIATE,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/call/initiate,BUSINESS,TRANSACTION,Allows initiating an in-ride voice call.
+470,RIDE_CANCEL,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/cancel,BUSINESS,TRANSACTION,Allows cancelling a ride.
+465,RIDE_CANCELLATION_REASON_LIST,LIST,rider-ride,/api/v1/ride/cancellation-reasons,BUSINESS,CONFIGURATION,Allows listing ride cancellation reasons.
+732,RIDE_CASH_CONFIRM,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/confirm-cash,BUSINESS,TRANSACTION,Allows a driver to confirm they collected the cash payment for a completed ride.
+463,RIDE_CHAT_READ,READ,rider-ride,/api/v1/ride/rides/{rideId}/chat,BUSINESS,TRANSACTION,Allows viewing an in-ride chat history.
+462,RIDE_CHAT_SEND,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/chat,BUSINESS,TRANSACTION,Allows sending an in-ride chat message.
+476,RIDE_COMPLETE,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/complete,BUSINESS,TRANSACTION,Allows completing a ride.
+466,RIDE_CREATE,CREATE,rider-ride,/api/v1/ride/rides,BUSINESS,TRANSACTION,Allows requesting a new ride.
+464,RIDE_DRIVER_ACTIVE_READ,READ,rider-ride,/api/v1/ride/rides/driver-active,BUSINESS,TRANSACTION,Allows a driver to view their currently active ride.
+474,RIDE_DRIVER_ARRIVED,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/driver-arrived,BUSINESS,TRANSACTION,Allows a driver to mark themselves arrived.
+473,RIDE_DRIVER_ARRIVING,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/driver-arriving,BUSINESS,TRANSACTION,Allows a driver to mark themselves arriving.
+483,RIDE_DRIVER_LOCATION_UPDATE,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/location,BUSINESS,TRANSACTION,Allows a driver to report their location during a ride.
+468,RIDE_HISTORY_LIST,LIST,rider-ride,/api/v1/ride/rides/history,BUSINESS,TRANSACTION,Allows listing a user's ride history.
+477,RIDE_PAYMENT_RESULT_UPDATE,UPDATE,rider-ride,/api/v1/ride/rides/{rideId}/payment-result,BUSINESS,TRANSACTION,Allows recording a ride's payment result.
+467,RIDE_READ,READ,rider-ride,/api/v1/ride/rides/{rideId},BUSINESS,TRANSACTION,Allows viewing a ride's details.
+480,RIDE_SCHEDULED_CANCEL,CREATE,rider-ride,/api/v1/ride/rides/scheduled/{rideId}/cancel,BUSINESS,TRANSACTION,Allows cancelling a scheduled ride.
+478,RIDE_SCHEDULED_CREATE,CREATE,rider-ride,/api/v1/ride/rides/scheduled,BUSINESS,TRANSACTION,Allows scheduling a ride in advance.
+479,RIDE_SCHEDULED_LIST,LIST,rider-ride,/api/v1/ride/rides/scheduled,BUSINESS,TRANSACTION,Allows listing scheduled rides.
+481,RIDE_SOS_ALERT,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/sos,BUSINESS,TRANSACTION,Allows triggering an SOS alert during a ride.
+482,RIDE_SOS_LIST,LIST,rider-ride,/api/v1/ride/sos,BUSINESS,TRANSACTION,Allows listing SOS alerts.
+692,RIDE_SOS_READ,READ,rider-ride,/api/v1/ride/sos/{id},BUSINESS,TRANSACTION,Allows viewing one SOS alert.
+691,RIDE_SOS_SEARCH,LIST,rider-ride,/api/v1/ride/sos/search,BUSINESS,TRANSACTION,Allows searching SOS alerts with filters and paging.
+693,RIDE_SOS_STATUS_UPDATE,UPDATE,rider-ride,/api/v1/ride/sos/{id}/status,BUSINESS,TRANSACTION,Allows acknowledging or resolving an SOS alert.
+475,RIDE_START,CREATE,rider-ride,/api/v1/ride/rides/{rideId}/start,BUSINESS,TRANSACTION,Allows starting a ride.
+690,TRAIN_ADMIN_ALERTS_READ,READ,rider-train,/api/v1/train/admin/alerts,BUSINESS,TRANSACTION,"Allows viewing the train operations alerts feed (failed refunds, bookings needing manual review)."
+683,TRAIN_ADMIN_BOOKING_CANCEL_CHARGES_CREATE,CREATE,rider-train,/api/v1/train/admin/bookings/{id}/cancellation-charges,BUSINESS,TRANSACTION,Allows an admin to preview the cancellation charges of a customer's train booking.
+682,TRAIN_ADMIN_BOOKING_CANCEL_CREATE,CREATE,rider-train,/api/v1/train/admin/bookings/{id}/cancel,BUSINESS,TRANSACTION,Allows an admin to cancel a customer's train booking on their behalf.
+621,TRAIN_ADMIN_BOOKING_DETAIL_READ,READ,rider-train,/api/v1/train/admin/bookings/{id},BUSINESS,TRANSACTION,Allows viewing the detail of a train booking.
+620,TRAIN_ADMIN_BOOKING_EXPORT_READ,READ,rider-train,/api/v1/train/admin/bookings/export,BUSINESS,TRANSACTION,Allows exporting train bookings as CSV.
+619,TRAIN_ADMIN_BOOKING_LIST_READ,READ,rider-train,/api/v1/train/admin/bookings,BUSINESS,TRANSACTION,Allows viewing the paged train booking list with filters and tab counts.
+684,TRAIN_ADMIN_BOOKING_TDR_CREATE,CREATE,rider-train,/api/v1/train/admin/bookings/{id}/file-tdr,BUSINESS,TRANSACTION,Allows an admin to file a TDR for a customer's train booking.
+632,TRAIN_ADMIN_COMMISSION_CREATE,CREATE,rider-train,/api/v1/train/admin/class-commissions,BUSINESS,TRANSACTION,Allows creating a class commission rule.
+634,TRAIN_ADMIN_COMMISSION_DELETE,DELETE,rider-train,/api/v1/train/admin/class-commissions/{id},BUSINESS,TRANSACTION,Allows deleting a class commission rule.
+631,TRAIN_ADMIN_COMMISSION_LIST_READ,READ,rider-train,/api/v1/train/admin/class-commissions,BUSINESS,TRANSACTION,Allows viewing class commission rules.
+633,TRAIN_ADMIN_COMMISSION_UPDATE,UPDATE,rider-train,/api/v1/train/admin/class-commissions/{id},BUSINESS,TRANSACTION,Allows updating a class commission rule.
+630,TRAIN_ADMIN_DASHBOARD_CHART_READ,READ,rider-train,/api/v1/train/admin/dashboard/chart,BUSINESS,TRANSACTION,Allows viewing the train booking trend chart.
+629,TRAIN_ADMIN_DASHBOARD_SUMMARY_READ,READ,rider-train,/api/v1/train/admin/dashboard/summary,BUSINESS,TRANSACTION,Allows viewing the train dashboard summary.
+639,TRAIN_ADMIN_IRCTC_ACCOUNT_LIST_READ,READ,rider-train,/api/v1/train/admin/irctc-accounts,BUSINESS,TRANSACTION,Allows viewing linked IRCTC accounts.
+687,TRAIN_ADMIN_PNR_READ,READ,rider-train,/api/v1/train/admin/pnr/{pnr},BUSINESS,TRANSACTION,Allows an admin to look up the status of a PNR (not rate limited per client).
+615,TRAIN_ADMIN_RECONCILIATION_PENDING_READ,READ,rider-train,/api/v1/train/admin/reconciliation/pending,BUSINESS,TRANSACTION,Allows listing paid bookings awaiting an IRCTC outcome.
+616,TRAIN_ADMIN_RECONCILIATION_QUEUE_READ,READ,rider-train,/api/v1/train/admin/reconciliation/queue,BUSINESS,TRANSACTION,Allows viewing the reconciliation queue.
+618,TRAIN_ADMIN_RECONCILIATION_RETRY_CREATE,CREATE,rider-train,/api/v1/train/admin/reconciliation/{bookingId}/retry,BUSINESS,TRANSACTION,Allows reconciling one booking immediately.
+613,TRAIN_ADMIN_RECONCILIATION_START_CREATE,CREATE,rider-train,/api/v1/train/admin/reconciliation/start,BUSINESS,TRANSACTION,Allows resuming the reconciliation job on an instance.
+612,TRAIN_ADMIN_RECONCILIATION_STATUS_READ,READ,rider-train,/api/v1/train/admin/reconciliation/status,BUSINESS,TRANSACTION,Allows viewing the reconciliation job status.
+614,TRAIN_ADMIN_RECONCILIATION_STOP_CREATE,CREATE,rider-train,/api/v1/train/admin/reconciliation/stop,BUSINESS,TRANSACTION,Allows pausing the reconciliation job on an instance.
+617,TRAIN_ADMIN_RECONCILIATION_UNVERIFIED_PAYMENTS_READ,READ,rider-train,/api/v1/train/admin/reconciliation/unverified-payments,BUSINESS,TRANSACTION,Allows listing payment orders never verified by the client.
+627,TRAIN_ADMIN_REFUND_BOOKING_SYNC_CREATE,CREATE,rider-train,/api/v1/train/admin/refunds/{id}/sync,BUSINESS,TRANSACTION,Allows re-checking a booking with IRCTC and settling its refund.
+626,TRAIN_ADMIN_REFUND_CANCELLATION_CREATE,CREATE,rider-train,/api/v1/train/admin/refunds/{id}/cancellation-refund,BUSINESS,TRANSACTION,Allows refunding the IRCTC cancellation refund of a booking.
+625,TRAIN_ADMIN_REFUND_CREATE,CREATE,rider-train,/api/v1/train/admin/refunds/{id},BUSINESS,TRANSACTION,Allows refunding a booking that never got a ticket.
+622,TRAIN_ADMIN_REFUND_LIST_READ,READ,rider-train,/api/v1/train/admin/refunds,BUSINESS,TRANSACTION,"Allows viewing refund candidates, optionally filtered by refund status or flagged."
+623,TRAIN_ADMIN_REFUND_STUCK_READ,READ,rider-train,/api/v1/train/admin/refunds/stuck,BUSINESS,TRANSACTION,Allows viewing paid bookings that never got a ticket.
+624,TRAIN_ADMIN_REFUND_SYNC_ALL_CREATE,CREATE,rider-train,/api/v1/train/admin/refunds/sync,BUSINESS,TRANSACTION,Allows settling all in-progress refunds with the payment gateway.
+637,TRAIN_ADMIN_REPORT_CLASS_DISTRIBUTION_READ,READ,rider-train,/api/v1/train/admin/reports/train-class-distribution,BUSINESS,TRANSACTION,Allows viewing the train class distribution report.
+703,TRAIN_ADMIN_REPORT_JOB_CREATE,CREATE,rider-train,/api/v1/train/admin/reports/jobs,BUSINESS,TRANSACTION,Allows submitting an asynchronous train admin report job.
+706,TRAIN_ADMIN_REPORT_JOB_DOWNLOAD,READ,rider-train,/api/v1/train/admin/reports/jobs/{id}/download,BUSINESS,TRANSACTION,Allows downloading the result of a finished train admin report job.
+704,TRAIN_ADMIN_REPORT_JOB_LIST,LIST,rider-train,/api/v1/train/admin/reports/jobs,BUSINESS,TRANSACTION,Allows listing the caller's train admin report jobs.
+705,TRAIN_ADMIN_REPORT_JOB_READ,READ,rider-train,/api/v1/train/admin/reports/jobs/{id},BUSINESS,TRANSACTION,Allows checking the status of a train admin report job.
+636,TRAIN_ADMIN_REPORT_PERFORMANCE_READ,READ,rider-train,/api/v1/train/admin/reports/performance,BUSINESS,TRANSACTION,Allows viewing or downloading the performance report.
+635,TRAIN_ADMIN_REPORT_TDR_READ,READ,rider-train,/api/v1/train/admin/reports/tdr,BUSINESS,TRANSACTION,Allows viewing or downloading the TDR report.
+689,TRAIN_ADMIN_TDR_FILINGS_READ,READ,rider-train,/api/v1/train/admin/tdr/filings,BUSINESS,TRANSACTION,Allows listing the TDR requests filed with IRCTC and their status.
+628,TRAIN_ADMIN_TDR_READ,READ,rider-train,/api/v1/train/admin/tdr,BUSINESS,TRANSACTION,Allows viewing cancelled bookings pending refund.
+685,TRAIN_ADMIN_TICKET_PDF_READ,READ,rider-train,/api/v1/train/admin/bookings/{id}/ticket.pdf,BUSINESS,TRANSACTION,Allows an admin to download the ticket PDF of any train booking.
+638,TRAIN_ADMIN_TRAVEL_USER_LIST_READ,READ,rider-train,/api/v1/train/admin/travel-users,BUSINESS,TRANSACTION,Allows viewing saved passengers of all users.
+696,TRAIN_ADMIN_VIKALP_READ,READ,rider-train,/api/v1/train/admin/vikalp,BUSINESS,TRANSACTION,Allows listing bookings that opted for Vikalp alternate trains.
+579,TRAIN_BOOKING_AADHAAR_OTP_GENERATE_CREATE,CREATE,rider-train,/api/v1/train/bookings/aadhaar-otp/generate,BUSINESS,TRANSACTION,Allows requesting an Aadhaar OTP from IRCTC before booking.
+580,TRAIN_BOOKING_AADHAAR_OTP_VERIFY_CREATE,CREATE,rider-train,/api/v1/train/bookings/aadhaar-otp/verify,BUSINESS,TRANSACTION,Allows verifying an Aadhaar OTP with IRCTC.
+591,TRAIN_BOOKING_BOARDING_POINT_CREATE,CREATE,rider-train,/api/v1/train/bookings/{id}/change-boarding-point,BUSINESS,TRANSACTION,Allows changing the boarding point of the user's own ticket.
+588,TRAIN_BOOKING_CANCEL_CHARGES_CREATE,CREATE,rider-train,/api/v1/train/bookings/cancellation-charges,BUSINESS,TRANSACTION,Allows calculating cancellation charges for a booking or a fare estimate.
+589,TRAIN_BOOKING_CANCEL_CREATE,CREATE,rider-train,/api/v1/train/bookings/{id}/cancel,BUSINESS,TRANSACTION,Allows cancelling passengers of the user's own booking.
+585,TRAIN_BOOKING_DETAIL_READ,READ,rider-train,/api/v1/train/bookings/{id},BUSINESS,TRANSACTION,Allows viewing one of the user's own train bookings.
+582,TRAIN_BOOKING_INITIATE_CREATE,CREATE,rider-train,/api/v1/train/bookings/initiate,BUSINESS,TRANSACTION,Allows creating a train booking and its payment order.
+584,TRAIN_BOOKING_LIST_READ,READ,rider-train,/api/v1/train/bookings,BUSINESS,TRANSACTION,Allows listing the user's own train bookings.
+583,TRAIN_BOOKING_PAYMENT_VERIFY_CREATE,CREATE,rider-train,/api/v1/train/bookings/{id}/payment/verify,BUSINESS,TRANSACTION,Allows confirming the payment of the user's own train booking.
+595,TRAIN_BOOKING_REFUND_DETAILS_READ,READ,rider-train,/api/v1/train/bookings/{id}/refund-details,BUSINESS,TRANSACTION,Allows viewing IRCTC refund details of a cancellation.
+590,TRAIN_BOOKING_TDR_CREATE,CREATE,rider-train,/api/v1/train/bookings/{id}/file-tdr,BUSINESS,TRANSACTION,Allows filing a TDR for the user's own booking.
+594,TRAIN_BOOKING_TDR_DETAILS_READ,READ,rider-train,/api/v1/train/bookings/{id}/tdr-details,BUSINESS,TRANSACTION,Allows viewing TDR details of a booking.
+581,TRAIN_BOOKING_VALIDATE_FARE_CREATE,CREATE,rider-train,/api/v1/train/bookings/validate-fare,BUSINESS,TRANSACTION,Allows quoting the payable fare for a train journey.
+593,TRAIN_BOOKING_VIKALP_OPT_CREATE,CREATE,rider-train,/api/v1/train/bookings/{id}/opt-vikalp,BUSINESS,TRANSACTION,Allows opting for Vikalp alternate trains.
+592,TRAIN_BOOKING_VIKALP_TRAINS_READ,READ,rider-train,/api/v1/train/bookings/{id}/vikalp-trains,BUSINESS,TRANSACTION,Allows viewing Vikalp alternate trains for a booking.
+586,TRAIN_BOOKING_WEBVIEW_LINK_READ,READ,rider-train,/api/v1/train/bookings/{id}/webview-link,BUSINESS,TRANSACTION,Allows getting the signed IRCTC web view link for a paid booking.
+598,TRAIN_IRCTC_ACCOUNT_CREATE,CREATE,rider-train,/api/v1/train/irctc-accounts,BUSINESS,TRANSACTION,Allows linking an OTP-verified IRCTC login to the caller.
+600,TRAIN_IRCTC_ACCOUNT_DELETE,DELETE,rider-train,/api/v1/train/irctc-accounts/{id},BUSINESS,TRANSACTION,Allows unlinking the caller's IRCTC account.
+597,TRAIN_IRCTC_ACCOUNT_LIST_READ,READ,rider-train,/api/v1/train/irctc-accounts,BUSINESS,TRANSACTION,Allows listing the caller's linked IRCTC accounts.
+599,TRAIN_IRCTC_ACCOUNT_UPDATE,UPDATE,rider-train,/api/v1/train/irctc-accounts/{id},BUSINESS,TRANSACTION,Allows changing the primary flag or login of the caller's IRCTC account.
+596,TRAIN_IRCTC_ACCOUNT_VALIDATE_READ,READ,rider-train,/api/v1/train/irctc-accounts/validate,BUSINESS,TRANSACTION,Allows validating an IRCTC user id with IRCTC.
+606,TRAIN_IRCTC_AVAILABILITY_READ,READ,rider-train,/api/v1/train/irctc-accounts/check-availability,BUSINESS,TRANSACTION,"Allows checking IRCTC user id, e-mail or mobile availability."
+603,TRAIN_IRCTC_COUNTRY_READ,READ,rider-train,/api/v1/train/irctc-accounts/country,BUSINESS,TRANSACTION,Allows reading the IRCTC country list.
+607,TRAIN_IRCTC_FORGOT_CREATE,CREATE,rider-train,/api/v1/train/irctc-accounts/forgot/{requestType},BUSINESS,TRANSACTION,Allows starting IRCTC forgot password or user details recovery.
+604,TRAIN_IRCTC_OTP_SEND_CREATE,CREATE,rider-train,/api/v1/train/irctc-accounts/otp/send/{otpType},BUSINESS,TRANSACTION,Allows requesting an IRCTC OTP for an IRCTC login.
+605,TRAIN_IRCTC_OTP_VERIFY_CREATE,CREATE,rider-train,/api/v1/train/irctc-accounts/otp/verify/{otpType},BUSINESS,TRANSACTION,Allows verifying an IRCTC OTP to prove login ownership.
+602,TRAIN_IRCTC_PIN_READ,READ,rider-train,/api/v1/train/irctc-accounts/pin/{pin},BUSINESS,TRANSACTION,Allows looking up PIN code details at IRCTC.
+601,TRAIN_IRCTC_REGISTER_CREATE,CREATE,rider-train,/api/v1/train/irctc-accounts/register,BUSINESS,TRANSACTION,Allows registering a new IRCTC user through IRCTC.
+686,TRAIN_SEARCH_PNR_READ,READ,rider-train,/api/v1/train/search/pnr/{pnr},BUSINESS,TRANSACTION,Allows looking up the status of a PNR.
+587,TRAIN_TICKET_PDF_READ,READ,rider-train,/api/v1/train/bookings/{id}/ticket.pdf,BUSINESS,TRANSACTION,Allows downloading the ticket PDF of the caller's own ticketed booking.
+609,TRAIN_TRAVEL_USER_CREATE,CREATE,rider-train,/api/v1/train/travel-users,BUSINESS,TRANSACTION,Allows saving a passenger.
+611,TRAIN_TRAVEL_USER_DELETE,DELETE,rider-train,/api/v1/train/travel-users/{id},BUSINESS,TRANSACTION,Allows deleting a saved passenger.
+608,TRAIN_TRAVEL_USER_LIST_READ,READ,rider-train,/api/v1/train/travel-users,BUSINESS,TRANSACTION,Allows listing the caller's saved passengers.
+610,TRAIN_TRAVEL_USER_UPDATE,UPDATE,rider-train,/api/v1/train/travel-users/{id},BUSINESS,TRANSACTION,Allows updating a saved passenger.
+861,WALLET_ADMIN_ACCOUNT_ENTRY_LIST,LIST,rider-wallet,/api/v1/wallet/admin/accounts/{accountId}/entries,WALLET,TRANSACTION,Allows listing the per-app debit and credit ledger entries of any wallet account.
+860,WALLET_ADMIN_ACCOUNT_LIST,LIST,rider-wallet,/api/v1/wallet/admin/accounts,WALLET,MASTER,"Allows searching wallet ledger accounts by owner, type and status."
+870,WALLET_ADMIN_ACCOUNT_STATUS_UPDATE,UPDATE,rider-wallet,/api/v1/wallet/admin/accounts/{accountId}/status,WALLET,MASTER,Allows freezing or unfreezing a wallet account.
+868,WALLET_ADMIN_ADJUSTMENT_CREATE,CREATE,rider-wallet,/api/v1/wallet/admin/adjustments,WALLET,TRANSACTION,Allows posting a manual wallet adjustment (reason required).
+867,WALLET_ADMIN_AGENT_CREDIT_LIMIT_UPDATE,UPDATE,rider-wallet,/api/v1/wallet/admin/agents/{agentUserId}/credit-limit,WALLET,CONFIGURATION,Allows setting the credit limit of an agent float.
+866,WALLET_ADMIN_AGENT_FLOAT_TOPUP,CREATE,rider-wallet,/api/v1/wallet/admin/agents/{agentUserId}/float-topups,WALLET,TRANSACTION,Allows topping up an agent float.
+876,WALLET_ADMIN_AGENT_LINK_LIST,LIST,rider-wallet,/api/v1/wallet/admin/agent-links,WALLET,MASTER,Allows listing customer-to-agent links.
+877,WALLET_ADMIN_AGENT_LINK_UPDATE,UPDATE,rider-wallet,/api/v1/wallet/admin/agent-links/{linkId},WALLET,MASTER,Allows reassigning or ending a customer-to-agent link.
+874,WALLET_ADMIN_APP_LIST,LIST,rider-wallet,/api/v1/wallet/admin/apps,WALLET,CONFIGURATION,Allows listing the apps registered with the wallet and their issue/consume settings.
+875,WALLET_ADMIN_APP_UPDATE,UPDATE,rider-wallet,/api/v1/wallet/admin/apps/{appCode},WALLET,CONFIGURATION,Allows enabling or disabling an app for issuing or consuming wallet credits.
+865,WALLET_ADMIN_GRANT_CREATE,CREATE,rider-wallet,/api/v1/wallet/admin/grants,WALLET,TRANSACTION,Allows granting credits to a customer wallet (reason required).
+863,WALLET_ADMIN_JOURNAL_LIST,LIST,rider-wallet,/api/v1/wallet/admin/journals,WALLET,TRANSACTION,"Allows searching wallet journals by type, app, user, agent and date."
+864,WALLET_ADMIN_JOURNAL_READ,READ,rider-wallet,/api/v1/wallet/admin/journals/{journalId},WALLET,TRANSACTION,"Allows viewing a wallet journal with its entries, lots and allocations."
+869,WALLET_ADMIN_JOURNAL_REVERSE,CREATE,rider-wallet,/api/v1/wallet/admin/journals/{journalId}/reverse,WALLET,TRANSACTION,Allows reversing a posted wallet journal (reason required).
+859,WALLET_ADMIN_OVERVIEW_READ,READ,rider-wallet,/api/v1/wallet/admin/overview,WALLET,DASHBOARD,"Allows viewing the system wallet position: outstanding credits, agent float, earnings owed and per-app totals."
+880,WALLET_ADMIN_RECONCILIATION_LIST,LIST,rider-wallet,/api/v1/wallet/admin/reconciliation/runs,WALLET,REPORT,Allows listing wallet reconciliation runs and their results.
+878,WALLET_ADMIN_REPORT_APP_SUMMARY,READ,rider-wallet,/api/v1/wallet/admin/reports/app-summary,WALLET,REPORT,"Allows viewing the per-app wallet summary report (issued, purchased, consumed, refunded, commission)."
+879,WALLET_ADMIN_REPORT_SETTLEMENT,READ,rider-wallet,/api/v1/wallet/admin/reports/inter-app-settlement,WALLET,REPORT,Allows viewing the inter-app settlement report (source app by consuming app).
+862,WALLET_ADMIN_USER_WALLET_READ,READ,rider-wallet,/api/v1/wallet/admin/users/{userId}/wallet,WALLET,MASTER,Allows viewing any customer or agent wallet by user id.
+856,WALLET_AGENT_CUSTOMER_LIST,LIST,rider-wallet,/api/v1/wallet/agent/me/customers,WALLET,MASTER,"Allows an agent to list their linked customers with loaded, consumed and commission totals."
+858,WALLET_AGENT_CUSTOMER_LOOKUP,READ,rider-wallet,/api/v1/wallet/agent/customers/lookup,WALLET,MASTER,Allows an agent to find a customer by phone or email (contact details masked) before loading credits.
+857,WALLET_AGENT_EARNINGS_LIST,LIST,rider-wallet,/api/v1/wallet/agent/me/earnings,WALLET,REPORT,Allows an agent to list their own commission earnings per app.
+855,WALLET_AGENT_LOAD_CREATE,CREATE,rider-wallet,/api/v1/wallet/agent/loads,WALLET,TRANSACTION,Allows an agent to load credits from their float into a customer wallet.
+853,WALLET_AGENT_SELF_READ,READ,rider-wallet,/api/v1/wallet/agent/me,WALLET,TRANSACTION,"Allows an agent to view their own float balance, credit limit, earnings and per-app totals."
+854,WALLET_AGENT_TRANSACTION_LIST,LIST,rider-wallet,/api/v1/wallet/agent/me/transactions,WALLET,TRANSACTION,Allows an agent to list their own float and earnings ledger entries.
+850,WALLET_SELF_READ,READ,rider-wallet,/api/v1/wallet/me,WALLET,TRANSACTION,"Allows a customer or agent to view their own credit wallet balance, held amount and per-app breakdown."
+851,WALLET_SELF_TRANSACTION_LIST,LIST,rider-wallet,/api/v1/wallet/me/transactions,WALLET,TRANSACTION,Allows a customer or agent to list their own credit wallet transactions.
+852,WALLET_SELF_TRANSACTION_READ,READ,rider-wallet,/api/v1/wallet/me/transactions/{journalId},WALLET,TRANSACTION,Allows a customer or agent to view one of their own credit wallet transactions with its lots and allocations.
+569,WORKFLOW_ATTACHMENT_DOWNLOAD,READ,rider-workflow,/api/v1/workflow/attachments/{documentId},CONFIGURATION,TRANSACTION,Allows downloading a file attached to a workflow task.
+642,WORKFLOW_CHANGE_REQUEST_APPROVE_CREATE,CREATE,rider-workflow,/api/v1/workflow/change-requests/{id}/approve,CONFIGURATION,TRANSACTION,Allows approving a proposed change after reviewing the before and after values (checker).
+645,WORKFLOW_CHANGE_REQUEST_DETAIL_READ,READ,rider-workflow,/api/v1/workflow/change-requests/{id},CONFIGURATION,TRANSACTION,Allows viewing a change request with its before and after values and the differences.
+644,WORKFLOW_CHANGE_REQUEST_LIST_READ,READ,rider-workflow,/api/v1/workflow/change-requests,CONFIGURATION,TRANSACTION,Allows listing change requests.
+640,WORKFLOW_CHANGE_REQUEST_PROPOSE_CREATE,CREATE,rider-workflow,/api/v1/workflow/change-requests,CONFIGURATION,TRANSACTION,Allows proposing a configuration change for review (maker).
+643,WORKFLOW_CHANGE_REQUEST_REJECT_CREATE,CREATE,rider-workflow,/api/v1/workflow/change-requests/{id}/reject,CONFIGURATION,TRANSACTION,Allows rejecting a proposed change with a comment (checker).
+646,WORKFLOW_CHANGE_REQUEST_TIMELINE_READ,READ,rider-workflow,/api/v1/workflow/change-requests/{id}/timeline,CONFIGURATION,TRANSACTION,Allows viewing the review and apply history of a change request.
+641,WORKFLOW_CHANGE_REQUEST_WITHDRAW_CREATE,CREATE,rider-workflow,/api/v1/workflow/change-requests/{id}/withdraw,CONFIGURATION,TRANSACTION,Allows the maker to withdraw a change request that is still pending.
+564,WORKFLOW_DEFINITION_DEPLOY,CREATE,rider-workflow,/api/v1/workflow/definitions,CONFIGURATION,TRANSACTION,Allows deploying a new version of a process definition.
+561,WORKFLOW_DEFINITION_GRAPH_READ,READ,rider-workflow,/api/v1/workflow/definitions/{key}/graph,CONFIGURATION,TRANSACTION,Allows viewing a process definition's diagram.
+559,WORKFLOW_DEFINITION_LIST,LIST,rider-workflow,/api/v1/workflow/definitions,CONFIGURATION,TRANSACTION,Allows listing the workflow process definitions.
+571,WORKFLOW_DEFINITION_MIGRATE,CREATE,rider-workflow,/api/v1/workflow/definitions/{key}/migrate,CONFIGURATION,TRANSACTION,Allows checking and moving running requests onto the newest version of a workflow.
+563,WORKFLOW_DEFINITION_PREVIEW,CREATE,rider-workflow,/api/v1/workflow/definitions/graph,CONFIGURATION,TRANSACTION,Allows previewing the diagram of edited process XML.
+575,WORKFLOW_DEFINITION_PROPOSAL_APPROVE,CREATE,rider-workflow,/api/v1/workflow/definitions/proposals/{id}/approve,CONFIGURATION,TRANSACTION,"Allows approving a proposed workflow change, which deploys it."
+572,WORKFLOW_DEFINITION_PROPOSAL_LIST,LIST,rider-workflow,/api/v1/workflow/definitions/proposals,CONFIGURATION,TRANSACTION,Allows listing proposed changes to workflows.
+573,WORKFLOW_DEFINITION_PROPOSAL_READ,READ,rider-workflow,/api/v1/workflow/definitions/proposals/{id},CONFIGURATION,TRANSACTION,"Allows viewing a proposed change to a workflow, with its XML."
+576,WORKFLOW_DEFINITION_PROPOSAL_REJECT,CREATE,rider-workflow,/api/v1/workflow/definitions/proposals/{id}/reject,CONFIGURATION,TRANSACTION,Allows rejecting a proposed workflow change.
+577,WORKFLOW_DEFINITION_PROPOSAL_WITHDRAW,CREATE,rider-workflow,/api/v1/workflow/definitions/proposals/{id}/withdraw,CONFIGURATION,TRANSACTION,Allows withdrawing a workflow change you proposed.
+574,WORKFLOW_DEFINITION_PROPOSE,CREATE,rider-workflow,/api/v1/workflow/definitions/proposals,CONFIGURATION,TRANSACTION,Allows proposing a change to a workflow for a second person to approve.
+560,WORKFLOW_DEFINITION_READ,READ,rider-workflow,/api/v1/workflow/definitions/{key},CONFIGURATION,TRANSACTION,Allows viewing a process definition's XML and versions.
+570,WORKFLOW_DEFINITION_SETTINGS_READ,READ,rider-workflow,/api/v1/workflow/definitions/settings,CONFIGURATION,TRANSACTION,Allows reading how workflow changes are made (approval and change note required).
+562,WORKFLOW_DEFINITION_VALIDATE,CREATE,rider-workflow,/api/v1/workflow/definitions/validate,CONFIGURATION,TRANSACTION,Allows checking process definition XML without deploying it.
+532,WORKFLOW_HEALTH_READ,READ,rider-workflow,/api/v1/workflow/health,CONFIGURATION,TRANSACTION,Allows checking the Workflow service's health.
+578,WORKFLOW_INSTANCE_BY_REFERENCE_READ,READ,rider-workflow,/api/v1/workflow/instances/by-reference/{reference},CONFIGURATION,TRANSACTION,Allows finding a request by its short reference.
+533,WORKFLOW_INSTANCE_CREATE,CREATE,rider-workflow,/api/v1/workflow/processes/{processKey}/instances,CONFIGURATION,TRANSACTION,Allows starting a new workflow instance.
+536,WORKFLOW_INSTANCE_READ,READ,rider-workflow,/api/v1/workflow/instances/{instanceId},CONFIGURATION,TRANSACTION,Allows viewing a workflow instance's status.
+565,WORKFLOW_INSTANCE_RETURN,CREATE,rider-workflow,/api/v1/workflow/instances/{instanceId}/return,CONFIGURATION,TRANSACTION,Allows sending a running request back to the applicant for correction.
+558,WORKFLOW_INSTANCE_TIMELINE_READ,READ,rider-workflow,/api/v1/workflow/instances/{instanceId}/timeline,CONFIGURATION,TRANSACTION,"Allows viewing a request's end-to-end history (who did what, when)."
+566,WORKFLOW_REPORT_READ,READ,rider-workflow,/api/v1/workflow/reports/summary,CONFIGURATION,TRANSACTION,"Allows viewing the workflow report: volumes, step durations, missed SLAs and reviewer workload."
+567,WORKFLOW_TASK_ATTACHMENT_CREATE,CREATE,rider-workflow,/api/v1/workflow/tasks/{taskId}/attachments,CONFIGURATION,TRANSACTION,Allows attaching a file to a workflow task.
+568,WORKFLOW_TASK_ATTACHMENT_LIST,LIST,rider-workflow,/api/v1/workflow/tasks/{taskId}/attachments,CONFIGURATION,TRANSACTION,Allows listing the files attached to a workflow task.
+553,WORKFLOW_TASK_CLAIM,CREATE,rider-workflow,/api/v1/workflow/tasks/{taskId}/claim,CONFIGURATION,TRANSACTION,Allows taking an open workflow task for yourself.
+556,WORKFLOW_TASK_COMMENT_CREATE,CREATE,rider-workflow,/api/v1/workflow/tasks/{taskId}/comments,CONFIGURATION,TRANSACTION,Allows adding a comment to a workflow task.
+557,WORKFLOW_TASK_COMMENT_LIST,LIST,rider-workflow,/api/v1/workflow/tasks/{taskId}/comments,CONFIGURATION,TRANSACTION,Allows reading the comments on a workflow task.
+535,WORKFLOW_TASK_COMPLETE,UPDATE,rider-workflow,/api/v1/workflow/tasks/{taskId}/complete,CONFIGURATION,TRANSACTION,Allows completing a workflow task.
+534,WORKFLOW_TASK_LIST,LIST,rider-workflow,/api/v1/workflow/tasks,CONFIGURATION,TRANSACTION,Allows listing workflow review/approval tasks.
+555,WORKFLOW_TASK_REASSIGN,CREATE,rider-workflow,/api/v1/workflow/tasks/{taskId}/reassign,CONFIGURATION,TRANSACTION,Allows handing a workflow task to another user.
+554,WORKFLOW_TASK_RELEASE,CREATE,rider-workflow,/api/v1/workflow/tasks/{taskId}/release,CONFIGURATION,TRANSACTION,Allows giving a task you took back to its pool.
+431,SEARCH_DOCUMENT_READ,READ,search,/api/v1/search/{model}/{modelKey},INTEGRATION,API,Allows fetching a single indexed document by model and id.
+121,SEARCH_MANAGE,MANAGE,search,/api/v1/search/**,INTEGRATION,API,"Run a search query via the Search API (POST /search, since the query body is too complex for GET). Without this entry the primary search endpoint was unreachable -- SEARCH_READ alone only covers GET."
+430,SEARCH_QUERY,READ,search,/api/v1/search,INTEGRATION,API,Allows running a search query.
+120,SEARCH_READ,READ,search,/api/v1/search/**,INTEGRATION,API,Fetch a single indexed document by model+id via the Search API (GET).
+736,APPLICATION_ACCESS_EFFECTIVE_READ,READ,uam,/api/v1/uam/application-access/users/{userId}/effective,SECURITY,MASTER,Allows viewing the applications a user can currently sign in to.
+733,APPLICATION_ACCESS_GRANT,CREATE,uam,/api/v1/uam/application-access,SECURITY,MASTER,Allows granting a user or a role access to sign in to an application.
+735,APPLICATION_ACCESS_LIST,LIST,uam,/api/v1/uam/application-access,SECURITY,MASTER,Allows listing which users and roles can sign in to an application.
+734,APPLICATION_ACCESS_REVOKE,DELETE,uam,/api/v1/uam/application-access/{id},SECURITY,MASTER,Allows revoking a user's or role's access to an application.
+26,APPLICATION_CREATE,CREATE,uam,/api/v1/uam/applications,CONFIGURATION,MASTER,Allows registering a new application.
+29,APPLICATION_DELETE,DELETE,uam,/api/v1/uam/applications/{id},CONFIGURATION,MASTER,Allows deleting an application.
+30,APPLICATION_LIST,LIST,uam,/api/v1/uam/applications,CONFIGURATION,MASTER,Allows listing and searching applications.
+27,APPLICATION_READ,READ,uam,/api/v1/uam/applications/{id},CONFIGURATION,MASTER,Allows viewing an application's details.
+28,APPLICATION_UPDATE,UPDATE,uam,/api/v1/uam/applications/{id},CONFIGURATION,MASTER,Allows updating an application's details.
+31,CLIENT_CREATE,CREATE,uam,/api/v1/uam/clients,INTEGRATION,API,Allows registering a new API client.
+34,CLIENT_DELETE,DELETE,uam,/api/v1/uam/clients/{id},INTEGRATION,API,Allows deleting an API client.
+35,CLIENT_LIST,LIST,uam,/api/v1/uam/clients,INTEGRATION,API,Allows listing and searching API clients.
+32,CLIENT_READ,READ,uam,/api/v1/uam/clients/{id},INTEGRATION,API,Allows viewing an API client's details.
+707,CLIENT_ROTATE_SECRET,CREATE,uam,/api/v1/uam/clients/{id}/rotate-secret,INTEGRATION,API,Allows rotating an API client's secret.
+33,CLIENT_UPDATE,UPDATE,uam,/api/v1/uam/clients/{id},INTEGRATION,API,"Allows updating an API client's details, including rotating its secret."
+11,GROUP_CREATE,CREATE,uam,/api/v1/uam/groups,ADMINISTRATION,MASTER,Allows creating a new group.
+14,GROUP_DELETE,DELETE,uam,/api/v1/uam/groups/{id},ADMINISTRATION,MASTER,Allows deleting a group.
+15,GROUP_LIST,LIST,uam,/api/v1/uam/groups,ADMINISTRATION,MASTER,Allows listing and searching groups.
+12,GROUP_READ,READ,uam,/api/v1/uam/groups/{id},ADMINISTRATION,MASTER,"Allows viewing a group's details, members, and roles."
+13,GROUP_UPDATE,UPDATE,uam,/api/v1/uam/groups/{id},ADMINISTRATION,MASTER,"Allows updating a group's details, members, and roles."
+41,NOTIFICATION_TEMPLATE_CREATE,CREATE,uam,/api/v1/uam/notification-templates,CONFIGURATION,CONFIGURATION,Allows creating a new notification template.
+44,NOTIFICATION_TEMPLATE_DELETE,DELETE,uam,/api/v1/uam/notification-templates/{id},CONFIGURATION,CONFIGURATION,Allows deleting a notification template.
+45,NOTIFICATION_TEMPLATE_LIST,LIST,uam,/api/v1/uam/notification-templates,CONFIGURATION,CONFIGURATION,Allows listing and searching notification templates.
+42,NOTIFICATION_TEMPLATE_READ,READ,uam,/api/v1/uam/notification-templates/{id},CONFIGURATION,CONFIGURATION,Allows viewing a notification template's details.
+43,NOTIFICATION_TEMPLATE_UPDATE,UPDATE,uam,/api/v1/uam/notification-templates/{id},CONFIGURATION,CONFIGURATION,Allows updating a notification template's details.
+846,ORGANIZATION_APPLICATION_CANCEL,DELETE,uam,/api/v1/uam/organizations/{tenantId}/applications/{applicationCode},ADMINISTRATION,MASTER,Allows taking an application away from an organization.
+843,ORGANIZATION_APPLICATION_LIST,LIST,uam,/api/v1/uam/organizations/{tenantId}/applications,ADMINISTRATION,MASTER,Allows listing the applications an organization may use.
+844,ORGANIZATION_APPLICATION_SUBSCRIBE,CREATE,uam,/api/v1/uam/organizations/{tenantId}/applications,ADMINISTRATION,MASTER,Allows giving an organization the use of an application.
+845,ORGANIZATION_APPLICATION_UPDATE,UPDATE,uam,/api/v1/uam/organizations/{tenantId}/applications/{applicationCode},ADMINISTRATION,MASTER,"Allows changing the status, member limit or end date of an organization application."
+21,ORGANIZATION_CREATE,CREATE,uam,/api/v1/uam/organizations,ADMINISTRATION,MASTER,Allows creating a new organization/tenant.
+24,ORGANIZATION_DELETE,DELETE,uam,/api/v1/uam/organizations/{id},ADMINISTRATION,MASTER,Allows deleting an organization/tenant.
+25,ORGANIZATION_LIST,LIST,uam,/api/v1/uam/organizations,ADMINISTRATION,MASTER,Allows listing and searching organizations/tenants.
+848,ORGANIZATION_MEMBER_ADD,CREATE,uam,/api/v1/uam/organizations/{tenantId}/members,ADMINISTRATION,MASTER,Allows making an existing account a member of an organization.
+847,ORGANIZATION_MEMBER_LIST,LIST,uam,/api/v1/uam/organizations/{tenantId}/members,ADMINISTRATION,MASTER,Allows listing the members of an organization.
+849,ORGANIZATION_MEMBER_UPDATE,UPDATE,uam,/api/v1/uam/organizations/{tenantId}/members/{userId},ADMINISTRATION,MASTER,"Allows pausing, removing or restoring a member of an organization."
+22,ORGANIZATION_READ,READ,uam,/api/v1/uam/organizations/{id},ADMINISTRATION,MASTER,Allows viewing an organization/tenant's details.
+23,ORGANIZATION_UPDATE,UPDATE,uam,/api/v1/uam/organizations/{id},ADMINISTRATION,MASTER,Allows updating an organization/tenant's details.
+811,ORG_DRAFT_CHANGE_ADD,CREATE,uam,/api/v1/uam/org-structure/drafts/{draftId}/changes,ADMINISTRATION,MASTER,Allows adding a change to an organization-structure draft.
+810,ORG_DRAFT_CHANGE_LIST,LIST,uam,/api/v1/uam/org-structure/drafts/{draftId}/changes,ADMINISTRATION,MASTER,Allows listing the changes in an organization-structure draft.
+812,ORG_DRAFT_CHANGE_REMOVE,DELETE,uam,/api/v1/uam/org-structure/drafts/{draftId}/changes/{changeId},ADMINISTRATION,MASTER,Allows removing a change from an organization-structure draft.
+815,ORG_DRAFT_DISCARD,CREATE,uam,/api/v1/uam/org-structure/drafts/{draftId}/discard,ADMINISTRATION,MASTER,Allows discarding an organization-structure draft.
+808,ORG_DRAFT_OPEN,CREATE,uam,/api/v1/uam/org-structure/drafts,ADMINISTRATION,MASTER,Allows opening the organization-structure draft (creates it if none is open).
+813,ORG_DRAFT_PREVIEW,CREATE,uam,/api/v1/uam/org-structure/drafts/{draftId}/preview,ADMINISTRATION,MASTER,Allows previewing an organization-structure draft without changing the live organization.
+814,ORG_DRAFT_PUBLISH,CREATE,uam,/api/v1/uam/org-structure/drafts/{draftId}/publish,ADMINISTRATION,MASTER,Allows publishing an organization-structure draft to the live organization.
+809,ORG_DRAFT_READ,READ,uam,/api/v1/uam/org-structure/drafts/current,ADMINISTRATION,MASTER,Allows viewing the open organization-structure draft.
+837,ORG_DRAFT_ROLLBACK,CREATE,uam,/api/v1/uam/org-structure/rollback,ADMINISTRATION,MASTER,Allows undoing the most recent publish of an organization-structure draft.
+821,ORG_EMPLOYEE_CREATE,CREATE,uam,/api/v1/uam/org-structure/employees,ADMINISTRATION,MASTER,Allows creating an employee record.
+824,ORG_EMPLOYEE_LIST,LIST,uam,/api/v1/uam/org-structure/employees,ADMINISTRATION,MASTER,Allows searching and listing employees.
+822,ORG_EMPLOYEE_READ,READ,uam,/api/v1/uam/org-structure/employees/{id},ADMINISTRATION,MASTER,Allows viewing an employee record.
+823,ORG_EMPLOYEE_UPDATE,UPDATE,uam,/api/v1/uam/org-structure/employees/{id},ADMINISTRATION,MASTER,Allows updating an employee record.
+830,ORG_IMPORT_CANCEL,CREATE,uam,/api/v1/uam/org-structure/imports/{importId}/cancel,ADMINISTRATION,MASTER,Allows cancelling a validated employee import.
+829,ORG_IMPORT_CONFIRM,CREATE,uam,/api/v1/uam/org-structure/imports/{importId}/confirm,ADMINISTRATION,MASTER,"Allows confirming an employee import, which creates and updates employees and their placements."
+825,ORG_IMPORT_CREATE,CREATE,uam,/api/v1/uam/org-structure/imports,ADMINISTRATION,MASTER,Allows starting an employee import from an uploaded file (validates it; changes nothing live).
+828,ORG_IMPORT_ERROR_LIST,LIST,uam,/api/v1/uam/org-structure/imports/{importId}/errors,ADMINISTRATION,MASTER,Allows listing the rejected rows of an employee import.
+826,ORG_IMPORT_LIST,LIST,uam,/api/v1/uam/org-structure/imports,ADMINISTRATION,MASTER,Allows listing recent employee imports.
+827,ORG_IMPORT_READ,READ,uam,/api/v1/uam/org-structure/imports/{importId},ADMINISTRATION,MASTER,Allows viewing the status and counts of an employee import.
+819,ORG_LADDER_LIST,LIST,uam,/api/v1/uam/org-structure/ladders,ADMINISTRATION,MASTER,Allows listing position ladders.
+834,ORG_LOGIN_CANDIDATE_LIST,LIST,uam,/api/v1/uam/org-structure/logins/candidates,ADMINISTRATION,MASTER,Allows previewing which employees can be given a login and with which roles.
+835,ORG_LOGIN_CREATE,CREATE,uam,/api/v1/uam/org-structure/logins,ADMINISTRATION,MASTER,"Allows creating logins for employees, with the roles the role-mapping rules give them."
+820,ORG_POSITION_LIST,LIST,uam,/api/v1/uam/org-structure/ladders/{ladderId}/positions,ADMINISTRATION,MASTER,Allows listing the positions of a ladder.
+832,ORG_ROLE_RULE_CREATE,CREATE,uam,/api/v1/uam/org-structure/role-rules,ADMINISTRATION,MASTER,"Allows adding a role-mapping rule, which decides the roles of logins created later."
+833,ORG_ROLE_RULE_DELETE,DELETE,uam,/api/v1/uam/org-structure/role-rules/{ruleId},ADMINISTRATION,MASTER,Allows deleting a role-mapping rule.
+831,ORG_ROLE_RULE_LIST,LIST,uam,/api/v1/uam/org-structure/role-rules,ADMINISTRATION,MASTER,Allows listing role-mapping rules (which role goes with which department and position).
+816,ORG_UNIT_LIST,LIST,uam,/api/v1/uam/org-structure/units,ADMINISTRATION,MASTER,Allows browsing departments (top-level or the sub-units of a department).
+818,ORG_UNIT_PEOPLE_LIST,LIST,uam,/api/v1/uam/org-structure/units/{unitId}/people,ADMINISTRATION,MASTER,Allows listing the people in a department and its sub-departments.
+817,ORG_UNIT_SEARCH,LIST,uam,/api/v1/uam/org-structure/units/search,ADMINISTRATION,MASTER,Allows searching departments by code or name.
+69,PASSWORD_HISTORY_LIST,LIST,uam,/api/v1/uam/users/{userId}/password-history,SECURITY,TRANSACTION,Allows listing a user's password change history.
+68,PASSWORD_HISTORY_READ,READ,uam,/api/v1/uam/users/{userId}/password-history/{id},SECURITY,TRANSACTION,Allows viewing a single password history entry.
+16,PERMISSION_CREATE,CREATE,uam,/api/v1/uam/permissions,SECURITY,MASTER,Allows creating a new permission.
+19,PERMISSION_DELETE,DELETE,uam,/api/v1/uam/permissions/{id},SECURITY,MASTER,Allows deleting a permission.
+20,PERMISSION_LIST,LIST,uam,/api/v1/uam/permissions,SECURITY,MASTER,Allows listing and searching permissions.
+17,PERMISSION_READ,READ,uam,/api/v1/uam/permissions/{id},SECURITY,MASTER,Allows viewing a permission's details.
+18,PERMISSION_UPDATE,UPDATE,uam,/api/v1/uam/permissions/{id},SECURITY,MASTER,Allows updating a permission's details.
+72,REFRESH_TOKEN_DELETE,DELETE,uam,/api/v1/uam/refresh-tokens/{tokenId},SECURITY,TRANSACTION,Allows revoking one or all of a principal's refresh tokens.
+71,REFRESH_TOKEN_LIST,LIST,uam,/api/v1/uam/principals/{principalId}/refresh-tokens,SECURITY,TRANSACTION,Allows listing a principal's refresh tokens.
+711,REFRESH_TOKEN_PRINCIPAL_DELETE,DELETE,uam,/api/v1/uam/principals/{principalId}/refresh-tokens,SECURITY,TRANSACTION,Allows revoking every refresh token of a principal.
+70,REFRESH_TOKEN_READ,READ,uam,/api/v1/uam/refresh-tokens/{tokenId},SECURITY,TRANSACTION,Allows viewing a refresh token's details.
+6,ROLE_CREATE,CREATE,uam,/api/v1/uam/roles,SECURITY,MASTER,Allows creating a new role.
+9,ROLE_DELETE,DELETE,uam,/api/v1/uam/roles/{id},SECURITY,MASTER,Allows deleting a role.
+10,ROLE_LIST,LIST,uam,/api/v1/uam/roles,SECURITY,MASTER,Allows listing and searching roles.
+7,ROLE_READ,READ,uam,/api/v1/uam/roles/{id},SECURITY,MASTER,Allows viewing a role's details.
+8,ROLE_UPDATE,UPDATE,uam,/api/v1/uam/roles/{id},SECURITY,MASTER,Allows updating a role's details and permissions.
+36,SECURITY_POLICY_CREATE,CREATE,uam,/api/v1/uam/security-policies,SECURITY,CONFIGURATION,Allows creating a new security policy.
+39,SECURITY_POLICY_DELETE,DELETE,uam,/api/v1/uam/security-policies/{id},SECURITY,CONFIGURATION,Allows deleting a security policy.
+40,SECURITY_POLICY_LIST,LIST,uam,/api/v1/uam/security-policies,SECURITY,CONFIGURATION,Allows listing and searching security policies.
+37,SECURITY_POLICY_READ,READ,uam,/api/v1/uam/security-policies/{id},SECURITY,CONFIGURATION,Allows viewing a security policy's details.
+38,SECURITY_POLICY_UPDATE,UPDATE,uam,/api/v1/uam/security-policies/{id},SECURITY,CONFIGURATION,Allows updating a security policy's details.
+75,UAM_GROUPS_MANAGE,MANAGE,uam,/api/v1/uam/groups/**,SECURITY,MASTER,Manage UAM groups
+74,UAM_ROLES_MANAGE,MANAGE,uam,/api/v1/uam/roles/**,SECURITY,MASTER,Manage UAM roles
+715,UAM_SEARCH_REINDEX_CREATE,CREATE,uam,/api/v1/uam/search/reindex,ADMINISTRATION,MASTER,Allows starting a re-index of identity records into the search index.
+716,UAM_SEARCH_REINDEX_READ,READ,uam,/api/v1/uam/search/reindex,ADMINISTRATION,MASTER,Allows viewing the progress of the search re-index.
+73,UAM_USERS_MANAGE,MANAGE,uam,/api/v1/uam/users/**,SECURITY,MASTER,Manage UAM users
+688,USER_BATCH_READ,READ,uam,/api/v1/uam/users/batch,ADMINISTRATION,MASTER,Allows looking up the display details of several users by id in one call.
+1,USER_CREATE,CREATE,uam,/api/v1/uam/users,ADMINISTRATION,MASTER,Allows creating a new user record.
+63,USER_CREDENTIAL_DELETE,DELETE,uam,/api/v1/uam/credentials/{id},SECURITY,TRANSACTION,Allows deactivating a user's linked credential.
+62,USER_CREDENTIAL_LIST,LIST,uam,/api/v1/uam/users/{userId}/credentials,SECURITY,TRANSACTION,Allows listing a user's linked credentials/providers.
+61,USER_CREDENTIAL_READ,READ,uam,/api/v1/uam/credentials/{id},SECURITY,TRANSACTION,Allows viewing a user's linked credential/provider details.
+4,USER_DELETE,DELETE,uam,/api/v1/uam/users/{id},ADMINISTRATION,MASTER,Allows deleting a user.
+709,USER_DEVICE_BLOCK,UPDATE,uam,/api/v1/uam/devices/{id}/block,SECURITY,TRANSACTION,Allows blocking a user's device.
+54,USER_DEVICE_DELETE,DELETE,uam,/api/v1/uam/devices/{id},SECURITY,TRANSACTION,Allows removing a registered device.
+52,USER_DEVICE_LIST,LIST,uam,/api/v1/uam/users/{userId}/devices,SECURITY,TRANSACTION,Allows listing a user's registered devices.
+51,USER_DEVICE_READ,READ,uam,/api/v1/uam/devices/{id},SECURITY,TRANSACTION,Allows viewing a registered device's details.
+708,USER_DEVICE_TRUST,UPDATE,uam,/api/v1/uam/devices/{id}/trust,SECURITY,TRANSACTION,Allows marking a user's device as trusted.
+53,USER_DEVICE_UPDATE,UPDATE,uam,/api/v1/uam/devices/{id},SECURITY,TRANSACTION,Allows marking a device as trusted or blocked.
+836,USER_DIRECTORY_LIST,LIST,uam,/api/v1/uam/directory/users,ADMINISTRATION,MASTER,"Allows looking up active users who hold a given role (id, name and email only), for pickers in other applications."
+5,USER_LIST,LIST,uam,/api/v1/uam/users,ADMINISTRATION,MASTER,Allows listing and searching users.
+59,USER_LOGIN_SECURITY_READ,READ,uam,/api/v1/uam/users/{userId}/login-security,SECURITY,TRANSACTION,"Allows viewing a user's login security status (failed attempts, lock state)."
+60,USER_LOGIN_SECURITY_UPDATE,UPDATE,uam,/api/v1/uam/users/{userId}/login-security,SECURITY,TRANSACTION,Allows unlocking a user's locked account.
+58,USER_MFA_DELETE,DELETE,uam,/api/v1/uam/mfa/{id},SECURITY,CONFIGURATION,Allows removing a user's MFA method.
+710,USER_MFA_DISABLE,UPDATE,uam,/api/v1/uam/mfa/{id}/disable,SECURITY,CONFIGURATION,Allows disabling a user's multi-factor method.
+56,USER_MFA_LIST,LIST,uam,/api/v1/uam/users/{userId}/mfa,SECURITY,CONFIGURATION,Allows listing a user's configured MFA methods.
+55,USER_MFA_READ,READ,uam,/api/v1/uam/mfa/{id},SECURITY,CONFIGURATION,Allows viewing a user's MFA method configuration.
+57,USER_MFA_UPDATE,UPDATE,uam,/api/v1/uam/mfa/{id},SECURITY,CONFIGURATION,Allows disabling a user's MFA method.
+64,USER_PREFERENCE_CREATE,CREATE,uam,/api/v1/uam/user-preferences,SETTINGS,CONFIGURATION,Allows creating a user's preference profile.
+67,USER_PREFERENCE_DELETE,DELETE,uam,/api/v1/uam/user-preferences/{id},SETTINGS,CONFIGURATION,Allows deleting a user's preference profile.
+65,USER_PREFERENCE_READ,READ,uam,/api/v1/uam/user-preferences/{id},SETTINGS,CONFIGURATION,Allows viewing a user's preference profile.
+66,USER_PREFERENCE_UPDATE,UPDATE,uam,/api/v1/uam/user-preferences/{id},SETTINGS,CONFIGURATION,Allows updating a user's preference profile.
+2,USER_READ,READ,uam,/api/v1/uam/users/{id},ADMINISTRATION,MASTER,Allows viewing a user's details.
+50,USER_SESSION_DELETE,DELETE,uam,/api/v1/uam/sessions/{sessionId},SECURITY,TRANSACTION,Allows revoking one or all of a user's sessions.
+49,USER_SESSION_LIST,LIST,uam,/api/v1/uam/users/{userId}/sessions,SECURITY,TRANSACTION,Allows listing a user's active sessions.
+48,USER_SESSION_READ,READ,uam,/api/v1/uam/users/{userId}/sessions,SECURITY,TRANSACTION,Allows viewing a user session's details.
+3,USER_UPDATE,UPDATE,uam,/api/v1/uam/users/{id},ADMINISTRATION,MASTER,Allows updating a user's details.

@@ -1,0 +1,29 @@
+<div class="upload-box" *ngIf="empty">
+  <ng-container *rouHasPrivilege="uploadPrivilege">
+    <input #i1 type="file" hidden [attr.accept]="accept" (change)="uploadFile($event)" ngDefaultControl
+      required="{{isRequired}}" />
+    <rou-file-drop
+      [label]="label || ('reports.common.docUpload.attachFile' | translate)"
+      [hints]="acceptText"
+      [maxSizeMB]="maxSizeMB || 0"
+      [isRequired]="isRequired"
+      [compact]="compact"
+      [loading]="loading"
+      [disabled]="disabled"
+      [validate]="false"
+      (browse)="i1.click()"
+      (picked)="onFilesPicked($event)">
+    </rou-file-drop>
+  </ng-container>
+</div>
+<div *ngIf="!empty" class="mt-2">
+  <a id="dwld" role="button"
+    class="badge rounded-pill text-bg-light d-inline-flex align-items-center gap-2 px-3 py-2 text-decoration-none"
+    (click)="downloadFile()" [class.disabled]="disabled" [attr.aria-disabled]="disabled ? 'true' : null">
+    <span class="text-truncate upload-file-name">{{value.fileName}}</span>
+    <button type="button" class="btn btn-sm btn-link p-0 ms-1" [attr.aria-label]="'reports.common.docUpload.removeFile' | translate" *ngIf="!disabled"
+      (click)="removeFile(); $event.stopPropagation()">
+      <i class="bi bi-x-circle"></i>
+    </button>
+  </a>
+</div>

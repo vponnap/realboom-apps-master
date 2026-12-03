@@ -1,0 +1,77 @@
+<input #fileInput hidden type="file" [id]="inputId" [accept]="accept" (change)="onFileSelected($event)" />
+
+@if (preview === 'none') {
+  <div class="rou-doc">
+    @if (empty && disabled) {
+      <span class="rou-doc__hint">{{ texts.noDocument() }}</span>
+    } @else if (empty) {
+      <rou-file-drop
+        [label]="label" [hints]="hints" [accept]="accept" [maxSizeMB]="maxSizeMB" [isRequired]="isRequired"
+        [compact]="compact" [loading]="loading" [disabled]="disabled" [validate]="false" [chooseId]="inputId + 'Btn'"
+        (browse)="pickFile()" (picked)="onFilesPicked($event)">
+      </rou-file-drop>
+    } @else {
+      <div class="rou-doc__file" [class.rou-doc__file--busy]="loading">
+        <button type="button" class="rou-doc__chip" (click)="open()" [matTooltip]="value?.originalFileName ?? ''">
+          <span class="rou-doc__file-icon" aria-hidden="true"><mat-icon>description</mat-icon></span>
+          <span class="rou-doc__meta">
+            @if (label) {
+              <span class="rou-doc__label">{{ label }}</span>
+            }
+            <span class="rou-doc__name">{{ value?.originalFileName }}</span>
+            <span class="rou-doc__size">{{ formatSize(value?.sizeBytes) }}</span>
+          </span>
+        </button>
+        <span class="rou-doc__actions">
+          @if (loading) {
+            <mat-spinner diameter="22" class="rou-doc__spinner"></mat-spinner>
+          }
+          @if (!disabled) {
+            <button type="button" mat-stroked-button color="primary" class="rou-doc__change" [disabled]="loading" (click)="pickFile()">
+              <mat-icon>swap_horiz</mat-icon>{{ texts.change() }}
+            </button>
+          }
+          @if (!disabled && removable) {
+            <button type="button" mat-icon-button class="rou-doc__remove" [attr.aria-label]="texts.removeDocument()"
+                    [matTooltip]="texts.remove()" [disabled]="loading" (click)="remove()">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          }
+        </span>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="rou-img" [class.rou-img--circle]="preview === 'circle'" [class.rou-img--square]="preview === 'square'">
+    <div class="rou-img__frame" (click)="empty ? pickFile() : open()">
+      @if (previewUrl) {
+        <img [src]="previewUrl" [alt]="label" />
+      } @else {
+        <mat-icon class="rou-img__placeholder">{{ preview === 'circle' ? 'account_circle' : 'image' }}</mat-icon>
+      }
+      @if (loading) {
+        <mat-spinner diameter="28" class="rou-img__spinner"></mat-spinner>
+      }
+    </div>
+    @if (isEdit && !disabled) {
+      <button type="button" mat-mini-fab color="primary" class="rou-img__edit" [attr.aria-label]="texts.editImage()"
+              [matMenuTriggerFor]="editMenu" [disabled]="loading">
+        <mat-icon>edit</mat-icon>
+      </button>
+      <mat-menu #editMenu="matMenu">
+        <button type="button" mat-menu-item (click)="pickFile()">
+          <mat-icon>upload</mat-icon><span>{{ empty ? texts.upload() : texts.change() }}</span>
+        </button>
+        @if (!empty && removable) {
+          <button type="button" mat-menu-item (click)="remove()">
+            <mat-icon>delete</mat-icon><span>{{ texts.remove() }}</span>
+          </button>
+        }
+      </mat-menu>
+    }
+  </div>
+}
+
+@if (errorMessage) {
+  <div class="rou-doc__error" role="alert"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ errorMessage }}</span></div>
+}

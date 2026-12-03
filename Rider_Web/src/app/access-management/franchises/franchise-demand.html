@@ -1,0 +1,78 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="'nav.items.franchiseDemand' | translate"
+  [subtitle]="'accessManagement.franchiseDemand.subtitle' | translate">
+</rou-page-header>
+
+<div class="table-surface" *rouHasPrivilege="privileges.summary">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: total } }}</span>
+    </div>
+  </div>
+
+  <div class="table-surface__body">
+    <section class="franchise-filters">
+      <label>{{ 'accessManagement.franchiseDemand.application' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="applicationCode"
+          (ngModelChange)="onApplicationChange()"
+          name="demandApplication"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchiseDemand.chooseApplication' | translate">
+          <rou-ss-option *ngFor="let application of applications" [value]="application.code"
+                         [label]="(application.name || application.code) + ' (' + application.code + ')'"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+    </section>
+
+    <p class="franchise-hint">{{ 'accessManagement.franchiseDemand.hint' | translate }}</p>
+
+    <nav class="franchise-hint demand-trail" [attr.aria-label]="'accessManagement.franchiseDemand.path' | translate">
+      <button type="button" class="btn-secondary" [disabled]="!trail.length" (click)="goUpTo(-1)">
+        {{ 'accessManagement.franchiseDemand.topPlaces' | translate }}
+      </button>
+      <ng-container *ngFor="let step of trail; let i = index; let last = last">
+        <i class="bi bi-chevron-right"></i>
+        <button type="button" class="btn-secondary" [disabled]="last" (click)="goUpTo(i)">{{ step.name }}</button>
+      </ng-container>
+    </nav>
+
+    <rou-common-table
+      [columns]="columns"
+      [rows]="items"
+      [isLoading]="isLoading"
+      [hasError]="hasError"
+      [emptyMessage]="(applicationCode ? 'accessManagement.franchiseDemand.emptyMessage' : 'accessManagement.franchiseDemand.chooseApplication') | translate"
+      [errorMessage]="'accessManagement.franchiseDemand.errorMessage' | translate">
+      <ng-template rouCell="type" let-place>
+        <span class="franchise-badge">{{ typeLabel(place.type) }}</span>
+      </ng-template>
+      <ng-template rouCell="covered" let-place>
+        <span class="franchise-badge" [class.franchise-badge--off]="!place.covered">
+          {{ place.covered
+              ? ('accessManagement.franchiseDemand.coveredBy' | translate: { code: place.coveringFranchiseCode })
+              : ('accessManagement.franchiseDemand.notCovered' | translate) }}
+        </span>
+      </ng-template>
+      <ng-template #rowActions let-place>
+        <button type="button" class="row-action-btn" *ngIf="canDrill(place)" [title]="'accessManagement.franchiseDemand.showInside' | translate"
+                [attr.aria-label]="'accessManagement.franchiseDemand.showInside' | translate" (click)="drillInto(place)">
+          <i class="bi bi-diagram-3"></i>
+        </button>
+      </ng-template>
+    </rou-common-table>
+
+    <rou-table-footer
+      [page]="page"
+      [size]="pageSize"
+      [itemCount]="items.length"
+      [hasMore]="page + 1 < totalPages"
+      [totalItems]="total"
+      [loading]="isLoading"
+      [sizeOptions]="pageSizeOptions"
+      (pageChange)="goToPage($event)"
+      (sizeChange)="onPageSizeChange($event)">
+    </rou-table-footer>
+  </div>
+</div>

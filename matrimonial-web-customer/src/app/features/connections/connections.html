@@ -1,0 +1,61 @@
+<section class="people">
+  <rou-page-header
+    [kicker]="'customerApp.nav.sections.more' | translate"
+    [title]="key('title') | translate"
+    [subtitle]="key('subtitle') | translate"
+    [loading]="loading">
+  </rou-page-header>
+  <rou-screen-help [screen]="'connections' + (kind | titlecase)"></rou-screen-help>
+
+  <div class="people__code" *ngIf="kind === 'referrals' && referralCode">
+    <span>{{ 'customerApp.connections.referrals.yourCode' | translate }}</span>
+    <strong>{{ referralCode }}</strong>
+    <button type="button" class="btn-secondary" (click)="copyCode()"><i class="bi bi-clipboard" aria-hidden="true"></i> {{ 'customerApp.connections.referrals.copy' | translate }}</button>
+  </div>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.connections.errors.load' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="load()">{{ 'customerApp.connections.retry' | translate }}</button>
+  </div>
+
+  <ul class="people__list" *ngIf="loading && items.length === 0" aria-hidden="true">
+    <li class="cu-skel-row" *ngFor="let n of [1, 2, 3]"><span class="cu-skel cu-skel--avatar"></span><span style="flex: 1; display: grid; gap: 0.5rem"><span class="cu-skel"></span><span class="cu-skel cu-skel--short"></span></span></li>
+  </ul>
+  <div class="cu-empty" *ngIf="!loading && !failed && items.length === 0">
+    <span class="cu-empty__icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+    <p>{{ key('empty') | translate }}</p>
+    <a class="btn-primary" *ngIf="kind === 'favorites' || kind === 'viewers'" routerLink="/search" data-testid="empty-action">{{ 'customerApp.emptyActions.browse' | translate }}</a>
+  </div>
+
+  <ul class="people__list" *ngIf="items.length > 0">
+    <li class="person" *ngFor="let item of items; trackBy: trackItem">
+      <a class="person__photo" *ngIf="kind !== 'blocked'" [routerLink]="['/members', item.profileId]" [attr.aria-label]="item.fullName">
+        <app-profile-photo [profileId]="item.profileId" [photoId]="item.photoId" [alt]="item.fullName"></app-profile-photo>
+      </a>
+      <div class="person__body">
+        <a class="person__name" *ngIf="kind !== 'blocked'; else plainName" [routerLink]="['/members', item.profileId]">{{ item.fullName }}</a>
+        <ng-template #plainName><span class="person__name">{{ item.fullName }}</span></ng-template>
+        <span class="person__when" *ngIf="item.when">{{ key('when') | translate: { date: (item.when | date: 'mediumDate') } }}</span>
+        <span class="person__reward" *ngIf="kind === 'referrals'">
+          {{ (item.rewardCredits !== null ? 'customerApp.connections.referrals.reward' : 'customerApp.connections.referrals.pending') | translate: { credits: item.rewardCredits } }}
+        </span>
+      </div>
+      <div class="person__actions">
+        <button type="button" class="btn-secondary" *ngIf="kind === 'favorites' || kind === 'blocked'" [disabled]="actingId === item.profileId" (click)="act(item)">
+          {{ key('action') | translate }}
+        </button>
+      </div>
+    </li>
+  </ul>
+
+  <nav class="cu-pager" *ngIf="items.length > 0 && (page > 0 || hasMore)" [attr.aria-label]="'customerApp.connections.pager' | translate">
+    <button type="button" class="btn-secondary" [disabled]="page === 0 || loading" (click)="goTo(page - 1)">
+      <i class="bi bi-chevron-left flip-rtl" aria-hidden="true"></i> {{ 'customerApp.interests.previous' | translate }}
+    </button>
+    <span>{{ 'customerApp.interests.pageOf' | translate: { page: page + 1, total: total } }}</span>
+    <button type="button" class="btn-secondary" [disabled]="!hasMore || loading" (click)="goTo(page + 1)">
+      {{ 'customerApp.interests.next' | translate }} <i class="bi bi-chevron-right flip-rtl" aria-hidden="true"></i>
+    </button>
+  </nav>
+</section>

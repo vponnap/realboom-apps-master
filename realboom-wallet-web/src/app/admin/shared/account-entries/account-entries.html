@@ -1,0 +1,95 @@
+<section class="wk-panel wk-panel--flush entries">
+  <header class="wk-panel__head entries__head">
+    <h3 class="wk-panel__title">
+      <i class="bi bi-journal-text" aria-hidden="true"></i>
+      {{ 'adminWallet.entries.title' | translate }}
+      <span class="wk-chip wk-chip--mono">{{ account.accountNo }}</span>
+      <span class="wk-chip wk-chip--neutral">{{ account.accountType | walletLabel: 'accountType' | translate }}</span>
+      <span class="wk-chip wk-chip--neutral" *ngIf="showAccountApp" data-testid="entries-account-app">{{ 'adminWallet.entries.accountApp' | translate: { app: accountApp || ('adminWallet.systemAccounts.platformWide' | translate) } }}</span>
+    </h3>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+    </button>
+  </header>
+
+  <div class="entries__body">
+    <div class="wk-toolbar entries__toolbar">
+      <div class="tab-toggle" role="tablist" [attr.aria-label]="'adminWallet.entries.appTabs' | translate">
+        <button type="button" role="tab" class="tab-btn" [class.active]="app === ''" [attr.aria-selected]="app === ''" (click)="selectApp('')">
+          {{ 'adminWallet.entries.allApps' | translate }}
+        </button>
+        <button type="button" role="tab" class="tab-btn" *ngFor="let code of appCodes" [class.active]="app === code"
+                [attr.aria-selected]="app === code" (click)="selectApp(code)">
+          <span class="wk-mono">{{ code }}</span>
+        </button>
+      </div>
+      <div class="tab-toggle" role="tablist" [attr.aria-label]="'adminWallet.entries.directionTabs' | translate">
+        <button type="button" role="tab" class="tab-btn" [class.active]="direction === ''" [attr.aria-selected]="direction === ''" (click)="selectDirection('')">
+          {{ 'walletAdminShared.fields.all' | translate }}
+        </button>
+        <button type="button" role="tab" class="tab-btn" *ngFor="let d of directions" [class.active]="direction === d"
+                [attr.aria-selected]="direction === d" (click)="selectDirection(d)">
+          {{ (d === 'CREDIT' ? 'adminWallet.entries.creditLedger' : 'adminWallet.entries.debitLedger') | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div class="wk-strip entries__totals" *ngIf="perApp.length">
+      <div class="wk-strip__item">
+        <span class="wk-field__label">{{ 'adminWallet.entries.totalCredit' | translate }}</span>
+        <strong class="wk-num">{{ totals.credit | walletMoney }}</strong>
+      </div>
+      <div class="wk-strip__item">
+        <span class="wk-field__label">{{ 'adminWallet.entries.totalDebit' | translate }}</span>
+        <strong class="wk-num">{{ totals.debit | walletMoney }}</strong>
+      </div>
+      <div class="wk-strip__item">
+        <span class="wk-field__label">{{ 'adminWallet.fields.balance' | translate }}</span>
+        <strong class="wk-num">{{ account.balance | walletMoney }}</strong>
+      </div>
+    </div>
+
+    <app-loading-state *ngIf="loading && !rows.length"></app-loading-state>
+    <rou-common-table
+      [columns]="columns"
+      [rows]="rows"
+      [isLoading]="loading"
+      [hasError]="!!errorMessage"
+      [errorMessage]="errorMessage"
+      [emptyMessage]="'adminWallet.entries.empty' | translate"
+      [showActionsColumn]="false">
+      <ng-template rouCell="postedAt" let-e>{{ e.postedAt | rouDate: 'medium' }}</ng-template>
+      <ng-template rouCell="journalType" let-e>
+        {{ e.journalType | walletLabel: 'journalType' | translate }}
+        <a *ngIf="canOpenJournals; else plainId" class="wk-sub wk-mono" [routerLink]="[journalsLink, e.journalId]">{{ e.journalId }}</a>
+        <ng-template #plainId><span class="wk-sub wk-mono">{{ e.journalId }}</span></ng-template>
+      </ng-template>
+      <ng-template rouCell="direction" let-e>
+        <app-status-badge [tone]="e.direction | walletTone: directionTones" [label]="e.direction | walletLabel: 'direction' | translate"></app-status-badge>
+      </ng-template>
+      <ng-template rouCell="amount" let-e>{{ e.amount | walletMoney }}</ng-template>
+      <ng-template rouCell="appCode" let-e><span class="wk-mono">{{ e.appCode }}</span></ng-template>
+      <ng-template rouCell="balanceAfter" let-e>{{ e.balanceAfter | walletMoney }}</ng-template>
+      <ng-template rouCell="reference" let-e>
+        <span *ngIf="e.description">{{ e.description }}</span>
+        <span class="wk-sub wk-mono" *ngIf="e.referenceType || e.referenceId">{{ e.referenceType }} {{ e.referenceId }}</span>
+        <span class="wk-sub" *ngIf="e.counterpartyUserId">{{ 'adminWallet.fields.counterparty' | translate }}: <span class="wk-mono">{{ e.counterpartyUserId }}</span></span>
+      </ng-template>
+      <ng-template rouCell="status" let-e>
+        <app-status-badge [tone]="e.journalStatus | walletTone: journalStatusTones" [label]="e.journalStatus | walletLabel: 'journalStatus' | translate"></app-status-badge>
+      </ng-template>
+    </rou-common-table>
+
+    <rou-table-footer
+      [page]="page - 1"
+      [size]="pageSize"
+      [itemCount]="rows.length"
+      [hasMore]="page * pageSize < total"
+      [totalItems]="total"
+      [loading]="loading"
+      [sizeOptions]="pageSizeOptions"
+      (pageChange)="onPage($event + 1)"
+      (sizeChange)="onPageSize($event)">
+    </rou-table-footer>
+  </div>
+</section>

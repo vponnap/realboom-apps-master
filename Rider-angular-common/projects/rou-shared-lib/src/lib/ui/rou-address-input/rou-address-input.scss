@@ -1,0 +1,90 @@
+.address-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.address-input__label {
+  font-weight: 600;
+  color: var(--edu-ink);
+  margin-bottom: 0;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.address-input__required {
+  color: #dc2626;
+  margin-left: 0.25rem;
+}
+
+.address-input__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.address-input__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.address-input__field--full {
+  grid-column: 1 / -1;
+}
+
+.address-input__field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--edu-muted);
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.address-input__control {
+  border: 1.5px solid var(--field-border);
+  border-radius: 10px;
+  background: var(--field-bg);
+  color: var(--field-text);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.address-input__control:focus {
+  border-color: var(--field-focus-ring, var(--rou-link, #003580));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rou-link, #003580) 12%, transparent);
+}
+
+.address-input__control::placeholder {
+  color: var(--field-placeholder);
+}
+
+.address-input__control:disabled {
+  opacity: 0.7;
+  background: var(--theme-soft-surface);
+}
+
+.address-input__error {
+  color: #b91c1c;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.is-disabled {
+  opacity: 0.75;
+}
+
+.address-input.is-compact .address-input__grid {
+  gap: 0.5rem;
+}
+
+.address-input.is-compact .address-input__control {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 576px) {
+  .address-input__grid {
+    grid-template-columns: 1fr;
+  }
+}

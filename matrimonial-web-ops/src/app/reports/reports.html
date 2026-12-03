@@ -1,0 +1,81 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.reports.kicker' | translate"
+  [title]="'matrimonyOps.reports.title' | translate"
+  [subtitle]="'matrimonyOps.reports.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.reports.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="reports"></app-screen-help>
+
+<div class="tab-toggle">
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab === 'pending'"
+    (click)="setTab('pending')"
+  >
+    {{ 'matrimonyOps.reports.tabs.pending' | translate }}
+  </button>
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab === 'all'"
+    (click)="setTab('all')"
+  >
+    {{ 'matrimonyOps.reports.tabs.all' | translate }}
+  </button>
+</div>
+
+<rou-common-table
+  [columns]="columns"
+  [rows]="reports"
+  [isLoading]="loading"
+  [hasError]="!!errorMessage"
+  [errorMessage]="errorMessage ?? ''"
+  [emptyMessage]="emptyMessage"
+  [showActionsColumn]="canActOnRows"
+>
+  <ng-template #rowActions let-report>
+    @if (report.status === 'PENDING') {
+      <button
+        *rouHasPrivilege="privileges.dismiss"
+        type="button"
+        class="row-action-btn"
+        [disabled]="actingId === report.id"
+        (click)="dismiss(report)"
+        [title]="'matrimonyOps.reports.action.dismiss' | translate"
+      >
+        <i class="bi bi-slash-circle"></i>
+      </button>
+      <button
+        *rouHasPrivilege="privileges.action"
+        type="button"
+        class="row-action-btn danger"
+        [disabled]="actingId === report.id"
+        (click)="takeAction(report)"
+        [title]="'matrimonyOps.reports.action.takeAction' | translate"
+      >
+        <i class="bi bi-shield-exclamation"></i>
+      </button>
+    } @else {
+      <span class="text-muted">—</span>
+    }
+  </ng-template>
+</rou-common-table>
+<rou-table-footer
+  [page]="page"
+  [size]="size"
+  [itemCount]="reports.length"
+  [hasMore]="hasMore"
+  [totalItems]="totalItems"
+  [loading]="loading"
+  [sizeOptions]="sizeOptions"
+  (pageChange)="goToPage($event)"
+  (sizeChange)="changeSize($event)"
+></rou-table-footer>

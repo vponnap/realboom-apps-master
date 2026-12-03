@@ -1,0 +1,109 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'jacoco'
+}
+
+group = 'com.railcab'
+version = '0.0.1'
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+repositories { mavenCentral() }
+
+dependencies {
+    // Batch engine (job/step/chunk, restartable JobRepository on JDBC).
+    implementation 'org.springframework.boot:spring-boot-starter-batch-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Elasticsearch: the same Boot autoconfiguration Rider_SearchAPI uses (spring.elasticsearch.*), so the client,
+    // the converter and therefore the stored JSON are identical.
+    implementation 'org.springframework.boot:spring-boot-starter-data-elasticsearch'
+
+    // Source databases. MongoDB through the plain driver (named connections are built from configuration, not from
+    // Boot's single auto-configured client); JDBC through Hikari. PostgreSQL and MySQL drivers ship; any other JDBC
+    // driver is dropped into the drivers directory (see README).
+    implementation 'org.mongodb:mongodb-driver-sync'
+    runtimeOnly 'org.postgresql:postgresql'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // Metrics: Micrometer, pushed over OTLP (a one-shot process cannot be scraped).
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    // Boot 4.1 only auto-configures the OTLP metrics registry when this starter (OpenTelemetry resource + OTLP registry) is present.
+    implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
+    implementation 'io.micrometer:micrometer-registry-otlp'
+
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
+    // H2 for the dev profile's in-memory batch metadata (bootRun only; never in the jar).
+    developmentOnly 'com.h2database:h2'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'com.h2database:h2'
+    // Real PostgreSQL for the JDBC reader / metadata tests (embedded binaries, no Docker), same artifact as Rider_AuditService.
+    testImplementation 'io.zonky.test:embedded-postgres:2.0.7'
+    // The default binaries cover x86-64 only. This one lets the test also run on an ARM Linux build server; elsewhere it is not used.
+    testRuntimeOnly 'io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8:14.10.1'
+    // Real MongoDB for the Mongo reader tests: the flapdoodle core (the spring4x artifact the other services use also brings a Boot auto-configuration this batch app does not want).
+    testImplementation 'de.flapdoodle.embed:de.flapdoodle.embed.mongo:4.24.0'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+tasks.named('jar') { enabled = false }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-parameters', '-Xlint:all,-processing,-serial'] }
+
+// PropertiesLauncher lets operators add a JDBC driver for another database without rebuilding the image:
+// java -Dloader.path=/app/drivers -jar app.jar
+tasks.named('bootJar') {
+    manifest {
+        attributes 'Main-Class': 'org.springframework.boot.loader.launch.PropertiesLauncher'
+    }
+}
+
+tasks.named('javadoc') {
+    source = sourceSets.main.allJava
+    classpath = sourceSets.main.compileClasspath
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
+
+// ── Code coverage (JaCoCo) ───────────────────────────────────────────────────────────────────────
+// Run:  ./gradlew test jacocoTestReport      HTML report: build/reports/jacoco/test/html/index.html
+//       (XML for CI/Sonar: build/reports/jacoco/test/jacocoTestReport.xml)
+// Coverage is produced only when jacocoTestReport is asked for, so a plain `./gradlew test` is not slowed down.
+jacoco {
+    toolVersion = '0.8.13' // first line of releases with full Java 21+ support on current JDKs
+}
+
+tasks.named('jacocoTestReport') {
+    // mustRunAfter, not dependsOn: as a finalizer of `test` it must still run when a test fails
+    mustRunAfter tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+}
+
+// With -Pcoverage the report is written even when a test fails (known failures would otherwise stop `jacocoTestReport`).
+// Without it a plain `./gradlew test` stays as fast as before.
+tasks.named('test') {
+    if (project.hasProperty('coverage') || gradle.startParameter.taskNames.any { it == 'coverage' || it.endsWith(':coverage') }) {
+        finalizedBy tasks.named('jacocoTestReport')
+    }
+}
+
+// One-word entry point: ./gradlew coverage  (runs the tests, then writes build/reports/jacoco/test/html/index.html even if a test fails)
+tasks.register('coverage') {
+    group = 'verification'
+    description = 'Runs the tests and writes the JaCoCo coverage report (HTML + XML).'
+    // jacocoTestReport is attached to `test` as a finalizer (see above), so it also runs when a test fails
+    dependsOn tasks.named('test')
+}

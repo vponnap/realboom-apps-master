@@ -1,0 +1,168 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.activations.kicker' | translate"
+  [title]="'matrimonyOps.activations.title' | translate"
+  [subtitle]="'matrimonyOps.activations.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.shared.common.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="activations"></app-screen-help>
+
+<div class="activations-grid">
+  <div class="card list-card">
+    <h4><i class="bi bi-hourglass-split"></i> {{ 'matrimonyOps.activations.awaiting' | translate }}</h4>
+
+    <div class="source-filter" role="group" [attr.aria-label]="'matrimonyOps.activations.filter.label' | translate" data-testid="source-filter">
+      @for (source of sourceFilters; track $index) {
+        <button
+          type="button"
+          class="source-chip"
+          [class.source-chip--active]="sourceFilter === source"
+          [attr.aria-pressed]="sourceFilter === source"
+          [attr.data-testid]="'source-' + (source ?? 'ALL')"
+          (click)="filterBySource(source)"
+        >
+          {{ (source ? sourceKeys[source] : 'matrimonyOps.activations.filter.all') | translate }}
+        </button>
+      }
+    </div>
+
+    <rou-common-table
+      [columns]="columns"
+      [rows]="customers"
+      [isLoading]="loading"
+      [emptyMessage]="emptyMessageKey | translate"
+      actionsLabel=" "
+      [showActionsColumn]="canActivate"
+    >
+      <ng-template #rowActions let-customer>
+        @if (selected?.userId === customer.userId) {
+          <span class="text-muted"><i class="bi bi-check2"></i> {{ 'matrimonyOps.activations.selected' | translate }}</span>
+        } @else {
+          <button type="button" *rouHasPrivilege="'MATRIMONY_CUSTOMER_ACTIVATE'" class="btn-secondary" (click)="select(customer)">{{ 'matrimonyOps.activations.activate' | translate }}</button>
+        }
+      </ng-template>
+    </rou-common-table>
+    <rou-table-footer
+      [page]="page"
+      [size]="size"
+      [itemCount]="customers.length"
+      [hasMore]="hasMore"
+      [totalItems]="totalItems"
+      [loading]="loading"
+      [sizeOptions]="sizeOptions"
+      (pageChange)="goToPage($event)"
+      (sizeChange)="changeSize($event)"
+    ></rou-table-footer>
+  </div>
+
+  <div class="card form-card">
+    @if (selected) {
+      <h4><i class="bi bi-cash-coin"></i> {{ 'matrimonyOps.activations.activateTitle' | translate: { name: selected.fullName ?? selected.email } }}</h4>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-group">
+          @if (selected.collectedDetails) {
+            <div class="collected-box">
+              <i class="bi bi-person-check"></i>
+              <span>
+                {{
+                  'matrimonyOps.activations.agentCollected'
+                    | translate
+                      : {
+                          amount: (selected.collectedAmount | rouMoney: selectedCurrency),
+                          details: selected.collectedDetails
+                        }
+                }}
+              </span>
+            </div>
+          } @else if (selected.registrationSource === 'SELF') {
+            <div class="collected-box" data-testid="self-registered-note">
+              <i class="bi bi-person-plus"></i>
+              <span>{{ 'matrimonyOps.activations.selfRegistered' | translate }}</span>
+            </div>
+          } @else if (hasOnboardingFee(selected)) {
+            <div class="collected-box">
+              <i class="bi bi-info-circle"></i>
+              <span>
+                {{
+                  'matrimonyOps.activations.onboardingFee'
+                    | translate: { amount: (selected.onboardingFeeAmount | rouMoney) }
+                }}
+              </span>
+            </div>
+          }
+
+          @if (plans.length > 0) {
+            <div class="form-group">
+              <label for="planId">{{ 'matrimonyOps.activations.plan' | translate }}</label>
+              <select id="planId" class="form-control" formControlName="planId" (change)="onPlanChange()">
+                <option value="">{{ 'matrimonyOps.activations.planNone' | translate }}</option>
+                @for (plan of plans; track plan.id) {
+                  <option [value]="plan.id">{{ planLabel(plan) }}</option>
+                }
+              </select>
+              @if (chosenPlan) {
+                <small class="form-hint">{{ 'matrimonyOps.activations.planAmountFixed' | translate: { days: chosenPlan.durationDays } }}</small>
+                <ul class="plan-includes">
+                  @for (line of chosenBenefits; track $index) {
+                    <li><i class="bi bi-check-circle-fill"></i> {{ line.key ? (line.key | translate: line.params) : line.text }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="amountReceived">{{ 'matrimonyOps.activations.amountReceived' | translate: { currency: selectedCurrency } }}</label>
+            <rou-amount-input inputId="amountReceived" valueMode="number" [showLabel]="false" [currency]="selectedCurrency"
+                              [label]="'matrimonyOps.activations.amountReceived' | translate: { currency: selectedCurrency }"
+                              formControlName="amountReceived"></rou-amount-input>
+          </div>
+
+          <label for="paymentReference">{{ 'matrimonyOps.activations.paymentReference' | translate }}</label>
+          <textarea
+            id="paymentReference"
+            class="form-control"
+            rows="3"
+            formControlName="paymentReference"
+            [placeholder]="'matrimonyOps.activations.paymentReferencePlaceholder' | translate"
+          ></textarea>
+          @if (form.controls.paymentReference.invalid && form.controls.paymentReference.touched) {
+            <div class="field-error">{{ 'matrimonyOps.activations.paymentReferenceRequired' | translate }}</div>
+          }
+        </div>
+
+        @if (errorMessage) {
+          <div class="form-error">{{ errorMessage }}</div>
+        }
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" (click)="cancel()">{{ 'matrimonyOps.shared.common.cancel' | translate }}</button>
+          <button type="submit" class="btn-primary" [disabled]="activating">
+            @if (activating) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            {{ 'matrimonyOps.activations.confirmActivate' | translate }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div class="empty-state">
+        <i class="bi bi-hand-index"></i>
+        <p>{{ 'matrimonyOps.activations.pickCustomer' | translate }}</p>
+      </div>
+    }
+
+    <div class="note-box">
+      <i class="bi bi-info-circle"></i>
+      <span>
+        {{ 'matrimonyOps.activations.auditNote' | translate }}
+      </span>
+    </div>
+  </div>
+</div>

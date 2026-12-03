@@ -1,0 +1,24 @@
+<div class="idle-dialog warning">
+  <div class="dialog-header">
+    <div class="dialog-icon">
+      <i class="bi" [ngClass]="isWarning ? 'bi-hourglass-split' : 'bi-lock'"></i>
+    </div>
+    <div>
+      <h2>{{ (isWarning ? i18n.warningTitle : i18n.expiredTitle) | translate }}</h2>
+      <p *ngIf="isWarning">
+        {{ i18n.warningMessage | translate: { seconds: (data.secondsLeft$ | async) } }}
+      </p>
+      <p *ngIf="!isWarning">{{ i18n.expiredMessage | translate }}</p>
+    </div>
+  </div>
+
+  <div class="dialog-actions">
+    <ng-container *ngIf="isWarning; else expiredActions">
+      <button type="button" class="btn btn-cancel" (click)="logout()">{{ i18n.logout | translate }}</button>
+      <button type="button" class="btn btn-confirm" (click)="stay()" cdkFocusInitial>{{ i18n.stayActive | translate }}</button>
+    </ng-container>
+    <ng-template #expiredActions>
+      <button type="button" class="btn btn-confirm" (click)="dismiss()" cdkFocusInitial>{{ i18n.loginAgain | translate }}</button>
+    </ng-template>
+  </div>
+</div>

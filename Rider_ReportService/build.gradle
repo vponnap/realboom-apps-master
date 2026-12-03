@@ -1,0 +1,259 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.railcab'
+version = '0.0.1'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+// Security pins carried over unchanged from the original Report Hub build (CVE overrides). They are
+// deliberately kept while the service stays on the Spring Boot 3.4 line; a Boot 4 upgrade is a later decision
+// (see docs/MIGRATION.md, "Follow-ups") and would make most of these pins unnecessary.
+configurations.all {
+    resolutionStrategy {
+        force 'com.google.guava:guava:32.0.0-jre'
+        force 'org.springframework:spring-beans:6.2.10'
+        force 'org.springframework:spring-aop:6.2.10'
+        force 'org.springframework:spring-expression:6.2.10'
+        force 'org.springframework:spring-core:6.2.10'
+        force 'org.springframework:spring-test:6.2.10'
+        force 'org.springframework:spring-web:6.2.10'
+        force 'org.springframework:spring-webmvc:6.2.10'
+        force 'org.springframework.security:spring-security-crypto:6.5.0'
+        eachDependency { details ->
+            if (details.requested.group == 'org.bouncycastle' && details.requested.name == 'bcprov-jdk18on') {
+                details.useVersion '1.81'
+                details.because 'Fixes CVE-2024-29857'
+            }
+            // Every Spring Framework module follows the patched version (CVE-2025-41234 response splitting,
+            // CVE-2025-41242 path traversal in spring-webmvc).
+            if (details.requested.group == 'org.springframework' && details.requested.name.startsWith('spring-')
+                    && details.requested.version != '6.2.10') {
+                details.useVersion '6.2.10'
+                details.because 'Fixes CVE-2025-41234 and CVE-2025-41242'
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    tomcatVersion = '11.0.10'
+}
+
+dependencies {
+    // ---- Web, security, validation, observability -------------------------------------------------------------
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation('org.springframework.boot:spring-boot-starter-web') {
+        exclude group: 'org.springframework', module: 'spring-web'
+        exclude group: 'org.springframework', module: 'spring-webmvc'
+        exclude group: 'org.springframework', module: 'spring-aop'
+        exclude group: 'org.springframework', module: 'spring-beans'
+        exclude group: 'org.springframework', module: 'spring-expression'
+    }
+    implementation('org.springframework:spring-web:6.2.10') {
+        exclude group: 'org.springframework', module: 'spring-beans'
+        exclude group: 'org.springframework', module: 'spring-aop'
+        exclude group: 'org.springframework', module: 'spring-expression'
+    }
+    implementation('org.springframework:spring-webmvc:6.2.10') {
+        exclude group: 'org.springframework', module: 'spring-web'
+        exclude group: 'org.springframework', module: 'spring-aop'
+        exclude group: 'org.springframework', module: 'spring-beans'
+        exclude group: 'org.springframework', module: 'spring-expression'
+        exclude group: 'org.springframework', module: 'spring-context'
+    }
+    implementation('org.springframework:spring-aop:6.2.10') {
+        exclude group: 'org.springframework', module: 'spring-beans'
+        exclude group: 'org.springframework', module: 'spring-expression'
+    }
+    implementation 'org.springframework:spring-beans:6.2.10'
+    implementation 'org.springframework:spring-expression:6.2.10'
+    implementation 'org.springframework:spring-core:6.2.10'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    // MockMultipartFile is used by the default-logo upload (kept from the original build).
+    implementation 'org.springframework:spring-test:6.2.10'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9'
+    implementation 'io.micrometer:micrometer-registry-prometheus:1.15.0'
+    // Distributed tracing: same OTLP property family as Rider_UAM / Rider_DMS (management.otlp.tracing.*).
+    implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+    implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
+    implementation 'org.owasp.encoder:encoder:1.2.3'
+    implementation 'javax.validation:validation-api:2.0.0.Final'
+
+    // Embedded Tomcat pinned to a patched version (kept from the original build).
+    implementation("org.apache.tomcat.embed:tomcat-embed-core:${tomcatVersion}") {
+        exclude group: 'org.apache.tomcat', module: 'tomcat-annotations-api'
+    }
+    implementation "org.apache.tomcat.embed:tomcat-embed-websocket:${tomcatVersion}"
+    implementation "org.apache.tomcat.embed:tomcat-embed-el:${tomcatVersion}"
+    implementation "org.apache.tomcat:tomcat-annotations-api:${tomcatVersion}"
+
+    // ---- Persistence: MongoDB (default) and JPA (profile "jpa"), Redis. Search is Rider_SearchAPI's job, through its Redis stream. ----
+    implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'jakarta.json:jakarta.json-api:2.1.2'
+    // Relational persistence (profile "jpa") targets PostgreSQL; the schema is created by Flyway migrations.
+    // Also compile-time: the PostgreSQL report data source reads PGobject (json/jsonb) values.
+    implementation 'org.postgresql:postgresql'
+    // MySQL report data source (customer-configured JDBC source, not the service's own store).
+    implementation 'com.mysql:mysql-connector-j'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+
+    // ---- Data sources: Dremio over Arrow Flight SQL ----------------------------------------------------------
+    implementation 'org.apache.arrow:flight-sql:18.3.0'
+    implementation 'org.apache.arrow:arrow-vector:18.3.0'
+    implementation 'org.apache.arrow:arrow-memory-core:18.3.0'
+    implementation 'org.apache.arrow:arrow-memory-netty:18.3.0'
+
+    // ---- Report generation and delivery ----------------------------------------------------------------------
+    implementation 'com.itextpdf:itextpdf:5.5.13.3'            // AGPL, see docs/MIGRATION.md licence flags
+    implementation 'com.github.librepdf:openpdf:1.3.30'
+    // HTML report templates (template kind HTML): admin-written HTML+CSS -> logic-less fill -> sanitise -> PDF.
+    // Licences (docs/MIGRATION.md): OpenHTMLtoPDF LGPL-2.1 (used unmodified as a library), PDFBox Apache-2.0,
+    // ICU4J Unicode/ICU licence, JMustache BSD-3, jsoup MIT. Versions pinned; ICU4J and PDFBox lifted above the
+    // versions OpenHTMLtoPDF declares so the bidi/Arabic shaping and PDF parser carry current fixes.
+    implementation 'io.github.openhtmltopdf:openhtmltopdf-pdfbox:1.1.37'
+    implementation 'io.github.openhtmltopdf:openhtmltopdf-rtl-support:1.1.37'
+    implementation 'io.github.openhtmltopdf:openhtmltopdf-slf4j:1.1.37'
+    implementation 'org.apache.pdfbox:pdfbox:3.0.5'
+    implementation 'com.ibm.icu:icu4j:74.2'
+    implementation 'com.samskivert:jmustache:1.16'
+    implementation 'org.jsoup:jsoup:1.21.1'
+    implementation 'org.apache.poi:poi-ooxml:5.4.1'
+    implementation 'org.apache.commons:commons-csv:1.10.0'
+    implementation 'org.apache.commons:commons-lang3:3.18.0'
+    implementation 'org.apache.commons:commons-configuration2:2.12.0'
+    implementation 'com.fasterxml.woodstox:woodstox-core:6.6.1'
+    implementation 'com.jcraft:jsch:0.1.55'                    // SFTP delivery (old, see licence/dependency flags)
+    implementation 'com.sun.mail:jakarta.mail:2.0.1'
+    implementation 'com.amazonaws:aws-java-sdk-s3:1.12.700'    // AWS SDK v1 and v2 side by side (see flags)
+    implementation 'software.amazon.awssdk:s3:2.25.69'
+    implementation 'com.google.cloud:google-cloud-storage:2.52.3'
+    runtimeOnly 'io.perfmark:perfmark-api:0.27.0'
+
+    // ---- HTTP clients, JSON, crypto, JWT ---------------------------------------------------------------------
+    implementation 'com.mashape.unirest:unirest-java:1.4.9'    // old, see flags
+    implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+    implementation 'org.apache.httpcomponents:httpmime:4.5.14'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.0'
+    implementation 'org.json:json:20250107'
+    implementation 'com.google.guava:guava:32.0.0-jre'
+    implementation('org.springframework.security:spring-security-rsa:1.1.1') {
+        exclude group: 'org.bouncycastle', module: 'bcprov-jdk18on'
+        exclude group: 'org.springframework', module: 'spring-core'
+        exclude group: 'org.springframework.security', module: 'spring-security-crypto'
+    }
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.81'
+    implementation 'org.springframework.security:spring-security-crypto:6.5.0'
+
+    // ---- Platform: discovery, secrets, resilience ------------------------------------------------------------
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+    implementation 'org.springframework.cloud:spring-cloud-starter'
+    // Opt-in through the "vault" Spring profile (application-vault.properties).
+    implementation 'org.springframework.cloud:spring-cloud-starter-vault-config'
+    implementation 'io.github.resilience4j:resilience4j-spring-boot3'
+    implementation 'io.github.resilience4j:resilience4j-retry'
+    implementation 'io.github.resilience4j:resilience4j-circuitbreaker'
+
+    compileOnly 'org.projectlombok:lombok:1.18.38'
+    annotationProcessor 'org.projectlombok:lombok:1.18.38'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
+    // ---- Tests -----------------------------------------------------------------------------------------------
+    testImplementation('org.springframework.boot:spring-boot-starter-test') {
+        exclude group: 'org.springframework', module: 'spring-core'
+        exclude group: 'org.springframework', module: 'spring-test'
+    }
+    testImplementation 'org.springframework:spring-test:6.2.10'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.3.0'
+    // Real PostgreSQL for the JPA adapter tests (embedded binaries, no Docker), real MongoDB for the Mongo adapter tests.
+    testImplementation 'io.zonky.test:embedded-postgres:2.0.7'
+    // The default binaries cover x86-64 only. This one lets the test also run on an ARM Linux build server; elsewhere it is not used.
+    testRuntimeOnly 'io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8:14.10.1'
+    testImplementation 'de.flapdoodle.embed:de.flapdoodle.embed.mongo.spring3x:4.24.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+    imports {
+        // Spring Cloud train that matches Spring Boot 3.4.x.
+        mavenBom 'org.springframework.cloud:spring-cloud-dependencies:2024.0.1'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += '-parameters'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    // Apache Arrow (Dremio Flight) reaches into java.nio internals; the tests that build Arrow vectors need it opened.
+    jvmArgs '--add-opens=java.base/java.nio=ALL-UNNAMED'
+}
+
+// Only the executable boot jar is produced, so the Dockerfile's COPY build/libs/*.jar picks exactly one file.
+tasks.named('jar') {
+    enabled = false
+}
+
+// ── Code coverage (JaCoCo) ───────────────────────────────────────────────────────────────────────
+// Run:  ./gradlew coverage      HTML report: build/reports/jacoco/test/html/index.html
+//       (XML for CI/Sonar: build/reports/jacoco/test/jacocoTestReport.xml)
+// Coverage is produced only when `coverage` (or -Pcoverage) is asked for, so a plain `./gradlew test` is not slowed down.
+apply plugin: 'jacoco'
+
+jacoco {
+    toolVersion = '0.8.13' // first line of releases with full Java 21+ support on current JDKs
+}
+
+tasks.named('jacocoTestReport') {
+    // mustRunAfter, not dependsOn: as a finalizer of `test` it must still run when a test fails
+    mustRunAfter tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+}
+
+// With the one-word `coverage` task (or -Pcoverage) the report is written even when a test fails.
+tasks.named('test') {
+    if (project.hasProperty('coverage') || gradle.startParameter.taskNames.any { it == 'coverage' || it.endsWith(':coverage') }) {
+        finalizedBy tasks.named('jacocoTestReport')
+    }
+}
+
+// One-word entry point: ./gradlew coverage  (runs the tests, then writes the JaCoCo report even if a test fails)
+tasks.register('coverage') {
+    group = 'verification'
+    description = 'Runs the tests and writes the JaCoCo coverage report (HTML + XML).'
+    dependsOn tasks.named('test')
+}

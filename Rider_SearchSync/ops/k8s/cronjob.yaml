@@ -1,0 +1,218 @@
+# Scheduled runs of Rider_SearchSync. Each CronJob starts one pod that runs the listed jobs one after the other and exits;
+# the pod's exit code is the result (0 ok; 1 failed; 2 invalid; 3 rejected records; 4 safety abort; 5 parity mismatch).
+#
+# Prerequisites (not in this file):
+#   * Secret railcab-search-sync-secrets with: searchsync-db-password, elasticsearch-username, elasticsearch-password, and the
+#     source credentials this file references (uam-mongodb-uri, uam-postgres-url, uam-postgres-username, uam-postgres-password, ...).
+#   * The PostgreSQL batch metadata database (SEARCHSYNC_DB_URL) with a user that may create tables on the first run.
+#   * Read-only database accounts for the sources.
+#   * An index on every updated-at column that an INCREMENTAL job reads (README, "Indexes for incremental runs").
+# Apply only to a test environment first. Nothing here grants any privilege: the service has no HTTP endpoint.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: railcab-search-sync-config
+data:
+  ELASTICSEARCH_URL: http://railcab-elasticsearch:9200
+  SEARCH_INDEX_NAME: railcab-search
+  SEARCHSYNC_DB_URL: jdbc:postgresql://railcab-postgres:5432/searchsync
+  SEARCHSYNC_DB_USER: searchsync
+  OTLP_METRICS_ENDPOINT: http://otel-collector:4318/v1/metrics
+  UAM_MONGODB_DATABASE: railcab_uam
+---
+# Every 10 minutes: what changed in the last interval (plus the 10 minute overlap). Needs one FULL run first (it stores the watermark).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: railcab-search-sync-incremental
+  labels:
+    app: railcab-search-sync
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid            # never two runs of the same jobs at once (there is no distributed lock)
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0                  # a failed run is read by a human or caught by the next tick; exit codes 2-5 must not be retried blindly
+      activeDeadlineSeconds: 1800
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: railcab-search-sync
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: sync
+              image: railcab-search-sync:latest
+              imagePullPolicy: IfNotPresent
+              args:
+                - --job=uam-user-mongo,uam-role-mongo,uam-tenant-mongo,uam-application-mongo,uam-api-client-mongo,uam-security-policy-mongo
+                - --mode=INCREMENTAL
+              envFrom:
+                - configMapRef:
+                    name: railcab-search-sync-config
+              env:
+                - name: SEARCHSYNC_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: searchsync-db-password}
+                - name: ELASTICSEARCH_USERNAME
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: elasticsearch-username}
+                - name: ELASTICSEARCH_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: elasticsearch-password}
+                - name: UAM_MONGODB_URI
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: uam-mongodb-uri}
+              resources:
+                requests: {cpu: 100m, memory: 384Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: tmp
+              emptyDir: {}
+---
+# Nightly at 02:00 UTC: a full upsert of the models with no updated-at (documents) and a safety net for the rest.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: railcab-search-sync-full-nightly
+  labels:
+    app: railcab-search-sync
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 14400
+      ttlSecondsAfterFinished: 172800
+      template:
+        metadata:
+          labels:
+            app: railcab-search-sync
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: sync
+              image: railcab-search-sync:latest
+              imagePullPolicy: IfNotPresent
+              args:
+                - --job=uam-user-mongo,uam-role-mongo,uam-tenant-mongo,uam-application-mongo,uam-api-client-mongo,uam-security-policy-mongo,dms-document-mongo,nms-template-mongo
+                - --mode=FULL
+              envFrom:
+                - configMapRef:
+                    name: railcab-search-sync-config
+              env:
+                - name: SEARCHSYNC_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: searchsync-db-password}
+                - name: ELASTICSEARCH_USERNAME
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: elasticsearch-username}
+                - name: ELASTICSEARCH_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: elasticsearch-password}
+                - name: UAM_MONGODB_URI
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: uam-mongodb-uri}
+                - name: DMS_MONGO_URI
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: dms-mongo-uri}
+                - name: NMS_MONGO_URI
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: nms-mongo-uri}
+              resources:
+                requests: {cpu: 250m, memory: 384Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: tmp
+              emptyDir: {}
+---
+# Sundays 03:00 UTC: find documents whose source row is gone. A dry run: it reports, deletes nothing (no --confirm), and exits 4
+# if more than the allowed number of documents look stale. Read its log, then delete with the manual Job below.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: railcab-search-sync-reconcile-report
+  labels:
+    app: railcab-search-sync
+spec:
+  schedule: "0 3 * * 0"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 7200
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            app: railcab-search-sync
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+          containers:
+            - name: sync
+              image: railcab-search-sync:latest
+              args:
+                - --job=uam-user-mongo,uam-role-mongo,uam-tenant-mongo,uam-application-mongo,uam-api-client-mongo,uam-security-policy-mongo
+                - --mode=RECONCILE
+              envFrom:
+                - configMapRef:
+                    name: railcab-search-sync-config
+              env:
+                - name: SEARCHSYNC_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: searchsync-db-password}
+                - name: ELASTICSEARCH_USERNAME
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: elasticsearch-username}
+                - name: ELASTICSEARCH_PASSWORD
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: elasticsearch-password}
+                - name: UAM_MONGODB_URI
+                  valueFrom:
+                    secretKeyRef: {name: railcab-search-sync-secrets, key: uam-mongodb-uri}
+              resources:
+                requests: {cpu: 100m, memory: 384Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: tmp
+              emptyDir: {}

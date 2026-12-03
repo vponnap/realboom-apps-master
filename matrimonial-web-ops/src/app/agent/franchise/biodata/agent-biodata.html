@@ -1,0 +1,167 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.franchise.biodata.kicker' | translate"
+  [title]="'matrimonyOps.agent.franchise.biodata.title' | translate"
+  [subtitle]="'matrimonyOps.agent.franchise.biodata.subtitle' | translate"
+  [loading]="loading"
+>
+</rou-page-header>
+
+<div class="card">
+  <div class="form-group">
+    <label for="biodata-customer">{{ 'matrimonyOps.agent.franchise.biodata.customer' | translate }}</label>
+    <rou-searchable-select
+     
+      inputId="biodata-customer"
+      [(ngModel)]="profileId"
+      name="customer"
+      (ngModelChange)="selectCustomer()"
+      [allowOther]="false"
+      [placeholder]="'matrimonyOps.agent.franchise.biodata.chooseCustomer' | translate">
+      @for (customer of customers; track customer.profileId) {
+      <rou-ss-option [value]="customer.profileId" [label]="customerLabel(customer)"></rou-ss-option>
+      }
+    </rou-searchable-select>
+  </div>
+</div>
+
+@if (profileId && biodata) {
+  <div class="card" *rouHasPrivilege="privileges.recordConsent">
+    <h4><i class="bi bi-patch-check"></i> {{ 'matrimonyOps.agent.franchise.biodata.consentTitle' | translate }}</h4>
+    @if (biodata.consentGiven) {
+      <p>
+        {{ 'matrimonyOps.agent.franchise.biodata.consentGiven' | translate: { date: (biodata.consentAt | date: 'medium') } }}
+        @if (biodata.consentMode) {
+          ({{ 'matrimonyOps.agent.franchise.consentMode.' + biodata.consentMode | translate }})
+        }
+      </p>
+    } @else {
+      <p class="stat-hint">{{ 'matrimonyOps.agent.franchise.biodata.consentMissing' | translate }}</p>
+    }
+    <form [formGroup]="consentForm" (ngSubmit)="recordConsent()">
+      <div class="form-group">
+        <label for="consent-mode">{{ 'matrimonyOps.agent.franchise.biodata.consentMode' | translate }}</label>
+        <rou-searchable-select
+         
+          inputId="consent-mode"
+          formControlName="mode"
+          [allowOther]="false"
+          [placeholder]="'matrimonyOps.agent.franchise.biodata.chooseConsentMode' | translate">
+          @for (option of consentModes; track option.value) {
+          <rou-ss-option [value]="option.value" [label]="option.labelKey | translate"></rou-ss-option>
+          }
+        </rou-searchable-select>
+      </div>
+      @if (consentForm.controls.mode.value === 'SIGNED_FORM') {
+        <div class="form-group">
+          <label for="consent-evidence">{{ 'matrimonyOps.agent.franchise.biodata.evidence' | translate }}</label>
+          <input id="consent-evidence" type="text" class="form-control" maxlength="100" formControlName="evidenceDocumentId" />
+          <span class="stat-hint">{{ 'matrimonyOps.agent.franchise.biodata.evidenceHint' | translate }}</span>
+        </div>
+      }
+      <div class="actions">
+        <button type="submit" class="btn-primary" [disabled]="recording">
+          @if (recording) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          {{ (biodata.consentGiven ? 'matrimonyOps.agent.franchise.biodata.recordAgain' : 'matrimonyOps.agent.franchise.biodata.record') | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h4><i class="bi bi-card-list"></i> {{ 'matrimonyOps.agent.franchise.biodata.detailsTitle' | translate }}</h4>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <h5>{{ 'matrimonyOps.agent.franchise.biodata.sections.land' | translate }}</h5>
+      <div class="form-group">
+        <label for="bd-acres">{{ 'matrimonyOps.agent.franchise.biodata.fields.landAcres' | translate }}</label>
+        <input id="bd-acres" type="number" min="0" step="0.01" class="form-control" formControlName="landAcres" />
+      </div>
+      <div class="form-group">
+        <label for="bd-land">{{ 'matrimonyOps.agent.franchise.biodata.fields.landDetails' | translate }}</label>
+        <input id="bd-land" type="text" class="form-control" maxlength="500" formControlName="landDetails" />
+      </div>
+      <div class="form-group">
+        <label for="bd-property">{{ 'matrimonyOps.agent.franchise.biodata.fields.propertyDetails' | translate }}</label>
+        <input id="bd-property" type="text" class="form-control" maxlength="500" formControlName="propertyDetails" />
+      </div>
+
+      <h5>{{ 'matrimonyOps.agent.franchise.biodata.sections.job' | translate }}</h5>
+      <div class="form-group">
+        <label for="bd-employer">{{ 'matrimonyOps.agent.franchise.biodata.fields.employer' | translate }}</label>
+        <input id="bd-employer" type="text" class="form-control" maxlength="200" formControlName="employer" />
+      </div>
+      <div class="form-group">
+        <label for="bd-sector">{{ 'matrimonyOps.agent.franchise.biodata.fields.jobSector' | translate }}</label>
+        <rou-searchable-select inputId="bd-sector" formControlName="jobSector" [allowOther]="false" placeholder="">
+          @for (option of jobSectors; track option.value) {
+          <rou-ss-option [value]="option.value" [label]="option.labelKey | translate"></rou-ss-option>
+          }
+        </rou-searchable-select>
+      </div>
+      <div class="form-group">
+        <label for="bd-job-location">{{ 'matrimonyOps.agent.franchise.biodata.fields.jobLocation' | translate }}</label>
+        <input id="bd-job-location" type="text" class="form-control" maxlength="200" formControlName="jobLocation" />
+      </div>
+
+      <h5>{{ 'matrimonyOps.agent.franchise.biodata.sections.family' | translate }}</h5>
+      <div class="form-group">
+        <label for="bd-father">{{ 'matrimonyOps.agent.franchise.biodata.fields.fatherName' | translate }}</label>
+        <input id="bd-father" type="text" class="form-control" maxlength="200" formControlName="fatherName" />
+      </div>
+      <div class="form-group">
+        <label for="bd-father-occ">{{ 'matrimonyOps.agent.franchise.biodata.fields.fatherOccupation' | translate }}</label>
+        <input id="bd-father-occ" type="text" class="form-control" maxlength="200" formControlName="fatherOccupation" />
+      </div>
+      <div class="form-group">
+        <label for="bd-mother">{{ 'matrimonyOps.agent.franchise.biodata.fields.motherName' | translate }}</label>
+        <input id="bd-mother" type="text" class="form-control" maxlength="200" formControlName="motherName" />
+      </div>
+      <div class="form-group">
+        <label for="bd-mother-occ">{{ 'matrimonyOps.agent.franchise.biodata.fields.motherOccupation' | translate }}</label>
+        <input id="bd-mother-occ" type="text" class="form-control" maxlength="200" formControlName="motherOccupation" />
+      </div>
+      <div class="form-group">
+        <label for="bd-siblings">{{ 'matrimonyOps.agent.franchise.biodata.fields.siblings' | translate }}</label>
+        <input id="bd-siblings" type="text" class="form-control" maxlength="500" formControlName="siblings" />
+      </div>
+      <div class="form-group">
+        <label for="bd-native">{{ 'matrimonyOps.agent.franchise.biodata.fields.nativePlace' | translate }}</label>
+        <input id="bd-native" type="text" class="form-control" maxlength="200" formControlName="nativePlace" />
+      </div>
+      <div class="form-group">
+        <label for="bd-relatives">{{ 'matrimonyOps.agent.franchise.biodata.fields.relatives' | translate }}</label>
+        <input id="bd-relatives" type="text" class="form-control" maxlength="500" formControlName="relatives" />
+      </div>
+
+      <h5>{{ 'matrimonyOps.agent.franchise.biodata.sections.expectations' | translate }}</h5>
+      <div class="form-group">
+        <label for="bd-expectations">{{ 'matrimonyOps.agent.franchise.biodata.fields.expectations' | translate }}</label>
+        <textarea id="bd-expectations" class="form-control" rows="3" maxlength="1000" formControlName="expectations"></textarea>
+      </div>
+
+      <h5>{{ 'matrimonyOps.agent.franchise.biodata.sections.horoscope' | translate }}</h5>
+      <div class="form-group">
+        <label for="bd-birth-time">{{ 'matrimonyOps.agent.franchise.biodata.fields.birthTime' | translate }}</label>
+        <input id="bd-birth-time" type="text" class="form-control" maxlength="20" formControlName="birthTime" />
+      </div>
+      <div class="form-group">
+        <label for="bd-birth-place">{{ 'matrimonyOps.agent.franchise.biodata.fields.birthPlace' | translate }}</label>
+        <input id="bd-birth-place" type="text" class="form-control" maxlength="200" formControlName="birthPlace" />
+      </div>
+      <div class="form-group">
+        <label for="bd-horoscope">{{ 'matrimonyOps.agent.franchise.biodata.fields.horoscopeDocumentId' | translate }}</label>
+        <input id="bd-horoscope" type="text" class="form-control" maxlength="100" formControlName="horoscopeDocumentId" />
+      </div>
+
+      <div class="actions" *rouHasPrivilege="privileges.updateBiodata">
+        <button type="submit" class="btn-primary" [disabled]="saving">
+          @if (saving) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          {{ 'matrimonyOps.agent.franchise.common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

@@ -1,0 +1,13 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: realboom-email
+    receivers:
+      - uid: realboom-email
+        type: email
+        settings:
+          # Comma or semicolon separated. Comes from the ALERT_EMAIL_TO environment variable of the Grafana container
+          # (the Observability pipeline sets it; by default the SMTP account itself).
+          addresses: ${ALERT_EMAIL_TO}
+          singleEmail: false
+        disableResolveMessage: false

@@ -1,0 +1,46 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminTrainPnr.kicker' | translate"
+  [title]="'adminTrainPnr.title' | translate"
+  [subtitle]="'adminTrainPnr.subtitle' | translate"></rou-page-header>
+<rou-screen-help screen="adminTrainPnr"></rou-screen-help>
+
+<form class="wk-filters" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="wk-filter-row">
+  <div class="wk-field wk-field--grow">
+    <label class="form-label" for="pnr-input">{{ 'adminTrainPnr.label' | translate }}</label>
+    <input id="pnr-input" class="form-control" formControlName="pnr" inputmode="numeric" autocomplete="off"
+      [maxlength]="pnrLength" [placeholder]="'adminTrainPnr.placeholder' | translate" />
+    <small class="wk-field__error" *ngIf="form.controls.pnr.touched && form.controls.pnr.invalid">
+      {{ 'adminTrainPnr.errors.invalid' | translate }}
+    </small>
+  </div>
+  <button type="submit" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="loading">
+    <i class="bi bi-search" aria-hidden="true"></i> {{ 'adminTrainPnr.check' | translate }}
+  </button>
+  </div>
+</form>
+
+<app-loading-state *ngIf="loading" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+<div class="wk-note wk-note--danger" role="alert" *ngIf="errorMessage"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ errorMessage }}</div>
+
+<section class="wk-panel" *ngIf="result as r">
+  <header class="wk-panel__head">
+    <h3 class="wk-panel__title"><i class="bi bi-train-front" aria-hidden="true"></i> {{ r.trainNumber }} {{ r.trainName }}</h3>
+    <span class="wk-chip wk-chip--brand wk-chip--mono">{{ r.pnrNumber }}</span>
+  </header>
+  <dl class="pnr-facts">
+    <div><dt>{{ 'adminTrainPnr.result.journeyDate' | translate }}</dt><dd>{{ r.journeyDate || ('adminShared.fields.none' | translate) }}</dd></div>
+    <div><dt>{{ 'adminTrainPnr.result.class' | translate }}</dt><dd>{{ r.journeyClass || ('adminShared.fields.none' | translate) }}</dd></div>
+    <div><dt>{{ 'adminTrainPnr.result.from' | translate }}</dt><dd>{{ station(r.sourceStationName, r.sourceStation) || ('adminShared.fields.none' | translate) }}</dd></div>
+    <div><dt>{{ 'adminTrainPnr.result.to' | translate }}</dt><dd>{{ station(r.destinationStationName, r.destinationStation) || ('adminShared.fields.none' | translate) }}</dd></div>
+    <div><dt>{{ 'adminTrainPnr.result.boarding' | translate }}</dt><dd>{{ station(r.boardingPointName, r.boardingPoint) || ('adminShared.fields.none' | translate) }}</dd></div>
+    <div><dt>{{ 'adminTrainPnr.result.reservedUpto' | translate }}</dt><dd>{{ station(r.reservationUptoName, r.reservationUpto) || ('adminShared.fields.none' | translate) }}</dd></div>
+    <div><dt>{{ 'adminTrainPnr.result.chart' | translate }}</dt><dd>{{ r.chartStatus || ('adminShared.fields.none' | translate) }}</dd></div>
+    <div><dt>{{ 'adminTrainPnr.result.passengers' | translate }}</dt><dd>{{ r.numberOfPassengers ?? passengers.length }}</dd></div>
+  </dl>
+
+  <rou-common-table [columns]="passengerColumns" [rows]="passengers" [showActionsColumn]="false"
+    [emptyMessage]="'adminTrainPnr.result.noPassengers' | translate"></rou-common-table>
+</section>
+</div>

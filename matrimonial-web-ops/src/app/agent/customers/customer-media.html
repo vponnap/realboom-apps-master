@@ -1,0 +1,86 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.customerConsent.kicker' | translate"
+  [title]="'matrimonyOps.agent.customerMedia.title' | translate"
+  [subtitle]="'matrimonyOps.agent.customerMedia.subtitle' | translate"
+  [loading]="busy"
+>
+</rou-page-header>
+
+<div class="card">
+  <div class="form-group">
+    <label for="media-customer">{{ 'matrimonyOps.agent.customerConsent.customer' | translate }}</label>
+    <rou-searchable-select
+      inputId="media-customer"
+      [(ngModel)]="userId"
+      name="customer"
+      [allowOther]="false"
+      [placeholder]="'matrimonyOps.agent.customerConsent.chooseCustomer' | translate">
+      @for (customer of customers; track customer.referredUserId) {
+      <rou-ss-option [value]="customer.referredUserId" [label]="customerLabel(customer)"></rou-ss-option>
+      }
+    </rou-searchable-select>
+  </div>
+</div>
+
+@if (userId) {
+  <div class="card" *rouHasPrivilege="privileges.photo">
+    <h4><i class="bi bi-image"></i> {{ 'matrimonyOps.agent.customerMedia.photoTitle' | translate }}</h4>
+    <p class="stat-hint">{{ 'matrimonyOps.agent.customerMedia.photoHint' | translate }}</p>
+    <input type="file" class="form-control" [accept]="photoAccept" (change)="pickPhoto($event)" />
+    <div class="actions">
+      <button type="button" class="btn-primary" [disabled]="busy" (click)="uploadPhoto()">{{ 'matrimonyOps.agent.customerMedia.upload' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="card" *rouHasPrivilege="privileges.horoscope">
+    <h4><i class="bi bi-stars"></i> {{ 'matrimonyOps.agent.customerMedia.horoscopeTitle' | translate }}</h4>
+    <p class="stat-hint">{{ 'matrimonyOps.agent.customerMedia.horoscopeHint' | translate }}</p>
+    <input type="file" class="form-control" [accept]="horoscopeAccept" (change)="pickHoroscope($event)" />
+    <div class="actions">
+      <button type="button" class="btn-primary" [disabled]="busy" (click)="uploadHoroscope()">{{ 'matrimonyOps.agent.customerMedia.upload' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="card" *rouHasPrivilege="privileges.preference">
+    <h4><i class="bi bi-heart-pulse"></i> {{ 'matrimonyOps.agent.customerMedia.preferenceTitle' | translate }}</h4>
+    <p class="stat-hint">{{ 'matrimonyOps.agent.customerMedia.preferenceHint' | translate }}</p>
+    <form [formGroup]="preferenceForm" (ngSubmit)="savePreference()">
+      <div class="form-group">
+        <label for="pref-min-age">{{ 'matrimonyOps.agent.customerMedia.minAge' | translate }}</label>
+        <input id="pref-min-age" type="number" min="18" class="form-control" formControlName="minAge" />
+      </div>
+      <div class="form-group">
+        <label for="pref-max-age">{{ 'matrimonyOps.agent.customerMedia.maxAge' | translate }}</label>
+        <input id="pref-max-age" type="number" min="18" class="form-control" formControlName="maxAge" />
+      </div>
+      <div class="form-group">
+        <label for="pref-min-height">{{ 'matrimonyOps.agent.customerMedia.minHeight' | translate }}</label>
+        <input id="pref-min-height" type="number" min="50" class="form-control" formControlName="minHeightCm" />
+      </div>
+      <div class="form-group">
+        <label for="pref-max-height">{{ 'matrimonyOps.agent.customerMedia.maxHeight' | translate }}</label>
+        <input id="pref-max-height" type="number" min="50" class="form-control" formControlName="maxHeightCm" />
+      </div>
+      <div class="form-group">
+        <label for="pref-communities">{{ 'matrimonyOps.agent.customerMedia.communities' | translate }}</label>
+        <input id="pref-communities" type="text" class="form-control" formControlName="communities" />
+      </div>
+      <div class="form-group">
+        <label for="pref-locations">{{ 'matrimonyOps.agent.customerMedia.locations' | translate }}</label>
+        <input id="pref-locations" type="text" class="form-control" formControlName="locations" />
+      </div>
+      <div class="form-group">
+        <label for="pref-education">{{ 'matrimonyOps.agent.customerMedia.education' | translate }}</label>
+        <input id="pref-education" type="text" class="form-control" formControlName="education" />
+      </div>
+      <div class="form-group">
+        <label for="pref-professions">{{ 'matrimonyOps.agent.customerMedia.professions' | translate }}</label>
+        <input id="pref-professions" type="text" class="form-control" formControlName="professions" />
+        <span class="stat-hint">{{ 'matrimonyOps.agent.customerMedia.listHint' | translate }}</span>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary" [disabled]="busy">{{ 'matrimonyOps.agent.customerMedia.save' | translate }}</button>
+      </div>
+    </form>
+  </div>
+}

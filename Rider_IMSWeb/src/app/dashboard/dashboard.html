@@ -1,0 +1,184 @@
+<div class="dashboard-page container-fluid py-4">
+
+  <app-page-header
+    kicker="Inventory"
+    title="Dashboard"
+    subtitle="Item, location and stock ledger overview"
+    [lastUpdated]="lastUpdated"
+    [loading]="loading">
+  </app-page-header>
+
+  <!-- ── Stat Cards ─────────────────────────────────────────────────────── -->
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="stat-card d-flex align-items-center gap-3">
+        <div class="dash-stat-icon dash-stat-icon--blue"><i class="bi bi-box-seam-fill"></i></div>
+        <div class="dash-stat-body">
+          <p class="dash-stat-label">Total Items</p>
+          <p class="dash-stat-value" *ngIf="!itemsLoading && !itemsError">{{ itemsTotal }}</p>
+          <p class="dash-stat-value" *ngIf="itemsLoading">
+            <span class="skeleton-row" style="width: 60px; display: inline-block;"></span>
+          </p>
+          <p class="dash-stat-error" *ngIf="!itemsLoading && itemsError">Unavailable</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="stat-card d-flex align-items-center gap-3">
+        <div class="dash-stat-icon dash-stat-icon--orange"><i class="bi bi-geo-alt-fill"></i></div>
+        <div class="dash-stat-body">
+          <p class="dash-stat-label">Sites</p>
+          <p class="dash-stat-value" *ngIf="!sitesLoading && !sitesError">{{ sitesTotal }}</p>
+          <p class="dash-stat-value" *ngIf="sitesLoading">
+            <span class="skeleton-row" style="width: 60px; display: inline-block;"></span>
+          </p>
+          <p class="dash-stat-error" *ngIf="!sitesLoading && sitesError">Unavailable</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="stat-card d-flex align-items-center gap-3">
+        <div class="dash-stat-icon dash-stat-icon--purple"><i class="bi bi-stack"></i></div>
+        <div class="dash-stat-body">
+          <p class="dash-stat-label">Stock Buckets</p>
+          <p class="dash-stat-value" *ngIf="!stockLoading && !stockError">{{ stockTotal }}</p>
+          <p class="dash-stat-value" *ngIf="stockLoading">
+            <span class="skeleton-row" style="width: 60px; display: inline-block;"></span>
+          </p>
+          <p class="dash-stat-error" *ngIf="!stockLoading && stockError">Unavailable</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Quick Nav ──────────────────────────────────────────────────────── -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a routerLink="/items" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+      <i class="bi bi-box-seam"></i>Items
+    </a>
+    <a routerLink="/locations" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+      <i class="bi bi-geo-alt"></i>Locations
+    </a>
+    <a routerLink="/ledger" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+      <i class="bi bi-journal-text"></i>Ledger
+    </a>
+  </div>
+
+  <!-- ── Panels ─────────────────────────────────────────────────────────── -->
+  <div class="row g-4">
+
+    <!-- Recently Registered Items -->
+    <div class="col-12 col-xl-6">
+      <div class="table-surface">
+        <div class="table-surface__body">
+          <div class="table-heading">
+            <h2 style="font-size: 1.05rem;">Recently Registered Items</h2>
+          </div>
+
+          <div class="app-state app-state--error" *ngIf="!itemsLoading && itemsError">
+            <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+            <h3>Items could not be loaded</h3>
+            <p>Check the connection or retry the request.</p>
+            <button class="btn btn-outline-primary btn-sm" (click)="fetchItems()">
+              <i class="bi bi-arrow-clockwise me-1"></i>Retry
+            </button>
+          </div>
+
+          <div *ngIf="itemsLoading" class="table-skeleton" aria-label="Loading items">
+            <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5]"></div>
+          </div>
+
+          <div class="table-frame" *ngIf="!itemsLoading && !itemsError">
+            <table class="common-table mb-0">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Description</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="recentItems.length === 0">
+                  <td colspan="4">
+                    <div class="empty-state">
+                      <div class="empty-state__icon"><i class="bi bi-box-seam"></i></div>
+                      <h3>No items registered</h3>
+                      <p>Newly registered items will appear here.</p>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngFor="let item of recentItems">
+                  <td class="font-mono">{{ item.sku }}</td>
+                  <td>{{ item.description }}</td>
+                  <td>{{ formatStatus(item.itemType) }}</td>
+                  <td><span [ngClass]="getItemStatusClass(item.status)">{{ formatStatus(item.status) }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock Snapshot -->
+    <div class="col-12 col-xl-6">
+      <div class="table-surface">
+        <div class="table-surface__body">
+          <div class="table-heading">
+            <h2 style="font-size: 1.05rem;">Stock Snapshot</h2>
+          </div>
+
+          <div class="app-state app-state--error" *ngIf="!stockLoading && stockError">
+            <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+            <h3>Stock buckets could not be loaded</h3>
+            <p>Check the connection or retry the request.</p>
+            <button class="btn btn-outline-primary btn-sm" (click)="fetchStock()">
+              <i class="bi bi-arrow-clockwise me-1"></i>Retry
+            </button>
+          </div>
+
+          <div *ngIf="stockLoading" class="table-skeleton" aria-label="Loading stock">
+            <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5]"></div>
+          </div>
+
+          <div class="table-frame" *ngIf="!stockLoading && !stockError">
+            <table class="common-table mb-0">
+              <thead>
+                <tr>
+                  <th>Item Id</th>
+                  <th>Site/Location</th>
+                  <th>Lot</th>
+                  <th>Quantity</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="stockSnapshot.length === 0">
+                  <td colspan="5">
+                    <div class="empty-state">
+                      <div class="empty-state__icon"><i class="bi bi-stack"></i></div>
+                      <h3>No stock buckets</h3>
+                      <p>Stock balances will appear here once movements are posted.</p>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngFor="let bucket of stockSnapshot">
+                  <td class="font-mono">{{ getIdShort(bucket.itemId) }}</td>
+                  <td class="font-mono">{{ getIdShort(bucket.locationId || bucket.siteId) }}</td>
+                  <td>{{ bucket.lot || 'N/A' }}</td>
+                  <td>{{ bucket.quantity }}</td>
+                  <td><span [ngClass]="getBucketStatusClass(bucket.status)">{{ formatStatus(bucket.status) }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

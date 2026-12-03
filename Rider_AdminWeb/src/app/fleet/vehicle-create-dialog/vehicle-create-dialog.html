@@ -1,0 +1,238 @@
+<div class="vehicle-dialog">
+
+  <!-- Header -->
+  <div class="dialog-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon">
+        <i class="bi bi-truck"></i>
+      </div>
+      <div>
+        <h2 class="dialog-title mb-0">{{ 'fleet.vehicleCreate.title' | translate }}</h2>
+        <p class="dialog-subtitle mb-0">
+          {{ (step === 1 ? 'fleet.vehicleCreate.subtitle.details' : step === 2 ? 'fleet.vehicleCreate.subtitle.documents' : 'fleet.vehicleCreate.subtitle.complete') | translate }}
+        </p>
+      </div>
+    </div>
+    <button type="button" class="close-btn" (click)="cancel()" [title]="'fleet.vehicleDetail.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="dialog-body">
+
+    <!-- Step Indicators -->
+    <div class="step-indicators mb-4">
+      <ng-container *ngFor="let meta of stepMeta; let last = last">
+        <div class="step-indicator-item">
+          <div class="step-circle" [ngClass]="getStepClass(meta.id)">
+            <i class="bi" [ngClass]="getStepIcon(meta)"></i>
+          </div>
+          <span class="step-label" [ngClass]="getStepLabelClass(meta.id)">{{ meta.labelKey | translate }}</span>
+        </div>
+        <div *ngIf="!last" class="step-connector"></div>
+      </ng-container>
+    </div>
+
+    <!-- ── STEP 1: Vehicle Details ──────────────────────────── -->
+    <div *ngIf="step === 1" class="step-content">
+      <h5 class="step-title mb-1">{{ 'fleet.vehicleCreate.step1.title' | translate }}</h5>
+      <p class="step-desc mb-4">{{ 'fleet.vehicleCreate.step1.desc' | translate }}</p>
+
+      <form [formGroup]="form" (ngSubmit)="submitDetails()" novalidate>
+        <div class="row g-3">
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">{{ 'fleet.vehicleCreate.step1.regNumber' | translate }} <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              class="form-control font-monospace text-uppercase"
+              [class.is-invalid]="hasError('vehicleNumber', 'required')"
+              formControlName="vehicleNumber"
+              [placeholder]="'fleet.vehicleCreate.step1.regPlaceholder' | translate"
+              (input)="form.get('vehicleNumber')!.setValue(form.get('vehicleNumber')!.value.toUpperCase(), {emitEvent: false})" />
+            <div class="invalid-feedback">{{ 'fleet.vehicleCreate.step1.regRequired' | translate }}</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">{{ 'fleet.vehicleCreate.step1.vehicleType' | translate }} <span class="text-danger">*</span></label>
+            <rou-searchable-select
+             
+              [hasError]="!!(hasError('vehicleType', 'required'))"
+              formControlName="vehicleType"
+              [allowOther]="false"
+              [placeholder]="'fleet.vehicleCreate.step1.selectType' | translate">
+              <rou-ss-option *ngFor="let vt of vehicleTypes" [value]="vt.value" [label]="vt.labelKey | translate"></rou-ss-option>
+            </rou-searchable-select>
+            <div class="invalid-feedback">{{ 'fleet.vehicleCreate.step1.vehicleTypeRequired' | translate }}</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">{{ 'fleet.vehicleCreate.step1.model' | translate }} <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              [class.is-invalid]="hasError('model', 'required')"
+              formControlName="model"
+              [placeholder]="'fleet.vehicleCreate.step1.modelPlaceholder' | translate" />
+            <div class="invalid-feedback">{{ 'fleet.vehicleCreate.step1.modelRequired' | translate }}</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">{{ 'fleet.vehicleCreate.step1.vendorId' | translate }}</label>
+            <input
+              type="text"
+              class="form-control font-monospace"
+              formControlName="vendorId"
+              [placeholder]="'fleet.vehicleCreate.step1.optional' | translate" />
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">{{ 'fleet.vehicleCreate.step1.make' | translate }}</label>
+            <input type="text" class="form-control" formControlName="make" [placeholder]="'fleet.vehicleCreate.step1.makePlaceholder' | translate" />
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">{{ 'fleet.vehicleCreate.step1.year' | translate }}</label>
+            <input type="text" inputmode="numeric" class="form-control" formControlName="year" [placeholder]="'fleet.vehicleCreate.step1.yearPlaceholder' | translate" />
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">{{ 'fleet.vehicleCreate.step1.color' | translate }}</label>
+            <input type="text" class="form-control" formControlName="color" [placeholder]="'fleet.vehicleCreate.step1.colorPlaceholder' | translate" />
+          </div>
+
+        </div>
+
+        <div class="mt-4 d-flex align-items-center gap-2">
+          <button
+            type="submit"
+            class="btn btn-primary-wizard d-flex align-items-center gap-2"
+            [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status"></span>
+            <i *ngIf="!loading" class="bi bi-arrow-right-circle-fill"></i>
+            {{ 'fleet.vehicleCreate.step1.saveContinue' | translate }}
+          </button>
+          <span class="tf-dirty-pill" *ngIf="hasChanges">
+            <i class="bi bi-dot"></i> {{ 'fleet.vehicleCreate.step1.unsavedChanges' | translate }}
+          </span>
+        </div>
+      </form>
+    </div>
+
+    <!-- ── STEP 2: Documents ───────────────────────────────── -->
+    <div *ngIf="step === 2" class="step-content">
+      <h5 class="step-title mb-1">{{ 'fleet.vehicleCreate.step2.title' | translate }}</h5>
+      <p class="step-desc mb-3">{{ 'fleet.vehicleCreate.step2.desc' | translate }}</p>
+
+      <!-- Progress bar -->
+      <div class="mb-4">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>{{ 'fleet.vehicleCreate.step2.uploadedOf' | translate: { uploaded: uploadedCount, total: vehicleDocs.length } }}</span>
+          <span>{{ progress }}%</span>
+        </div>
+        <div class="progress" style="height: 8px; border-radius: 6px;">
+          <div
+            class="progress-bar bg-primary-wizard"
+            role="progressbar"
+            [style.width.%]="progress"
+            [attr.aria-valuenow]="progress"
+            aria-valuemin="0"
+            aria-valuemax="100">
+          </div>
+        </div>
+      </div>
+
+      <!-- Document cards -->
+      <div class="row g-3 mb-4">
+        <div *ngFor="let doc of vehicleDocs" class="col-12 col-md-6">
+          <div class="doc-card" [class.doc-card-uploaded]="isDocUploaded(doc.key)">
+
+            <div class="doc-card-header">
+              <span class="doc-label">{{ doc.labelKey | translate }}</span>
+              <span *ngIf="isDocUploaded(doc.key)" class="badge-success">
+                <i class="bi bi-check-lg me-1"></i>{{ 'fleet.vehicleCreate.step2.uploaded' | translate }}
+              </span>
+              <span *ngIf="!isDocUploaded(doc.key)" class="badge-gray">{{ 'fleet.vehicleCreate.step2.pending' | translate }}</span>
+            </div>
+
+            <!-- Filed in Rider_DMS under vehicle-<doc> for this vehicle. -->
+            <rou-doc-upload
+              [inputId]="'vehicleDoc_' + doc.key"
+              [label]="'fleet.vehicleCreate.step2.upload' | translate"
+              [hints]="'fleet.vehicleCreate.step2.hints' | translate"
+              accept="image/*,application/pdf,.pdf,.png,.jpg,.jpeg,.webp"
+              [category]="docCategory(doc.key)"
+              [ownerId]="vehicleId"
+              [autoLoad]="true"
+              [deleteOnRemove]="true"
+              [ngModel]="null"
+              (ngModelChange)="onDocChange(doc.key, $event)"
+              (rejected)="onDocRejected($event)">
+            </rou-doc-upload>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap">
+        <button
+          class="btn btn-primary-wizard d-flex align-items-center gap-2"
+          (click)="finishDocuments()">
+          <i class="bi bi-check2-circle"></i>
+          {{ 'fleet.vehicleCreate.step2.finish' | translate }}
+        </button>
+        <!-- <button class="btn btn-outline-secondary" (click)="finishDocuments()">
+          <i class="bi bi-skip-forward me-1"></i>
+          Skip for now
+        </button> -->
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Complete ────────────────────────────────── -->
+    <div *ngIf="step === 3" class="step-content text-center">
+
+      <div class="success-icon-wrap mb-4 mx-auto">
+        <i class="bi bi-check-circle-fill success-icon"></i>
+      </div>
+
+      <h5 class="step-title mb-1">{{ 'fleet.vehicleCreate.step3.title' | translate }}</h5>
+      <p class="step-desc mb-4">{{ 'fleet.vehicleCreate.step3.desc' | translate }}</p>
+
+      <div class="completion-summary mb-4 text-start">
+        <div class="summary-row">
+          <span class="text-muted">{{ 'fleet.vehicleCreate.step3.vehicleId' | translate }}</span>
+          <span class="font-monospace fw-semibold small">{{ vehicleId || '—' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="text-muted">{{ 'fleet.vehicleCreate.step3.registration' | translate }}</span>
+          <span class="fw-semibold font-monospace">{{ form.get('vehicleNumber')?.value }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="text-muted">{{ 'fleet.vehicleCreate.step3.type' | translate }}</span>
+          <span class="fw-semibold">{{ typeKey(form.get('vehicleType')?.value) | translate }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="text-muted">{{ 'fleet.vehicleCreate.step3.model' | translate }}</span>
+          <span class="fw-semibold">{{ form.get('model')?.value }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="text-muted">{{ 'fleet.vehicleCreate.step3.documents' | translate }}</span>
+          <span class="fw-semibold">{{ 'fleet.vehicleCreate.step3.uploadedOf' | translate: { uploaded: uploadedCount, total: vehicleDocs.length } }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="text-muted">{{ 'fleet.vehicleCreate.step3.status' | translate }}</span>
+          <span class="fw-semibold" style="color: #f59e0b;">{{ 'fleet.vehicleCreate.step3.pendingVerification' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 justify-content-center">
+        <button class="btn btn-primary-wizard" (click)="dialogRef.close(true)">
+          <i class="bi bi-check-lg me-1"></i>{{ 'fleet.vehicleCreate.step3.done' | translate }}
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</div>

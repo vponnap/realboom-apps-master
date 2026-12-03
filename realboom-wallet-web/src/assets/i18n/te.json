@@ -1,0 +1,1408 @@
+{
+  "walletApp": {
+    "app": {
+      "title": "{{appName}} వాలెట్"
+    },
+    "login": {
+      "title": "సైన్ ఇన్ చేయండి",
+      "errors": {
+        "loginFailed": "సైన్ ఇన్ విఫలమైంది. మీ యూజర్‌నేమ్ మరియు పాస్‌వర్డ్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+        "accessDenied": "ఈ పోర్టల్ {{appName}} ఏజెంట్లు మరియు నిర్వాహకుల కోసం. మీ ఖాతాకు దీనికి ప్రాప్యత లేదు.",
+        "passwordChangeRequired": "సైన్ ఇన్ చేయడానికి ముందు మీరు మీ పాస్‌వర్డ్ మార్చాలి. ప్రధాన {{appName}} పోర్టల్‌లో దాన్ని మార్చి, ఆపై ఇక్కడ మళ్ళీ సైన్ ఇన్ చేయండి.",
+        "sessionExpired": "మీ సెషన్ గడువు ముగిసింది. దయచేసి మళ్లీ సైన్ ఇన్ చేయండి."
+      },
+      "ariaLabel": "{{appName}} వాలెట్‌కు సైన్ ఇన్ చేయండి",
+      "subtitle": "వాలెట్లు, క్రెడిట్లు మరియు సంపాదనను నిర్వహించడానికి సైన్ ఇన్ చేయండి.",
+      "logoAlt": "{{appName}} లోగో",
+      "form": {
+        "username": {
+          "label": "వినియోగదారు పేరు",
+          "placeholder": "మీ వినియోగదారు పేరు నమోదు చేయండి",
+          "required": "వినియోగదారు పేరు అవసరం."
+        },
+        "password": {
+          "label": "పాస్‌వర్డ్",
+          "placeholder": "మీ పాస్‌వర్డ్ నమోదు చేయండి",
+          "required": "పాస్‌వర్డ్ అవసరం.",
+          "show": "పాస్‌వర్డ్ చూపించు",
+          "hide": "పాస్‌వర్డ్ దాచు"
+        },
+        "totp": {
+          "label": "ప్రామాణీకరణ కోడ్",
+          "invalid": "మీ ఆథెంటికేటర్ యాప్‌లోని {{count}} అంకెల కోడ్‌ను నమోదు చేయండి."
+        }
+      },
+      "mfa": {
+        "title": "రెండు-దశల ధృవీకరణ",
+        "description": "సైన్ ఇన్ పూర్తి చేయడానికి మీ ఆథెంటికేటర్ యాప్‌లో చూపిన కోడ్‌ను నమోదు చేయండి."
+      },
+      "actions": {
+        "signIn": "సైన్ ఇన్ చేయండి",
+        "signingIn": "సైన్ ఇన్ అవుతోంది...",
+        "verify": "ధృవీకరించి సైన్ ఇన్ చేయండి",
+        "back": "సైన్ ఇన్‌కు తిరిగి వెళ్ళండి"
+      }
+    },
+    "idleTimeout": {
+      "warningTitle": "మీరు ఇంకా ఉన్నారా?",
+      "warningMessage": "మీరు నిష్క్రియంగా ఉన్నారు. {{seconds}} సెకన్లలో మీరు లాగ్ అవుట్ చేయబడతారు.",
+      "stayActive": "సైన్ ఇన్‌లోనే ఉండండి",
+      "logout": "లాగ్ అవుట్",
+      "expiredTitle": "సెషన్ గడువు ముగిసింది",
+      "expiredMessage": "నిష్క్రియత కారణంగా మీరు సైన్ అవుట్ చేయబడ్డారు. దయచేసి మళ్లీ లాగిన్ చేయండి.",
+      "loginAgain": "మళ్లీ లాగిన్ చేయండి"
+    },
+    "language": {
+      "label": "భాష",
+      "change": "భాషను మార్చండి"
+    },
+    "shared": {
+      "toastHost": {
+        "dismiss": "తీసివేయి"
+      },
+      "appDialog": {
+        "defaultConfirm": "సరే",
+        "defaultCancel": "రద్దు చేయి",
+        "defaultLoading": "ప్రాసెస్ చేస్తోంది...",
+        "fieldRequired": "{{label}} అవసరం",
+        "invalidNumber": "{{label}} చెల్లుబాటు అయ్యే సంఖ్య అయి ఉండాలి",
+        "min": "{{label}} కనీసం {{min}} ఉండాలి",
+        "max": "{{label}} {{max}} లేదా అంతకంటే తక్కువ ఉండాలి"
+      },
+      "commonTable": {
+        "noRecords": "రికార్డులు ఏవీ కనుగొనబడలేదు.",
+        "loadFailed": "డేటాను లోడ్ చేయడం విఫలమైంది.",
+        "actions": "చర్యలు",
+        "yes": "అవును",
+        "no": "కాదు"
+      },
+      "tableFooter": {
+        "noResults": "ఫలితాలు లేవు",
+        "showing": "చూపిస్తున్నాము",
+        "of": "/ మొత్తం",
+        "rows": "వరుసలు",
+        "firstPage": "మొదటి పేజీ",
+        "previousPage": "మునుపటి పేజీ",
+        "nextPage": "తదుపరి పేజీ"
+      },
+      "phoneNumberInput": {
+        "label": "ఫోన్ నంబర్",
+        "placeholder": "10 అంకెల మొబైల్ నంబర్",
+        "required": "{{label}} అవసరం.",
+        "invalid": "చెల్లుబాటు అయ్యే 10 అంకెల భారతీయ మొబైల్ నంబర్‌ను నమోదు చేయండి."
+      }
+    },
+    "nav": {
+      "sections": {
+        "access": "వాలెట్ · దశ 1 · యాక్సెస్",
+        "configuration": "వాలెట్ · దశ 2 · కాన్ఫిగరేషన్",
+        "operations": "వాలెట్ · దశ 3 · రోజువారీ కార్యకలాపాలు"
+      },
+      "items": {
+        "agentWallet": "నా వాలెట్",
+        "agentLoad": "క్రెడిట్లు లోడ్ చేయండి",
+        "agentCustomers": "నా కస్టమర్లు",
+        "agentEarnings": "సంపాదన",
+        "adminOverview": "అవలోకనం",
+        "adminUsers": "వినియోగదారు వాలెట్లు",
+        "adminAgents": "ఏజెంట్లు",
+        "adminJournals": "జర్నల్స్",
+        "adminSystemAccounts": "సిస్టమ్ ఖాతాలు",
+        "adminReports": "నివేదికలు",
+        "adminReconciliation": "సమన్వయం",
+        "agentTeam": "నా టీమ్‌తో పంచుకోండి",
+        "agentTeamMovement": "టీమ్‌లో డబ్బు ప్రవాహం"
+      }
+    },
+    "shell": {
+      "skipToContent": "ప్రధాన కంటెంట్‌కు వెళ్ళండి",
+      "sidebar": {
+        "ariaLabel": "{{appName}} వాలెట్ నావిగేషన్",
+        "collapse": "మెనూను కుదించు",
+        "expand": "మెనూను విస్తరించు",
+        "close": "మెనూను మూసివేయి"
+      },
+      "header": {
+        "openMenu": "మెనూ తెరవండి",
+        "themeToDark": "డార్క్ మోడ్‌కు మారండి",
+        "themeToLight": "లైట్ మోడ్‌కు మారండి",
+        "logout": "లాగ్ అవుట్"
+      },
+      "logoutConfirm": {
+        "title": "లాగ్ అవుట్ చేయాలా?",
+        "message": "మీరు {{appName}} వాలెట్ నుండి సైన్ అవుట్ అవుతారు."
+      }
+    }
+  },
+  "walletAdminShared": {
+    "buttons": {
+      "apply": "వర్తింపజేయండి",
+      "back": "వెనుకకు",
+      "backToList": "జాబితాకు తిరిగి వెళ్ళండి",
+      "cancel": "రద్దు చేయి",
+      "close": "మూసివేయండి",
+      "confirm": "నిర్ధారించండి",
+      "copy": "కాపీ చేయండి",
+      "edit": "సవరించండి",
+      "refresh": "రిఫ్రెష్ చేయండి",
+      "reset": "రీసెట్",
+      "retry": "మళ్లీ ప్రయత్నించండి",
+      "save": "సేవ్ చేయండి"
+    },
+    "errors": {
+      "badRequest": "అభ్యర్థనను ప్రాసెస్ చేయడం సాధ్యం కాలేదు. వివరాలను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+      "conflict": "ఈ అంశం మార్చబడింది లేదా ఇప్పటికే ప్రాసెస్ చేయబడింది. రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి.",
+      "forbidden": "దీన్ని చేయడానికి మీకు అనుమతి లేదు.",
+      "network": "సర్వర్‌ను చేరుకోలేకపోతోంది. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+      "notFound": "అభ్యర్థించిన అంశం కనుగొనబడలేదు.",
+      "rateLimited": "చాలా ఎక్కువ అభ్యర్థనలు. కొంత సేపు వేచి ఉండి మళ్లీ ప్రయత్నించండి.",
+      "server": "సేవలో ఊహించని లోపం ఏర్పడింది. కొద్దిసేపటిలో మళ్లీ ప్రయత్నించండి.",
+      "unauthorized": "మీ సెషన్ ఈ సేవ ద్వారా ఆమోదించబడలేదు. మళ్లీ సైన్ ఇన్ చేయండి.",
+      "unavailable": "సేవ తాత్కాలికంగా అందుబాటులో లేదు. కొద్దిసేపటిలో మళ్లీ ప్రయత్నించండి.",
+      "unknown": "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.",
+      "validation": "కొన్ని ఫీల్డ్‌లు చెల్లవు. వాటిని సరిచేసి మళ్లీ ప్రయత్నించండి."
+    },
+    "fields": {
+      "all": "అన్నీ",
+      "from": "నుండి",
+      "no": "కాదు",
+      "none": "—",
+      "reason": "కారణం",
+      "status": "స్థితి",
+      "to": "వరకు",
+      "yes": "అవును"
+    },
+    "pageHeader": {
+      "lastUpdated": "చివరిగా నవీకరించబడింది {{time}}",
+      "loading": "లోడ్ అవుతోంది…"
+    },
+    "states": {
+      "empty": "చూపించడానికి ఏమీ లేదు",
+      "error": "ఏదో తప్పు జరిగింది",
+      "errorBody": "మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+      "loading": "లోడ్ అవుతోంది…"
+    },
+    "table": {
+      "actions": "చర్యలు",
+      "next": "తదుపరి పేజీ",
+      "page": "పేజీ {{page}} / {{pages}}",
+      "perPage": "పేజీకి",
+      "previous": "మునుపటి పేజీ",
+      "showing": "{{total}} లో {{start}}–{{end}} చూపిస్తోంది"
+    },
+    "toast": {
+      "copied": "{{label}} కాపీ చేయబడింది",
+      "copyFailed": "{{label}} కాపీ చేయడం సాధ్యం కాలేదు"
+    },
+    "validation": {
+      "dateOrder": "“వరకు” తేదీ “నుండి” తేదీకి సమానంగా లేదా తర్వాత ఉండాలి",
+      "pattern": "{{field}} ఫార్మాట్ చెల్లదు",
+      "required": "{{field}} అవసరం"
+    }
+  },
+  "adminWallet": {
+    "kicker": "వాలెట్",
+    "nav": {
+      "label": "వాలెట్ విభాగాలు",
+      "users": "వినియోగదారు వాలెట్‌లు",
+      "agents": "ఏజెంట్లు",
+      "journals": "జర్నల్స్",
+      "systemAccounts": "సిస్టమ్ ఖాతాలు",
+      "reports": "నివేదికలు",
+      "reconciliation": "సమన్వయం",
+      "teamMovement": "టీమ్‌లో డబ్బు ప్రవాహం"
+    },
+    "filters": {
+      "title": "ఫిల్టర్లు"
+    },
+    "fields": {
+      "account": "ఖాతా",
+      "accountNo": "ఖాతా సంఖ్య",
+      "accountType": "ఖాతా రకం",
+      "accountsChecked": "తనిఖీ చేసిన ఖాతాలు",
+      "active": "సక్రియం",
+      "actual": "వాస్తవం",
+      "agent": "ఏజెంట్",
+      "agentId": "ఏజెంట్ యూజర్ ID",
+      "amount": "మొత్తం",
+      "app": "యాప్",
+      "appCodeHint": "పెద్ద అక్షరాల్లో UAM యాప్ కోడ్, ఉదా. MATRIMONY.",
+      "balance": "నిల్వ",
+      "balanceAfter": "తర్వాతి నిల్వ",
+      "commission": "కమీషన్",
+      "consumed": "ఖర్చైనవి",
+      "consumingApp": "ఖర్చు చేసిన యాప్",
+      "correlationId": "కోరిలేషన్ ID",
+      "counterparty": "ఎదుటి పక్షం",
+      "createdAt": "సృష్టించబడింది",
+      "credit": "క్రెడిట్",
+      "creditLimit": "క్రెడిట్ పరిమితి",
+      "customer": "కస్టమర్",
+      "customerId": "కస్టమర్ యూజర్ ID",
+      "debit": "డెబిట్",
+      "description": "వివరణ",
+      "direction": "దిశ",
+      "displayName": "ప్రదర్శన పేరు",
+      "effective": "అమలు",
+      "effectiveFrom": "నుండి అమలు",
+      "effectiveTo": "వరకు అమలు",
+      "endedAt": "ముగిసింది",
+      "expected": "ఆశించినది",
+      "expired": "గడువు ముగిసినవి",
+      "finishedAt": "పూర్తయింది",
+      "floatBalance": "ఫ్లోట్ నిల్వ",
+      "idempotencyKey": "ఐడెంపోటెన్సీ కీ",
+      "initiatedBy": "ప్రారంభించినవారు",
+      "issued": "జారీ చేసినవి",
+      "journalId": "జర్నల్ ID",
+      "journalType": "జర్నల్ రకం",
+      "kind": "రకం",
+      "linkedAt": "లింక్ చేయబడింది",
+      "lotId": "లాట్ ID",
+      "maxPerEvent": "ఒక్కో ఘటనకు గరిష్ఠం",
+      "mismatches": "అసమానతలు",
+      "newAgentId": "కొత్త ఏజెంట్ యూజర్ ID",
+      "normalSide": "సాధారణ పక్షం",
+      "originalAmount": "అసలు మొత్తం",
+      "owner": "యజమాని",
+      "pickApp": "యాప్‌ను ఎంచుకోండి",
+      "postedAt": "పోస్ట్ చేయబడింది",
+      "purchased": "కొనుగోలు చేసినవి",
+      "rateType": "రేటు రకం",
+      "reasonHint": "జర్నల్‌లో మరియు ఆడిట్ ట్రైల్‌లో నమోదవుతుంది.",
+      "reference": "సూచన",
+      "refunded": "రీఫండ్ చేసినవి",
+      "remainingAmount": "మిగిలినది",
+      "runId": "రన్ ID",
+      "source": "మూలం",
+      "sourceAgent": "మూల ఏజెంట్",
+      "sourceApp": "మూల యాప్",
+      "sourceType": "మూల రకం",
+      "startedAt": "ప్రారంభమైంది",
+      "subject": "సంబంధిత వినియోగదారు",
+      "trigger": "ట్రిగ్గర్",
+      "updatedAt": "నవీకరించబడింది",
+      "updatedBy": "నవీకరించినవారు",
+      "user": "వినియోగదారు",
+      "userId": "యూజర్ ID",
+      "value": "విలువ"
+    },
+    "validation": {
+      "amount": "గరిష్ఠంగా 2 దశాంశ స్థానాలతో మొత్తాన్ని నమోదు చేయండి, ఉదా. 100 లేదా 99.50.",
+      "positive": "మొత్తం సున్నా కంటే ఎక్కువగా ఉండాలి.",
+      "percentRange": "శాతం 0 నుండి 100 మధ్య ఉండాలి."
+    },
+    "errors": {
+      "INSUFFICIENT_BALANCE": "దీనికి ఖాతాలో తగినన్ని క్రెడిట్లు లేవు.",
+      "ACCOUNT_FROZEN": "ఖాతా స్తంభింపజేయబడింది. క్రెడిట్లు తరలించే ముందు స్తంభనను తొలగించండి.",
+      "APP_NOT_ENABLED": "ఈ యాప్ వాలెట్‌కు ప్రారంభించబడలేదు, లేదా క్రెడిట్లను జారీ చేయడం లేదా ఖర్చు చేయడం కుదరదు.",
+      "APP_NOT_GRANTED": "ఈ వినియోగదారుకు ఈ యాప్ యాక్సెస్ లేదు.",
+      "IDEMPOTENCY_KEY_REQUIRED": "అభ్యర్థన దాని భద్రతా కీ లేకుండా పంపబడింది. మళ్లీ ప్రయత్నించండి.",
+      "IDEMPOTENCY_CONFLICT": "ఈ సమర్పణ ఇప్పటికే వేరే వివరాలతో ఉపయోగించబడింది. ఫారమ్ మూసివేసి మళ్లీ ప్రారంభించండి.",
+      "HOLD_NOT_OPEN": "ఈ హోల్డ్ ఇకపై తెరిచి లేదు.",
+      "LIMIT_EXCEEDED": "మొత్తం అనుమతించిన పరిమితిని మించింది.",
+      "CUSTOMER_NOT_FOUND": "ఈ యూజర్ IDతో కస్టమర్ ఎవరూ కనుగొనబడలేదు.",
+      "PURCHASE_DISABLED": "క్రెడిట్ల కొనుగోలు ప్రారంభించబడలేదు.",
+      "PERIOD_CLOSED": "ఈ పోస్టింగ్ మూసివేసిన కాలానికి చెందినది; ఇకపై రివర్స్ చేయలేరు. బదులుగా కొత్త సర్దుబాటు చేయండి.",
+      "FOUR_EYES_REQUIRED": "డబ్బు కదిలేటప్పుడు మీరు నమోదు చేసిన వివాదాన్ని వేరే అడ్మినిస్ట్రేటర్ పరిష్కరించాలి.",
+      "TREASURY_EXHAUSTED": "ఈ యాప్ కోసం సంస్థ బడ్జెట్ ఈ గ్రాంట్‌కు సరిపోదు. బడ్జెట్ పెంచమని అడగండి."
+    },
+    "enums": {
+      "accountType": {
+        "CUSTOMER_WALLET": "కస్టమర్ వాలెట్",
+        "CUSTOMER_HELD": "కస్టమర్ హోల్డ్",
+        "AGENT_FLOAT": "ఏజెంట్ ఫ్లోట్",
+        "AGENT_EARNINGS": "ఏజెంట్ ఆదాయం",
+        "SYS_ISSUANCE": "జారీ",
+        "SYS_PURCHASE_CLEARING": "కొనుగోలు క్లియరింగ్",
+        "SYS_APP_REVENUE": "యాప్ ఆదాయం",
+        "SYS_COMMISSION_EXPENSE": "కమీషన్ వ్యయం",
+        "SYS_EXPIRED": "గడువు ముగిసిన క్రెడిట్లు",
+        "SYS_ADJUSTMENT": "సర్దుబాట్లు",
+        "COLLECTOR_CASH": "చేతిలోని నగదు",
+        "SYS_CASH_RECEIVED": "అందిన నగదు",
+        "SYS_WRITE_OFF": "నగదు రైట్-ఆఫ్"
+      },
+      "ownerType": {
+        "CUSTOMER": "కస్టమర్",
+        "AGENT": "ఏజెంట్",
+        "SYSTEM": "సిస్టమ్"
+      },
+      "direction": {
+        "CREDIT": "క్రెడిట్",
+        "DEBIT": "డెబిట్"
+      },
+      "journalType": {
+        "AGENT_LOAD": "ఏజెంట్ లోడ్",
+        "ADMIN_GRANT": "అడ్మిన్ మంజూరు",
+        "PURCHASE": "కొనుగోలు",
+        "CONSUME": "వినియోగం",
+        "HOLD": "హోల్డ్",
+        "HOLD_CAPTURE": "హోల్డ్ క్యాప్చర్",
+        "HOLD_RELEASE": "హోల్డ్ విడుదల",
+        "REFUND": "రీఫండ్",
+        "AGENT_FLOAT_TOPUP": "ఏజెంట్ ఫ్లోట్ టాప్-అప్",
+        "AGENT_COMMISSION": "ఏజెంట్ కమీషన్",
+        "ADJUSTMENT": "సర్దుబాటు",
+        "REVERSAL": "రివర్సల్",
+        "MEMBER_TRANSFER": "టీమ్‌తో పంపిణీ",
+        "OFFLINE_COLLECTION": "వసూలు చేసిన నగదు",
+        "OFFLINE_SETTLEMENT": "అప్పగించిన నగదు",
+        "WRITE_OFF": "నగదు రైట్-ఆఫ్",
+        "RIDE_SETTLEMENT": "రైడ్ చెల్లింపు"
+      },
+      "journalStatus": {
+        "POSTED": "పోస్ట్ చేయబడింది",
+        "REVERSED": "రివర్స్ చేయబడింది"
+      },
+      "accountStatus": {
+        "ACTIVE": "సక్రియం",
+        "FROZEN": "స్తంభింపబడింది",
+        "CLOSED": "మూసివేయబడింది"
+      },
+      "linkStatus": {
+        "ACTIVE": "సక్రియం",
+        "ENDED": "ముగిసింది"
+      },
+      "linkSource": {
+        "MATRIMONY_REFERRAL": "మ్యాట్రిమోనీ రిఫరల్",
+        "AGENT_CREATED_CUSTOMER": "ఏజెంట్ సృష్టించారు",
+        "AGENT_LOAD": "ఏజెంట్ లోడ్",
+        "ADMIN": "అడ్మిన్"
+      },
+      "reconStatus": {
+        "RUNNING": "నడుస్తోంది",
+        "PASSED": "ఉత్తీర్ణం",
+        "FAILED": "విఫలం"
+      }
+    },
+    "actions": {
+      "review": "సమీక్షించండి",
+      "grant": {
+        "title": "క్రెడిట్లు మంజూరు చేయండి",
+        "confirm": "వినియోగదారు {{user}}కు {{app}}లో {{amount}} క్రెడిట్లు మంజూరు చేయాలా?",
+        "submit": "క్రెడిట్లు మంజూరు చేయండి",
+        "success": "క్రెడిట్లు మంజూరు చేయబడ్డాయి.",
+        "error": "క్రెడిట్లు మంజూరు చేయలేకపోయాం."
+      },
+      "adjust": {
+        "title": "నిల్వను సర్దుబాటు చేయండి",
+        "pickAccount": "ఖాతాను ఎంచుకోండి",
+        "increase": "పెంచు",
+        "decrease": "తగ్గించు",
+        "directionHint": "పెంచితే ఖాతాదారు నిల్వకు క్రెడిట్లు జతవుతాయి; తగ్గిస్తే తీసివేయబడతాయి.",
+        "confirm": "ఖాతా {{account}} నిల్వను {{amount}} క్రెడిట్లతో {{direction}} (యాప్ {{app}})?",
+        "submit": "సర్దుబాటు పోస్ట్ చేయండి",
+        "success": "సర్దుబాటు పోస్ట్ చేయబడింది.",
+        "error": "సర్దుబాటు పోస్ట్ చేయలేకపోయాం."
+      },
+      "topup": {
+        "title": "ఫ్లోట్ టాప్-అప్",
+        "confirm": "ఏజెంట్ {{user}} ఫ్లోట్‌కు {{amount}} క్రెడిట్లు జోడించాలా (యాప్ {{app}})?",
+        "submit": "టాప్-అప్ చేయండి",
+        "success": "ఫ్లోట్ టాప్-అప్ అయింది.",
+        "error": "ఫ్లోట్ టాప్-అప్ చేయలేకపోయాం."
+      },
+      "creditLimit": {
+        "title": "క్రెడిట్ పరిమితి సెట్ చేయండి",
+        "hint": "ఏజెంట్ ఫ్లోట్ సున్నా కంటే ఎంత తక్కువకు వెళ్లవచ్చు. 0 అంటే ప్రీపెయిడ్ మాత్రమే.",
+        "confirm": "ఏజెంట్ {{user}} క్రెడిట్ పరిమితిని {{amount}} క్రెడిట్లుగా సెట్ చేయాలా?",
+        "submit": "పరిమితిని సేవ్ చేయండి",
+        "success": "క్రెడిట్ పరిమితి సేవ్ చేయబడింది.",
+        "error": "క్రెడిట్ పరిమితిని సేవ్ చేయలేకపోయాం."
+      }
+    },
+    "entries": {
+      "title": "లెడ్జర్",
+      "appTabs": "యాప్‌లు",
+      "directionTabs": "డెబిట్ లేదా క్రెడిట్",
+      "allApps": "అన్ని యాప్‌లు",
+      "creditLedger": "క్రెడిట్ లెడ్జర్",
+      "debitLedger": "డెబిట్ లెడ్జర్",
+      "totalCredit": "మొత్తం క్రెడిట్",
+      "totalDebit": "మొత్తం డెబిట్",
+      "empty": "ఈ ఎంపికకు ఎంట్రీలు లేవు.",
+      "loadError": "లెడ్జర్ ఎంట్రీలను లోడ్ చేయలేకపోయాం.",
+      "noPrivilege": "లెడ్జర్ ఎంట్రీలు చూడటానికి మీకు అనుమతి లేదు.",
+      "accountApp": "యాప్: {{app}}"
+    },
+    "overview": {
+      "title": "వాలెట్ అవలోకనం",
+      "subtitle": "అన్ని యాప్‌లలో ప్లాట్‌ఫామ్ క్రెడిట్ స్థితి.",
+      "loadError": "వాలెట్ అవలోకనాన్ని లోడ్ చేయలేకపోయాం.",
+      "tiles": {
+        "totalLiability": "మొత్తం బాధ్యత",
+        "totalLiabilityHint": "కస్టమర్, హోల్డ్, ఏజెంట్ ఫ్లోట్ మరియు ఆదాయ క్రెడిట్లు",
+        "customerOutstanding": "కస్టమర్ క్రెడిట్లు",
+        "customerHeld": "తెరిచిన బుకింగ్‌ల కోసం హోల్డ్",
+        "agentFloat": "ఏజెంట్ ఫ్లోట్",
+        "agentEarnings": "చెల్లించాల్సిన ఏజెంట్ ఆదాయం",
+        "customerCount": "వాలెట్ ఉన్న కస్టమర్లు",
+        "agentCount": "ఏజెంట్లు"
+      },
+      "perAppTitle": "యాప్ వారీగా",
+      "perAppEmpty": "ఇంకా యాప్ కార్యకలాపం లేదు.",
+      "lastReconciliation": "చివరి సమన్వయం",
+      "noReconciliation": "ఇంకా ఏ సమన్వయమూ జరగలేదు.",
+      "openReconciliation": "రన్‌లు చూడండి"
+    },
+    "users": {
+      "title": "వినియోగదారు వాలెట్‌లు",
+      "subtitle": "యూజర్ IDతో కస్టమర్ లేదా ఏజెంట్ వాలెట్‌ను చూడండి.",
+      "agentTitle": "ఏజెంట్ వాలెట్",
+      "agentSubtitle": "ఒక ఏజెంట్ ఫ్లోట్, ఆదాయం మరియు లెడ్జర్.",
+      "searchPlaceholder": "యూజర్ IDని పేస్ట్ చేయండి",
+      "open": "వాలెట్ తెరవండి",
+      "prompt": "వాలెట్ చూడటానికి యూజర్ IDని నమోదు చేయండి.",
+      "loadError": "ఈ వాలెట్‌ను లోడ్ చేయలేకపోయాం.",
+      "accountsTitle": "ఖాతాలు",
+      "noAccounts": "ఈ వినియోగదారుకు ఇంకా వాలెట్ ఖాతాలు లేవు.",
+      "linkedAgent": "లింక్ చేసిన ఏజెంట్",
+      "noAgentLink": "ఏ ఏజెంట్‌తోనూ లింక్ కాలేదు.",
+      "viewLedger": "లెడ్జర్",
+      "freeze": "స్తంభింపజేయి",
+      "unfreeze": "స్తంభన తొలగించు",
+      "freezeTitle": "ఖాతాను స్తంభింపజేయాలా?",
+      "freezeMessage": "స్తంభన తొలగించే వరకు ఖాతా {{account}} క్రెడిట్లు పంపలేదు లేదా స్వీకరించలేదు.",
+      "unfreezeTitle": "ఖాతా స్తంభన తొలగించాలా?",
+      "unfreezeMessage": "ఖాతా {{account}} మళ్లీ క్రెడిట్లు పంపగలదు మరియు స్వీకరించగలదు.",
+      "frozen": "ఖాతా స్తంభింపజేయబడింది.",
+      "unfrozen": "ఖాతా స్తంభన తొలగించబడింది.",
+      "statusError": "ఖాతా స్థితిని మార్చలేకపోయాం."
+    },
+    "agents": {
+      "title": "ఏజెంట్లు",
+      "subtitle": "ఏజెంట్ ఫ్లోట్ ఖాతాలు, క్రెడిట్ పరిమితులు మరియు స్థితి.",
+      "tableTitle": "ఏజెంట్ ఫ్లోట్ ఖాతాలు",
+      "searchPlaceholder": "ఏజెంట్ యూజర్ ID",
+      "empty": "సరిపోలే ఏజెంట్ ఖాతాలు లేవు.",
+      "loadError": "ఏజెంట్లను లోడ్ చేయలేకపోయాం.",
+      "openWallet": "వాలెట్ తెరవండి",
+      "backToList": "ఏజెంట్ల జాబితాకు తిరిగి"
+    },
+    "journals": {
+      "title": "జర్నల్స్",
+      "subtitle": "పోస్ట్ చేసిన ప్రతి వాలెట్ లావాదేవీ.",
+      "tableTitle": "జర్నల్స్",
+      "empty": "ఫిల్టర్లకు సరిపోలే జర్నల్స్ లేవు.",
+      "loadError": "జర్నల్స్‌ను లోడ్ చేయలేకపోయాం.",
+      "whatHappened": "What happened"
+    },
+    "journal": {
+      "title": "జర్నల్",
+      "summary": "సారాంశం",
+      "entries": "ఎంట్రీలు",
+      "lots": "క్రెడిట్ లాట్‌లు",
+      "allocations": "లాట్ కేటాయింపులు",
+      "reversalOf": "ఈ జర్నల్ రివర్స్ చేసేది",
+      "isReversed": "ఈ జర్నల్ ఇప్పటికే రివర్స్ చేయబడింది.",
+      "noPrivilege": "జర్నల్ వివరాలు చూడటానికి మీకు అనుమతి లేదు.",
+      "loadError": "జర్నల్‌ను లోడ్ చేయలేకపోయాం.",
+      "reverse": "రివర్స్ చేయండి",
+      "reverseTitle": "ఈ జర్నల్‌ను రివర్స్ చేయాలా?",
+      "reverseMessage": "ఒక ప్రతిబింబ జర్నల్ {{amount}} క్రెడిట్ల ఈ {{type}}ను రద్దు చేస్తుంది. దీన్ని వెనక్కి తీసుకోలేరు.",
+      "reversed": "జర్నల్ రివర్స్ చేయబడింది.",
+      "reverseError": "జర్నల్‌ను రివర్స్ చేయలేకపోయాం.",
+      "sentence": {
+        "AGENT_LOAD": "{{by}} loaded {{amount}} {{app}} credits into {{who}}'s wallet.",
+        "ADMIN_GRANT": "{{by}} granted {{amount}} {{app}} credits to {{who}}.",
+        "PURCHASE": "{{who}} bought {{amount}} {{app}} credits.",
+        "CONSUME": "{{who}} spent {{amount}} {{app}} credits.",
+        "HOLD": "{{amount}} {{app}} credits of {{who}} were reserved.",
+        "HOLD_CAPTURE": "A reserved {{amount}} {{app}} was charged to {{who}}.",
+        "HOLD_RELEASE": "A reserved {{amount}} {{app}} was released back to {{who}}.",
+        "REFUND": "{{amount}} {{app}} credits were refunded to {{who}}.",
+        "AGENT_FLOAT_TOPUP": "{{by}} gave {{who}} {{amount}} {{app}} of float.",
+        "AGENT_COMMISSION": "{{who}} earned {{amount}} {{app}} commission.",
+        "ADJUSTMENT": "{{by}} adjusted an account by {{amount}} {{app}}.",
+        "REVERSAL": "An earlier posting of {{amount}} {{app}} was reversed.",
+        "OFFLINE_COLLECTION": "{{who}} collected {{amount}} {{app}} in cash and holds it until they hand it over.",
+        "OFFLINE_SETTLEMENT": "{{who}} handed over {{amount}} {{app}} in cash; the organization confirmed it.",
+        "MEMBER_TRANSFER": "{{by}} shared {{amount}} {{app}} credits with their team.",
+        "generic": "{{type}} of {{amount}} {{app}}.",
+        "WRITE_OFF": "{{who}} నగదు {{amount}} {{app}} నష్టంగా రైట్-ఆఫ్ చేశారు.",
+        "RIDE_SETTLEMENT": "{{who}} ఒక రైడ్ కోసం {{amount}} {{app}} క్రెడిట్లు చెల్లించారు."
+      }
+    },
+    "systemAccounts": {
+      "title": "సిస్టమ్ ఖాతాలు",
+      "subtitle": "యాప్ మరియు రకం వారీగా ప్లాట్‌ఫామ్ లెడ్జర్ ఖాతాలు.",
+      "tableTitle": "సిస్టమ్ ఖాతాలు",
+      "platformWide": "అన్ని యాప్‌లు",
+      "empty": "సరిపోలే సిస్టమ్ ఖాతాలు లేవు.",
+      "loadError": "సిస్టమ్ ఖాతాలను లోడ్ చేయలేకపోయాం.",
+      "appFilterLabel": "యాప్ ప్రకారం ఫిల్టర్ చేయండి",
+      "tabs": {
+        "label": "సిస్టమ్ ఖాతాలు మరియు నగదు",
+        "accounts": "ఖాతాలు",
+        "cash": "సేకరించిన నగదు"
+      }
+    },
+    "reports": {
+      "title": "వాలెట్ నివేదికలు",
+      "subtitle": "ఒక కాలానికి యాప్ మొత్తాలు మరియు యాప్‌ల మధ్య సెటిల్‌మెంట్.",
+      "tabs": {
+        "appSummary": "యాప్ సారాంశం",
+        "settlement": "యాప్‌ల మధ్య సెటిల్‌మెంట్"
+      },
+      "settlementHint": "వరుసలు: క్రెడిట్లు వచ్చిన యాప్. నిలువు వరుసలు: అవి ఖర్చైన యాప్.",
+      "sourceVsConsuming": "మూల యాప్ / ఖర్చైన చోటు",
+      "total": "మొత్తం",
+      "empty": "ఈ కాలానికి డేటా లేదు.",
+      "loadError": "నివేదికను లోడ్ చేయలేకపోయాం.",
+      "noPrivilege": "ఏ వాలెట్ నివేదికనూ చూడటానికి మీకు అనుమతి లేదు."
+    },
+    "reconciliation": {
+      "title": "సమన్వయం",
+      "subtitle": "లెడ్జర్ సమగ్రత తనిఖీలు మరియు వాటి అసమానతలు.",
+      "tableTitle": "రన్‌లు",
+      "expand": "అసమానతలు చూపించు",
+      "empty": "ఇంకా సమన్వయ రన్‌లు లేవు.",
+      "loadError": "సమన్వయ రన్‌లను లోడ్ చేయలేకపోయాం."
+    },
+    "departmentFunding": {
+      "title": "విభాగ అధిపతులకు నిధులు జోడించండి",
+      "subtitle": "మీ విభాగాల అధిపతులకు ఒకేసారి క్రెడిట్‌లు జోడించండి.",
+      "hint": "క్రెడిట్‌లు ప్రతి అధిపతి సొంత వాలెట్‌కు వెళ్తాయి. అక్కడి నుండి అధిపతి 'నా టీమ్‌తో పంచుకోండి' ద్వారా టీమ్‌కు పంచుతారు.",
+      "readOnly": "మీరు అధిపతులను చూడగలరు, క్రెడిట్‌లు జోడించలేరు.",
+      "noHeads": "ఏ విభాగానికీ యూజర్ ఖాతా ఉన్న అధిపతి ఇంకా లేరు. ఆర్గ్ బిల్డర్‌లో అధిపతులను సెట్ చేయండి.",
+      "app": "యాప్",
+      "appPlaceholder": "యాప్ ఎంచుకోండి",
+      "noApps": "క్రెడిట్‌లు ఇవ్వడానికి ఏ యాప్ ప్రారంభించబడలేదు.",
+      "reason": "కారణం",
+      "reasonPlaceholder": "ప్రతి అధిపతి లావాదేవీల్లో కనిపిస్తుంది",
+      "sameAmount": "ఎంచుకున్నవారికి ఒకే మొత్తం",
+      "applyToSelected": "వర్తింపజేయి",
+      "submit": "క్రెడిట్‌లు జోడించు",
+      "selectAll": "అన్నీ ఎంచుకో",
+      "select": "{{department}} ఎంచుకో",
+      "department": "విభాగం",
+      "head": "అధిపతి",
+      "amount": "మొత్తం",
+      "status": "స్థితి",
+      "total": "మొత్తం",
+      "statusDone": "జోడించబడింది",
+      "statusSending": "జోడిస్తోంది…",
+      "statusFailed": "విఫలమైంది",
+      "confirmTitle": "{{count}} విభాగ అధిపతులకు క్రెడిట్‌లు జోడించాలా?",
+      "confirmMessage": "{{app}}లో మొత్తం {{total}} క్రెడిట్‌లు వారి వాలెట్‌లకు జోడించబడతాయి.",
+      "sent": "{{done}} అధిపతులకు క్రెడిట్‌లు జోడించబడ్డాయి.",
+      "partial": "{{done}} జోడించబడ్డాయి, {{failed}} విఫలమయ్యాయి. విఫలమైన వరుసలను సరిచేసి మళ్లీ ప్రయత్నించండి.",
+      "loadError": "విభాగ అధిపతులను లోడ్ చేయలేకపోయాం.",
+      "rowFailed": "క్రెడిట్‌లు జోడించలేకపోయాం."
+    },
+    "help": {
+      "systemAccounts": "These are the platform's own books, per app: where credits are issued from, what has been received as revenue, and cash received from staff. The staff cash waiting to be handed over is listed below. Customer and agent wallets are on the User wallets and Agents screens."
+    },
+    "cash": {
+      "title": "Cash collected, not yet handed over",
+      "hint": "When an agent takes cash from a customer, they hold that cash until they hand it to the organization. Confirm here when it has reached the organization; their cash in hand then goes down by that amount.",
+      "none": "No staff member is holding cash right now.",
+      "person": "Collected by",
+      "held": "Cash held",
+      "receive": "Receive cash",
+      "amount": "Amount received",
+      "note": "Note",
+      "notePlaceholder": "For example: handed over at head office",
+      "confirm": "Confirm received",
+      "confirmTitle": "Confirm the cash was received?",
+      "confirmMessage": "{{amount}} {{app}} will be marked as received by the organization. This cannot be undone except by a reversal.",
+      "done": "{{amount}} {{app}} marked as received.",
+      "failed": "Could not record the handover.",
+      "chooseApp": "యాప్ ఎంచుకోండి",
+      "requestsTitle": "Cash handover requests",
+      "requestsHint": "Staff who collected cash have asked to hand it over. Confirm when the cash has reached the organization, or reject with a reason.",
+      "requestedAt": "Requested",
+      "reject": "Reject",
+      "confirmReceived": "Confirm received",
+      "rejectTitle": "Reject this handover request?",
+      "rejectMessage": "The request for {{amount}} will be rejected and the person's cash stays as it is. They will see your reason."
+    },
+    "approvals": {
+      "sent": "This amount needs a second person's approval, so it was sent for approval. Follow it under Change Requests."
+    },
+    "alerts": {
+      "title": "అలర్ట్‌లు",
+      "subtitle": "వాలెట్‌లో శ్రద్ధ అవసరమైన విషయాలు, వాటి గురించి ఎవరికి తెలియజేస్తారు.",
+      "openCount": "తెరిచి ఉన్న అలర్ట్‌లు",
+      "listTitle": "అలర్ట్‌లు",
+      "show": "చూపించు",
+      "showAll": "అన్ని అలర్ట్‌లు",
+      "empty": "అలర్ట్‌లు లేవు. అన్నీ మీ పరిమితుల్లోనే ఉన్నాయి.",
+      "loadError": "అలర్ట్‌లను లోడ్ చేయలేకపోయాం.",
+      "saveError": "సెట్టింగ్‌లను సేవ్ చేయలేకపోయాం.",
+      "ackError": "అలర్ట్‌ను చూసినట్లు గుర్తించలేకపోయాం.",
+      "ackDone": "అలర్ట్‌ను చూసినట్లు గుర్తించారు.",
+      "saved": "అలర్ట్ సెట్టింగ్‌లు సేవ్ అయ్యాయి.",
+      "seenBy": "{{name}} చూశారు",
+      "acknowledge": "చూసినట్లు గుర్తించు",
+      "toldYes": "ఇమెయిల్ పంపారు",
+      "toldNo": "ఇమెయిల్ పంపలేదు",
+      "columns": {
+        "type": "అలర్ట్",
+        "what": "ఏమి జరిగింది",
+        "raised": "ఎప్పుడు",
+        "told": "తెలియజేసింది",
+        "status": "స్థితి"
+      },
+      "types": {
+        "LOW_FLOAT": "ఏజెంట్ ఫ్లోట్ తక్కువ",
+        "LARGE_TRANSFER": "పెద్ద పోస్టింగ్",
+        "RECONCILIATION_MISMATCH": "లెడ్జర్ తనిఖీ విఫలం",
+        "EVENTS_UNDELIVERED": "ఈవెంట్‌లు చేరలేదు"
+      },
+      "statuses": {
+        "OPEN": "తెరిచి ఉంది",
+        "ACKNOWLEDGED": "చూశారు"
+      },
+      "messages": {
+        "LOW_FLOAT": "{{app}}లో {{who}} ఫ్లోట్ {{amount}}, మీ పరిమితి కంటే తక్కువ.",
+        "LARGE_TRANSFER": "{{app}}లో {{amount}} పోస్టింగ్ మీ పరిమితిని చేరింది.",
+        "RECONCILIATION_MISMATCH": "రాత్రి లెడ్జర్ తనిఖీలో తేడా కనిపించింది. ఏమీ మార్చలేదు; సరిపోల్చడం చూడండి.",
+        "EVENTS_UNDELIVERED": "కొన్ని వాలెట్ ఈవెంట్‌లు ఇతర సేవలకు చేరలేదు."
+      },
+      "settingsTitle": "ఎవరికి, ఎప్పుడు తెలియజేయాలి",
+      "settingsHint": "అలర్ట్‌లను కొన్ని నిమిషాలకు ఒకసారి తనిఖీ చేస్తారు. ప్రతి పరిస్థితి ఒకసారి నమోదై ఇక్కడ ఉన్నవారికి ఇమెయిల్ అవుతుంది.",
+      "enabled": "ఈ సంస్థకు అలర్ట్‌లు రూపొందించు",
+      "lowFloat": "తక్కువ ఫ్లోట్ పరిమితి",
+      "lowFloatHint": "ఏజెంట్ ఫ్లోట్ దీని కంటే తగ్గితే అలర్ట్. ఆపివేయడానికి ఖాళీగా ఉంచండి.",
+      "large": "పెద్ద పోస్టింగ్ పరిమితి",
+      "largeHint": "ఒకే పోస్టింగ్ ఈ మొత్తం లేదా అంతకంటే ఎక్కువైతే అలర్ట్. ఆపివేయడానికి ఖాళీగా ఉంచండి.",
+      "recipients": "ఇమెయిల్ చేయాల్సినవారు",
+      "recipientsPlaceholder": "ఒక్కో లైన్‌కు ఒక ఇమెయిల్ చిరునామా",
+      "recipientsHint": "గరిష్టంగా 10 చిరునామాలు. ఇమెయిల్ లేకుండా ఇక్కడే చూడాలంటే ఖాళీగా ఉంచండి.",
+      "invalidEmail": "చెల్లని ఇమెయిల్ చిరునామా: {{email}}"
+    },
+    "periodClose": {
+      "title": "కాలం ముగింపు",
+      "subtitle": "పూర్తయిన రోజు వరకు ఖాతాలను మూసివేసి దాని సంఖ్యలను తుది చేయండి.",
+      "formTitle": "కాలాన్ని మూసివేయండి",
+      "day": "ఈ రోజు వరకు (కలిపి) మూసివేయండి",
+      "note": "గమనిక (ఐచ్ఛికం)",
+      "notePlaceholder": "ఉదా: సెప్టెంబర్ నెలాఖరు",
+      "submit": "కాలాన్ని మూసివేయండి",
+      "formHint": "పూర్తయిన రోజును మాత్రమే మూసివేయగలరు; రోజులు వరుసగా మూసివేస్తారు. మూసివేయడం వల్ల డబ్బు కదలదు.",
+      "listTitle": "మూసివేసిన కాలాలు",
+      "empty": "ఇంకా ఏ కాలమూ మూసివేయలేదు.",
+      "loadError": "మూసివేసిన కాలాలను లోడ్ చేయలేకపోయాం.",
+      "closeError": "కాలాన్ని మూసివేయలేకపోయాం.",
+      "done": "{{day}} వరకు ఖాతాలు మూసివేశారు.",
+      "confirmTitle": "కాలాన్ని మూసివేయాలా?",
+      "confirmMessage": "{{day}} వరకు (కలిపి) పోస్ట్ అయినవన్నీ తుదిగా మారతాయి: వాటిని ఇకపై రివర్స్ చేయలేరు. దీన్ని వెనక్కి తీసుకోలేరు.",
+      "showSummary": "సారాంశం చూపించు",
+      "hideSummary": "సారాంశం దాచు",
+      "noPostings": "ఈ కాలంలో ఏదీ పోస్ట్ కాలేదు.",
+      "columns": {
+        "closedThrough": "ఇప్పటివరకు మూసివేత",
+        "closedBy": "మూసివేసినవారు",
+        "closedAt": "మూసివేసిన తేదీ",
+        "note": "గమనిక",
+        "app": "యాప్",
+        "type": "పోస్టింగ్ రకం",
+        "count": "పోస్టింగ్‌లు",
+        "total": "మొత్తం"
+      }
+    },
+    "disputes": {
+      "title": "వివాదాలు",
+      "subtitle": "పోస్టింగ్ లేదా వ్యక్తి బ్యాలెన్స్ గురించిన ప్రశ్నలు, అవి ఎలా పరిష్కరించారు.",
+      "raiseTitle": "వివాదాన్ని నమోదు చేయండి",
+      "journalId": "పోస్టింగ్ ఐడి",
+      "journalHint": "ఐచ్ఛికం. జర్నల్ నుంచి కాపీ చేయండి.",
+      "person": "వ్యక్తి (యూజర్ ఐడి)",
+      "personHint": "ఐచ్ఛికం. రైట్-ఆఫ్‌కు అవసరం.",
+      "amount": "వివాదంలో ఉన్న మొత్తం",
+      "reason": "కారణం",
+      "raise": "వివాదాన్ని నమోదు చేయండి",
+      "listTitle": "వివాదాలు",
+      "show": "చూపించు",
+      "showAll": "అన్ని వివాదాలు",
+      "empty": "వివాదాలు లేవు.",
+      "loadError": "వివాదాలను లోడ్ చేయలేకపోయాం.",
+      "raiseError": "వివాదాన్ని నమోదు చేయలేకపోయాం.",
+      "resolveError": "వివాదాన్ని పరిష్కరించలేకపోయాం.",
+      "raised": "వివాదం నమోదైంది.",
+      "resolved": "వివాదం పరిష్కారమైంది.",
+      "viewPosting": "పోస్టింగ్ చూడండి",
+      "resolve": "పరిష్కరించు",
+      "outcome": "ఫలితం",
+      "app": "యాప్",
+      "chooseApp": "యాప్ ఎంచుకోండి",
+      "writeOffAmount": "రైట్-ఆఫ్ చేయాల్సిన మొత్తం",
+      "note": "గమనిక (తప్పనిసరి)",
+      "submitResolution": "వివాదాన్ని పరిష్కరించు",
+      "columns": {
+        "about": "సంబంధించి",
+        "amount": "మొత్తం",
+        "reason": "కారణం",
+        "raised": "నమోదు",
+        "status": "స్థితి"
+      },
+      "statuses": {
+        "OPEN": "తెరిచి ఉంది",
+        "RESOLVED": "పరిష్కరించారు"
+      },
+      "outcomes": {
+        "REJECTED": "తిరస్కరించారు",
+        "REVERSED": "పోస్టింగ్ రివర్స్ చేశారు",
+        "WRITTEN_OFF": "నగదు రైట్-ఆఫ్"
+      },
+      "outcomeHints": {
+        "REJECTED": "డబ్బు కదలదు. వివాదం మూసివేస్తారు.",
+        "REVERSED": "వివాదంలో ఉన్న పోస్టింగ్‌ను రివర్స్ చేస్తుంది. నమోదు చేసిన వారు కాకుండా వేరే అడ్మినిస్ట్రేటర్ కావాలి.",
+        "WRITTEN_OFF": "వ్యక్తి వద్ద ఉన్న నగదును నష్టంగా ఖాతాల నుంచి తొలగిస్తుంది. వారి వద్ద ఉన్నదానికి మించి కాదు. తుది; వేరే అడ్మినిస్ట్రేటర్ కావాలి."
+      },
+      "confirmTitle": {
+        "REVERSED": "పోస్టింగ్‌ను రివర్స్ చేయాలా?",
+        "WRITTEN_OFF": "నగదును రైట్-ఆఫ్ చేయాలా?"
+      },
+      "confirmMessage": {
+        "REVERSED": "వివాదంలో ఉన్న పోస్టింగ్ రివర్స్ అవుతుంది. దీన్ని వెనక్కి తీసుకోలేరు.",
+        "WRITTEN_OFF": "వ్యక్తి నగదు {{amount}} {{app}} నష్టంగా రైట్-ఆఫ్ అవుతుంది. ఇది తుది."
+      }
+    },
+    "treasury": {
+      "title": "ట్రెజరీ",
+      "subtitle": "ప్రతి యాప్‌లో సంస్థ ఇంకా ఎన్ని క్రెడిట్‌లు జారీ చేయవచ్చు.",
+      "left": "జారీకి మిగిలింది",
+      "notLimited": "ఏ యాప్‌కూ ఇంకా బడ్జెట్ లేదు, కాబట్టి జారీపై పరిమితి లేదు. పరిమితి పెట్టడానికి యాప్‌కు బడ్జెట్ జోడించండి.",
+      "formTitle": "బడ్జెట్ మార్చండి",
+      "app": "యాప్",
+      "chooseApp": "యాప్ ఎంచుకోండి",
+      "direction": "మార్పు",
+      "directions": {
+        "ADD": "బడ్జెట్‌కు జోడించు",
+        "REMOVE": "బడ్జెట్ నుంచి తగ్గించు"
+      },
+      "amount": "మొత్తం",
+      "note": "గమనిక (ఐచ్ఛికం)",
+      "notePlaceholder": "ఉదా: వార్షిక మార్కెటింగ్ బడ్జెట్",
+      "formHint": "యాప్ మొదటి బడ్జెట్ దానిపై పరిమితిని ప్రారంభిస్తుంది. గ్రాంట్‌ను రివర్స్ చేస్తే క్రెడిట్‌లు బడ్జెట్‌కు తిరిగి రావు; ఇక్కడ మళ్లీ జోడించండి.",
+      "submit": "సేవ్",
+      "saved": "బడ్జెట్ నవీకరించారు.",
+      "loadError": "ట్రెజరీని లోడ్ చేయలేకపోయాం.",
+      "saveError": "బడ్జెట్‌ను మార్చలేకపోయాం.",
+      "movementsTitle": "ఇటీవలి కదలికలు",
+      "empty": "ఇంకా కదలికలు లేవు.",
+      "columns": {
+        "when": "ఎప్పుడు",
+        "app": "యాప్",
+        "what": "ఏమి",
+        "amount": "మొత్తం",
+        "after": "తర్వాత మిగిలింది",
+        "by": "ఎవరు"
+      },
+      "kinds": {
+        "ALLOCATION": "బడ్జెట్ జోడించారు",
+        "REMOVAL": "బడ్జెట్ తగ్గించారు",
+        "ISSUE": "గ్రాంట్‌కు వాడారు"
+      },
+      "confirmTitle": {
+        "ADD": "బడ్జెట్‌కు జోడించాలా?",
+        "REMOVE": "బడ్జెట్ నుంచి తగ్గించాలా?"
+      },
+      "confirmMessage": {
+        "ADD": "{{amount}} {{app}} సంస్థ జారీ చేయగల క్రెడిట్ బడ్జెట్‌కు జోడిస్తారు.",
+        "REMOVE": "{{amount}} {{app}} సంస్థ జారీ చేయగల క్రెడిట్ బడ్జెట్ నుంచి తగ్గిస్తారు."
+      }
+    }
+  },
+  "agentWallet": {
+    "common": {
+      "app": "యాప్",
+      "anyApp": "ఏ యాప్ అయినా",
+      "anyDirection": "ఏ దిశ అయినా",
+      "from": "ప్రారంభ తేదీ",
+      "to": "ముగింపు తేదీ",
+      "refresh": "రిఫ్రెష్ చేయండి",
+      "retry": "మళ్లీ ప్రయత్నించండి",
+      "cancel": "రద్దు చేయండి",
+      "loading": "లోడ్ అవుతోంది…",
+      "lastUpdated": "చివరిగా నవీకరించినది {{time}}",
+      "columns": {
+        "date": "తేదీ",
+        "type": "రకం",
+        "direction": "దిశ",
+        "amount": "మొత్తం",
+        "balanceAfter": "తర్వాతి బ్యాలెన్స్",
+        "reference": "రిఫరెన్స్"
+      }
+    },
+    "overview": {
+      "title": "నా వాలెట్",
+      "subtitle": "అన్ని యాప్‌లలో మీ ఫ్లోట్, క్రెడిట్ పరిమితి మరియు ఆదాయం",
+      "stats": {
+        "float": "ఫ్లోట్ బ్యాలెన్స్",
+        "creditLimit": "క్రెడిట్ పరిమితి",
+        "available": "లోడ్ చేయడానికి అందుబాటులో",
+        "earnings": "ఆదాయ బ్యాలెన్స్"
+      },
+      "frozen": "వాలెట్ స్థితి: {{status}}. మళ్లీ యాక్టివ్ అయ్యే వరకు క్రెడిట్‌లు లోడ్ చేయడం నిలిపివేయబడింది.",
+      "perAppTitle": "యాప్ వారీ మొత్తాలు",
+      "perAppEmpty": "ఇంకా ఏ యాప్‌లోనూ కార్యకలాపం లేదు.",
+      "columns": {
+        "floatCredit": "అందుకున్న ఫ్లోట్",
+        "floatDebit": "ఉపయోగించిన ఫ్లోట్",
+        "earningsCredit": "సంపాదించిన కమీషన్",
+        "lastEntryAt": "చివరి కార్యకలాపం"
+      }
+    },
+    "load": {
+      "title": "క్రెడిట్‌లు లోడ్ చేయండి",
+      "subtitle": "కస్టమర్ వాలెట్‌లో క్రెడిట్ లోడ్ చేయండి - మీరు తీసుకున్న నగదు నుండి లేదా మీ ఫ్లోట్ నుండి",
+      "backToWallet": "నా వాలెట్",
+      "availableToLoad": "లోడ్ చేయడానికి అందుబాటులో",
+      "customer": {
+        "title": "కస్టమర్",
+        "queryLabel": "కస్టమర్ ఫోన్ నంబర్ లేదా ఇమెయిల్",
+        "queryPlaceholder": "ఫోన్ నంబర్ లేదా ఇమెయిల్",
+        "search": "వెతకండి",
+        "queryMinLength": "కనీసం {{min}} అక్షరాలు నమోదు చేయండి.",
+        "noResults": "ఈ ఫోన్ నంబర్ లేదా ఇమెయిల్‌తో ఏ కస్టమర్ సరిపోలలేదు.",
+        "userId": "యూజర్ ఐడి: {{id}}",
+        "change": "మార్చండి"
+      },
+      "details": {
+        "title": "మొత్తం మరియు యాప్",
+        "amount": "మొత్తం (క్రెడిట్‌లు)",
+        "amountPlaceholder": "500.00",
+        "amountInvalid": "గరిష్టంగా 2 దశాంశ స్థానాలతో ధన మొత్తాన్ని నమోదు చేయండి.",
+        "exceedsAvailable": "ఇది మీకు అందుబాటులో ఉన్నదానికంటే ఎక్కువ, కాబట్టి లోడ్ తిరస్కరించబడుతుంది.",
+        "app": "యాప్",
+        "appPlaceholder": "యాప్‌ను ఎంచుకోండి",
+        "appRequired": "క్రెడిట్‌లు లోడ్ చేయాల్సిన యాప్‌ను ఎంచుకోండి.",
+        "noApps": "క్రెడిట్‌లు లోడ్ చేయడానికి మీకు ఏ యాప్ కూడా కేటాయించబడలేదు.",
+        "note": "గమనిక (ఐచ్ఛికం)",
+        "notePlaceholder": "లావాదేవీ వివరాల్లో చూపబడుతుంది",
+        "fundingSource": "ఈ లోడ్‌కు చెల్లింపు ఎలా?",
+        "funding": {
+          "CASH_FROM_CUSTOMER": "కస్టమర్ నుండి తీసుకున్న నగదు",
+          "CASH_FROM_CUSTOMERHint": "మీరు కస్టమర్ నుండి డబ్బు తీసుకున్నారు. ఫ్లోట్ అవసరం లేదు; అప్పగించే వరకు ఈ నగదు మీ పేరుపై నమోదవుతుంది.",
+          "AGENT_FLOAT": "నా వాలెట్ ఫ్లోట్ నుండి",
+          "AGENT_FLOATHint": "మీ ఫ్లోట్ బ్యాలెన్స్ (మరియు క్రెడిట్ పరిమితి) నుండి తగ్గిస్తారు."
+        },
+        "noAppsHint": "యాప్‌లు స్క్రీన్‌లో యాప్‌ను జోడించి మీకు కేటాయించమని వాలెట్ నిర్వాహకుడిని అడగండి.",
+        "appsLoadFailed": "యాప్‌ల జాబితాను లోడ్ చేయలేకపోయాం. పేజీని రీలోడ్ చేయండి లేదా కొంతసేపటి తర్వాత మళ్లీ ప్రయత్నించండి."
+      },
+      "submit": "క్రెడిట్‌లు లోడ్ చేయండి",
+      "submitting": "క్రెడిట్‌లు లోడ్ అవుతున్నాయి…",
+      "confirm": {
+        "title": "లోడ్‌ను నిర్ధారించండి",
+        "message": "{{app}} కోసం {{customer}} వాలెట్‌లో {{amount}} క్రెడిట్‌లు లోడ్ చేయాలా?",
+        "note": "గమనిక: {{note}}",
+        "confirm": "ఇప్పుడే లోడ్ చేయండి",
+        "messageCash": "{{customer}} వాలెట్‌లో {{app}} కోసం {{amount}} క్రెడిట్‌లు లోడ్ చేయాలా? ఈ మొత్తాన్ని కస్టమర్ నుండి నగదుగా తీసుకున్నారని మీరు నిర్ధారిస్తున్నారు."
+      },
+      "success": "{{amount}} క్రెడిట్‌లు లోడ్ చేయబడ్డాయి ({{app}}).",
+      "lastLoad": "చివరి లోడ్: {{app}}లో {{amount}} క్రెడిట్‌లు, రిఫరెన్స్ {{reference}}."
+    },
+    "transactions": {
+      "title": "లావాదేవీలు",
+      "subtitle": "మీ ఫ్లోట్ మరియు ఆదాయ లెడ్జర్‌లలోని ప్రతి నమోదు",
+      "tabsLabel": "లెడ్జర్",
+      "tabs": {
+        "FLOAT": "ఫ్లోట్",
+        "EARNINGS": "ఆదాయం"
+      },
+      "empty": "ఈ ఫిల్టర్‌లకు సరిపోయే లావాదేవీలు లేవు."
+    },
+    "customers": {
+      "title": "నా కస్టమర్లు",
+      "subtitle": "మీకు లింక్ అయిన కస్టమర్లు, మీరు లోడ్ చేసినది మరియు వారు ఉపయోగించినది",
+      "empty": "ఇంకా ఏ కస్టమర్ మీకు లింక్ కాలేదు.",
+      "loadCredits": "క్రెడిట్‌లు లోడ్ చేయండి",
+      "columns": {
+        "customer": "కస్టమర్ ఐడి",
+        "source": "లింక్ అయిన విధానం",
+        "linkedAt": "లింక్ అయిన తేదీ",
+        "loaded": "మీరు లోడ్ చేసినది",
+        "consumed": "ఉపయోగించినది",
+        "commission": "వచ్చిన కమీషన్",
+        "balance": "ప్రస్తుత బ్యాలెన్స్"
+      },
+      "viewStatement": "స్టేట్‌మెంట్ చూడండి"
+    },
+    "earnings": {
+      "title": "ఆదాయం",
+      "subtitle": "మీ కస్టమర్ల కార్యకలాపాల నుండి మీరు సంపాదించిన కమీషన్",
+      "empty": "ఈ ఫిల్టర్‌లకు సరిపోయే ఆదాయం లేదు.",
+      "pageTotal": "ఈ పేజీ మొత్తం",
+      "columns": {
+        "customer": "కస్టమర్ ఐడి"
+      }
+    },
+    "journalTypes": {
+      "AGENT_LOAD": "ఏజెంట్ లోడ్",
+      "ADMIN_GRANT": "అడ్మిన్ మంజూరు",
+      "PURCHASE": "కొనుగోలు",
+      "CONSUME": "ఖర్చు",
+      "HOLD": "హోల్డ్",
+      "HOLD_CAPTURE": "హోల్డ్ క్యాప్చర్",
+      "HOLD_RELEASE": "హోల్డ్ విడుదల",
+      "REFUND": "రీఫండ్",
+      "AGENT_FLOAT_TOPUP": "ఫ్లోట్ టాప్-అప్",
+      "AGENT_COMMISSION": "కమీషన్",
+      "ADJUSTMENT": "సర్దుబాటు",
+      "REVERSAL": "రివర్సల్",
+      "MEMBER_TRANSFER": "టీమ్‌తో పంపిణీ",
+      "OFFLINE_COLLECTION": "వసూలు చేసిన నగదు",
+      "OFFLINE_SETTLEMENT": "అప్పగించిన నగదు",
+      "WRITE_OFF": "నగదు రైట్-ఆఫ్",
+      "RIDE_SETTLEMENT": "రైడ్ చెల్లింపు"
+    },
+    "directions": {
+      "CREDIT": "క్రెడిట్",
+      "DEBIT": "డెబిట్"
+    },
+    "linkSources": {
+      "MATRIMONY_REFERRAL": "మ్యాట్రిమోని రిఫరల్",
+      "AGENT_CREATED_CUSTOMER": "మీరు నమోదు చేసినవారు",
+      "AGENT_LOAD": "మొదటి లోడ్",
+      "ADMIN": "అడ్మిన్ కేటాయించినది"
+    },
+    "accountStatuses": {
+      "ACTIVE": "యాక్టివ్",
+      "FROZEN": "స్తంభింపజేయబడింది",
+      "CLOSED": "మూసివేయబడింది"
+    },
+    "errors": {
+      "INSUFFICIENT_BALANCE": "ఈ మొత్తాన్ని లోడ్ చేయడానికి తగినంత ఫ్లోట్ లేదు. మీ ఫ్లోట్‌ను టాప్-అప్ చేయమని అడ్మిన్‌ను అడగండి.",
+      "LIMIT_EXCEEDED": "ఈ లోడ్ మీ ఒక్కో లోడ్ లేదా రోజువారీ పరిమితిని మించింది.",
+      "APP_NOT_GRANTED": "ఈ యాప్‌లో క్రెడిట్‌లు లోడ్ చేయడానికి మీకు అనుమతి లేదు.",
+      "APP_NOT_ENABLED": "ఈ యాప్‌కు క్రెడిట్‌లు ప్రస్తుతం నిలిపివేయబడ్డాయి.",
+      "CUSTOMER_NOT_FOUND": "కస్టమర్ కనుగొనబడలేదు.",
+      "ACCOUNT_FROZEN": "వాలెట్ స్తంభింపజేయబడింది. సపోర్ట్‌ను సంప్రదించండి.",
+      "DOWNSTREAM_UNAVAILABLE": "వాలెట్ సేవ తాత్కాలికంగా అందుబాటులో లేదు. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
+      "IDEMPOTENCY_CONFLICT": "ఈ లోడ్ వేరే వివరాలతో ఇప్పటికే సమర్పించబడింది. మళ్లీ ప్రయత్నించే ముందు మీ లావాదేవీలను తనిఖీ చేయండి.",
+      "VALIDATION_ERROR": "కొన్ని వివరాలు చెల్లవు. వాటిని తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+      "FORBIDDEN": "ఏజెంట్ వాలెట్ ఫీచర్‌లకు మీకు యాక్సెస్ లేదు.",
+      "GENERIC": "ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి."
+    },
+    "adminHint": {
+      "text": "మీరు మీ స్వంత ఏజెంట్ వాలెట్‌ను చూస్తున్నారు. ఏజెంట్ ఫ్లోట్‌కు డబ్బు జోడించడానికి లేదా క్రెడిట్ పరిమితిని మార్చడానికి ఏజెంట్లను తెరిచి, ఏజెంట్‌ను ఎంచుకుని టాప్ అప్ చేయండి.",
+      "open": "ఏజెంట్లను తెరవండి"
+    },
+    "team": {
+      "title": "నా టీమ్‌తో పంచుకోండి",
+      "subtitle": "మీ వాలెట్‌లోని క్రెడిట్‌లను మీ కింద పనిచేసే వారితో పంచుకోండి - అందరికీ ఒకే మొత్తం లేదా ఒక్కొక్కరికి వేర్వేరు మొత్తం",
+      "backToWallet": "నా వాలెట్",
+      "myBalance": "నా వాలెట్ బ్యాలెన్స్",
+      "loading": "మీ టీమ్ లోడ్ అవుతోంది…",
+      "retry": "మళ్లీ ప్రయత్నించండి",
+      "empty": "సంస్థ నిర్మాణంలో ఇంకా ఎవరూ మీ కింద లేరు.",
+      "people": {
+        "title": "మీ టీమ్",
+        "amountFor": "{{name}} కోసం మొత్తం",
+        "amountPlaceholder": "0.00"
+      },
+      "split": {
+        "total": "పంచుకోవలసిన మొత్తం",
+        "totalPlaceholder": "1000.00",
+        "equally": "ఎంచుకున్నవారికి సమానంగా పంచు",
+        "clear": "మొత్తాలను తొలగించు"
+      },
+      "details": {
+        "title": "వివరాలు",
+        "totalShared": "పంచుకునే మొత్తం",
+        "people": "{{count}} మంది ఎంచుకున్నారు",
+        "exceedsBalance": "ఇది మీ వాలెట్ బ్యాలెన్స్ కంటే ఎక్కువ, కాబట్టి తిరస్కరించబడుతుంది.",
+        "app": "యాప్",
+        "appPlaceholder": "యాప్‌ను ఎంచుకోండి",
+        "appRequired": "క్రెడిట్‌లను పంచుకోవడానికి యాప్‌ను ఎంచుకోండి.",
+        "note": "గమనిక (ఐచ్ఛికం)",
+        "notePlaceholder": "లావాదేవీ వివరాలలో కనిపిస్తుంది"
+      },
+      "errors": {
+        "invalidAmount": "ఎంచుకున్న ప్రతి ఒక్కరికీ గరిష్టంగా 2 దశాంశాలతో ధన మొత్తాన్ని నమోదు చేయండి."
+      },
+      "submit": "క్రెడిట్‌లను పంచు",
+      "submitting": "క్రెడిట్‌లను పంచుతోంది…",
+      "confirm": {
+        "title": "నిర్ధారించండి",
+        "message": "{{app}} కోసం {{count}} మందితో {{total}} క్రెడిట్‌లు పంచాలా?",
+        "confirm": "ఇప్పుడే పంచు"
+      },
+      "success": "{{count}} మందితో {{total}} క్రెడిట్‌లు పంచబడ్డాయి.",
+      "lastShare": "చివరి పంపిణీ: {{app}}లో {{total}} క్రెడిట్‌లు, సూచన {{reference}}."
+    },
+    "cash": {
+      "title": "Hand over cash",
+      "subtitle": "Cash you took from customers, and what you have handed over.",
+      "inHand": "Cash in hand",
+      "waiting": "Waiting for confirmation",
+      "available": "You can hand over",
+      "requestTitle": "Ask to hand over cash",
+      "nothing": "You have no cash to hand over.",
+      "amount": "Amount",
+      "note": "Note",
+      "notePlaceholder": "For example: handing over at head office",
+      "submit": "Send request",
+      "history": "My requests",
+      "noRequests": "You have not asked to hand over any cash yet.",
+      "requested": "Requested",
+      "status": "Status",
+      "cancel": "Withdraw",
+      "requestFailed": "Could not send the request.",
+      "cancelFailed": "Could not withdraw the request.",
+      "loadError": "Could not load your cash.",
+      "cancelled": "Request withdrawn.",
+      "statuses": {
+        "PENDING": "Waiting",
+        "CONFIRMED": "Received",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Withdrawn"
+      }
+    },
+    "customerStatement": {
+      "title": "కస్టమర్ స్టేట్‌మెంట్",
+      "subtitle": "{{customer}} వాలెట్ యొక్క నెలవారీ క్రెడిట్లు మరియు డెబిట్లు",
+      "back": "నా కస్టమర్లకు తిరిగి వెళ్ళండి",
+      "month": "నెల",
+      "opening": "ప్రారంభ నిల్వ",
+      "credits": "మొత్తం క్రెడిట్లు",
+      "debits": "మొత్తం డెబిట్లు",
+      "closing": "ముగింపు నిల్వ",
+      "empty": "ఈ నెలలో వాలెట్ కార్యకలాపాలు లేవు.",
+      "columns": {
+        "date": "తేదీ",
+        "description": "వివరణ",
+        "credit": "క్రెడిట్",
+        "debit": "డెబిట్",
+        "balance": "నిల్వ"
+      }
+    }
+  },
+  "walletNav": {
+    "sections": {
+      "agent": "ఏజెంట్"
+    }
+  },
+  "walletShared": {
+    "listPage": {
+      "clear": "క్లియర్ చేయండి",
+      "filter": "ఫిల్టర్",
+      "total": "మొత్తం {{count}}"
+    }
+  },
+  "teamMovement": {
+    "title": "టీమ్‌లో డబ్బు ప్రవాహం",
+    "subtitle": "టీమ్‌లో క్రెడిట్‌లు ఎక్కడికి వెళ్లాయి: ప్రతి ఒక్కరి వద్ద ఉన్నది, అందినది, పంచినది, వాడినది.",
+    "open": "టీమ్‌లో డబ్బు ప్రవాహం",
+    "backToTeam": "నా టీమ్‌తో పంచుకోండి",
+    "you": "మీరు",
+    "columns": {
+      "person": "వ్యక్తి",
+      "balance": "బ్యాలెన్స్",
+      "funded": "బయటి నుండి",
+      "received": "అందినవి",
+      "shared": "పంచినవి",
+      "spent": "వాడినవి",
+      "teamBalance": "టీమ్ బ్యాలెన్స్",
+      "teamSpent": "టీమ్ వినియోగం"
+    },
+    "hint": "\"బయటి నుండి\" అంటే టీమ్ వెలుపల నుండి వచ్చిన క్రెడిట్‌లు (అడ్మిన్ గ్రాంట్లు, ఏజెంట్ లోడ్‌లు, కొనుగోళ్లు). \"అందినవి\" అంటే మేనేజర్ పంచిన క్రెడిట్‌లు. టీమ్ నిలువు వరుసలు ఆ వ్యక్తిని మరియు వారి కింద ఉన్న అందరినీ కలుపుతాయి.",
+    "alone": "ఈ వ్యక్తి కింద ఇంకా ఎవరూ లేరు, కాబట్టి వారి వరుస మాత్రమే చూపబడుతోంది.",
+    "filters": {
+      "app": "యాప్",
+      "allApps": "అన్ని యాప్‌లు",
+      "from": "నుండి",
+      "to": "వరకు",
+      "apply": "చూపు"
+    },
+    "userId": "మేనేజర్ యూజర్ ఐడి",
+    "userPlaceholder": "మేనేజర్ యూజర్ ఐడిని అతికించండి",
+    "userRequired": "యూజర్ ఐడిని నమోదు చేయండి.",
+    "loading": "టీమ్ ప్రవాహం లోడ్ అవుతోంది…",
+    "retry": "మళ్లీ ప్రయత్నించండి",
+    "loadError": "టీమ్‌లో డబ్బు ప్రవాహాన్ని లోడ్ చేయలేకపోయాం.",
+    "pickHead": "Choose a department head",
+    "pickHint": "Pick a head to see where their credits went. You can still paste a user id below.",
+    "pickPlaceholder": "Pick a department head…"
+  },
+  "walletHome": {
+    "kicker": "Wallet",
+    "title": "What would you like to do?",
+    "subtitle": "Pick a task. You only see what you are allowed to do.",
+    "empty": "Nothing is available to you yet. Ask your administrator for wallet access.",
+    "sections": {
+      "addCredits": "Add credits",
+      "myMoney": "My money",
+      "team": "My team",
+      "finance": "Check the books",
+      "setup": "Set up"
+    },
+    "cards": {
+      "fundHeads": {
+        "title": "Add credits to department heads",
+        "text": "Give credits to the heads of your departments in one go."
+      },
+      "addToPerson": {
+        "title": "Add credits to a person",
+        "text": "Give credits to one person and see their wallet."
+      },
+      "loadCustomer": {
+        "title": "Load credits for a customer",
+        "text": "Take the customer's money and add credits to their wallet."
+      },
+      "myBalance": {
+        "title": "My balance",
+        "text": "What I have now, in each app."
+      },
+      "myHistory": {
+        "title": "My history",
+        "text": "Every credit and debit on my wallet."
+      },
+      "myEarnings": {
+        "title": "My earnings",
+        "text": "Commission I have earned and what is still to be paid."
+      },
+      "myCustomers": {
+        "title": "My customers",
+        "text": "The customers I look after."
+      },
+      "shareTeam": {
+        "title": "Share with my team",
+        "text": "Give some of my credits to the people who report to me."
+      },
+      "whereTeam": {
+        "title": "Where did my credits go?",
+        "text": "Follow credits down my team."
+      },
+      "whereAdmin": {
+        "title": "Where did credits go?",
+        "text": "Follow a manager's credits down their team."
+      },
+      "overview": {
+        "title": "Money in the system",
+        "text": "Total credits, reserved amounts and commission owed."
+      },
+      "journals": {
+        "title": "All postings",
+        "text": "Every posting made, with who and why."
+      },
+      "reconciliation": {
+        "title": "Check the totals",
+        "text": "Make sure the wallet totals add up."
+      },
+      "reports": {
+        "title": "Reports",
+        "text": "Summaries by app and for settlement."
+      },
+      "agents": {
+        "title": "Agents and their float",
+        "text": "Agent balances and limits."
+      },
+      "systemAccounts": {
+        "title": "System accounts",
+        "text": "The platform's own accounts."
+      },
+      "handOverCash": {
+        "title": "Hand over cash",
+        "text": "Hand the cash I collected over to the organization."
+      },
+      "approvals": {
+        "title": "Approvals",
+        "text": "Large money movements waiting for a second person (Change Requests)."
+      }
+    },
+    "kpisLabel": "వాలెట్ గణాంకాలు ఒక్క చూపులో",
+    "kpis": {
+      "totalLiability": "మొత్తం చెల్లించాల్సినది",
+      "customerOutstanding": "కస్టమర్ నిల్వలు",
+      "agentFloat": "ఏజెంట్ ఫ్లోట్",
+      "agentEarnings": "ఏజెంట్లకు చెల్లించాల్సిన ఆదాయం",
+      "customers": "కస్టమర్లు",
+      "agents": "ఏజెంట్లు"
+    },
+    "charts": {
+      "liabilityTitle": "వాలెట్ ఎవరికి బాకీ ఉంది",
+      "liabilitySubtitle": "కస్టమర్ నిల్వలు, ఏజెంట్ ఫ్లోట్ మరియు ఏజెంట్ ఆదాయం",
+      "perAppTitle": "ప్రతి యాప్‌కు క్రెడిట్‌లు",
+      "perAppSubtitle": "ప్రతి యాప్‌లో జారీ చేసిన మరియు వినియోగించిన క్రెడిట్‌లు",
+      "noData": "ఇంకా చూపించడానికి ఏమీ లేదు",
+      "issued": "జారీ చేసినవి",
+      "consumed": "వినియోగించినవి"
+    },
+    "briefing": {
+      "headline": "వాలెట్ మొత్తం బాకీ",
+      "customers": "{{count}} కస్టమర్లు",
+      "agents": "{{count}} ఏజెంట్లు",
+      "mismatches": "చివరి సరిపోల్చడంలో {{count}} తేడాలు కనిపించాయి",
+      "reconciled": "చివరి సరిపోల్చడం ఎలాంటి తేడాలు లేకుండా పూర్తైంది"
+    },
+    "scope": {
+      "showingAll": "అన్ని సంస్థల మొత్తాలు చూపబడుతున్నాయి (చూడటానికి మాత్రమే).",
+      "showingOwn": "ఈ సంస్థ మాత్రమే చూపబడుతోంది.",
+      "switchToOwn": "ఈ సంస్థను మాత్రమే చూపండి",
+      "switchToAll": "అన్ని సంస్థలను చూపండి"
+    }
+  },
+  "walletHelp": {
+    "title": "How this screen works",
+    "agentOverview": {
+      "what": "Your wallet at a glance: what you hold in each app, how much you may still load, and the commission you have earned.",
+      "step1": "Check Available before you load credits for a customer.",
+      "step2": "Open My history to see every credit and debit on your wallet.",
+      "step3": "Use Share with my team to give some of your credits to the people who report to you.",
+      "tip": "Available is what you hold plus your credit limit."
+    },
+    "agentLoad": {
+      "what": "Add credits to a customer's wallet after you take their money.",
+      "step1": "Find the customer by phone number or email.",
+      "step2": "Choose how you are paying: cash you took from them, or your own wallet float.",
+      "step3": "Enter the amount and pick the app.",
+      "step4": "Confirm. The customer's wallet is credited at once.",
+      "tip": "Cash you take is recorded against you until you hand it over to the organization."
+    },
+    "agentTransactions": {
+      "what": "Every credit and debit on your wallet, newest first.",
+      "step1": "Filter by app, direction or dates to find a posting.",
+      "step2": "Open a line to see the full posting.",
+      "tip": "Money you share with your team shows here as a debit."
+    },
+    "agentCustomers": {
+      "what": "The customers who are linked to you. You earn commission when they buy or spend credits.",
+      "step1": "Search for a customer.",
+      "step2": "Use Load credits next to a customer to add credits for them.",
+      "tip": "A customer becomes yours the first time you load credits for them."
+    },
+    "agentEarnings": {
+      "what": "The commission you have earned and what is still to be paid.",
+      "step1": "Pick an app or dates to narrow the list.",
+      "step2": "Each line says which customer's activity earned it.",
+      "tip": "Earnings are paid by the organization; this screen only shows them."
+    },
+    "agentTeam": {
+      "what": "Share some of your credits with the people who report to you.",
+      "step1": "Choose the app.",
+      "step2": "Pick who gets credits and enter an amount for each, or use the same amount for everyone.",
+      "step3": "Confirm. The credits move from your wallet to theirs.",
+      "tip": "You can only share what you hold, and only with your direct reports in the organization structure."
+    },
+    "agentTeamMovement": {
+      "what": "Follow your credits down your team: what each person holds, received, shared on and used.",
+      "step1": "Pick an app or dates if you want to narrow it.",
+      "step2": "Read down the team; each row shows one person.",
+      "tip": "This screen only reads; it never moves money."
+    },
+    "adminOverview": {
+      "what": "The state of all wallet money: credits held by customers, reserved amounts, agent float and commission owed.",
+      "step1": "Check the tiles for anything that looks wrong.",
+      "step2": "Open Reconciliation if the last check did not pass.",
+      "step3": "The Per app table splits everything by app.",
+      "tip": "Total liability is everything the platform owes in credits: customers, reserved amounts, float and commission."
+    },
+    "adminUserWallet": {
+      "what": "One person's wallets, balances and history. You can add credits, adjust, freeze or unfreeze from here.",
+      "step1": "Enter the person's user id, or arrive from another screen.",
+      "step2": "Read the balances per app and open an account to see its postings.",
+      "step3": "Use Grant to add credits (with a reason).",
+      "tip": "Every action asks for a reason and is recorded in the journals."
+    },
+    "adminAgentWallet": {
+      "what": "One agent's float, credit limit, earnings and linked customers.",
+      "step1": "Check the float and the credit limit.",
+      "step2": "Use Top up float to give the agent more to load with.",
+      "step3": "Use Credit limit to change how far the float may go below zero.",
+      "tip": "Cash an agent has collected is shown under System accounts until it is handed over."
+    },
+    "adminAgents": {
+      "what": "Every agent with their float, credit limit and earnings.",
+      "step1": "Search for an agent.",
+      "step2": "Open an agent to top up their float or change their limit.",
+      "tip": "An agent with a low float cannot load credits for customers."
+    },
+    "adminJournals": {
+      "what": "Every posting the wallet has made, with a plain sentence saying what happened.",
+      "step1": "Filter by type, app, person or dates.",
+      "step2": "Read the What happened column for the meaning.",
+      "step3": "Open a line for the debits, credits and who did it.",
+      "tip": "A posting is never edited. A mistake is fixed by reversing it, which creates a new posting."
+    },
+    "adminJournal": {
+      "what": "One posting in full: what happened, who did it, and exactly which accounts moved.",
+      "step1": "Read the sentence at the top.",
+      "step2": "Entries shows the debit and the credit; they always match.",
+      "step3": "Use Reverse to undo it if it was a mistake (with a reason).",
+      "tip": "Reversing creates a new posting that cancels this one; the original stays on record."
+    },
+    "adminSystemAccounts": {
+      "what": "The platform's own books per app, and any cash that staff collected and have not yet handed over.",
+      "step1": "Filter by app or account type to find an account.",
+      "step2": "Open a line to see its postings.",
+      "step3": "Under Cash collected, press Receive cash when cash has reached the organization.",
+      "tip": "Receiving cash lowers what the staff member holds; they can never hand over more than they hold."
+    },
+    "adminReports": {
+      "what": "Summaries of wallet activity by app, and the settlement figures finance needs.",
+      "step1": "Choose the report and the dates.",
+      "step2": "Compare the totals with your own records.",
+      "tip": "Reports only read; they do not change anything."
+    },
+    "adminReconciliation": {
+      "what": "A check that the wallet books add up.",
+      "step1": "Look at the latest run; Passed means all totals match.",
+      "step2": "If it failed, open the run to see which accounts do not match.",
+      "step3": "Ask for help before changing anything.",
+      "tip": "A mismatch is a signal to investigate, not something to fix by adjusting."
+    },
+    "adminTeamMovement": {
+      "what": "Follow one manager's credits down their team.",
+      "step1": "Pick a department head, or paste a user id.",
+      "step2": "Narrow by app or dates if needed.",
+      "step3": "Read each person's balance, what they received, shared on and used.",
+      "tip": "The head appears at the top; the people below them follow."
+    },
+    "adminDepartmentFunding": {
+      "what": "Add credits to the heads of your departments in one go.",
+      "step1": "Tick the heads you want to fund.",
+      "step2": "Choose the app and give a reason.",
+      "step3": "Enter an amount for each, or one amount for all ticked, then Add credits.",
+      "step4": "Confirm. A failed row stays ticked so you can retry safely.",
+      "tip": "Credits go to each head's own wallet; from there the head shares them with their team."
+    },
+    "agentCash": {
+      "what": "Hand over the cash you collected from customers to the organization.",
+      "step1": "Check how much cash you hold and how much can still be handed over.",
+      "step2": "Enter the amount (up to what is available) and a note, then send the request.",
+      "step3": "Hand the cash to the administrator. They confirm it here and your cash in hand goes down.",
+      "step4": "You can withdraw a request while it is still waiting.",
+      "tip": "A request that is waiting counts against what you can ask for, so you can never ask for more than you hold."
+    },
+    "adminApprovals": {
+      "what": "Large grants, float top-ups and adjustments are posted only after a second administrator approves them under Change Requests.",
+      "step1": "Open Change Requests and look at what is waiting for you.",
+      "step2": "Check who it is for, the amount and the reason.",
+      "step3": "Approve to post exactly what was asked, or reject with a reason.",
+      "tip": "The person who asked cannot approve their own request."
+    },
+    "adminAlerts": {
+      "what": "వాలెట్‌లో శ్రద్ధ అవసరమైనవి చూపుతుంది: తక్కువ ఏజెంట్ ఫ్లోట్, పెద్ద పోస్టింగ్, విఫలమైన లెడ్జర్ తనిఖీ లేదా చేరని ఈవెంట్‌లు.",
+      "step1": "తెరిచి ఉన్న అలర్ట్‌లను, ప్రతిదాని సందేశాన్ని చూడండి.",
+      "step2": "దాని వెనుక ఉన్న ఖాతా లేదా పోస్టింగ్‌ను తనిఖీ చేసి అవసరమైతే సరిచేయండి.",
+      "step3": "బృందానికి తెలియడానికి అలర్ట్‌ను చూసినట్లు గుర్తించండి.",
+      "tip": "పరిమితులు, ఇమెయిల్ అందుకునేవారిని ఈ పేజీ కింద సెట్ చేయండి."
+    },
+    "adminPeriodClose": {
+      "what": "నెలాఖరు వంటి పూర్తయిన రోజు వరకు వాలెట్ సంఖ్యలను స్థిరపరచి, పోస్ట్ అయిన వాటి సారాంశాన్ని ఉంచుతుంది.",
+      "step1": "ముందుగా సరిపోల్చడం చూడండి: తాజా లెడ్జర్ తనిఖీ విఫలమైతే కాలాన్ని మూసివేయలేరు.",
+      "step2": "కాలం చివరి రోజును ఎంచుకుని, కావాలంటే గమనిక జోడించండి.",
+      "step3": "మూసివేసి, సారాంశం తెరిచి యాప్, రకం వారీగా చూడండి.",
+      "tip": "మూసివేసిన తర్వాత ఆ కాలపు పోస్టింగ్‌లను రివర్స్ చేయలేరు. తప్పులను కొత్త సర్దుబాటుతో సరిచేయండి."
+    },
+    "adminDisputes": {
+      "what": "పోస్టింగ్‌లు, బ్యాలెన్స్‌ల గురించిన ప్రశ్నలను నమోదు చేసి పరిష్కరించండి: తిరస్కరించండి, పోస్టింగ్‌ను రివర్స్ చేయండి లేదా పోయిన నగదును రైట్-ఆఫ్ చేయండి.",
+      "step1": "పోస్టింగ్ ఐడి, వ్యక్తి లేదా రెండింటితో, కారణంతో వివాదాన్ని నమోదు చేయండి.",
+      "step2": "వేరే అడ్మినిస్ట్రేటర్ దాన్ని తెరిచి గమనికతో ఫలితాన్ని ఎంచుకుంటారు.",
+      "step3": "జర్నల్స్‌లో ఫలితం చూడండి: రివర్సల్స్, రైట్-ఆఫ్‌లు వేరే పోస్టింగ్‌లుగా కనిపిస్తాయి.",
+      "tip": "వివాదాన్ని నమోదు చేసినవారు దాని కోసం రివర్స్ లేదా రైట్-ఆఫ్ చేయలేరు. రైట్-ఆఫ్ తుది."
+    },
+    "adminTreasury": {
+      "what": "ప్రతి యాప్‌లో సంస్థ ఇంకా ఎన్ని క్రెడిట్‌లు జారీ చేయవచ్చో నిర్ణయించి, ప్రతి గ్రాంట్ ఎంత వాడిందో చూపుతుంది.",
+      "step1": "యాప్ ఎంచుకుని సంస్థ జారీ చేయగల క్రెడిట్‌లను జోడించండి.",
+      "step2": "గ్రాంట్‌లు, విభాగ నిధులు ఇకపై ఈ బడ్జెట్‌ను వాడతాయి; అది ఖాళీ అయితే ఆగుతాయి.",
+      "step3": "కింది కదలికల్లో ఎవరు మార్చారో, ఏది వాడారో చూడండి.",
+      "tip": "బడ్జెట్ లేని యాప్‌పై ఎలాంటి పరిమితి లేదు."
+    }
+  }
+}

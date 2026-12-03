@@ -1,0 +1,89 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+.sd-ltr {
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
+.sd-link {
+  color: wk.$brand;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+.sd-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.25rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+
+  dt { color: wk.$muted; font-weight: 600; }
+  dd { margin: 0; color: wk.$ink; }
+}
+
+.sd-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: wk.$ink;
+}
+
+.sd-surface {
+  margin-bottom: 1rem;
+}
+
+.sd-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 640px;
+}
+
+.sd-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.sd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 180px;
+
+  .form-label { margin: 0; }
+}
+
+.sd-json {
+  font-family: wk.$mono;
+  direction: ltr;
+  text-align: left;
+}
+
+:host-context([dir='rtl']) .wk-dir-icon {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.sd-action-bar {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+
+  > i { margin-top: 0.15rem; }
+}
+
+.sd-action-bar__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}

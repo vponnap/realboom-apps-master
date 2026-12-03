@@ -1,0 +1,242 @@
+// Jenkins pipeline for Rider_ReportService (the Report Hub backend). Modelled on the DMS / SearchAPI pipelines.
+// Copy this file to the Jenkins pipeline folder (realboom/ReportService/Jenkinsfile); it is kept here so it
+// travels with the service and is reviewed with it.
+pipeline {
+    agent any
+
+    tools {
+        gradle 'gradle-9'
+        jdk 'jdk21'
+    }
+
+    parameters {
+        // mongo (default, the service's primary store) or jpa (PostgreSQL through the "jpa" Spring profile).
+        choice(name: 'PERSISTENCE', choices: ['mongo', 'jpa'], description: 'Which store the reports data lives in')
+    }
+
+    environment {
+        IMAGE_NAME = 'realboom-reports-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-reports-container'
+        HOST_PORT = '9122'
+        CONTAINER_PORT = '9024'
+        DOCKER_NETWORK = 'realboom-network'
+        // Distributed tracing -> the shared Jaeger collector (same as the DMS pipeline).
+        JAEGER_CONTAINER_NAME = 'realboom-jaeger-container'
+        OTLP_TRACING_ENDPOINT = 'http://realboom-jaeger-container:4318/v1/traces'
+        TRACING_SAMPLING_PROBABILITY = '0.1'
+        // Report generation (XLSX/PDF) is heap hungry: more than the 512m the small services get.
+        MEM_LIMIT = '1024m'
+        CPU_LIMIT = '1'
+        // JVM flags live in the service's Dockerfile. Don't pass -e JAVA_TOOL_OPTIONS here: it would replace the
+        // image's value entirely and silently drop those caps.
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+
+        // The gateway forward key, the internal service token, the Reports encryption keys and the Eureka credentials
+        // are Jenkins credentials. Nothing secret is written in this file.
+        GATEWAY_FORWARD_KEY = credentials('realboom_gateway_forward_key')
+        RIDER_INTERNAL_SERVICE_TOKEN = credentials('realboom_internal_service_token')
+        REPORTS_ENCRYPTION_KEY = credentials('realboom_reports_encryption_key')
+        REPORTS_AES_ENCRYPTION_KEY = credentials('realboom_reports_aes_encryption_key')
+        REPORTS_LEGACY_AES_KEY_BASE64 = credentials('realboom_reports_legacy_aes_key')
+        // Same Jenkins credential realboom-registry-container's own pipeline uses.
+        EUREKA_CREDS = credentials('realboom_eureka_creds')
+
+        // No Elasticsearch of its own: what the service saves is published to Rider_SearchAPI through the Redis stream that service
+        // reads, and the screens read through it. So the service's Redis (cache, locks and that stream) is the search service's
+        // Redis, created by the SearchAPI pipeline (deploy SearchAPI first).
+        SEARCH_REDIS_CONTAINER_NAME = 'realboom-search-redis-container'
+        // MongoDB (default persistence).
+        REPORTS_MONGO_CONTAINER_NAME = 'realboom-reports-mongo-container'
+        REPORTS_MONGO_DB_NAME = 'realboom_reports'
+        // PostgreSQL (jpa persistence): the shared container the other services use.
+        POSTGRES_CONTAINER_NAME = 'realboom-postgres-container'
+        POSTGRES_CREDS = credentials('realboom_postgres_creds')
+        POSTGRES_DB_NAME = 'realboom_reports'
+    }
+
+    stages {
+        // Percent-encode the credential before it goes into a URL's userinfo segment (see the DMS pipeline).
+        stage('Prepare Eureka Credentials') {
+            steps {
+                script {
+                    env.EUREKA_USER_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_USR, 'UTF-8')
+                    env.EUREKA_PASS_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_PSW, 'UTF-8')
+                }
+            }
+        }
+
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'dev']],
+                    userRemoteConfigs: [[
+                        url: 'git@github.com:Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'backend_key'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        // Gradle composite build: settings.gradle has includeBuild('../Rider_ResilientClient').
+                        sparseCheckoutPaths: [
+                            [path: 'Rider_ReportService'],
+                            [path: 'Rider_ResilientClient']
+                        ]
+                    ]]
+                ])
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('Rider_ReportService') {
+                    sh '''
+                        chmod +x ./gradlew
+                        ./gradlew clean build -x test --no-daemon \
+                          -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m"
+                    '''
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('Rider_ReportService') {
+                    sh """
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        stage('Ensure MongoDB') {
+            when { expression { params.PERSISTENCE == 'mongo' } }
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+                    docker start ${REPORTS_MONGO_CONTAINER_NAME} >/dev/null 2>&1 || true
+                    if [ -z "\$(docker ps -aq -f name=^${REPORTS_MONGO_CONTAINER_NAME}\$)" ]; then
+                        docker run -d \
+                            --name ${REPORTS_MONGO_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            --memory=512m --memory-swap=512m \
+                            --restart unless-stopped \
+                            -v realboom_reports_mongo:/data/db \
+                            mongo:7
+                        sleep 10
+                    fi
+                """
+            }
+        }
+
+        stage('Ensure Postgres') {
+            when { expression { params.PERSISTENCE == 'jpa' } }
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+                    docker start ${POSTGRES_CONTAINER_NAME} >/dev/null || true
+                    for i in \$(seq 1 30); do
+                        docker exec ${POSTGRES_CONTAINER_NAME} pg_isready >/dev/null 2>&1 && break
+                        sleep 2
+                    done
+                    if ! docker exec ${POSTGRES_CONTAINER_NAME} pg_isready; then
+                        echo "Postgres is not ready after 60s" >&2
+                        docker logs --tail 50 ${POSTGRES_CONTAINER_NAME} >&2 || true
+                        exit 1
+                    fi
+                    docker exec ${POSTGRES_CONTAINER_NAME} \
+                        psql -U "\$POSTGRES_CREDS_USR" -tc "SELECT 1 FROM pg_database WHERE datname = '${POSTGRES_DB_NAME}'" | grep -q 1 \
+                        || docker exec ${POSTGRES_CONTAINER_NAME} psql -U "\$POSTGRES_CREDS_USR" -c "CREATE DATABASE ${POSTGRES_DB_NAME}"
+                """
+            }
+        }
+
+        // The search service's Redis must be there (the SearchAPI pipeline creates it).
+        stage('Check Search Redis') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+                    docker start ${SEARCH_REDIS_CONTAINER_NAME} >/dev/null 2>&1 || true
+                    docker network connect ${DOCKER_NETWORK} ${SEARCH_REDIS_CONTAINER_NAME} >/dev/null 2>&1 || true
+                    if [ -z "\$(docker ps -q -f name=^${SEARCH_REDIS_CONTAINER_NAME}\$)" ]; then
+                        echo "${SEARCH_REDIS_CONTAINER_NAME} is not running: run the SearchAPI pipeline first." >&2
+                        exit 1
+                    fi
+                """
+            }
+        }
+
+        // Shared, idempotent: whichever of the traced services deploys first starts it.
+        stage('Ensure Jaeger') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+                    if [ -z "\$(docker ps -q -f name=^${JAEGER_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${JAEGER_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${JAEGER_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p 16687:16686 \
+                            --memory=384m --memory-swap=384m \
+                            --restart unless-stopped \
+                            -e COLLECTOR_OTLP_ENABLED=true \
+                            -e MEMORY_MAX_TRACES=20000 \
+                            jaegertracing/all-in-one:1.62.0
+                    else
+                        docker update --memory=384m --memory-swap=384m ${JAEGER_CONTAINER_NAME}
+                    fi
+                """
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                script {
+                    // Persistence-specific environment. The jpa profile uses PostgreSQL; the default is MongoDB.
+                    def persistenceEnv = (params.PERSISTENCE == 'jpa')
+                        ? "-e SPRING_PROFILES_ACTIVE=dev,jpa " +
+                          "-e REPORTS_DB_URL=jdbc:postgresql://${POSTGRES_CONTAINER_NAME}:5432/${POSTGRES_DB_NAME} " +
+                          "-e REPORTS_DB_USER=\$POSTGRES_CREDS_USR -e REPORTS_DB_PASSWORD=\$POSTGRES_CREDS_PSW"
+                        : "-e SPRING_PROFILES_ACTIVE=dev " +
+                          "-e REPORTS_MONGO_URI=mongodb://${REPORTS_MONGO_CONTAINER_NAME}:27017/${REPORTS_MONGO_DB_NAME}"
+                    sh """
+                        docker rm -f ${CONTAINER_NAME} || true
+
+                        docker run -d \
+                            --name ${CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p ${HOST_PORT}:${CONTAINER_PORT} \
+                            --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                            --cpus=${CPU_LIMIT} \
+                            --restart unless-stopped \
+                            ${persistenceEnv} \
+                            -e REPORTS_PORT=${CONTAINER_PORT} \
+                            -e REPORTS_MONGO_SSL_ENABLED=false \
+                            -e REPORTS_REDIS_HOST=${SEARCH_REDIS_CONTAINER_NAME} \
+                            -e REPORTS_REDIS_PORT=6379 \
+                            -e GATEWAY_FORWARD_KEY=\$GATEWAY_FORWARD_KEY \
+                            -e RIDER_INTERNAL_SERVICE_TOKEN=\$RIDER_INTERNAL_SERVICE_TOKEN \
+                            -e REPORTS_ENCRYPTION_KEY=\$REPORTS_ENCRYPTION_KEY \
+                            -e REPORTS_AES_ENCRYPTION_KEY=\$REPORTS_AES_ENCRYPTION_KEY \
+                            -e REPORTS_LEGACY_AES_KEY_BASE64=\$REPORTS_LEGACY_AES_KEY_BASE64 \
+                            -e TRACING_SAMPLING_PROBABILITY=${TRACING_SAMPLING_PROBABILITY} \
+                            -e OTLP_TRACING_ENDPOINT=${OTLP_TRACING_ENDPOINT} \
+                            -e MANAGEMENT_OTLP_METRICS_EXPORT_URL=http://realboom-otel-collector:4318/v1/metrics \
+                            -e MANAGEMENT_OTLP_METRICS_EXPORT_BASE_TIME_UNIT=seconds \
+                            -e LOGGING_FILE_NAME= \
+                            -e EUREKA_URL="http://${EUREKA_USER_ENC}:${EUREKA_PASS_ENC}@realboom-registry-container:8761/eureka/" \
+                            ${IMAGE_NAME}:${IMAGE_TAG}
+                    """
+                }
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

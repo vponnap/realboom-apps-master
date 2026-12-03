@@ -1,0 +1,106 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminTrainDashboard.kicker' | translate"
+    [title]="'adminTrainDashboard.title' | translate"
+    [subtitle]="'adminTrainDashboard.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminTrainDashboard"></rou-screen-help>
+
+  <app-loading-state *ngIf="loading && !summary" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+  <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="summary">
+    <!-- Stat cards -->
+    <section class="wk-stats" [attr.aria-label]="'adminTrainDashboard.metricsLabel' | translate">
+      <article class="wk-stat" *ngFor="let def of metricDefinitions">
+        <div class="wk-stat__icon" [ngClass]="toneIconClass[def.tone]">
+          <i class="bi" [ngClass]="def.icon" aria-hidden="true"></i>
+        </div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ def.labelKey | translate }}</p>
+          <p class="wk-stat__value" [ngSwitch]="def.format">
+            <ng-container *ngSwitchCase="'currency'">{{ metricAmount(def) | rouMoney }}</ng-container>
+            <ng-container *ngSwitchCase="'percent'">{{ metricValue(def) | number: '1.0-1' }}%</ng-container>
+            <ng-container *ngSwitchDefault>{{ metricValue(def) | number }}</ng-container>
+          </p>
+          <ng-container *ngIf="metricDelta(def) as delta; else hint">
+            <span class="wk-stat__delta" [ngClass]="'wk-stat__delta--' + delta.direction">
+              <i class="bi" [ngClass]="delta.direction === 'up' ? 'bi-arrow-up-short' : delta.direction === 'down' ? 'bi-arrow-down-short' : 'bi-dash'" aria-hidden="true"></i>
+              {{ 'adminTrainDashboard.vsYesterday' | translate: { value: delta.text } }}
+            </span>
+          </ng-container>
+          <ng-template #hint><span class="wk-stat__hint">{{ def.hintKey | translate }}</span></ng-template>
+        </div>
+      </article>
+    </section>
+
+    <div class="panels">
+      <section class="wk-panel panel--wide">
+        <header class="wk-panel__head">
+          <h3 class="wk-panel__title"><i class="bi bi-graph-up" aria-hidden="true"></i>{{ 'adminTrainDashboard.trend.title' | translate }}</h3>
+          <div class="tab-toggle" role="group" [attr.aria-label]="'adminTrainDashboard.trend.period' | translate">
+            <button type="button" *ngFor="let p of periods" class="tab-btn" [class.active]="p === period"
+              [attr.aria-pressed]="p === period" (click)="setPeriod(p)">
+              {{ 'adminTrainDashboard.periods.' + p | translate }}
+            </button>
+          </div>
+        </header>
+        <app-loading-state *ngIf="trendLoading" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+        <app-error-state *ngIf="trendError && !trendLoading" [message]="trendError" (retry)="setPeriod(period)"></app-error-state>
+        <ng-container *ngIf="!trendLoading && !trendError">
+          <app-empty-state *ngIf="!trend.length" [message]="'adminTrainDashboard.trend.empty' | translate"></app-empty-state>
+          <app-train-trend-chart *ngIf="trend.length" variant="line" [points]="trend"
+            [ariaLabel]="'adminTrainDashboard.trend.title' | translate"></app-train-trend-chart>
+        </ng-container>
+      </section>
+
+      <section class="wk-panel">
+        <header class="wk-panel__head">
+          <h3 class="wk-panel__title"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i>{{ 'adminTrainDashboard.status.title' | translate }}</h3>
+        </header>
+        <app-empty-state *ngIf="!donutBackground" [message]="'adminTrainDashboard.status.empty' | translate"></app-empty-state>
+        <div class="donut-wrap" *ngIf="donutBackground">
+          <div class="donut" role="img" [style.background]="donutBackground"
+            [attr.aria-label]="'adminTrainDashboard.status.title' | translate"></div>
+          <ul class="legend">
+            <li *ngFor="let item of legend">
+              <span class="legend__swatch" [style.background]="item.color"></span>
+              <span class="legend__name">{{ statusLabel(item.name) }}</span>
+              <span class="legend__value">{{ item.value | number }} ({{ item.percent }}%)</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="wk-panel">
+        <header class="wk-panel__head">
+          <h3 class="wk-panel__title"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i>{{ 'adminTrainDashboard.revenue.title' | translate }}</h3>
+        </header>
+        <app-empty-state *ngIf="!revenueWeek.length" [message]="'adminTrainDashboard.trend.empty' | translate"></app-empty-state>
+        <app-train-trend-chart *ngIf="revenueWeek.length" variant="bars" [points]="revenueWeek"
+          [ariaLabel]="'adminTrainDashboard.revenue.title' | translate"></app-train-trend-chart>
+      </section>
+    </div>
+
+    <div class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading">
+          <h2>{{ 'adminTrainDashboard.recent.title' | translate }}</h2>
+        </div>
+      </div>
+      <div class="table-surface__body">
+        <rou-common-table [columns]="recentColumns" [rows]="recent" [showActionsColumn]="false"
+          [emptyMessage]="'adminTrainDashboard.recent.empty' | translate"></rou-common-table>
+      </div>
+    </div>
+  </ng-container>
+</div>

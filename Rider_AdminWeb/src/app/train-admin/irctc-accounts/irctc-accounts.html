@@ -1,0 +1,50 @@
+<div class="wk-page py-4">
+<rou-page-header
+  [kicker]="'adminTrainIrctc.kicker' | translate"
+  [title]="'adminTrainIrctc.title' | translate"
+  [subtitle]="'adminTrainIrctc.subtitle' | translate"
+  [loading]="loading"
+  [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  <div actions class="wk-actions">
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+<rou-screen-help screen="adminTrainIrctc"></rou-screen-help>
+
+<div class="wk-toolbar">
+  <div class="tab-toggle" role="tablist">
+    <button type="button" role="tab" *ngFor="let t of tabs" class="tab-btn" [class.active]="t.value === status"
+      [attr.aria-selected]="t.value === status" (click)="selectTab(t.value)">
+      {{ t.labelKey | translate }} <span class="wk-tab-count">{{ count(t.value) | number }}</span>
+    </button>
+  </div>
+  <div class="wk-search">
+    <i class="bi bi-search wk-search__icon" aria-hidden="true"></i>
+    <input type="search" class="form-control form-control-sm wk-search__input" [(ngModel)]="query" (ngModelChange)="onQueryChange()"
+      [placeholder]="'adminTrainIrctc.searchPlaceholder' | translate" [attr.aria-label]="'adminShared.fields.search' | translate" />
+  </div>
+</div>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <h3 class="wk-panel__title">
+      {{ 'adminTrainIrctc.title' | translate }}
+      <span class="wk-chip wk-chip--brand">{{ 'adminTrainIrctc.count' | translate: { count: total } }}</span>
+    </h3>
+  </div>
+  <div class="table-surface__body">
+<app-loading-state *ngIf="loading && !rows.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+<app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+<ng-container *ngIf="!errorMessage">
+  <rou-common-table [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+    [emptyMessage]="'adminTrainIrctc.empty' | translate" [showActionsColumn]="false"></rou-common-table>
+  <rou-table-footer [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="page * pageSize < total"
+    [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizeOptions"
+    (pageChange)="load($event + 1)" (sizeChange)="setPageSize($event)"></rou-table-footer>
+</ng-container>
+  </div>
+</div>
+</div>

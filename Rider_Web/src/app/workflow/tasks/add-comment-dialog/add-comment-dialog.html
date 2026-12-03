@@ -1,0 +1,15 @@
+<div class="ac-dialog">
+  <h2 class="ac-title">{{ 'workflow.comment.title' | translate }}</h2>
+  <p class="ac-sub">{{ data.task.taskName || data.task.processKey }}</p>
+
+  <label class="ac-label">{{ 'workflow.comment.label' | translate }}</label>
+  <textarea class="input ac-textarea" rows="4" maxlength="2000" [(ngModel)]="text"
+            [placeholder]="'workflow.complete.commentPlaceholder' | translate"></textarea>
+
+  <div class="ac-actions">
+    <button type="button" class="btn-secondary" (click)="cancel()">{{ 'shared.adminCrud.discard.cancel' | translate }}</button>
+    <button type="button" class="btn-accent" (click)="submit()" [disabled]="!text.trim()">
+      <i class="bi bi-chat-left-text"></i> {{ 'workflow.comment.submit' | translate }}
+    </button>
+  </div>
+</div>

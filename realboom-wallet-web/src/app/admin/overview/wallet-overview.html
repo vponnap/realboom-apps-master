@@ -1,0 +1,104 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.overview.title' | translate"
+    [subtitle]="'adminWallet.overview.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'walletAdminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate: 'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminOverview"></app-screen-help>
+
+  <div class="wk-note" *ngIf="data && canSwitchScope" data-testid="overview-scope">
+    <i class="bi bi-buildings" aria-hidden="true"></i>
+    {{ (allOrganizations ? 'walletHome.scope.showingAll' : 'walletHome.scope.showingOwn') | translate }}
+    <button type="button" class="btn-secondary" (click)="toggleScope()" [disabled]="loading">
+      {{ (allOrganizations ? 'walletHome.scope.switchToOwn' : 'walletHome.scope.switchToAll') | translate }}
+    </button>
+  </div>
+
+  <app-loading-state *ngIf="loading && !data"></app-loading-state>
+  <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="data as d">
+    <div class="wk-stats">
+      <div class="wk-stat" *ngFor="let t of tiles">
+        <div class="wk-stat__icon" [ngClass]="'wk-stat__icon--' + t.tone"><i class="bi" [ngClass]="t.icon" aria-hidden="true"></i></div>
+        <div class="wk-stat__body">
+          <p class="wk-stat__label">{{ t.labelKey | translate }}</p>
+          <p class="wk-stat__value" *ngIf="t.kind === 'amount'">{{ tileValue(t, d) | walletMoney }}</p>
+          <p class="wk-stat__value" *ngIf="t.kind === 'count'">{{ tileCount(t, d) | number }}</p>
+          <span class="wk-stat__hint" *ngIf="t.hintKey">{{ t.hintKey | translate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="wk-panel">
+      <header class="wk-panel__head">
+        <h3 class="wk-panel__title"><i class="bi bi-check2-square" aria-hidden="true"></i> {{ 'adminWallet.overview.lastReconciliation' | translate }}</h3>
+        <a *ngIf="canOpenReconciliation" class="btn btn-outline-primary btn-sm" routerLink="reconciliation">{{ 'adminWallet.overview.openReconciliation' | translate }}</a>
+      </header>
+      <div class="wk-strip" *ngIf="d.lastReconciliation as r; else noRecon">
+        <div class="wk-strip__item">
+          <span class="wk-field__label">{{ 'walletAdminShared.fields.status' | translate }}</span>
+          <app-status-badge [tone]="r.status | walletTone: reconTones" [label]="r.status | walletLabel: 'reconStatus' | translate"></app-status-badge>
+        </div>
+        <div class="wk-strip__item">
+          <span class="wk-field__label">{{ 'adminWallet.fields.startedAt' | translate }}</span>
+          <strong>{{ r.startedAt | rouDate: 'medium' }}</strong>
+        </div>
+        <div class="wk-strip__item">
+          <span class="wk-field__label">{{ 'adminWallet.fields.accountsChecked' | translate }}</span>
+          <strong class="wk-num">{{ r.accountsChecked | number }}</strong>
+        </div>
+        <div class="wk-strip__item">
+          <span class="wk-field__label">{{ 'adminWallet.fields.mismatches' | translate }}</span>
+          <strong class="wk-num">{{ r.mismatchCount | number }}</strong>
+        </div>
+      </div>
+      <ng-template #noRecon><p class="wk-hint mb-0">{{ 'adminWallet.overview.noReconciliation' | translate }}</p></ng-template>
+    </section>
+
+    <div class="table-surface">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminWallet.overview.perAppTitle' | translate }}</h2></div>
+      </div>
+      <div class="table-surface__body">
+        <app-empty-state *ngIf="!d.perApp.length" [message]="'adminWallet.overview.perAppEmpty' | translate"></app-empty-state>
+        <div class="table-frame" *ngIf="d.perApp.length">
+          <table class="table table-hover align-middle common-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'adminWallet.fields.app' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.issued' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.purchased' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.consumed' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.refunded' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.commission' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.expired' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of d.perApp; trackBy: trackByApp">
+                <td class="wk-mono"><strong>{{ a.appCode }}</strong></td>
+                <td class="wk-num">{{ a.issued | walletMoney }}</td>
+                <td class="wk-num">{{ a.purchased | walletMoney }}</td>
+                <td class="wk-num">{{ a.consumed | walletMoney }}</td>
+                <td class="wk-num">{{ a.refunded | walletMoney }}</td>
+                <td class="wk-num">{{ a.commission | walletMoney }}</td>
+                <td class="wk-num">{{ a.expired | walletMoney }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

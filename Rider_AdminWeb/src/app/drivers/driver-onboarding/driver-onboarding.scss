@@ -1,0 +1,149 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// ── Stepper ──────────────────────────────────────────────────────────────────────────────────────
+.ob-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+
+  &__item { display: flex; align-items: center; }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: wk.$muted;
+
+    &:not(:disabled):not(span) { cursor: pointer; }
+  }
+
+  &__dot {
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 2px solid wk.$soft-border;
+    background: wk.$panel;
+    color: wk.$muted;
+  }
+
+  &__item.is-active &__dot { border-color: var(--rou-primary); background: var(--rou-primary); color: #fff; }
+  &__item.is-active &__btn { color: wk.$ink; }
+  &__item.is-done &__dot { border-color: #16a34a; background: color-mix(in srgb, #16a34a 14%, transparent); color: #16a34a; }
+}
+
+// ── Step ─────────────────────────────────────────────────────────────────────────────────────────
+.ob-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 1.25rem;
+
+  &__title { margin: 0; font-size: 1.15rem; font-weight: 700; color: wk.$ink; }
+}
+
+// ── Placement (organization and franchise) ──────────────────────────────────────────────────────
+.ob-placement {
+  margin-bottom: 1.25rem;
+
+  &__value { font-weight: 600; color: wk.$ink; overflow-wrap: anywhere; }
+}
+
+.ob-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+
+  > i { font-size: 1.6rem; color: #dc2626; }
+}
+
+.ob-req { color: #dc2626; }
+.ob-check { padding-top: 1.9rem; }
+
+// ── Document ─────────────────────────────────────────────────────────────────────────────────────
+.ob-doc { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.ob-doc__done {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid color-mix(in srgb, #16a34a 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, #16a34a 6%, transparent);
+
+  > i { font-size: 1.2rem; color: #16a34a; }
+  strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+// ── Review ───────────────────────────────────────────────────────────────────────────────────────
+.ob-review {
+  padding: 1rem 0;
+  border-top: 1px solid wk.$soft-border;
+
+  &__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+
+  &__list {
+    display: grid;
+    grid-template-columns: minmax(140px, 220px) 1fr;
+    gap: 0.45rem 1rem;
+    margin: 0;
+
+    dt { font-weight: 600; color: wk.$muted; }
+    dd { margin: 0; color: wk.$ink; overflow-wrap: anywhere; }
+  }
+}
+
+.ob-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+// ── Done ─────────────────────────────────────────────────────────────────────────────────────────
+.ob-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--rou-primary), #16a34a);
+  }
+
+  &__title { margin: 0; font-size: 1.3rem; font-weight: 700; color: wk.$ink; }
+  &__facts { width: min(420px, 100%); text-align: start; }
+}
+
+// The field's error is shown once below the field by the form (it also fires when Next is pressed on an untouched
+// field), so the phone input's built-in message is hidden.
+.ob-phone ::ng-deep .phone-number-input__error {
+  display: none;
+}

@@ -1,0 +1,237 @@
+@use 'sass:color';
+
+$primary: var(--rou-primary);
+$accent: #D4A017;
+
+.broadcast-dialog {
+  font-family: 'Poppins', sans-serif;
+  min-width: 480px;
+
+  // ── Header ─────────────────────────────────────────────────────────────
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--workspace-border);
+  }
+
+  .dialog-icon {
+    font-size: 1.1rem;
+    color: $primary;
+  }
+
+  .dialog-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--edu-ink);
+  }
+
+  .close-btn {
+    color: var(--edu-muted);
+    font-size: 1rem;
+    text-decoration: none;
+    line-height: 1;
+
+    &:hover {
+      color: var(--edu-ink);
+    }
+  }
+
+  // ── Body ───────────────────────────────────────────────────────────────
+  .dialog-body {
+    padding: 1.5rem;
+    max-height: 74vh;
+    overflow-y: auto;
+  }
+
+  // ── Form elements ──────────────────────────────────────────────────────
+  .form-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--edu-ink);
+    margin-bottom: 0.35rem;
+  }
+
+  .required-label::after {
+    content: ' *';
+    color: #ef4444;
+  }
+
+  .optional-label {
+    font-weight: 400;
+    color: #9ca3af;
+  }
+
+  .form-control,
+  .form-select {
+    font-size: 0.875rem;
+    font-family: 'Poppins', sans-serif;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    padding: 0.5rem 0.75rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:focus {
+      border-color: $primary;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--rou-primary) 12%, transparent);
+      outline: none;
+    }
+
+    &.is-invalid {
+      border-color: #ef4444;
+
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+      }
+    }
+  }
+
+  .message-textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .invalid-feedback {
+    font-size: 0.75rem;
+  }
+
+  .field-helper,
+  .field-error {
+    font-size: 0.74rem;
+    line-height: 1.4;
+    margin-top: 0.25rem;
+  }
+
+  .field-helper {
+    color: var(--edu-muted);
+  }
+
+  .field-error {
+    color: #b91c1c;
+    font-weight: 600;
+  }
+
+  .form-text {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  // ── Channels ───────────────────────────────────────────────────────────
+  .channels-group {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .channel-option {
+    display: flex;
+    align-items: center;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    margin: 0;
+    user-select: none;
+
+    &:hover {
+      border-color: $primary;
+      background: color-mix(in srgb, var(--rou-primary) 4%, transparent);
+    }
+
+    &.channel-selected {
+      border-color: $primary;
+      background: color-mix(in srgb, var(--rou-primary) 7%, transparent);
+    }
+
+    .form-check-input {
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+      cursor: pointer;
+      border-color: #d1d5db;
+
+      &:checked {
+        background-color: $primary;
+        border-color: $primary;
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--rou-primary) 12%, transparent);
+      }
+    }
+
+    .channel-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--edu-ink);
+    }
+  }
+
+  // ── Buttons ────────────────────────────────────────────────────────────
+  .btn-primary-custom {
+    background-color: $primary;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    padding: 0.5rem 1rem;
+    transition: background 0.2s;
+
+    &:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--rou-primary) 94%, #fff);
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-secondary-custom {
+    background-color: var(--theme-soft-surface);
+    color: var(--edu-ink);
+    border: 1px solid var(--workspace-border);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    padding: 0.5rem 1rem;
+    transition: background 0.2s;
+
+    &:hover {
+      background-color: var(--theme-row-hover);
+      color: var(--edu-ink);
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// Mirrors Rider_Web nms-templates/template-form .tf-dirty-pill (shared "Unsaved changes" badge).
+.tf-dirty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  i {
+    font-size: 20px;
+    line-height: 1;
+  }
+}

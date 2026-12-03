@@ -1,0 +1,169 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.payments.kicker' | translate"
+  [title]="'matrimonyOps.payments.title' | translate"
+  [subtitle]="'matrimonyOps.payments.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.payments.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="payments"></app-screen-help>
+
+<div class="card filter-card">
+  <div class="filter-row">
+    <select class="form-control" [(ngModel)]="filterStatus" (change)="applyFilters()">
+      <option value="">{{ 'matrimonyOps.payments.filters.allStatuses' | translate }}</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabel(status) }}</option>
+      }
+    </select>
+    <select class="form-control" [(ngModel)]="filterType" (change)="applyFilters()">
+      <option value="">{{ 'matrimonyOps.payments.filters.allTypes' | translate }}</option>
+      @for (type of types; track type.value) {
+        <option [value]="type.value">{{ type.labelKey | translate }}</option>
+      }
+    </select>
+    <select class="form-control" [(ngModel)]="filterGateway" (change)="applyFilters()">
+      <option value="">{{ 'matrimonyOps.payments.filters.allGateways' | translate }}</option>
+      @for (gateway of gateways; track gateway) {
+        <option [value]="gateway">{{ gatewayLabel(gateway) }}</option>
+      }
+    </select>
+    <input
+      type="text"
+      class="form-control"
+      [placeholder]="'matrimonyOps.payments.filters.profileId' | translate"
+      [(ngModel)]="filterProfileId"
+      (keyup.enter)="applyFilters()"
+    />
+    <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'matrimonyOps.payments.filters.clear' | translate }}</button>
+  </div>
+</div>
+
+<rou-common-table
+  [columns]="columns"
+  [rows]="payments"
+  [isLoading]="loading"
+  [hasError]="!!errorKey"
+  [errorMessage]="errorKey ? (errorKey | translate) : ''"
+  [emptyMessage]="emptyMessageKey | translate"
+  [clickableRows]="true"
+  (rowClick)="toggleExpanded($event)"
+>
+  <ng-template #rowActions let-payment>
+    <button
+      type="button"
+      class="btn-secondary btn-sm"
+      (click)="toggleExpanded(payment); $event.stopPropagation()"
+    >
+      {{ (expandedId === payment.id ? 'matrimonyOps.payments.detail.hide' : 'matrimonyOps.payments.detail.show') | translate }}
+    </button>
+  </ng-template>
+</rou-common-table>
+
+@if (expandedPayment; as payment) {
+  <div class="card detail">
+    <div class="detail__facts">
+      <div><span>{{ 'matrimonyOps.payments.detail.customer' | translate }}</span>{{ payment.customerName ?? (deletedProfileKey | translate) }} · {{ payment.profileId }}</div>
+      <div><span>{{ 'matrimonyOps.payments.detail.transactionId' | translate }}</span><code>{{ payment.id }}</code></div>
+      <div>
+        <span>{{ 'matrimonyOps.payments.detail.gatewayReference' | translate }}</span>
+        <code>{{ payment.gatewayReference ?? ('matrimonyOps.payments.detail.none' | translate) }}</code>
+      </div>
+      <div><span>{{ 'matrimonyOps.payments.detail.lastUpdated' | translate }}</span>{{ payment.updatedAt | date: 'd MMM y, HH:mm' }}</div>
+    </div>
+
+    @if (payment.refund; as refund) {
+      <div class="refund-note">
+        <strong>
+          {{ 'matrimonyOps.payments.detail.refundedSummary' | translate: refundSummaryParams(refund) }}
+        </strong>
+        <p>{{ refund.reason }}</p>
+        @if (refund.entitlementOutcome) {
+          <p class="muted">{{ refund.entitlementOutcome }}</p>
+        }
+      </div>
+    }
+
+    <div class="detail__actions">
+      <button
+        *rouHasPrivilege="privileges.recheck"
+        type="button"
+        class="btn-secondary"
+        [disabled]="busyId === payment.id"
+        (click)="recheck(payment)"
+      >
+        <i class="bi bi-arrow-repeat"></i> {{ 'matrimonyOps.payments.actions.recheck' | translate }}
+      </button>
+
+      @if (canRefund(payment)) {
+        <button
+          *rouHasPrivilege="privileges.refund"
+          type="button"
+          class="btn-danger"
+          [disabled]="busyId === payment.id"
+          (click)="refund(payment, 'GATEWAY')"
+        >
+          <i class="bi bi-arrow-counterclockwise"></i> {{ 'matrimonyOps.payments.actions.refund' | translate }}
+        </button>
+        <button
+          *rouHasPrivilege="privileges.refund"
+          type="button"
+          class="btn-secondary"
+          [disabled]="busyId === payment.id"
+          (click)="refund(payment, 'MANUAL')"
+        >
+          {{ 'matrimonyOps.payments.actions.recordExternalRefund' | translate }}
+        </button>
+      }
+
+      <!-- Overriding overrules the gateway, so it sits apart from the
+           everyday actions and says exactly what it is. -->
+      <div class="override" *rouHasPrivilege="privileges.overrideStatus">
+        <span class="override__label">
+          <i class="bi bi-exclamation-triangle"></i> {{ 'matrimonyOps.payments.actions.overrideStatus' | translate }}
+        </span>
+        <button
+          type="button"
+          class="btn-ghost"
+          [disabled]="busyId === payment.id || payment.status === 'SUCCEEDED'"
+          (click)="override(payment, 'SUCCEEDED')"
+        >
+          {{ 'matrimonyOps.payments.statuses.SUCCEEDED' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn-ghost"
+          [disabled]="busyId === payment.id || payment.status === 'FAILED'"
+          (click)="override(payment, 'FAILED')"
+        >
+          {{ 'matrimonyOps.payments.statuses.FAILED' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn-ghost"
+          [disabled]="busyId === payment.id || payment.status === 'CANCELLED'"
+          (click)="override(payment, 'CANCELLED')"
+        >
+          {{ 'matrimonyOps.payments.statuses.CANCELLED' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<rou-table-footer
+  [page]="page"
+  [size]="size"
+  [itemCount]="payments.length"
+  [hasMore]="hasMore"
+  [totalItems]="totalItems"
+  [loading]="loading"
+  [sizeOptions]="sizeOptions"
+  (pageChange)="goToPage($event)"
+  (sizeChange)="changeSize($event)"
+></rou-table-footer>

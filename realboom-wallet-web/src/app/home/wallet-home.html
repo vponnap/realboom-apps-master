@@ -1,0 +1,48 @@
+<div class="wk-page rou-home">
+  <rou-page-header
+    [kicker]="'walletHome.kicker' | translate"
+    [title]="'walletHome.title' | translate"
+    [subtitle]="'walletHome.subtitle' | translate">
+  </rou-page-header>
+
+  <div class="wk-note" *ngIf="kpis.length > 0 && canSwitchScope" data-testid="home-scope">
+    <i class="bi bi-buildings" aria-hidden="true"></i>
+    {{ (allOrganizations ? 'walletHome.scope.showingAll' : 'walletHome.scope.showingOwn') | translate }}
+    <button type="button" class="btn-secondary" (click)="toggleScope()">
+      {{ (allOrganizations ? 'walletHome.scope.switchToOwn' : 'walletHome.scope.switchToAll') | translate }}
+    </button>
+  </div>
+
+  <rou-briefing *ngIf="briefing as b" [kicker]="'walletHome.kicker' | translate" [headline]="b.headline" [emphasis]="b.emphasis" [notes]="b.notes"></rou-briefing>
+
+  <div class="rou-home__kpis" *ngIf="kpis.length > 0" [attr.aria-label]="'walletHome.kpisLabel' | translate">
+    <rou-kpi-card *ngFor="let kpi of kpis" [label]="kpi.label" [value]="kpi.value" [icon]="kpi.icon"></rou-kpi-card>
+  </div>
+
+  <div class="rou-home__row" *ngIf="liabilityChart || perAppChart">
+    <rou-chart-card *ngIf="liabilityChart as spec" [title]="'walletHome.charts.liabilityTitle' | translate" [subtitle]="'walletHome.charts.liabilitySubtitle' | translate">
+      <rou-chart [spec]="spec" [emptyText]="'walletHome.charts.noData' | translate" [ariaLabel]="'walletHome.charts.liabilityTitle' | translate"></rou-chart>
+    </rou-chart-card>
+    <rou-chart-card *ngIf="perAppChart as spec" [title]="'walletHome.charts.perAppTitle' | translate" [subtitle]="'walletHome.charts.perAppSubtitle' | translate">
+      <rou-chart [spec]="spec" [emptyText]="'walletHome.charts.noData' | translate" [ariaLabel]="'walletHome.charts.perAppTitle' | translate"></rou-chart>
+    </rou-chart-card>
+  </div>
+
+  <section class="wh-section" *ngFor="let section of sections">
+    <h2 class="rou-home__section-title">{{ section.titleKey | translate }}</h2>
+    <div class="rou-home__grid">
+      <a class="wh-card" *ngFor="let card of section.cards" [routerLink]="href(card)">
+        <span class="wh-card__icon"><i class="bi" [ngClass]="card.icon" aria-hidden="true"></i></span>
+        <span class="wh-card__body">
+          <strong>{{ card.titleKey | translate }}</strong>
+          <small>{{ card.descriptionKey | translate }}</small>
+        </span>
+        <i class="bi bi-chevron-right wh-card__go wk-dir-icon" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+
+  <div class="wk-note" *ngIf="sections.length === 0">
+    <i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'walletHome.empty' | translate }}
+  </div>
+</div>

@@ -1,0 +1,135 @@
+groups:
+  - name: realboom-platform-extra
+    rules:
+      - alert: HostDiskFullWithin24h
+        # Free space shrinking so fast that, at the last 6 hours' pace, the root disk is full within 24 hours.
+        expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}[6h], 86400) < 0
+        for: 30m
+        labels: {severity: critical}
+        annotations:
+          summary: "The root disk will be full within 24 hours at the current rate"
+          description: "Prune images and logs now, or grow the EBS volume. See the Capacity and Forecast dashboard."
+
+      - alert: LogPipelineDown
+        expr: up{job=~"loki|alloy"} == 0
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: "The log pipeline component {{ $labels.job }} is down"
+
+      - alert: OtelCollectorRefusingData
+        expr: sum(rate(otelcol_receiver_refused_metric_points_total[5m])) > 0
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "The OpenTelemetry Collector is refusing metric points (overloaded)"
+
+      - alert: SiteDown
+        expr: probe_success == 0
+        for: 3m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.instance }} is not reachable by the external probe"
+
+      - alert: TlsCertificateExpiresSoon
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 14
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "The HTTPS certificate for {{ $labels.instance }} expires in under 14 days"
+          description: "Let's Encrypt should renew at 30 days. Run: sudo certbot renew --dry-run"
+
+  - name: realboom-capacity
+    rules:
+      - alert: ServiceCpuSaturated
+        expr: max by (service_name)(process_cpu_usage) > 0.8
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }} CPU above 80% of its limit for 10 minutes"
+          description: "The JVM is using over 80% of the CPUs it may use. Latency will rise and autoscaling or a larger CPU limit is needed. See the Capacity and Auth dashboard."
+
+      - alert: ContainerCpuThrottled
+        # cAdvisor: the share of scheduling periods in which the container hit its --cpus limit and was paused.
+        expr: |
+          100 * sum by (name)(rate(container_cpu_cfs_throttled_periods_total{name=~"realboom-.*"}[5m]))
+              / clamp_min(sum by (name)(rate(container_cpu_cfs_periods_total{name=~"realboom-.*"}[5m])), 0.0001) > 25
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.name }} is CPU throttled in over 25% of periods"
+          description: "The container keeps hitting its CPU limit, so requests are paused. Raise CPU_LIMIT or add instances."
+
+      - alert: GcPauseRatioHigh
+        expr: sum by (service_name)(rate(jvm_gc_pause_seconds_sum[5m])) > 0.1
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }} spends over 10% of its time paused in garbage collection"
+          description: "The heap is too small for the live data or allocation is too high. Check the live set on the Capacity and Auth dashboard."
+
+      - alert: HikariAcquireSlow
+        expr: |
+          sum by (service_name, pool)(rate(hikaricp_connections_acquire_seconds_sum[5m]))
+              / clamp_min(sum by (service_name, pool)(rate(hikaricp_connections_acquire_seconds_count[5m])), 0.0001) > 0.05
+          and sum by (service_name, pool)(rate(hikaricp_connections_acquire_seconds_count[5m])) > 0.05
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }}: requests wait over 50 ms for a database connection"
+          description: "The connection pool is too small for the load or queries hold connections too long."
+
+      - alert: JvmLiveSetGrowing
+        # Soak-test leak detector: the data still alive after GC grew by 25% in 3 hours and is above half of the old generation.
+        expr: |
+          (
+            sum by (service_name)(avg_over_time(jvm_gc_live_data_size_bytes[1h]))
+              / clamp_min(sum by (service_name)(avg_over_time(jvm_gc_live_data_size_bytes[1h] offset 3h)), 1) > 1.25
+          )
+          and
+          (
+            sum by (service_name)(jvm_gc_live_data_size_bytes) / clamp_min(sum by (service_name)(jvm_gc_max_data_size_bytes), 1) > 0.5
+          )
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }} live heap data keeps growing (possible memory leak)"
+          description: "The memory still in use after garbage collection grew 25% in 3 hours. Compare with the live set panel and take a heap histogram inside the container."
+
+  - name: realboom-uam-auth
+    rules:
+      - alert: UamLoginFailureRatioHigh
+        expr: |
+          sum by (service_name)(rate(uam_auth_login_attempts_total{result="failure"}[5m]))
+              / clamp_min(sum by (service_name)(rate(uam_auth_login_attempts_total[5m])), 0.0001) > 0.5
+          and sum by (service_name)(rate(uam_auth_login_attempts_total[5m])) > 0.2
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Over half of the login attempts on {{ $labels.service_name }} fail"
+          description: "Credential stuffing, a client sending a stale password, or a fault rejecting valid users."
+
+      - alert: UamLockoutSpike
+        expr: sum by (service_name)(increase(uam_auth_lockouts_total[5m])) > 20
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Many accounts were locked out in the last 5 minutes on {{ $labels.service_name }}"
+          description: "More than 20 lockouts in 5 minutes points to an attack on many accounts or a client retrying a wrong password."
+
+      - alert: UamAuditPersistErrors
+        expr: sum by (service_name, event)(increase(uam_auth_audit_persist_errors_total[5m])) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }} could not store authentication audit events"
+          description: "The audit trail has gaps. Check the database and the service log for 'Unable to persist UAM auth audit event'."
+
+      - alert: UamJwtValidationFailureSpike
+        # The counter is registered with a name that already ends in _total; the regex accepts the exporter adding a second suffix.
+        expr: sum by (service_name)(rate({__name__=~"uam_jwt_validation_failures(_total)+"}[5m])) > 5
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service_name }} rejects over 5 access tokens per second"
+          description: "Expired tokens in bulk (clients not refreshing), or after a deploy a JWT secret that differs between instances."

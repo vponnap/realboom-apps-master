@@ -1,0 +1,167 @@
+.app-dialog {
+  width: min(460px, 92vw);
+  background: var(--workspace-panel, #fff);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.dialog-header {
+  display: flex;
+  gap: 14px;
+  padding: 22px 24px 14px;
+  border-bottom: 1px solid var(--workspace-border, #e5e7eb);
+
+  h2 {
+    margin: 0 0 4px;
+    color: var(--edu-ink, #111827);
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--edu-muted, #64748b);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+}
+
+.dialog-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--theme-soft-surface);
+  color: #003580;
+  font-size: 1.1rem;
+}
+
+.app-dialog.danger .dialog-icon {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.app-dialog.warning .dialog-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.dialog-fields {
+  padding: 18px 24px 2px;
+}
+
+.dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+
+  span {
+    color: var(--edu-ink, #111827);
+    font-size: 0.82rem;
+    font-weight: 700;
+
+    em {
+      color: #dc2626;
+      font-style: normal;
+    }
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    border: 1px solid var(--field-border, #cbd5e1);
+    border-radius: 8px;
+    background: var(--field-bg, #fff);
+    color: var(--edu-ink, #111827);
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    outline: none;
+
+    &:focus {
+      border-color: #003580;
+      box-shadow: 0 0 0 3px rgba(0, 53, 128, 0.12);
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  &.invalid {
+    input,
+    textarea {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+    }
+  }
+}
+
+.field-helper,
+.field-error {
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.field-helper {
+  color: var(--edu-muted, #64748b);
+}
+
+.field-error {
+  color: #b91c1c;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 24px 22px;
+}
+
+.btn {
+  min-width: 92px;
+  border-radius: 9px;
+  padding: 9px 16px;
+  font-weight: 700;
+}
+
+.btn-cancel {
+  border: 1px solid var(--workspace-border, #e5e7eb);
+  background: var(--workspace-panel);
+  color: var(--edu-muted);
+}
+
+.btn-confirm {
+  border: 1px solid #003580;
+  background: #003580;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.app-dialog.danger .btn-confirm {
+  border-color: #dc2626;
+  background: #dc2626;
+}
+
+.app-dialog.warning .btn-confirm {
+  border-color: #b45309;
+  background: #b45309;
+}

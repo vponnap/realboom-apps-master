@@ -1,0 +1,56 @@
+<div class="row g-3" [formGroup]="group">
+  <div class="col-md-3">
+    <label class="form-label" [for]="idPrefix + '-type'">{{ 'adminFranchise.fields.feeType' | translate }} *</label>
+    <rou-searchable-select [inputId]="idPrefix + '-type'" formControlName="feeType" [allowOther]="false">
+      <rou-ss-option *ngFor="let type of feeTypes" [value]="type" [label]="feeTypeKeys[type] | translate"></rou-ss-option>
+    </rou-searchable-select>
+  </div>
+  <ng-container *ngIf="isFixed; else percentageFields">
+    <div class="col-md-3">
+      <label class="form-label" [for]="idPrefix + '-fixed'">{{ 'adminFranchise.fields.fixedAmount' | translate }} *</label>
+      <rou-amount-input valueMode="text" [showLabel]="false" [inputId]="idPrefix + '-fixed'" [currency]="currency" [label]="'adminFranchise.fields.fixedAmount' | translate" formControlName="fixedAmount"></rou-amount-input>
+      <div class="invalid-feedback d-block" *ngIf="(group.errors?.['fixedAmount'] || group.controls.fixedAmount.invalid) && group.touched">
+        {{ 'adminFranchise.validation.fixedAmount' | translate }}
+      </div>
+    </div>
+  </ng-container>
+  <ng-template #percentageFields>
+    <div class="col-md-2">
+      <label class="form-label" [for]="idPrefix + '-bp'">{{ 'adminFranchise.fields.percentageBp' | translate }} *</label>
+      <input [id]="idPrefix + '-bp'" class="form-control" type="number" min="1" max="10000" step="1" formControlName="percentageBp" />
+      <div class="invalid-feedback d-block" *ngIf="group.errors?.['percentageBp'] && group.touched">{{ 'adminFranchise.validation.basisPoints1' | translate }}</div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" [for]="idPrefix + '-base'">{{ 'adminFranchise.fields.percentageBase' | translate }} *</label>
+      <select [id]="idPrefix + '-base'" class="form-select" formControlName="percentageBase">
+        <option value="" *ngIf="!payoutFee">{{ 'adminFranchise.fields.choose' | translate }}</option>
+        <option *ngFor="let base of bases" [value]="base">{{ baseKeys[base] | translate }}</option>
+      </select>
+      <div class="invalid-feedback d-block" *ngIf="(group.errors?.['percentageBase'] || group.errors?.['payoutBase']) && group.touched">
+        {{ (payoutFee ? 'adminFranchise.validation.payoutBase' : 'adminFranchise.validation.baseRequired') | translate }}
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" [for]="idPrefix + '-min'">{{ 'adminFranchise.fields.minAmount' | translate }}</label>
+      <rou-amount-input valueMode="text" [showLabel]="false" [inputId]="idPrefix + '-min'" [currency]="currency" [label]="'adminFranchise.fields.minAmount' | translate" formControlName="minAmount"></rou-amount-input>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" [for]="idPrefix + '-max'">{{ 'adminFranchise.fields.maxAmount' | translate }}</label>
+      <rou-amount-input valueMode="text" [showLabel]="false" [inputId]="idPrefix + '-max'" [currency]="currency" [label]="'adminFranchise.fields.maxAmount' | translate" formControlName="maxAmount"></rou-amount-input>
+      <div class="invalid-feedback d-block" *ngIf="group.errors?.['minGreaterThanMax']">{{ 'adminFranchise.validation.minGreaterThanMax' | translate }}</div>
+    </div>
+    <div class="col-12 form-text">{{ 'adminFranchise.hints.capsBeforeGst' | translate }}</div>
+  </ng-template>
+  <div class="col-md-3">
+    <label class="form-label" [for]="idPrefix + '-gst'">{{ 'adminFranchise.fields.gstTreatment' | translate }}</label>
+    <rou-searchable-select [inputId]="idPrefix + '-gst'" formControlName="gstTreatment" [allowOther]="false">
+      <rou-ss-option *ngFor="let treatment of gstTreatments" [value]="treatment" [label]="gstKeys[treatment] | translate"></rou-ss-option>
+    </rou-searchable-select>
+  </div>
+  <div class="col-md-3" *ngIf="gstApplies">
+    <label class="form-label" [for]="idPrefix + '-gst-rate'">{{ 'adminFranchise.fields.gstRateBp' | translate }}</label>
+    <input [id]="idPrefix + '-gst-rate'" class="form-control" type="number" min="1" max="10000" step="1" formControlName="gstRateBp" />
+    <div class="form-text">{{ 'adminFranchise.hints.gstRateDefault' | translate }}</div>
+    <div class="invalid-feedback d-block" *ngIf="group.errors?.['gstRate']">{{ 'adminFranchise.validation.basisPoints1' | translate }}</div>
+  </div>
+</div>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Generic, domain-agnostic review/approval process bundled with Rider_WorkflowService.
+      Any caller (onboarding, disputes, refunds, ...) can drive this same process key by
+      starting an instance with its own subjectType/subjectId/callbackUrl and variables — this
+      service and this process definition know nothing about what a "subject" actually is.
+
+      StartEvent -> UserTask("reviewTask") -> ExclusiveGateway
+          -> decision == APPROVED -> EndEvent (approved)
+          -> decision == REJECTED -> EndEvent (rejected)
+
+      Both end events carry an "end" executionListener delegating to the Spring-managed
+      workflowCallbackListener bean (see com.rider.workflowservice.flowable.
+      WorkflowCallbackListener), which saves the outcome for delivery (with retries) to the instance callbackUrl
+      variable.
+    -->
+    <process id="generic-review" name="Generic Review" isExecutable="true">
+
+        <startEvent id="startEvent" name="Start"/>
+
+        <userTask id="reviewTask" name="Review"/>
+
+        <sequenceFlow id="flowToGateway" sourceRef="reviewTask" targetRef="decisionGateway"/>
+
+        <exclusiveGateway id="decisionGateway" name="Decision"/>
+
+        <sequenceFlow id="flowStartToTask" sourceRef="startEvent" targetRef="reviewTask"/>
+
+        <sequenceFlow id="flowApproved" sourceRef="decisionGateway" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVED'}]]></conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flowRejected" sourceRef="decisionGateway" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'REJECTED'}]]></conditionExpression>
+        </sequenceFlow>
+
+        <endEvent id="endApproved" name="Approved">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <endEvent id="endRejected" name="Rejected">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+    </process>
+</definitions>

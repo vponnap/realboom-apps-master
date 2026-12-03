@@ -1,0 +1,170 @@
+<div class="rou-lookup">
+  <div class="rou-lookup__header">
+    <h5 class="rou-lookup__title">{{ table.title }}</h5>
+    <button type="button" mat-button color="primary" (click)="close()">
+      <mat-icon>{{ data.multiSelect ? 'done' : 'cancel' }}</mat-icon>{{ data.multiSelect ? 'Done' : 'Close' }}
+    </button>
+  </div>
+
+  <!-- Current selection -->
+  @if (data.multiSelect) {
+    @if (data.selected?.length) {
+      <div class="rou-lookup__selection">
+        <mat-chip-set>
+          @for (sel of data.selected; track sel.key) {
+            <mat-chip (removed)="unpick(sel.key)">
+              {{ sel.value }}
+              <button matChipRemove [attr.aria-label]="'Remove ' + sel.value"><mat-icon>cancel</mat-icon></button>
+            </mat-chip>
+          }
+        </mat-chip-set>
+        <button type="button" mat-button color="primary" (click)="clearSelection()">
+          <mat-icon>remove_circle_outline</mat-icon>Remove all
+        </button>
+      </div>
+    }
+  } @else if (data.displayValue) {
+    <div class="rou-lookup__selection">
+      <mat-chip-set>
+        <mat-chip (removed)="clearSelection()">
+          {{ data.displayValue }}
+          <button matChipRemove aria-label="Clear selection"><mat-icon>cancel</mat-icon></button>
+        </mat-chip>
+      </mat-chip-set>
+    </div>
+  }
+
+  <mat-divider></mat-divider>
+
+  <!-- Search mode toggle -->
+  <div class="rou-lookup__modes">
+    @if (isAdvanced) {
+      <button type="button" mat-button color="primary" (click)="normalSearch()">&lt; Normal search</button>
+      <button type="button" mat-button color="primary" (click)="addCondition()">+ Add condition</button>
+      <button type="button" mat-flat-button color="primary" (click)="runAdvanced()">
+        <mat-icon>filter_list</mat-icon>Advanced search
+      </button>
+    } @else {
+      <span class="rou-lookup__muted">Select a column chip to search on it</span>
+      @if (!hasPreFilters) {
+        <button type="button" mat-button color="primary" (click)="openAdvanced()">+ Add conditions</button>
+      }
+    }
+  </div>
+
+  @if (!isAdvanced) {
+    <mat-chip-listbox class="rou-lookup__fields" aria-label="Search field">
+      @for (col of searchColumns; track col.key) {
+        <mat-chip-option [selected]="searchField === col.key" (selectionChange)="$event.selected && selectSearchField(col.key)">
+          {{ col.label }}
+        </mat-chip-option>
+      }
+    </mat-chip-listbox>
+    <div class="rou-lookup__search">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Search</mat-label>
+        <input matInput [(ngModel)]="search" maxlength="64" (keyup.enter)="runSearch()" />
+        @if (search) {
+          <button type="button" matSuffix mat-icon-button aria-label="Clear search" (click)="clearResult()">
+            <mat-icon>clear</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+      <button type="button" mat-stroked-button color="primary" (click)="runSearch()">
+        <mat-icon>search</mat-icon>SEARCH
+      </button>
+      @if (loading) {
+        <mat-spinner diameter="28"></mat-spinner>
+      }
+    </div>
+  } @else {
+    <p class="rou-lookup__muted">Select a field, choose a condition and a value to filter the data.</p>
+    @for (filter of advancedFilters; track $index; let i = $index) {
+      <div class="rou-lookup__condition">
+        @if (i > 0) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rou-lookup__op">
+            <mat-label>Join</mat-label>
+            <mat-select [(ngModel)]="filter.condition">
+              <mat-option value="AND">AND</mat-option>
+              <mat-option value="OR">OR</mat-option>
+            </mat-select>
+          </mat-form-field>
+        } @else {
+          <span class="rou-lookup__op"></span>
+        }
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Field</mat-label>
+          <mat-select [(ngModel)]="filter.fieldName">
+            @for (col of table.columns; track col.key) {
+              <mat-option [value]="col.key">{{ col.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rou-lookup__op">
+          <mat-label>Condition</mat-label>
+          <mat-select [(ngModel)]="filter.operator">
+            @for (op of operators; track op.value) {
+              <mat-option [value]="op.value">{{ op.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Value</mat-label>
+          <input matInput [(ngModel)]="filter.value" maxlength="50" (keyup.enter)="runAdvanced()" />
+        </mat-form-field>
+        <button type="button" mat-icon-button aria-label="Remove condition" (click)="removeCondition(i)">
+          <mat-icon color="warn">delete</mat-icon>
+        </button>
+      </div>
+    }
+    @if (loading) {
+      <mat-spinner diameter="28"></mat-spinner>
+    }
+  }
+
+  <!-- Results -->
+  @if (errorMessage) {
+    <p class="rou-lookup__error">{{ errorMessage }}</p>
+  } @else if (!loading && !rows.length) {
+    <div class="rou-lookup__empty">
+      <p>No record found@if (lastSearch && !isAdvanced) { for <b>{{ lastSearch }}</b>}</p>
+      <button type="button" mat-button color="primary" (click)="clearResult()">&lt; Clear</button>
+    </div>
+  } @else if (rows.length) {
+    @if (lastSearch && !isAdvanced) {
+      <p class="rou-lookup__muted">Showing results for <b>{{ lastSearch }}</b></p>
+    }
+    <div class="rou-lookup__table">
+      <table mat-table [dataSource]="rows">
+        @for (col of table.columns; track col.key) {
+          <ng-container [matColumnDef]="col.key">
+            <th mat-header-cell *matHeaderCellDef>{{ col.label }}</th>
+            <td mat-cell *matCellDef="let row">
+              @if (col.type === 'date') {
+                {{ cell(row, col.key) | date: 'mediumDate' }}
+              } @else {
+                {{ cell(row, col.key) }}
+              }
+            </td>
+          </ng-container>
+        }
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row" class="rou-lookup__action">
+            <button type="button" mat-mini-fab color="primary" aria-label="Select" [disabled]="isSelected(row)" (click)="pick(row)">
+              <mat-icon>{{ isSelected(row) ? 'check' : 'near_me' }}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+    <div class="rou-lookup__footer">
+      <button type="button" mat-button color="primary" (click)="clearResult()">&lt; Clear result</button>
+      <mat-paginator [pageIndex]="pageIndex" [length]="total" [pageSize]="pageSize"
+                     [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)" showFirstLastButtons>
+      </mat-paginator>
+    </div>
+  }
+</div>

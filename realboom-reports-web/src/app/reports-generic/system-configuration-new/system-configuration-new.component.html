@@ -1,0 +1,1027 @@
+<div class="sc-page">
+  <app-loader *ngIf="isLoading"></app-loader>
+  <rou-page-header [title]="'reports.systemConfig.page.title' | translate"
+    [subtitle]="'reports.systemConfig.page.subtitle' | translate" [showBack]="true"
+    [backLabel]="'reports.systemConfig.page.back' | translate" (backClick)="cancel()"></rou-page-header>
+  <form #configForm="ngForm" class="sc-form" autocomplete="off" (keydown.enter)="$event.preventDefault()">
+    <div class="sc-layout">
+      <rpt-stepper class="sc-stepper" [steps]="steps" [activeIndex]="step" [completedKeys]="completedStepKeys"
+        [lockedKeys]="lockedStepKeys"
+        [statusText]="lastSavedAt
+          ? ('reports.systemConfig.stepNav.savedAt' | translate: { time: (lastSavedAt | rouDate: savedAtFormat) })
+          : ('reports.systemConfig.autosave.title' | translate)"
+        (stepSelect)="onStepSelect($event)"></rpt-stepper>
+
+      <section class="sc-card sc-panel" aria-labelledby="sc-step-heading">
+        <header class="sc-panel-head">
+          <h2 id="sc-step-heading" class="sc-step-title">{{ currentStep.title | translate }}</h2>
+          <p class="sc-step-desc">{{ currentStep.description | translate }}</p>
+        </header>
+
+        <div class="sc-panel-body">
+          <!-- Step 1: application -->
+          <div class="sc-step sc-grid" *ngIf="step === 0">
+            <div class="sc-field">
+              <label class="form-label sc-label required-label" for="sc-modName">{{ 'reports.systemConfig.fields.productName' | translate }}</label>
+              <!-- create: pick the UAM application; its code is what is stored as productName -->
+              <ng-container *ngIf="!isEditMode">
+                <rou-application-select inputId="sc-modName" name="modName" #modName="ngModel" [(ngModel)]="config.productName"
+                  [required]="true" [excludeCodes]="usedCodes" [placeholder]="appKeys.placeholder | translate"></rou-application-select>
+                <p class="sc-hint" id="sc-modName-loading" *ngIf="appStatus === 'loading'" role="status">{{ appKeys.loading | translate }}</p>
+                <div class="invalid-feedback d-block" *ngIf="appStatus === 'error'" role="alert">
+                  <i class="bi bi-info-circle"></i> {{ appKeys.error | translate }}
+                  <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="loadApplications(true)">{{ appKeys.retry | translate }}</button>
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="noApplicationAvailable" role="status">
+                  <i class="bi bi-info-circle"></i>
+                  {{ appKeys.emptyBefore | translate }}
+                  <a href="#" class="sc-application-link" (click)="openApplicationsAdmin($event)">{{ appKeys.emptyLink | translate }}</a>
+                  {{ appKeys.emptyAfter | translate }}
+                </div>
+                <p class="sc-hint" *ngIf="appStatus === 'ready' && !noApplicationAvailable">{{ appKeys.hint | translate }}</p>
+                <div class="invalid-feedback d-block" *ngIf="modName.touched && modName.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ appKeys.required | translate }}
+                </div>
+              </ng-container>
+              <!-- edit: the application is the key of the configuration, so it is shown, never changed -->
+              <ng-container *ngIf="isEditMode">
+                <input id="sc-modName" class="form-control" name="modNameView" [value]="applicationDisplay" readonly
+                  [attr.aria-describedby]="isLegacyApplication ? 'sc-modName-legacy' : null" />
+                <div class="sc-hint text-warning" id="sc-modName-legacy" *ngIf="isLegacyApplication" role="status">
+                  <i class="bi bi-exclamation-triangle"></i> {{ appKeys.legacyWarning | translate }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="appStatus === 'error'" role="alert">
+                  <i class="bi bi-info-circle"></i> {{ appKeys.error | translate }}
+                  <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="loadApplications(true)">{{ appKeys.retry | translate }}</button>
+                </div>
+              </ng-container>
+            </div>
+            <!-- AES key: the only field of this step with show/hide -->
+            <div class="sc-field sc-wide">
+              <label class="form-label sc-label" for="sc-asKey">{{ 'reports.systemConfig.fields.aesKey' | translate }}</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-key"></i></span>
+                <input id="sc-asKey" class="form-control" [type]="hideAES ? 'password' : 'text'" name="asKey"
+                  #asKey="ngModel" [(ngModel)]="config.aesKey"
+                  [placeholder]="'reports.systemConfig.placeholders.aesKey' | translate" aria-describedby="sc-asKey-hint"
+                  [class.is-invalid]="asKey.invalid && asKey.touched" />
+                <button class="btn btn-outline-secondary sc-eye" type="button" (click)="hideAES = !hideAES"
+                  tabindex="-1" [attr.aria-label]="'reports.systemConfig.page.toggleVisibility' | translate"
+                  [title]="'reports.systemConfig.page.toggleVisibility' | translate">
+                  <i class="bi" [ngClass]="hideAES ? 'bi-eye-slash' : 'bi-eye'"></i>
+                </button>
+              </div>
+              <p class="sc-hint" id="sc-asKey-hint">{{ 'reports.systemConfig.hints.aesKey' | translate }}</p>
+              <div class="invalid-feedback d-block" *ngIf="asKey.touched && asKey.errors?.['pattern']">
+                <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'aesKey') }}
+              </div>
+            </div>
+            <div class="sc-field sc-span-2">
+              <label class="form-label sc-label required-label" for="sc-des">{{ 'reports.systemConfig.fields.description' | translate }}</label>
+              <input id="sc-des" class="form-control" name="des" #des="ngModel" [(ngModel)]="config.description"
+                [placeholder]="'reports.systemConfig.placeholders.description' | translate" required
+                [class.is-invalid]="des.invalid && des.touched" />
+              <div class="invalid-feedback d-block" *ngIf="des.touched && des.errors?.['required']">
+                <i class="bi bi-info-circle"></i>
+                {{ fieldError('required', 'description') }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: data source -->
+          <div class="sc-step" *ngIf="step === 1">
+            <div class="sc-grid">
+              <div class="sc-field">
+                <label class="form-label sc-label required-label" for="sc-dbProv">{{ 'reports.systemConfig.fields.databaseProvider' | translate }}</label>
+                <rou-searchable-select
+                 
+                  inputId="sc-dbProv"
+                  [(ngModel)]="config.databaseProvider"
+                  name="dbProv"
+                  required
+                  #dbProv="ngModel"
+                  [hasError]="!!(dbProv.invalid && dbProv.touched)"
+                  [allowOther]="false">
+                  <rou-ss-option *ngFor="let provider of databaseProviders" [value]="provider" [label]="provider"></rou-ss-option>
+                </rou-searchable-select>
+                <div class="invalid-feedback d-block" *ngIf="dbProv.touched && dbProv.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'databaseProvider') }}
+                </div>
+              </div>
+            </div>
+            <div class="sc-grid sc-gap" *ngIf="config.databaseProvider === 'MONGO'">
+              <!-- Key store password with show/hide -->
+              <div class="sc-field sc-wide">
+                <label class="form-label sc-label required-label" for="sc-keyStrPwd">{{ 'reports.systemConfig.labels.keyStorePassword' | translate }}</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+                  <input id="sc-keyStrPwd" class="form-control" [type]="hideKeyPwd ? 'password' : 'text'"
+                    name="keyStrPwd" [(ngModel)]="config.databaseConfig.keyStorePassword" #keyStrPwd="ngModel"
+                    [placeholder]="'reports.systemConfig.placeholders.keyStorePassword' | translate"
+                    aria-describedby="sc-keyStrPwd-hint" (ngModelChange)="onDatabaseConfigChange()" required
+                    [pattern]="patterns.keyStorePassword" [class.is-invalid]="keyStrPwd.invalid && keyStrPwd.touched" />
+                  <button class="btn btn-outline-secondary sc-eye" type="button" (click)="hideKeyPwd = !hideKeyPwd"
+                    tabindex="-1" [attr.aria-label]="'reports.systemConfig.page.toggleVisibility' | translate"
+                    [title]="'reports.systemConfig.page.toggleVisibility' | translate">
+                    <i class="bi" [ngClass]="hideKeyPwd ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+                <p class="sc-hint" id="sc-keyStrPwd-hint">{{ 'reports.systemConfig.hints.keyStorePassword' | translate }}</p>
+                <div class="invalid-feedback d-block" *ngIf="keyStrPwd.touched && keyStrPwd.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'keyStorePassword') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="keyStrPwd.touched && keyStrPwd.errors?.['pattern']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'keyStorePassword') }}
+                </div>
+              </div>
+              <!-- MongoDB URI with show/hide -->
+              <div class="sc-field sc-span-2">
+                <label class="form-label sc-label required-label" for="sc-databaseUri">{{ 'reports.systemConfig.labels.mongoDatabaseUri' | translate }}</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+                  <input id="sc-databaseUri" class="form-control" name="databaseUri"
+                    [type]="hideDbUri ? 'password' : 'text'" [(ngModel)]="config.databaseConfig.databaseUri"
+                    #databaseUri="ngModel" placeholder="mongodb://user:pass@host:27017/db?authSource=admin"
+                    aria-describedby="sc-databaseUri-hint" (ngModelChange)="onDatabaseConfigChange()" required
+                    [pattern]="patterns.mongoUri" [class.is-invalid]="databaseUri.invalid && databaseUri.touched" />
+                  <button class="btn btn-outline-secondary sc-eye" type="button" (click)="hideDbUri = !hideDbUri"
+                    tabindex="-1" [attr.aria-label]="'reports.systemConfig.page.toggleVisibility' | translate"
+                    [title]="'reports.systemConfig.page.toggleVisibility' | translate">
+                    <i class="bi" [ngClass]="hideDbUri ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+                <p class="sc-hint" id="sc-databaseUri-hint">{{ 'reports.systemConfig.hints.mongoUri' | translate }}</p>
+                <div class="invalid-feedback d-block" *ngIf="databaseUri.touched && databaseUri.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'databaseUri') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="databaseUri.touched && databaseUri.errors?.['pattern']">
+                  <i class="bi bi-info-circle"></i> {{ 'reports.systemConfig.errors.mongoUriPrefix' | translate }}
+                </div>
+              </div>
+              <div class="sc-field sc-span-2 sc-upload">
+                <label class="form-label sc-label required-label">{{ 'reports.systemConfig.fields.pemCertificate' | translate }}</label>
+                <div class="custom-field">
+                  <ng-container *rouHasPrivilege="privileges.fileUploadCreate">
+                    <app-doc-upload [compact]="true" [(ngModel)]="config.databaseConfig.pemCertificate" #cert="ngModel"
+                      [accept]="'.cer,.crt,.pem'" [disabled]="false" [maxSizeMB]="5" name="cert"
+                      (uploaded)="onUploadPemCertificate($event)" [data]="config.databaseConfig.pemCertificate"
+                      (removed)="onRemovedPemCertificate()" [productName]="config.productName"
+                      [label]="'reports.systemConfig.uploads.pemCertificate' | translate"
+                      (rejected)="onRejectedPemCertificate($event)"></app-doc-upload>
+                  </ng-container>
+                  <div class="invalid-feedback d-block" *ngIf="!config.databaseConfig.pemCertificate">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'pemCertificate') }}
+                  </div>
+                </div>
+              </div>
+              <div class="sc-field sc-span-2 sc-upload">
+                <label class="form-label sc-label required-label">{{ 'reports.systemConfig.fields.databaseKeystore' | translate }}</label>
+                <div class="custom-field">
+                  <ng-container *rouHasPrivilege="privileges.fileUploadCreate">
+                    <app-doc-upload [compact]="true" [(ngModel)]="config.databaseConfig.pemPrivateKey" #privatky="ngModel"
+                      [accept]="'.pkcs12'" [disabled]="false" [productName]="config.productName" [maxSizeMB]="5"
+                      (uploaded)="onUploadPemKey($event)" (removed)="onRemovedPemKey()" name="privatky"
+                      [data]="config.databaseConfig.pemPrivateKey"
+                      [label]="'reports.systemConfig.uploads.databaseKeystore' | translate"
+                      (rejected)="onRejectedPemKey($event)"></app-doc-upload>
+                  </ng-container>
+                  <div class="invalid-feedback d-block" *ngIf="!config.databaseConfig.pemPrivateKey">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'databaseKeystore') }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="sc-grid sc-gap" *ngIf="config.databaseProvider === 'DREMIO'">
+              <div class="sc-field sc-span-2">
+                <label class="form-label sc-label required-label" for="sc-dremDatabs">{{ 'reports.systemConfig.fields.dremioDatabaseUri' | translate }}</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+                  <input id="sc-dremDatabs" class="form-control" [type]="hideDrmioUri ? 'password' : 'text'"
+                    name="dremDatabs" [(ngModel)]="config.databaseConfig.dremioDatabaseUri" #dremDatabs="ngModel"
+                    [placeholder]="'reports.systemConfig.placeholders.dremioDatabaseUri' | translate" required
+                    [class.is-invalid]="dremDatabs.invalid && dremDatabs.touched" />
+                  <button class="btn btn-outline-secondary sc-eye" type="button" (click)="hideDrmioUri = !hideDrmioUri"
+                    tabindex="-1" [attr.aria-label]="'reports.systemConfig.page.toggleVisibility' | translate"
+                    [title]="'reports.systemConfig.page.toggleVisibility' | translate">
+                    <i class="bi" [ngClass]="hideDrmioUri ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="dremDatabs.touched && dremDatabs.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'dremioDatabaseUri') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="dremDatabs.touched && dremDatabs.errors?.['pattern']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'dremioDatabaseUri') }}
+                </div>
+              </div>
+              <div class="sc-field">
+                <label class="form-label sc-label required-label" for="sc-userNam">{{ 'reports.systemConfig.fields.username' | translate }}</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
+                  <input id="sc-userNam" class="form-control" name="userNam" #userNam="ngModel"
+                    [(ngModel)]="config.databaseConfig.username" placeholder="e.g., reports_reader" required
+                    (ngModelChange)="sftpConfigChange()" [class.is-invalid]="userNam.invalid && userNam.touched" />
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="userNam.touched && userNam.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'username') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="userNam.touched && userNam.errors?.['pattern']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'username') }}
+                </div>
+              </div>
+              <div class="sc-field">
+                <label class="form-label sc-label required-label" for="sc-dremiopPwd">{{ 'reports.systemConfig.fields.password' | translate }}</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                  <input id="sc-dremiopPwd" class="form-control" [type]="hideDremioPwd ? 'password' : 'text'"
+                    name="dremiopPwd" #dremiopPwd="ngModel" [(ngModel)]="config.databaseConfig.password"
+                    [placeholder]="'reports.systemConfig.placeholders.password' | translate" required
+                    (ngModelChange)="sftpConfigChange()" [class.is-invalid]="dremiopPwd.invalid && dremiopPwd.touched" />
+                  <button class="btn btn-outline-secondary sc-eye" type="button" (click)="hideDremioPwd = !hideDremioPwd"
+                    tabindex="-1" [attr.aria-label]="'reports.systemConfig.page.toggleVisibility' | translate"
+                    [title]="'reports.systemConfig.page.toggleVisibility' | translate">
+                    <i class="bi" [ngClass]="hideDremioPwd ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="dremiopPwd.touched && dremiopPwd.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'password') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="dremiopPwd.touched && dremiopPwd.errors?.['pattern']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'password') }}
+                </div>
+              </div>
+              <div class="sc-field">
+                <label class="form-label sc-label required-label" for="sc-source">{{ 'reports.systemConfig.fields.source' | translate }}</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-diagram-3"></i></span>
+                  <input id="sc-source" class="form-control" name="source" #source="ngModel"
+                    [(ngModel)]="config.databaseConfig.source" placeholder="e.g., mongo_source" required
+                    [class.is-invalid]="source.invalid && source.touched" />
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="source.touched && source.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'source') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="source.touched && source.errors?.['pattern']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'source') }}
+                </div>
+              </div>
+              <div class="sc-field">
+                <label class="form-label sc-label required-label" for="sc-ctlg">{{ 'reports.systemConfig.fields.catalog' | translate }}</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-journals"></i></span>
+                  <input id="sc-ctlg" class="form-control" name="ctlg" #ctlg="ngModel"
+                    [(ngModel)]="config.databaseConfig.catalogName" placeholder="e.g., reports_catalog" required
+                    [class.is-invalid]="ctlg.invalid && ctlg.touched" />
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="ctlg.touched && ctlg.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'catalog') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="ctlg.touched && ctlg.errors?.['pattern']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'catalog') }}
+                </div>
+              </div>
+            </div>
+            <div class="sc-actions">
+              <ng-container *rouHasPrivilege="privileges.systemConfigConnectionCreate">
+                <button type="button" class="btn btn-outline-primary sc-btn sc-action"
+                  (click)="DatabaseTestConnection()"
+                  *ngIf="!config.databaseConnectionVerified && config.databaseProvider">
+                  <i class="bi bi-database me-2"></i> {{ 'reports.systemConfig.buttons.testDatabaseConnection' | translate }}
+                </button>
+              </ng-container>
+              <div class="invalid-feedback d-block" *ngIf="!config.databaseConnectionVerified && config.databaseProvider">
+                <i class="bi bi-info-circle"></i>
+                {{ 'reports.systemConfig.errors.testDatabaseFirst' | translate }}
+              </div>
+              <span class="sc-ok-badge" *ngIf="config.databaseConnectionVerified">
+                <i class="bi bi-check-circle-fill"></i> {{ 'reports.systemConfig.review.connectionTested' | translate }}
+              </span>
+            </div>
+            <div class="sc-field sc-upload sc-gap" *ngIf="config.databaseConnectionVerified || config.databaseConfig.dremioDatabaseUri">
+              <label class="form-label sc-label required-label">{{ 'reports.systemConfig.fields.collectionFieldMetadata' | translate }}</label>
+              <p class="sc-hint sc-hint-top">{{ 'reports.systemConfig.hints.collectionFieldMetadata' | translate }}</p>
+              <div class="custom-field">
+                <ng-container *rouHasPrivilege="privileges.fileUploadCreate">
+                  <app-doc-upload [compact]="true" [(ngModel)]="config.databaseConfig.collectionFieldMetadata"
+                    #clectionFldMt="ngModel" [accept]="'.xlsx'" [disabled]="false" [productName]="config.productName"
+                    [maxSizeMB]="5" (uploaded)="onUploadCollectionFieldMetaData($event)"
+                    (removed)="onRemovedCollectionFieldMetaData()" name="clectionFldMt" [isRequired]="true"
+                    [data]="config.databaseConfig.collectionFieldMetadata"
+                    [label]="'reports.systemConfig.fields.collectionFieldMetadata' | translate"
+                    (rejected)="onRejectedCollectionFieldMetaData($event)"></app-doc-upload>
+                </ng-container>
+                <div class="invalid-feedback d-block" *ngIf="!config.databaseConfig.collectionFieldMetadata">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'collectionFieldMetadata') }}
+                </div>
+              </div>
+            </div>
+            <div class="sc-actions">
+              <ng-container *rouHasPrivilege="privileges.systemConfigConnectionCreate">
+                <button type="button" class="btn btn-outline-primary sc-btn sc-action"
+                  (click)="ReloadCustomFieldCollections()"
+                  *ngIf="!config?.collectionsFieldMetadataLoaded && config.databaseConnectionVerified ">
+                  <i class="bi bi-collection me-2"></i> {{ 'reports.systemConfig.buttons.reloadCollectionMetadata' | translate }}
+                </button>
+              </ng-container>
+            </div>
+            <div class="failure-table-wrapper table-responsive" *ngIf="failures.length > 0">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">{{ 'reports.systemConfig.table.collection' | translate }}</th>
+                    <th scope="col">{{ 'reports.systemConfig.table.field' | translate }}</th>
+                    <th scope="col">{{ 'reports.systemConfig.table.failureReason' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of failures; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ row.collection }}</td>
+                    <td>{{ row.field }}</td>
+                    <td class="sc-reason-cell">{{ row.reason }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Step 3: storage -->
+          <div class="sc-step" *ngIf="step === 2">
+            <div class="sc-label-row">
+              <span class="form-label sc-label required-label mb-0" id="sc-storage-label">{{ 'reports.systemConfig.labels.storageProviders' | translate }}</span>
+            </div>
+            <!-- Selected providers -->
+            <div *ngIf="selectedFileStorageProviders.length > 0" class="selected-providers-box">
+              <span class="sc-muted fw-semibold small me-2">{{ 'reports.systemConfig.storage.selectedProviders' | translate }}</span>
+              <ng-container *ngFor="let sp of selectedFileStorageProviders">
+                <span class="badge rounded-pill px-3 py-2 me-2" [ngClass]="sp.colorClass">
+                  <i [class]="sp.icon + ' me-1'"></i> {{ providerTitle(sp) }}
+                </span>
+              </ng-container>
+            </div>
+            <!-- Providers -->
+            <div class="sc-choice-grid" role="group" aria-labelledby="sc-storage-label">
+              <div class="provider-card" *ngFor="let provider of providers" [ngClass]="getProviderClasses(provider)"
+                role="checkbox" tabindex="0" [attr.aria-checked]="isSelected(provider.key)"
+                (click)="toggleFileStorageProvider(provider)"
+                (keydown.enter)="$event.preventDefault(); toggleFileStorageProvider(provider)"
+                (keydown.space)="$event.preventDefault(); toggleFileStorageProvider(provider)">
+                <i class="bi bi-check-circle-fill checkmark-icon" *ngIf="isSelected(provider.key)" aria-hidden="true"></i>
+                <i [class]="provider.icon + ' sc-choice-icon'" aria-hidden="true"></i>
+                <span class="sc-choice-text">
+                  <span class="sc-provider-title">{{ provider.titleKey | translate }}</span>
+                  <span class="sc-muted small">{{ provider.subtitleKey | translate }}</span>
+                </span>
+              </div>
+            </div>
+            <div *ngIf="!isStorageProvider && selectedFileStorageProviders.length === 0" class="sc-hint-error">
+              <i class="bi bi-info-circle"></i>{{ 'reports.systemConfig.errors.selectStorageProvider' | translate }}
+            </div>
+            <!-- AWS cloud -->
+            <div *ngIf="isSelected('CLOUD')">
+              <div class="aws-card">
+                <div class="icon-wrapper"><i class="bi bi-cloud fs-3"></i></div>
+                <div>
+                  <p class="sc-banner-title">{{ 'reports.systemConfig.storage.awsTitle' | translate }}</p>
+                  <p class="sc-banner-sub">{{ 'reports.systemConfig.storage.awsSubtitle' | translate }}</p>
+                </div>
+              </div>
+              <p class="sc-hint sc-hint-block">{{ 'reports.systemConfig.hints.cloudCredentials' | translate }}</p>
+              <div class="sc-grid">
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-AccKey">{{ 'reports.systemConfig.fields.accessKey' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-key"></i></span>
+                    <input id="sc-AccKey" class="form-control" [type]="hideAccessKey ? 'password' : 'text'"
+                      name="AccKey" #AccKey="ngModel" [pattern]="patterns.accessKey" [(ngModel)]="cloud.accessKeyId"
+                      placeholder="e.g., AKIA..." required (ngModelChange)="CloudConfigChange()"
+                      [class.is-invalid]="AccKey.invalid && AccKey.touched" />
+                    <button class="btn btn-outline-secondary sc-eye" type="button" (click)="hideAccessKey = !hideAccessKey"
+                      tabindex="-1" [attr.aria-label]="'reports.systemConfig.page.toggleVisibility' | translate"
+                      [title]="'reports.systemConfig.page.toggleVisibility' | translate">
+                      <i class="bi" [ngClass]="hideAccessKey ? 'bi-eye-slash' : 'bi-eye'"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="AccKey.touched && AccKey.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'accessKey') }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="AccKey.touched && AccKey.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'accessKey') }}
+                  </div>
+                </div>
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-SKey">{{ 'reports.systemConfig.fields.secretKey' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input id="sc-SKey" class="form-control" [type]="hideSecretKey ? 'password' : 'text'" name="SKey"
+                      #SKey="ngModel" [pattern]="patterns.secretKey" [(ngModel)]="cloud.secretKey"
+                      placeholder="e.g., wJalrXU..." required (ngModelChange)="CloudConfigChange()"
+                      [class.is-invalid]="SKey.invalid && SKey.touched" />
+                    <button class="btn btn-outline-secondary sc-eye" type="button" (click)="hideSecretKey = !hideSecretKey"
+                      tabindex="-1" [attr.aria-label]="'reports.systemConfig.page.toggleVisibility' | translate"
+                      [title]="'reports.systemConfig.page.toggleVisibility' | translate">
+                      <i class="bi" [ngClass]="hideSecretKey ? 'bi-eye-slash' : 'bi-eye'"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="SKey.touched && SKey.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'secretKey') }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="SKey.touched && SKey.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'secretKey') }}
+                  </div>
+                </div>
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-regn">{{ 'reports.systemConfig.fields.region' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                    <input id="sc-regn" class="form-control" name="regn" #regn="ngModel" [(ngModel)]="cloud.region"
+                      placeholder="e.g., ap-south-1" required [pattern]="patterns.region"
+                      (ngModelChange)="CloudConfigChange()" [class.is-invalid]="regn.invalid && regn.touched" />
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="regn.touched && regn.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'region') }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="regn.touched && regn.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'region') }}
+                  </div>
+                </div>
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-bktname">{{ 'reports.systemConfig.fields.bucketName' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-bucket"></i></span>
+                    <input id="sc-bktname" class="form-control" name="bktname" #bktname="ngModel"
+                      [(ngModel)]="cloud.bucketName" [pattern]="patterns.bucketName"
+                      placeholder="e.g., client-recon-reports-bucket" required (ngModelChange)="CloudConfigChange()"
+                      [class.is-invalid]="bktname.invalid && bktname.touched" />
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="bktname.touched && bktname.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'bucketName') }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="bktname.touched && bktname.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'bucketName') }}
+                  </div>
+                </div>
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-bucketPth">{{ 'reports.systemConfig.labels.bucketPathPrefix' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-folder"></i></span>
+                    <input id="sc-bucketPth" class="form-control" name="bucketPth" [(ngModel)]="cloud.bucketPath"
+                      #bucketPth="ngModel" [pattern]="patterns.bucketPath" placeholder="e.g., reports/"
+                      required (ngModelChange)="CloudConfigChange()"
+                      [class.is-invalid]="bucketPth.invalid && bucketPth.touched" />
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="bucketPth.touched && bucketPth.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'bucketPath') }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="bucketPth.touched && bucketPth.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'bucketPath') }}
+                  </div>
+                </div>
+              </div>
+              <div class="sc-actions">
+                <ng-container *rouHasPrivilege="privileges.systemConfigConnectionCreate">
+                  <button type="button" class="btn btn-outline-primary sc-btn sc-action"
+                    (click)="CloudTestConnection()"
+                    *ngIf="!config.cloudConnectionVerified && hasProvider('CLOUD')">
+                    <i class="bi bi-cloud-check me-1"></i> {{ 'reports.systemConfig.buttons.testCloudConnection' | translate }}
+                  </button>
+                </ng-container>
+                <div class="invalid-feedback d-block" *ngIf="!config.cloudConnectionVerified && hasProvider('CLOUD')">
+                  <i class="bi bi-info-circle"></i> {{ 'reports.systemConfig.errors.testCloudFirst' | translate }}
+                </div>
+              </div>
+            </div>
+            <!-- Local (mount) -->
+            <div *ngIf="isSelected('MOUNT')" class="sc-gap">
+              <div class="local-card">
+                <div class="icon-wrapper"><i class="bi bi-hdd fs-3 text-local"></i></div>
+                <div>
+                  <p class="sc-banner-title text-local">{{ 'reports.systemConfig.storage.localTitle' | translate }}</p>
+                  <p class="sc-banner-sub">{{ 'reports.systemConfig.storage.localSubtitle' | translate }}</p>
+                </div>
+              </div>
+              <div class="sc-grid sc-gap-sm">
+                <div class="sc-field sc-span-2">
+                  <label class="form-label sc-label required-label" for="sc-reportsBaseDir">{{ 'reports.systemConfig.fields.baseDirectory' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-folder"></i></span>
+                    <input id="sc-reportsBaseDir" class="form-control" name="reportsBaseDir" #reportsBaseDir="ngModel"
+                      [(ngModel)]="mount.mountPath" placeholder="e.g., /data/recon/reports" required
+                      [class.is-invalid]="reportsBaseDir.invalid && reportsBaseDir.touched" />
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="reportsBaseDir.touched && reportsBaseDir.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'baseDirectory') }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- SFTP -->
+            <div *ngIf="isSelected('SFTP')" class="sc-gap">
+              <div class="sftp-card">
+                <div class="icon-wrapper"><i class="bi bi-hdd-network fs-3 text-sftp"></i></div>
+                <div>
+                  <p class="sc-banner-title text-sftp">{{ 'reports.systemConfig.storage.sftpTitle' | translate }}</p>
+                  <p class="sc-banner-sub">{{ 'reports.systemConfig.storage.sftpSubtitle' | translate }}</p>
+                </div>
+              </div>
+              <div class="sc-grid sc-gap-sm">
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-sftpHst">{{ 'reports.systemConfig.fields.host' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-server"></i></span>
+                    <input id="sc-sftpHst" class="form-control" name="sftpHst" #sftpHst="ngModel"
+                      [(ngModel)]="sftp.sftpHost" placeholder="e.g., sftp.example.com" required [pattern]="patterns.host"
+                      (ngModelChange)="sftpConfigChange()" [class.is-invalid]="sftpHst.invalid && sftpHst.touched" />
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="sftpHst.touched && sftpHst.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'host') }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="sftpHst.touched && sftpHst.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i> {{ 'reports.systemConfig.errors.hostFormat' | translate }}
+                  </div>
+                </div>
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-sftpPrt">{{ 'reports.systemConfig.fields.port' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-plug"></i></span>
+                    <input id="sc-sftpPrt" class="form-control" name="sftpPrt" #sftpPrt="ngModel"
+                      [(ngModel)]="sftp.sftpPort" placeholder="e.g., 22" type="text" inputmode="numeric" required min="1" max="65535"
+                      [pattern]="patterns.port" (ngModelChange)="sftpConfigChange()"
+                      [class.is-invalid]="sftpPrt.invalid && sftpPrt.touched" />
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="sftpPrt.touched && sftpPrt.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'port') }}
+                  </div>
+                  <div class="invalid-feedback d-block"
+                    *ngIf="sftpPrt.touched && (sftpPrt.errors?.['min'] || sftpPrt.errors?.['max'])">
+                    <i class="bi bi-info-circle"></i>
+                    {{ 'reports.systemConfig.errors.portRange' | translate }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="sftpPrt.touched && sftpPrt.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i>
+                    {{ 'reports.systemConfig.errors.portInvalid' | translate }}
+                  </div>
+                </div>
+                <div class="sc-field sc-span-2">
+                  <label class="form-label sc-label required-label" for="sc-rmDir">{{ 'reports.systemConfig.fields.remoteDirectory' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-folder"></i></span>
+                    <input id="sc-rmDir" class="form-control" name="rmDir" #rmDir="ngModel" [(ngModel)]="sftp.remoteDir"
+                      placeholder="e.g., /remote/recon/reports" required
+                      (ngModelChange)="sftpConfigChange()" [class.is-invalid]="rmDir.invalid && rmDir.touched" />
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="rmDir.touched && rmDir.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'remoteDirectory') }}
+                  </div>
+                </div>
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-sftpUnam">{{ 'reports.systemConfig.fields.username' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input id="sc-sftpUnam" class="form-control" name="sftpUnam" #sftpUnam="ngModel"
+                      [(ngModel)]="sftp.sftpUser" placeholder="e.g., sftpuser" required
+                      (ngModelChange)="sftpConfigChange()" [class.is-invalid]="sftpUnam.invalid && sftpUnam.touched" />
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="sftpUnam.touched && sftpUnam.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'username') }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="sftpUnam.touched && sftpUnam.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'username') }}
+                  </div>
+                </div>
+                <div class="sc-field">
+                  <label class="form-label sc-label required-label" for="sc-sftpPwd">{{ 'reports.systemConfig.fields.password' | translate }}</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input id="sc-sftpPwd" class="form-control" [type]="hideSftpPwd ? 'password' : 'text'" name="sftpPwd"
+                      #sftpPwd="ngModel" [(ngModel)]="sftp.sftpPassword"
+                      [placeholder]="'reports.systemConfig.placeholders.password' | translate" required
+                      (ngModelChange)="sftpConfigChange()" [class.is-invalid]="sftpPwd.invalid && sftpPwd.touched" />
+                    <button class="btn btn-outline-secondary sc-eye" type="button" (click)="hideSftpPwd = !hideSftpPwd"
+                      tabindex="-1" [attr.aria-label]="'reports.systemConfig.page.toggleVisibility' | translate"
+                      [title]="'reports.systemConfig.page.toggleVisibility' | translate">
+                      <i class="bi" [ngClass]="hideSftpPwd ? 'bi-eye-slash' : 'bi-eye'"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="sftpPwd.touched && sftpPwd.errors?.['required']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('required', 'password') }}
+                  </div>
+                  <div class="invalid-feedback d-block" *ngIf="sftpPwd.touched && sftpPwd.errors?.['pattern']">
+                    <i class="bi bi-info-circle"></i> {{ fieldError('invalid', 'password') }}
+                  </div>
+                </div>
+              </div>
+              <div class="sc-actions">
+                <ng-container *rouHasPrivilege="privileges.systemConfigConnectionCreate">
+                  <button type="button" class="btn btn-outline-primary sc-btn sc-action"
+                    (click)="SFTPTestConnection()"
+                    *ngIf="!config.sftpConnectionVerified && hasProvider('SFTP')">
+                    <i class="bi bi-link-45deg me-1"></i> {{ 'reports.systemConfig.buttons.testSftpConnection' | translate }}
+                  </button>
+                </ng-container>
+                <div class="invalid-feedback d-block" *ngIf="!config.sftpConnectionVerified && hasProvider('SFTP')">
+                  <i class="bi bi-info-circle"></i> {{ 'reports.systemConfig.errors.testSftpFirst' | translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: report formats and limits (the e-mail and report type choices are disabled in the original) -->
+          <div class="sc-step" *ngIf="step === 3">
+            <div class="sc-label-row">
+              <span class="form-label sc-label required-label mb-0" id="sc-format-label">{{ 'reports.systemConfig.stepNav.reportFormat.title' | translate }}</span>
+            </div>
+            <div class="sc-choice-grid" role="group" aria-labelledby="sc-format-label">
+              <div class="report-format-card" *ngFor="let format of reportFormats" [ngClass]="getReportFormatClasses(format)"
+                role="checkbox" tabindex="0" [attr.aria-checked]="isFormatSelected(format.key)"
+                (click)="selectReportFormats(format.key)"
+                (keydown.enter)="$event.preventDefault(); selectReportFormats(format.key)"
+                (keydown.space)="$event.preventDefault(); selectReportFormats(format.key)">
+                <i *ngIf="isFormatSelected(format.key)" class="bi bi-check-circle-fill checkmark-icon" aria-hidden="true"></i>
+                <i [class]="format.icon + ' sc-choice-icon'" aria-hidden="true"></i>
+                <span class="sc-choice-text">
+                  <span class="section-title">{{ format.title }}</span>
+                  <span class="section-subtitle">{{ format.subtitleKey | translate }}</span>
+                </span>
+              </div>
+            </div>
+            <div *ngIf="isReportType && selectedReportFormat?.length === 0" class="sc-hint-error">
+              <i class="bi bi-info-circle"></i> {{ 'reports.systemConfig.errors.selectReportFormat' | translate }}
+            </div>
+            <div class="sc-grid sc-gap" *ngIf="isFormatSelected('XLSX')">
+              <div class="sc-field">
+                <label class="form-label sc-label" for="sc-xlsxHeaderCount">{{ 'reports.systemConfig.labels.xlsxHeaderCount' | translate }}</label>
+                <input id="sc-xlsxHeaderCount" class="form-control" type="number" name="xlsxHeaderCount"
+                  #xlsxHeaderCount="ngModel" [(ngModel)]="config.maxAllowedHeaderCountForXLSX" placeholder="e.g., 50"
+                  required min="1" [max]="limits.xlsxHeaderMax"
+                  [class.is-invalid]="xlsxHeaderCount.invalid && xlsxHeaderCount.touched" />
+                <div class="invalid-feedback d-block" *ngIf="xlsxHeaderCount.touched && xlsxHeaderCount.errors?.['required']">
+                  {{ fieldError('required', 'headerCount') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="xlsxHeaderCount.touched && xlsxHeaderCount.errors?.['min']">
+                  {{ 'reports.systemConfig.errors.minAllowed' | translate: { min: 1 } }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="xlsxHeaderCount.touched && xlsxHeaderCount.errors?.['max']">
+                  {{ 'reports.systemConfig.errors.maxAllowed' | translate: { max: limitLabels.xlsxHeaderMax } }}
+                </div>
+              </div>
+              <div class="sc-field">
+                <label class="form-label sc-label" for="sc-xlsxRowCount">{{ 'reports.systemConfig.labels.xlsxRowCount' | translate }}</label>
+                <input id="sc-xlsxRowCount" class="form-control" type="number" name="xlsxRowCount"
+                  #xlsxRowCount="ngModel" [(ngModel)]="config.maxAllowedRowCountForXLSX" placeholder="e.g., 1000000"
+                  required min="1" [max]="limits.xlsxRowMax"
+                  [class.is-invalid]="xlsxRowCount.invalid && xlsxRowCount.touched" />
+                <div class="invalid-feedback d-block" *ngIf="xlsxRowCount.touched && xlsxRowCount.errors?.['required']">
+                  {{ fieldError('required', 'rowCount') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="xlsxRowCount.touched && xlsxRowCount.errors?.['min']">
+                  {{ 'reports.systemConfig.errors.minAllowed' | translate: { min: 1 } }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="xlsxRowCount.touched && xlsxRowCount.errors?.['max']">
+                  {{ 'reports.systemConfig.errors.maxAllowed' | translate: { max: limitLabels.xlsxRowMax } }}
+                </div>
+              </div>
+            </div>
+            <div class="sc-grid sc-gap-sm" *ngIf="isFormatSelected('PDF')">
+              <div class="sc-field">
+                <label class="form-label sc-label" for="sc-pdfHeaderCount">{{ 'reports.systemConfig.labels.pdfHeaderCount' | translate }}</label>
+                <input id="sc-pdfHeaderCount" class="form-control" type="number" name="pdfHeaderCount"
+                  #pdfHeaderCount="ngModel" [(ngModel)]="config.maxAllowedHeaderCountForPdf" placeholder="e.g., 10"
+                  required min="1" [max]="limits.pdfHeaderMax" step="1"
+                  [class.is-invalid]="pdfHeaderCount.invalid && pdfHeaderCount.touched" />
+                <div class="invalid-feedback d-block" *ngIf="pdfHeaderCount.touched && pdfHeaderCount.errors?.['required']">
+                  {{ fieldError('required', 'headerCount') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="pdfHeaderCount.touched && pdfHeaderCount.errors?.['min']">
+                  {{ 'reports.systemConfig.errors.minAllowed' | translate: { min: 1 } }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="pdfHeaderCount.touched && pdfHeaderCount.errors?.['max']">
+                  {{ 'reports.systemConfig.errors.maxAllowedPdf' | translate: { max: limitLabels.pdfHeaderMax } }}
+                </div>
+              </div>
+              <div class="sc-field">
+                <label class="form-label sc-label" for="sc-pdfRowCount">{{ 'reports.systemConfig.labels.pdfRowCount' | translate }}</label>
+                <input id="sc-pdfRowCount" class="form-control" type="number" name="pdfRowCount" #pdfRowCount="ngModel"
+                  [(ngModel)]="config.maxAllowedRowCountForPdf" placeholder="e.g., 50000" required min="1"
+                  [max]="limits.pdfRowMax" step="1" [class.is-invalid]="pdfRowCount.invalid && pdfRowCount.touched" />
+                <div class="invalid-feedback d-block" *ngIf="pdfRowCount.touched && pdfRowCount.errors?.['required']">
+                  {{ fieldError('required', 'rowCount') }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="pdfRowCount.touched && pdfRowCount.errors?.['min']">
+                  {{ 'reports.systemConfig.errors.minAllowed' | translate: { min: 1 } }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="pdfRowCount.touched && pdfRowCount.errors?.['max']">
+                  {{ 'reports.systemConfig.errors.maxAllowedPdf' | translate: { max: limitLabels.pdfRowMax } }}
+                </div>
+              </div>
+            </div>
+            <div class="sc-grid sc-gap-sm">
+              <div class="sc-field">
+                <label class="form-label sc-label" for="sc-reptScp">{{ 'reports.systemConfig.labels.reportScope' | translate }}</label>
+                <rou-searchable-select
+                 
+                  inputId="sc-reptScp"
+                  name="reptScp"
+                  [(ngModel)]="config.reportScope"
+                  #reptScp="ngModel"
+                  required
+                  [hasError]="!!(reptScp.invalid && reptScp.touched)"
+                  [allowOther]="false">
+                  <rou-ss-option *ngFor="let options of reportScope" [value]="options" [label]="scopeLabelKeys[options] ? (scopeLabelKeys[options] | translate) : options"></rou-ss-option>
+                </rou-searchable-select>
+                <div class="invalid-feedback d-block" *ngIf="reptScp.touched && reptScp.errors?.['required']">
+                  <i class="bi bi-info-circle"></i> {{ fieldError('required', 'reportScope') }}
+                </div>
+              </div>
+              <div class="sc-field sc-span-2" *ngIf=" config.reportScope === 'MERCHANT' || config.reportScope === 'BOTH'">
+                <label class="form-label sc-label" for="sc-mrchEndPntApi">{{ 'reports.systemConfig.labels.merchantEndpoint' | translate }}</label>
+                <input id="sc-mrchEndPntApi" class="form-control" type="text" name="mrchEndPntApi"
+                  #mrchEndPntApi="ngModel" [(ngModel)]="config.merchantConfigEndpoint" required
+                  [class.is-invalid]="mrchEndPntApi.invalid && mrchEndPntApi.touched" />
+                <div class="invalid-feedback d-block" *ngIf="mrchEndPntApi.touched && mrchEndPntApi.errors?.['required']">
+                  {{ fieldError('required', 'merchantEndpoint') }}
+                </div>
+              </div>
+              <div class="sc-field sc-span-2" *ngIf=" config.reportScope === 'MERCHANT' || config.reportScope === 'BOTH'">
+                <label class="form-label sc-label" for="sc-athTkn">{{ 'reports.systemConfig.labels.merchantEndpointToken' | translate }}</label>
+                <input id="sc-athTkn" class="form-control" type="text" name="athTkn" #athTkn="ngModel"
+                  [(ngModel)]="config.authToken" />
+              </div>
+            </div>
+            <div class="sc-actions">
+              <ng-container *rouHasPrivilege="privileges.systemConfigConnectionCreate">
+                <button type="button" class="btn btn-outline-primary sc-btn sc-action"
+                  (click)="fetchMerchantDetails()"
+                  *ngIf="config.reportScope && (config.merchantConfigEndpoint || config.authToken)">
+                  <i class="bi bi-collection me-2"></i> {{ 'reports.systemConfig.buttons.fetchMerchantDetails' | translate }}
+                </button>
+              </ng-container>
+            </div>
+          </div>
+
+          <!-- Step 5: review (read-only summary; secrets are always masked) -->
+          <div class="sc-step sc-summary" *ngIf="step === 4">
+            <section class="sc-review-card system-config-card" aria-labelledby="sc-sum-0">
+              <div class="sc-review-head">
+                <h3 class="sc-summary-title" id="sc-sum-0"><span class="sc-summary-num" aria-hidden="true">1</span>{{ steps[0].title | translate }}</h3>
+                <button type="button" class="btn btn-link edit-btn" (click)="goToStep(0)"
+                  [attr.aria-label]="'reports.systemConfig.review.editSection' | translate: { section: (steps[0].title | translate) }">
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                  <span>{{ 'reports.systemConfig.buttons.edit' | translate }}</span>
+                </button>
+              </div>
+              <dl class="sc-dl">
+                <div class="sc-dl-item">
+                  <dt>{{ 'reports.systemConfig.fields.productName' | translate }}</dt>
+                  <dd [title]="config.productName || ''">{{ display(applicationDisplay || config.productName) }}</dd>
+                </div>
+                <div class="sc-dl-item">
+                  <dt>{{ 'reports.systemConfig.fields.aesKey' | translate }}</dt>
+                  <dd class="sc-secret">{{ config.aesKey ? (config.aesKey | maskSecret) : emptyValue }}</dd>
+                </div>
+                <div class="sc-dl-item sc-dl-wide">
+                  <dt>{{ 'reports.systemConfig.fields.description' | translate }}</dt>
+                  <dd>{{ display(config.description) }}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="sc-review-card data-source-card" aria-labelledby="sc-sum-1">
+              <div class="sc-review-head">
+                <h3 class="sc-summary-title" id="sc-sum-1"><span class="sc-summary-num" aria-hidden="true">2</span>{{ steps[1].title | translate }}</h3>
+                <button type="button" class="btn btn-link edit-btn" (click)="goToStep(1)"
+                  [attr.aria-label]="'reports.systemConfig.review.editSection' | translate: { section: (steps[1].title | translate) }">
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                  <span>{{ 'reports.systemConfig.buttons.edit' | translate }}</span>
+                </button>
+              </div>
+              <dl class="sc-dl">
+                <div class="sc-dl-item">
+                  <dt>{{ 'reports.systemConfig.fields.databaseProvider' | translate }}</dt>
+                  <dd>{{ display(config.databaseProvider) }}</dd>
+                </div>
+                <div class="sc-dl-item">
+                  <dt>{{ 'reports.systemConfig.review.connection' | translate }}</dt>
+                  <dd>
+                    <span class="sc-ok-badge" *ngIf="config.databaseConnectionVerified"><i class="bi bi-check-circle-fill"></i> {{ 'reports.systemConfig.review.connectionTested' | translate }}</span>
+                    <span class="sc-muted" *ngIf="!config.databaseConnectionVerified">{{ 'reports.systemConfig.review.connectionNotTested' | translate }}</span>
+                  </dd>
+                </div>
+                <ng-container *ngIf="config.databaseProvider === 'MONGO'">
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.review.keystorePassword' | translate }}</dt>
+                    <dd class="sc-secret">{{ config.databaseConfig.keyStorePassword ? (config.databaseConfig.keyStorePassword | maskSecret) : emptyValue }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.review.connectionUri' | translate }}</dt>
+                    <dd class="sc-secret">{{ config.databaseConfig.databaseUri ? (config.databaseConfig.databaseUri | maskSecret) : emptyValue }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.pemCertificate' | translate }}</dt>
+                    <dd [title]="fileNameOf(config.databaseConfig.pemCertificate) || ''">{{ display(fileNameOf(config.databaseConfig.pemCertificate)) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.databaseKeystore' | translate }}</dt>
+                    <dd [title]="fileNameOf(config.databaseConfig.pemPrivateKey) || ''">{{ display(fileNameOf(config.databaseConfig.pemPrivateKey)) }}</dd>
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="config.databaseProvider === 'DREMIO'">
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.dremioDatabaseUri' | translate }}</dt>
+                    <dd class="sc-secret">{{ config.databaseConfig.dremioDatabaseUri ? (config.databaseConfig.dremioDatabaseUri | maskSecret) : emptyValue }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.username' | translate }}</dt>
+                    <dd>{{ display(config.databaseConfig.username) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.password' | translate }}</dt>
+                    <dd class="sc-secret">{{ config.databaseConfig.password ? (config.databaseConfig.password | maskSecret) : emptyValue }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.source' | translate }}</dt>
+                    <dd>{{ display(config.databaseConfig.source) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.catalog' | translate }}</dt>
+                    <dd>{{ display(config.databaseConfig.catalogName) }}</dd>
+                  </div>
+                </ng-container>
+                <div class="sc-dl-item">
+                  <dt>{{ 'reports.systemConfig.fields.collectionFieldMetadata' | translate }}</dt>
+                  <dd [title]="fileNameOf(config.databaseConfig.collectionFieldMetadata) || ''">{{ display(fileNameOf(config.databaseConfig.collectionFieldMetadata)) }}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="sc-review-card storage-config-card" aria-labelledby="sc-sum-2">
+              <div class="sc-review-head">
+                <h3 class="sc-summary-title" id="sc-sum-2"><span class="sc-summary-num" aria-hidden="true">3</span>{{ steps[2].title | translate }}</h3>
+                <button type="button" class="btn btn-link edit-btn" (click)="goToStep(2)"
+                  [attr.aria-label]="'reports.systemConfig.review.editSection' | translate: { section: (steps[2].title | translate) }">
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                  <span>{{ 'reports.systemConfig.buttons.edit' | translate }}</span>
+                </button>
+              </div>
+              <p class="sc-summary-sub">{{ 'reports.systemConfig.review.providersConfigured' | translate: { count: selectedFileStorageProviders.length } }}</p>
+              <div class="reviewprovider-cloudcard" *ngIf="hasProvider('CLOUD')">
+                <h4 class="sc-provider-head"><i class="bi bi-cloud" aria-hidden="true"></i> {{ 'reports.systemConfig.storage.providers.CLOUD.title' | translate }}</h4>
+                <dl class="sc-dl">
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.review.accessKeyId' | translate }}</dt>
+                    <dd class="sc-secret">{{ cloud.accessKeyId ? (cloud.accessKeyId | maskSecret) : emptyValue }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.secretKey' | translate }}</dt>
+                    <dd class="sc-secret">{{ cloud.secretKey ? (cloud.secretKey | maskSecret) : emptyValue }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.bucketName' | translate }}</dt>
+                    <dd [title]="cloud.bucketName || ''">{{ display(cloud.bucketName) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.bucketPath' | translate }}</dt>
+                    <dd [title]="cloud.bucketPath || ''">{{ display(cloud.bucketPath) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.region' | translate }}</dt>
+                    <dd>{{ display(cloud.region) }}</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="reviewprovider-localcard" *ngIf="hasProvider('MOUNT')">
+                <h4 class="sc-provider-head"><i class="bi bi-hdd" aria-hidden="true"></i> {{ 'reports.systemConfig.review.localStorage' | translate }}</h4>
+                <dl class="sc-dl">
+                  <div class="sc-dl-item sc-dl-wide">
+                    <dt>{{ 'reports.systemConfig.fields.baseDirectory' | translate }}</dt>
+                    <dd [title]="mount.mountPath || ''">{{ display(mount.mountPath) }}</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="reviewprovider-sftpcard" *ngIf="hasProvider('SFTP')">
+                <h4 class="sc-provider-head"><i class="bi bi-hdd-network" aria-hidden="true"></i> {{ 'reports.systemConfig.storage.sftpTitle' | translate }}</h4>
+                <dl class="sc-dl">
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.host' | translate }}</dt>
+                    <dd [title]="sftp.sftpHost || ''">{{ display(sftp.sftpHost) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.port' | translate }}</dt>
+                    <dd>{{ display(sftp.sftpPort) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.review.user' | translate }}</dt>
+                    <dd>{{ display(sftp.sftpUser) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.fields.password' | translate }}</dt>
+                    <dd class="sc-secret">{{ sftp.sftpPassword ? (sftp.sftpPassword | maskSecret) : emptyValue }}</dd>
+                  </div>
+                  <div class="sc-dl-item sc-dl-wide">
+                    <dt>{{ 'reports.systemConfig.fields.remoteDirectory' | translate }}</dt>
+                    <dd [title]="sftp.remoteDir || ''">{{ display(sftp.remoteDir) }}</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+
+            <section class="sc-review-card report-format-review-card" aria-labelledby="sc-sum-3">
+              <div class="sc-review-head">
+                <h3 class="sc-summary-title" id="sc-sum-3"><span class="sc-summary-num" aria-hidden="true">4</span>{{ steps[3].title | translate }}</h3>
+                <button type="button" class="btn btn-link edit-btn" (click)="goToStep(3)"
+                  [attr.aria-label]="'reports.systemConfig.review.editSection' | translate: { section: (steps[3].title | translate) }">
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                  <span>{{ 'reports.systemConfig.buttons.edit' | translate }}</span>
+                </button>
+              </div>
+              <dl class="sc-dl">
+                <div class="sc-dl-item sc-dl-wide">
+                  <dt>{{ 'reports.systemConfig.review.formats' | translate }}</dt>
+                  <dd>
+                    <span class="sc-chip" *ngFor="let f of selectedReportFormat">{{ f }}</span>
+                    <span *ngIf="!selectedFormatCount()">{{ emptyValue }}</span>
+                  </dd>
+                </div>
+                <ng-container *ngIf="isFormatSelected('XLSX')">
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.labels.xlsxHeaderCount' | translate }}</dt>
+                    <dd>{{ display(config.maxAllowedHeaderCountForXLSX) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.labels.xlsxRowCount' | translate }}</dt>
+                    <dd>{{ display(config.maxAllowedRowCountForXLSX) }}</dd>
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="isFormatSelected('PDF')">
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.labels.pdfHeaderCount' | translate }}</dt>
+                    <dd>{{ display(config.maxAllowedHeaderCountForPdf) }}</dd>
+                  </div>
+                  <div class="sc-dl-item">
+                    <dt>{{ 'reports.systemConfig.labels.pdfRowCount' | translate }}</dt>
+                    <dd>{{ display(config.maxAllowedRowCountForPdf) }}</dd>
+                  </div>
+                </ng-container>
+                <div class="sc-dl-item">
+                  <dt>{{ 'reports.systemConfig.labels.reportScope' | translate }}</dt>
+                  <dd>{{ config.reportScope ? (scopeLabelKeys[config.reportScope] ? (scopeLabelKeys[config.reportScope] | translate) : config.reportScope) : emptyValue }}</dd>
+                </div>
+                <ng-container *ngIf="config.reportScope === 'MERCHANT' || config.reportScope === 'BOTH'">
+                  <div class="sc-dl-item sc-dl-wide">
+                    <dt>{{ 'reports.systemConfig.labels.merchantEndpoint' | translate }}</dt>
+                    <dd [title]="config.merchantConfigEndpoint || ''">{{ display(config.merchantConfigEndpoint) }}</dd>
+                  </div>
+                  <div class="sc-dl-item sc-dl-wide">
+                    <dt>{{ 'reports.systemConfig.labels.merchantEndpointToken' | translate }}</dt>
+                    <dd class="sc-secret">{{ config.authToken ? (config.authToken | maskSecret) : emptyValue }}</dd>
+                  </div>
+                </ng-container>
+              </dl>
+            </section>
+
+            <div class="ready-save-card">
+              <i class="bi bi-check-circle-fill readyicon" aria-hidden="true"></i>
+              <div>
+                <p class="readytitle">{{ 'reports.systemConfig.review.readyTitle' | translate }}</p>
+                <p class="readysubtitle">{{ 'reports.systemConfig.review.readyInfo' | translate }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sc-footer rpt-form-footer">
+          <div class="rpt-form-footer__inner">
+            <button type="button" class="btn btn-link rpt-form-footer__cancel sc-btn-cancel" (click)="cancel()">
+              <i class="bi bi-x-lg me-2" aria-hidden="true"></i> {{ 'reports.systemConfig.buttons.cancel' | translate }}
+            </button>
+            <ng-container *rouHasPrivilege="savePrivilege">
+              @if (step !== 4) {
+                @let reason = nextBlockedReason();
+                <p class="rpt-form-footer__reason sc-next-reason" id="sc-next-reason" aria-live="polite" [class.is-empty]="!reason">
+                  @if (reason) {
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <span>{{ reason }}</span>
+                  }
+                </p>
+              }
+            </ng-container>
+            <div class="rpt-form-footer__nav">
+              <button type="button" class="btn btn-outline-secondary rpt-form-footer__btn sc-btn-prev" *ngIf="step > 0" (click)="prevStep()">
+                <i class="bi bi-chevron-left sc-nav-icon me-1" aria-hidden="true"></i> {{ 'reports.systemConfig.buttons.previous' | translate }}
+              </button>
+              <ng-container *rouHasPrivilege="savePrivilege">
+                <button type="button" class="btn btn-primary rpt-form-footer__btn sc-btn-next" *ngIf="step !== 4" (click)="nextStep()"
+                  [disabled]="isNextDisabled()" aria-describedby="sc-next-reason">
+                  {{ 'reports.systemConfig.buttons.nextStep' | translate }} <i class="bi bi-chevron-right sc-nav-icon ms-1" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-primary rpt-form-footer__btn sc-btn-next" (click)="save(true)" *ngIf="step === 4">
+                  {{ 'reports.systemConfig.buttons.reviewAndSubmit' | translate }}
+                </button>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </form>
+</div>

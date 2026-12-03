@@ -1,0 +1,45 @@
+<div class="app-dialog" [class.danger]="data.variant === 'danger'" [class.warning]="data.variant === 'warning'">
+  <div class="dialog-header">
+    <div class="dialog-icon">
+      <i class="bi {{ data.icon || (data.variant === 'danger' ? 'bi-exclamation-triangle' : 'bi-info-circle') }}"></i>
+    </div>
+    <div>
+      <h2>{{ data.title }}</h2>
+      <p *ngIf="data.message">{{ data.message }}</p>
+    </div>
+  </div>
+
+  <div class="dialog-fields" *ngIf="hasFields">
+    <label class="dialog-field" *ngFor="let field of data.fields" [class.invalid]="getFieldError(field)">
+      <span>{{ field.label }} <em *ngIf="field.required">*</em></span>
+      <textarea
+        *ngIf="field.type === 'textarea'"
+        [(ngModel)]="values[field.key]"
+        [placeholder]="field.placeholder || ''"
+        [disabled]="!!data.loading"
+        rows="4"
+      ></textarea>
+      <input
+        *ngIf="field.type !== 'textarea'"
+        [type]="field.type || 'text'"
+        [(ngModel)]="values[field.key]"
+        [placeholder]="field.placeholder || ''"
+        [attr.min]="field.min"
+        [attr.max]="field.max"
+        [disabled]="!!data.loading"
+      />
+      <small class="field-helper" *ngIf="field.helperText && !getFieldError(field)">{{ field.helperText }}</small>
+      <small class="field-error" *ngIf="getFieldError(field)">{{ getFieldError(field) }}</small>
+    </label>
+  </div>
+
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-cancel" [disabled]="!!data.loading" (click)="cancel()">
+      {{ data.cancelText || 'Cancel' }}
+    </button>
+    <button type="button" class="btn btn-confirm" [disabled]="!canSubmit" (click)="submit()">
+      <span *ngIf="data.loading" class="spinner-border spinner-border-sm" role="status"></span>
+      {{ data.loading ? (data.loadingText || 'Working...') : (data.confirmText || 'OK') }}
+    </button>
+  </div>
+</div>

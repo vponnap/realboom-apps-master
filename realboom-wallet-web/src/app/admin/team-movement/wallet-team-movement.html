@@ -1,0 +1,49 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'teamMovement.title' | translate"
+    [subtitle]="'teamMovement.subtitle' | translate">
+  </rou-page-header>
+
+  <app-screen-help screen="adminTeamMovement"></app-screen-help>
+
+  <div class="wk-note wk-note--info" *ngIf="heads.length">
+    <i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'teamMovement.pickHint' | translate }}
+  </div>
+
+  <div class="table-surface">
+    <div class="table-surface__body">
+      <form class="list-filters" [formGroup]="form" (ngSubmit)="load()" autocomplete="off">
+        <select *ngIf="heads.length" id="mv-head" class="input input--wide" (change)="pickHead($any($event.target).value)"
+                [attr.aria-label]="'teamMovement.pickHead' | translate">
+          <option value="">{{ 'teamMovement.pickPlaceholder' | translate }}</option>
+          <option *ngFor="let h of heads" [value]="h.userId">{{ h.headName }} ({{ h.unitName }})</option>
+        </select>
+        <input id="mv-user" class="input input--wide" type="text" formControlName="userId" [attr.maxlength]="userIdMax"
+               [placeholder]="'teamMovement.userPlaceholder' | translate" [attr.aria-label]="'teamMovement.userId' | translate"
+               [class.is-invalid]="form.controls.userId.touched && form.controls.userId.invalid" />
+        <input id="mv-app" class="input" type="text" formControlName="app"
+               [placeholder]="'teamMovement.filters.allApps' | translate" [attr.aria-label]="'teamMovement.filters.app' | translate" />
+        <input id="mv-from" class="input" type="date" formControlName="from"
+               [title]="'teamMovement.filters.from' | translate" [attr.aria-label]="'teamMovement.filters.from' | translate" />
+        <input id="mv-to" class="input" type="date" formControlName="to"
+               [title]="'teamMovement.filters.to' | translate" [attr.aria-label]="'teamMovement.filters.to' | translate" />
+        <button type="submit" class="btn-accent" [disabled]="loading">
+          <span class="spinner-border spinner-border-sm" *ngIf="loading" aria-hidden="true"></span>
+          <i class="bi bi-funnel" *ngIf="!loading" aria-hidden="true"></i>
+          {{ 'teamMovement.filters.apply' | translate }}
+        </button>
+        <small class="wk-field__error list-filters__error" role="alert" *ngIf="form.controls.userId.touched && form.controls.userId.invalid">
+          {{ 'teamMovement.userRequired' | translate }}
+        </small>
+      </form>
+
+      <div class="wk-note wk-note--warning" role="alert" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorMessage }}
+      </div>
+
+      <app-loading-state *ngIf="loading && !view" [label]="'teamMovement.loading' | translate"></app-loading-state>
+      <app-team-movement-table *ngIf="view" [view]="view"></app-team-movement-table>
+    </div>
+  </div>
+</div>

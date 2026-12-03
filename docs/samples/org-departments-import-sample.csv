@@ -1,0 +1,7 @@
+code,name,parent_code,unit_type,ladder
+EXEC,Executive Office,,DIVISION,Standard
+TECH,Technology,EXEC,DIVISION,Standard
+HR,Human Resources,EXEC,DEPARTMENT,Standard
+SALES,Sales,EXEC,DEPARTMENT,Standard
+BACKEND,Backend Engineering,TECH,TEAM,Standard
+FRONTEND,Frontend Engineering,TECH,TEAM,Standard

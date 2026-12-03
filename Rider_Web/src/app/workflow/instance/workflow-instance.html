@@ -1,0 +1,45 @@
+<div class="table-surface">
+  <div class="table-surface__body">
+    <div class="list-filters">
+      <input class="input" type="text" [placeholder]="'workflow.instance.idOrReferencePlaceholder' | translate"
+             [(ngModel)]="lookupId" (keyup.enter)="find()" />
+      <button type="button" class="btn-accent" (click)="find()" [disabled]="!lookupId.trim()">
+        <i class="bi bi-search"></i> {{ 'workflow.instance.find' | translate }}
+      </button>
+    </div>
+
+    <p class="wf-state" *ngIf="isLoading">{{ 'workflow.loading' | translate }}</p>
+    <p class="wf-state wf-state--error" *ngIf="errorText">{{ errorText }}</p>
+    <p class="wf-state" *ngIf="!instance && !isLoading && !errorText">{{ 'workflow.instance.hint' | translate }}</p>
+
+    <ng-container *ngIf="instance">
+      <div class="wf-head">
+        <div>
+          <span class="wf-label">{{ 'workflow.instance.id' | translate }}</span>
+          <div class="wf-mono">{{ instance.instanceId }}</div>
+        </div>
+        <span class="wf-pill" [class.wf-pill--active]="instance.active">
+          {{ (instance.active ? 'workflow.instance.running' : 'workflow.instance.finished') | translate }}
+        </span>
+        <button type="button" class="btn-secondary" (click)="reload()" [disabled]="isLoading">
+          <i class="bi bi-arrow-clockwise"></i> {{ 'workflow.refresh' | translate }}
+        </button>
+      </div>
+
+      <app-workflow-timeline [instanceId]="instance.instanceId" [refresh]="refreshCount"></app-workflow-timeline>
+
+      <h3 class="wf-section">{{ 'workflow.instance.variables' | translate }}</h3>
+      <p class="wf-state" *ngIf="rows.length === 0">{{ 'workflow.instance.noVariables' | translate }}</p>
+      <div class="wf-table-wrap" *ngIf="rows.length > 0">
+        <table class="common-table">
+          <tbody>
+            <tr *ngFor="let row of rows">
+              <th class="wf-key">{{ row.key }}</th>
+              <td class="wf-val">{{ row.value }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </div>
+</div>

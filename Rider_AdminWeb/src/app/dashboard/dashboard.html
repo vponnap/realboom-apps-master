@@ -1,0 +1,69 @@
+<div class="dashboard-page rou-home">
+
+  <!-- Loading Skeleton -->
+  <div *ngIf="isLoading" class="loading-grid">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div>
+  </div>
+
+  <div *ngIf="!isLoading && hasError" class="app-state app-state--error">
+    <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+    <h3>{{ 'dashboard.error.title' | translate }}</h3>
+    <p>{{ 'dashboard.error.copy' | translate }}</p>
+    <button class="btn btn-outline-primary btn-sm" (click)="refreshDashboard()">
+      <i class="bi bi-arrow-clockwise me-1"></i>{{ 'dashboard.error.retry' | translate }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !hasError">
+
+    <header class="rou-home__head">
+      <div>
+        <h1 class="rou-home__greeting">{{ greeting }}, {{ userName }}</h1>
+        <p class="rou-home__greeting-sub"><span class="live-dot"></span>{{ todayLabel }} &nbsp;·&nbsp; {{ 'dashboard.liveLabel' | translate }}</p>
+      </div>
+      <div class="rou-home__head-actions">
+        <span *ngIf="lastUpdated" aria-live="polite"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> {{ 'dashboard.updated' | translate }} {{ lastUpdated | rouDate:'shortTime' }}</span>
+        <button class="rou-home__refresh" type="button" (click)="refreshDashboard()" [attr.aria-label]="'dashboard.refreshTitle' | translate">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>{{ 'dashboard.refreshTitle' | translate }}</span>
+        </button>
+      </div>
+    </header>
+
+    <rou-briefing [kicker]="todayLabel" [headline]="briefing.headline" [emphasis]="briefing.emphasis" [notes]="briefing.notes"></rou-briefing>
+
+    <!-- Surge and driver-deficit warnings -->
+    <div *ngIf="alerts.length > 0" class="alerts-row">
+      <div class="alert-chip" *ngFor="let alert of alerts">
+        <i class="bi bi-exclamation-triangle-fill alert-icon" aria-hidden="true"></i>
+        <span class="alert-area">{{ alert.area }}:</span>
+        <span class="alert-text">{{ getAlertText(alert) }}</span>
+      </div>
+    </div>
+
+    <div class="rou-home__row rou-home__row--wide">
+      <rou-decision-list [title]="'adminDashboard.attentionTitle' | translate"
+        [subtitle]="decisions.length ? ('adminDashboard.attentionWaiting' | translate: { count: totalPendingApprovals }) : ''"
+        [items]="decisions" [emptyText]="'adminDashboard.attentionNone' | translate"></rou-decision-list>
+      <rou-chart-card *ngIf="statusChart as spec" [title]="'dashboard.charts.statusBreakdown.title' | translate" [subtitle]="'adminDashboard.statusSubtitle' | translate">
+        <rou-chart [spec]="spec" [emptyText]="'dashboard.charts.statusBreakdown.emptyCopy' | translate" [ariaLabel]="'dashboard.charts.statusBreakdown.title' | translate"></rou-chart>
+      </rou-chart-card>
+    </div>
+
+    <div class="rou-home__kpis" [attr.aria-label]="'adminDashboard.kpisLabel' | translate">
+      <a *ngFor="let kpi of kpiCards" class="rou-home__kpi-link" [routerLink]="kpi.link">
+        <rou-kpi-card [label]="kpi.label" [value]="kpi.value" [caption]="kpi.caption" [icon]="kpi.icon" [tone]="kpi.tone"></rou-kpi-card>
+      </a>
+    </div>
+
+    <div class="rou-home__row">
+      <rou-chart-card *ngIf="rideHourChart as spec" [title]="'dashboard.charts.rideVolume.title' | translate" [subtitle]="'adminDashboard.rideVolumeSubtitle' | translate">
+        <a actions routerLink="/rides">{{ 'adminDashboard.open' | translate }}</a>
+        <rou-chart [spec]="spec" [emptyText]="'dashboard.charts.rideVolume.emptyCopy' | translate" [ariaLabel]="'dashboard.charts.rideVolume.title' | translate"></rou-chart>
+      </rou-chart-card>
+      <rou-chart-card *ngIf="!rideHourChart && !statusChart" [title]="'dashboard.charts.rideVolume.title' | translate">
+        <p class="rou-home__empty">{{ 'dashboard.charts.rideVolume.emptyCopy' | translate }}</p>
+      </rou-chart-card>
+    </div>
+
+  </ng-container>
+</div>

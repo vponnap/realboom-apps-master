@@ -1,0 +1,175 @@
+// ENVIRONMENT: DEVELOP   (branch dev; containers realboom-dev-*, network realboom-dev-network, databases realboom_dev_*)
+pipeline {
+    agent any
+
+    tools {
+        gradle 'gradle-9'
+        jdk 'jdk21'
+    }
+
+    environment {
+        SPRING_PROFILES_ACTIVE = 'dev'
+        IMAGE_NAME = 'realboom-dev-location-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-dev-location-container'
+        HOST_PORT = '9110'
+        CONTAINER_PORT = '9011'
+        DOCKER_NETWORK = 'realboom-dev-network'
+        // Per-service resource limits
+        MEM_LIMIT = '384m'
+        CPU_LIMIT = '0.5'
+        // JVM flags (heap %, metaspace/code-cache/direct-memory caps, SerialGC, ExitOnOutOfMemoryError)
+        // live in the service's Dockerfile. Don't pass -e JAVA_TOOL_OPTIONS here: it would replace
+        // the image's value entirely and silently drop those caps.
+        // Keep Gradle from eating host memory during builds
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+
+        REDIS_CONTAINER_NAME = 'realboom-dev-redis'
+        REDIS_HOST_PORT = '6579'
+        EUREKA_CREDS = credentials('realboom_eureka_creds') 
+        JWT_SECRET = 'rider-admin-super-secret-key-change-in-production-min-256bit'
+        // Live settings from Rider_ConfigService (config client). Set CONFIG_LIVE_ENABLED to 'true' to read tunables from Config
+        // instead of this service's own properties; 'false' keeps the properties. The token comes from the Jenkins secret-text
+        // credential 'realboom_internal_service_token' and MUST equal the RIDER_INTERNAL_SERVICE_TOKEN the ConfigService pipeline uses.
+        CONFIG_LIVE_ENABLED = 'false'
+        CONFIG_SERVICE_URL = 'http://realboom-dev-config-container:9022'
+        CONFIG_POLL_INTERVAL_SECONDS = '30'
+        RIDER_INTERNAL_SERVICE_TOKEN = credentials('realboom_internal_service_token')
+    }
+
+    stages {
+        // Percent-encode the credential before it goes into a URL's userinfo segment -- a raw
+        // '@' (or ':', '/', '#', '%') in the password would otherwise collide with the URL's own
+        // delimiters and get mis-parsed into the wrong username/password, causing a 401 that has
+        // nothing to do with the credential actually being wrong.
+        stage('Prepare Eureka Credentials') {
+            steps {
+                script {
+                    env.EUREKA_USER_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_USR, 'UTF-8')
+                    env.EUREKA_PASS_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_PSW, 'UTF-8')
+                }
+            }
+        }
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'dev']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        // Gradle composite build: settings.gradle has includeBuild('../Rider_ResilientClient').
+                        sparseCheckoutPaths: [
+                            [path: 'Rider_LocationService'],
+                            [path: 'Rider_ResilientClient']
+                        ]
+                    ]]
+                ])
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('Rider_LocationService') {
+                    sh '''
+                        chmod +x ./gradlew
+                        ./gradlew clean build -x test --no-daemon \
+                          -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m" \
+                          -Dkotlin.compiler.execution.strategy=in-process
+                    '''
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('Rider_LocationService') {
+                    sh """
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        // Dedicated cache Redis for the realboom microservices (separate from rider-redis, which
+        // stays owned by the rider/Booking pipeline). Idempotent: skipped if already running.
+        stage('Ensure Redis') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    if [ -z "\$(docker ps -q -f name=^${REDIS_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${REDIS_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${REDIS_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p ${REDIS_HOST_PORT}:6379 \
+                            --restart unless-stopped \
+                            redis:7 || docker start ${REDIS_CONTAINER_NAME}
+                    fi
+                """
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    # The command line below carries the registry password (URL-encoded, so Jenkins cannot mask it): keep it out of the console log.
+                    set +x
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE} \
+                        -e SERVER_PORT=${CONTAINER_PORT} \
+                        -e REDIS_HOST=${REDIS_CONTAINER_NAME} \
+                        -e REDIS_PORT=6379 \
+                        -e LOGGING_FILE_NAME= \
+                        -e EUREKA_URL="http://${EUREKA_USER_ENC}:${EUREKA_PASS_ENC}@realboom-dev-registry-container:8761/eureka/" \
+                        -e JWT_SECRET="\$JWT_SECRET" \
+                        -e CONFIG_LIVE_ENABLED=${CONFIG_LIVE_ENABLED} \
+                        -e CONFIG_SERVICE_URL=${CONFIG_SERVICE_URL} \
+                        -e CONFIG_POLL_INTERVAL_SECONDS=${CONFIG_POLL_INTERVAL_SECONDS} \
+                        -e RIDER_INTERNAL_SERVICE_TOKEN="\${RIDER_INTERNAL_SERVICE_TOKEN}" \
+                        -e DISPATCH_SERVICE_URL=http://realboom-dev-dispatch-container:9012 \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

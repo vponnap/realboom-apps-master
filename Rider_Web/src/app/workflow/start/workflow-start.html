@@ -1,0 +1,46 @@
+<div class="table-surface">
+  <div class="table-surface__body wf-form">
+    <div class="wf-field">
+      <label class="wf-label">{{ 'workflow.start.processKey' | translate }}</label>
+      <input class="input" type="text" [(ngModel)]="processKey" />
+      <small class="wf-hint">{{ 'workflow.start.processKeyHint' | translate }}</small>
+      <small class="wf-error" *ngIf="submitted && !processKey.trim()">{{ 'workflow.required' | translate }}</small>
+    </div>
+
+    <div class="wf-row">
+      <div class="wf-field">
+        <label class="wf-label">{{ 'workflow.start.subjectType' | translate }}</label>
+        <input class="input" type="text" [(ngModel)]="subjectType" placeholder="ONBOARDING" />
+        <small class="wf-error" *ngIf="submitted && !subjectType.trim()">{{ 'workflow.required' | translate }}</small>
+      </div>
+      <div class="wf-field">
+        <label class="wf-label">{{ 'workflow.start.subjectId' | translate }}</label>
+        <input class="input" type="text" [(ngModel)]="subjectId" />
+        <small class="wf-error" *ngIf="submitted && !subjectId.trim()">{{ 'workflow.required' | translate }}</small>
+      </div>
+    </div>
+
+    <div class="wf-field">
+      <label class="wf-label">{{ 'workflow.start.callbackUrl' | translate }}</label>
+      <input class="input" type="url" [(ngModel)]="callbackUrl" placeholder="https://" />
+      <small class="wf-hint">{{ 'workflow.start.callbackHint' | translate }}</small>
+      <small class="wf-error" *ngIf="submitted && !callbackUrl.trim()">{{ 'workflow.required' | translate }}</small>
+    </div>
+
+    <div class="wf-field">
+      <label class="wf-label">{{ 'workflow.start.variables' | translate }}</label>
+      <textarea class="input wf-textarea" rows="5" [(ngModel)]="variablesText" (ngModelChange)="invalidJson = false"
+                placeholder='{ "priority": "high" }'></textarea>
+      <small class="wf-error" *ngIf="invalidJson">{{ 'workflow.invalidJson' | translate }}</small>
+    </div>
+
+    <div class="wf-actions">
+      <ng-container *rouHasPrivilege="'WORKFLOW_INSTANCE_CREATE'">
+        <button type="button" class="btn-accent" (click)="submit()" [disabled]="isSaving">
+          <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-1"></span>
+          <i *ngIf="!isSaving" class="bi bi-play-circle"></i> {{ 'workflow.start.submit' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</div>

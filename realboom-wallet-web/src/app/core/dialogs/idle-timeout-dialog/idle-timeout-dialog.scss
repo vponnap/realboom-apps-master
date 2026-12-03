@@ -1,0 +1,79 @@
+@use '../../../shared/styles/workspace-ui' as wk;
+
+// The CDK dialog container draws nothing, so the card surface is here (same radius and shadow as every popup in the
+// theme: --rou-popup-radius / --rou-popup-shadow).
+.idle-dialog {
+  width: min(440px, calc(100vw - #{wk.$space-8}));
+  overflow: hidden;
+  border: 1px solid wk.$border;
+  border-radius: var(--rou-popup-radius, 22px);
+  background: wk.$panel;
+  box-shadow: var(--rou-popup-shadow, 0 28px 70px rgba(15, 23, 42, 0.24));
+  color: wk.$ink;
+  font-family: wk.$font;
+}
+
+.dialog-header {
+  display: flex;
+  gap: wk.$space-3;
+  padding: wk.$space-6 wk.$space-6 wk.$space-3;
+
+  h2 {
+    margin: 0 0 wk.$space-1;
+    color: wk.$ink;
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: wk.$muted;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+}
+
+.dialog-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: wk.$control-radius;
+  @include wk.chip-tone(warning);
+  font-size: 1.1rem;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: wk.$inline-gap;
+  padding: wk.$space-3 wk.$space-6 wk.$space-6;
+}
+
+.btn {
+  min-width: 92px;
+  min-height: wk.$touch-target;
+  border-radius: wk.$control-radius;
+  padding: 0.55rem 1rem;
+  font-weight: 700;
+}
+
+.btn-cancel {
+  border: 1px solid wk.$border;
+  background: wk.$panel;
+  color: wk.$muted;
+}
+
+// Solid amber with white text: a fixed pair (no theme token), readable in light and dark themes.
+.btn-confirm {
+  border: 1px solid #b45309;
+  background: #b45309;
+  color: #fff;
+}
+
+@include wk.phone {
+  .dialog-actions > .btn { flex: 1 1 auto; }
+}

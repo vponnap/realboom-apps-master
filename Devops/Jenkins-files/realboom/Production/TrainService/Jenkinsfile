@@ -1,0 +1,269 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    tools {
+        gradle 'gradle-9'
+        jdk 'jdk21'
+    }
+
+    environment {
+        // dev,postgres: the base profile defaults to MongoDB; the postgres profile switches the
+        // repositories to JPA and runs Flyway. The dev profile points at the IRCTC STAGING
+        // endpoints (UAT only) -- a production pipeline must use prod,postgres and set every
+        // IRCTC_* URL explicitly.
+        SPRING_PROFILES_ACTIVE = 'prod,postgres'
+        IMAGE_NAME = 'realboom-prod-train-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-prod-train-container'
+        HOST_PORT = '9118'
+        CONTAINER_PORT = '9021'
+        DOCKER_NETWORK = 'realboom-prod-network'
+        // Per-service resource limits
+        MEM_LIMIT = '512m'
+        CPU_LIMIT = '0.5'
+        // JVM flags (heap %, metaspace/code-cache/direct-memory caps, SerialGC, ExitOnOutOfMemoryError)
+        // live in the service's Dockerfile. Don't pass -e JAVA_TOOL_OPTIONS here: it would replace
+        // the image's value entirely and silently drop those caps.
+        // Keep Gradle from eating host memory during builds
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+
+        POSTGRES_CONTAINER_NAME = 'realboom-prod-postgres-container'
+        // Shared Postgres superuser: same 'realboom_postgres_creds' that UAM used to create the container.
+        POSTGRES_CREDS = credentials('realboom_prod_postgres_creds')
+        POSTGRES_USER = "${POSTGRES_CREDS_USR}"
+        POSTGRES_PASSWORD = "${POSTGRES_CREDS_PSW}"
+        POSTGRES_DB_NAME = 'realboom_prod_train'
+
+        // IRCTC response caches, rate limiting and idempotency keys.
+        REDIS_CONTAINER_NAME = 'realboom-prod-redis'
+        REDIS_HOST_PORT = '6579'
+
+        EUREKA_CREDS = credentials('realboom_prod_eureka_creds')
+        // Must equal Rider_UAM's jwt secret.
+        JWT_SECRET = credentials('realboom_prod_jwt_secret')
+        // Live settings from Rider_ConfigService (config client). Set CONFIG_LIVE_ENABLED to 'true' to read tunables from Config
+        // instead of this service's own properties; 'false' keeps the properties. The token comes from the Jenkins secret-text
+        // credential 'realboom_internal_service_token' and MUST equal the RIDER_INTERNAL_SERVICE_TOKEN the ConfigService pipeline uses.
+        CONFIG_LIVE_ENABLED = 'false'
+        CONFIG_SERVICE_URL = 'http://realboom-prod-config-container:9022'
+        CONFIG_POLL_INTERVAL_SECONDS = '30'
+        RIDER_INTERNAL_SERVICE_TOKEN = credentials('realboom_prod_internal_service_token')
+
+        // Browser origins the service's own CORS check accepts. The gateway forwards the browser's Origin header on every
+        // write (PUT/POST/PATCH/DELETE), so without these the service answers 403 "Invalid CORS request" even though the
+        // gateway allowed it. Keep in step with the ApiGateway pipeline's CORS_ORIGINS.
+        CORS_ALLOWED_ORIGINS = 'http://35.154.15.238:8101,http://35.154.15.238:8102,http://localhost:4200,http://localhost:5173,http://localhost:3000,https://pasupukumkuma.net,https://www.pasupukumkuma.net,https://ops.pasupukumkuma.net'
+        // Signs the return link IRCTC / the in-app web view calls back on.
+        TRAIN_CALLBACK_SECRET = credentials('realboom_prod_train_callback_secret')
+        // MUST be the SAME value as Rider_NMS's NMS_INTERNAL_API_KEY.
+        NMS_INTERNAL_API_KEY = credentials('realboom_prod_nms_internal_api_key')
+
+        // Externally reachable address of this service as seen by IRCTC and the app's web view
+        // (through the gateway). The dev default is localhost, which IRCTC can't call back.
+        TRAIN_PUBLIC_BASE_URL = 'http://35.154.15.238:9101'
+        TRAIN_PUBLIC_BOOKINGS_PATH = '/api/v1/train/public/bookings/'
+    }
+
+    stages {
+        // Percent-encode the credential before it goes into a URL's userinfo segment -- a raw
+        // '@' (or ':', '/', '#', '%') in the password would otherwise collide with the URL's own
+        // delimiters and get mis-parsed into the wrong username/password, causing a 401 that has
+        // nothing to do with the credential actually being wrong.
+        stage('Prepare Eureka Credentials') {
+            steps {
+                script {
+                    env.EUREKA_USER_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_USR, 'UTF-8')
+                    env.EUREKA_PASS_ENC = java.net.URLEncoder.encode(env.EUREKA_CREDS_PSW, 'UTF-8')
+                }
+            }
+        }
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        // Gradle composite build: settings.gradle has includeBuild('../Rider_ResilientClient').
+                        sparseCheckoutPaths: [
+                            [path: 'Rider_TrainService'],
+                            [path: 'Rider_ResilientClient']
+                        ]
+                    ]]
+                ])
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('Rider_TrainService') {
+                    sh '''
+                        chmod +x ./gradlew
+                        ./gradlew clean build -x test --no-daemon \
+                          -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m" \
+                          -Dkotlin.compiler.execution.strategy=in-process
+                    '''
+                }
+            }
+        }
+
+        // The service's Dockerfile is runtime-only: it copies the jar built by the 'Build' stage above
+        // (build/libs holds one boot jar, the plain jar is disabled), because a docker build with only
+        // this folder as context cannot see the sibling ../Rider_ResilientClient composite build.
+        stage('Docker Build') {
+            steps {
+                dir('Rider_TrainService') {
+                    sh """
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        stage('Ensure Postgres') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    # A stopped container (crash, daemon restart) still "exists", so start it rather than skip creation
+                    docker start ${POSTGRES_CONTAINER_NAME} >/dev/null || true
+
+                    if [ -z "\$(docker ps -aq -f name=^${POSTGRES_CONTAINER_NAME}\$)" ]; then
+                        docker run -d \
+                            --name ${POSTGRES_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p 5433:5432 \
+                            --restart unless-stopped \
+                            -v realboom_prod_pgdata:/var/lib/postgresql/data \
+                            -e POSTGRES_USER=${POSTGRES_USER} \
+                            -e POSTGRES_PASSWORD=${POSTGRES_PASSWORD} \
+                            -e POSTGRES_DB=${POSTGRES_USER} \
+                            postgres:16
+                        sleep 10
+                    fi
+
+                    # Wait for Postgres; fail with its logs instead of carrying on against a dead container
+                    for i in \$(seq 1 30); do
+                        docker exec ${POSTGRES_CONTAINER_NAME} pg_isready >/dev/null 2>&1 && break
+                        sleep 2
+                    done
+                    if ! docker exec ${POSTGRES_CONTAINER_NAME} pg_isready; then
+                        echo "Postgres is not ready after 60s" >&2
+                        docker logs --tail 50 ${POSTGRES_CONTAINER_NAME} >&2 || true
+                        exit 1
+                    fi
+
+                    docker exec ${POSTGRES_CONTAINER_NAME} \
+                        psql -U ${POSTGRES_USER} -tc "SELECT 1 FROM pg_database WHERE datname = '${POSTGRES_DB_NAME}'" | grep -q 1 \
+                        || docker exec ${POSTGRES_CONTAINER_NAME} psql -U ${POSTGRES_USER} -c "CREATE DATABASE ${POSTGRES_DB_NAME}"
+                """
+            }
+        }
+
+        // Dedicated cache Redis for the realboom microservices (separate from rider-redis). Idempotent.
+        stage('Ensure Redis') {
+            steps {
+                sh """
+                    if [ -z "\$(docker ps -q -f name=^${REDIS_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${REDIS_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${REDIS_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p ${REDIS_HOST_PORT}:6379 \
+                            --restart unless-stopped \
+                            redis:7 || docker start ${REDIS_CONTAINER_NAME}
+                    fi
+                """
+            }
+        }
+
+        // Razorpay key id + secret come as a pair from the global credentials razorpay-key-id /
+        // razorpay-key-secret (shared with PaymentService, dine-in and matrimony). \$-escaped so the
+        // shell expands them, keeping the values out of the Groovy-interpolated command and the build log.
+        // IRCTC_* base URLs are left to the dev profile's staging defaults; the IRCTC partner
+        // credentials (IRCTC_BASIC_AUTH_*, IRCTC_MASTER_ID, IRCTC_WSUSER_LOGIN, IRCTC_WSTXN_PASS)
+        // are optional and not set here -- add them as Jenkins credentials when available.
+        stage('Run Docker Container') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'realboom_prod_razorpay_key_id', variable: 'RAZORPAY_KEY_ID'),
+                    string(credentialsId: 'realboom_prod_razorpay_key_secret', variable: 'RAZORPAY_KEY_SECRET')
+                ]) {
+                sh """
+                    # The command line below carries the registry password (URL-encoded, so Jenkins cannot mask it): keep it out of the console log.
+                    set +x
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        -e SERVER_PORT=${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE} \
+                        -e TRAIN_POSTGRES_URL="jdbc:postgresql://${POSTGRES_CONTAINER_NAME}:5432/${POSTGRES_DB_NAME}" \
+                        -e TRAIN_POSTGRES_USERNAME=${POSTGRES_USER} \
+                        -e TRAIN_POSTGRES_PASSWORD=${POSTGRES_PASSWORD} \
+                        -e REDIS_HOST=${REDIS_CONTAINER_NAME} \
+                        -e REDIS_PORT=6379 \
+                        -e JWT_SECRET="\$JWT_SECRET" \
+                        -e CONFIG_LIVE_ENABLED=${CONFIG_LIVE_ENABLED} \
+                        -e CONFIG_SERVICE_URL=${CONFIG_SERVICE_URL} \
+                        -e CONFIG_POLL_INTERVAL_SECONDS=${CONFIG_POLL_INTERVAL_SECONDS} \
+                        -e RIDER_INTERNAL_SERVICE_TOKEN="\${RIDER_INTERNAL_SERVICE_TOKEN}" \
+                        -e CORS_ALLOWED_ORIGINS="${CORS_ALLOWED_ORIGINS}" \
+                        -e TRAIN_CALLBACK_SECRET="\$TRAIN_CALLBACK_SECRET" \
+                        -e TRAIN_PUBLIC_BASE_URL=${TRAIN_PUBLIC_BASE_URL} \
+                        -e TRAIN_PUBLIC_BOOKINGS_PATH=${TRAIN_PUBLIC_BOOKINGS_PATH} \
+                        -e RAZORPAY_KEY_ID="\$RAZORPAY_KEY_ID" \
+                        -e RAZORPAY_KEY_SECRET="\$RAZORPAY_KEY_SECRET" \
+                        -e NMS_SERVICE_URL=http://realboom-prod-nms-container:9015 \
+                        -e NMS_INTERNAL_API_KEY="\$NMS_INTERNAL_API_KEY" \
+                        -e SERVICE_DISCOVERY_ENABLED=true \
+                        -e MANAGEMENT_OTLP_METRICS_EXPORT_URL=http://realboom-prod-otel-collector:4318/v1/metrics \
+                        -e MANAGEMENT_OTLP_METRICS_EXPORT_BASE_TIME_UNIT=seconds \
+                        -e SPRING_APPLICATION_JSON='{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}' \
+                        -e LOGGING_FILE_NAME= \
+                        -e EUREKA_URL="http://${EUREKA_USER_ENC}:${EUREKA_PASS_ENC}@realboom-prod-registry-container:8761/eureka/" \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+                }
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+# Helpers the tests need next to the application stack (start the stack itself with ../../docker-compose.integration.yml).
+#   docker compose -f docker/compose.qa.yml up -d
+services:
+  # Catches e-mail OTPs: web UI http://localhost:8025, API http://localhost:8025/api/v2/messages. Point the services' SMTP at localhost:1025.
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: qa-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"

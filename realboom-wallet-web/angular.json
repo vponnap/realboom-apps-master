@@ -1,0 +1,223 @@
+{
+	"$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+	"version": 1,
+	"cli": {
+		"packageManager": "npm",
+		"analytics": false
+	},
+	"newProjectRoot": "projects",
+	"projects": {
+		"realboom-wallet-web": {
+			"projectType": "application",
+			"schematics": {
+				"@schematics/angular:component": {
+					"style": "scss",
+					"standalone": false
+				},
+				"@schematics/angular:directive": {
+					"standalone": false
+				},
+				"@schematics/angular:pipe": {
+					"standalone": false
+				}
+			},
+			"root": "",
+			"sourceRoot": "src",
+			"prefix": "app",
+			"architect": {
+				"build": {
+					"builder": "@angular-architects/native-federation-v4:build",
+					"options": {
+						"cacheExternalArtifacts": true
+					},
+					"configurations": {
+						"production": {
+							"target": "realboom-wallet-web:esbuild:production"
+						},
+						"adityarailcab": {
+							"target": "realboom-wallet-web:esbuild:adityarailcab"
+						},
+						"realboom": {
+							"target": "realboom-wallet-web:esbuild:realboom"
+						},
+						"dev": {
+							"target": "realboom-wallet-web:esbuild:dev"
+						},
+						"development": {
+							"target": "realboom-wallet-web:esbuild:development",
+							"dev": true
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"serve": {
+					"builder": "@angular-architects/native-federation-v4:build",
+					"options": {
+						"target": "realboom-wallet-web:serve-original:development",
+						"rebuildDelay": 500,
+						"cacheExternalArtifacts": true,
+						"dev": true,
+						"devServer": true,
+						"port": 0
+					}
+				},
+				"test": {
+					"builder": "@angular/build:unit-test",
+					"options": {
+						"buildTarget": "realboom-wallet-web:esbuild:test",
+						"coverageInclude": ["src/app/**/*.ts"],
+						"coverageThresholds": { "statements": 90, "branches": 90, "functions": 90, "lines": 90 },
+						"coverageExclude": [
+							"src/**/*.spec.ts",
+							"src/app/**/*-module.ts",
+							"src/app/**/*-routing-module.ts",
+							"src/app/**/*.routes.ts",
+							"src/app/admin/department-funding/wallet-department-funding.models.ts",
+							"src/app/admin/shared/wallet.models.ts",
+							"src/app/agent/agent-wallet.models.ts",
+							"src/app/core/models/branding.models.ts",
+							"src/app/core/models/screen-view.models.ts",
+							"src/app/home/wallet-home.models.ts",
+							"src/app/shared/models/api-envelopes.models.ts"
+						]
+					}
+				},
+				"esbuild": {
+					"builder": "@angular/build:application",
+					"options": {
+						"browser": "src/main.ts",
+						"polyfills": [
+							"zone.js"
+						],
+						"tsConfig": "tsconfig.app.json",
+						"inlineStyleLanguage": "scss",
+						"assets": [
+							{
+								"glob": "**/*",
+								"input": "public"
+							},
+							{
+								"glob": "**/*",
+								"input": "src/assets",
+								"output": "assets"
+							}
+						],
+						"styles": [
+							"node_modules/bootstrap/dist/css/bootstrap.min.css",
+							"node_modules/bootstrap-icons/font/bootstrap-icons.css",
+							"node_modules/rou-shared-lib/theme/styles.scss",
+							"node_modules/rou-shared-lib/theme/typography.scss",
+							"src/styles.scss"
+						]
+					},
+					"configurations": {
+						"production": {
+							"budgets": [
+								{
+									"type": "initial",
+									"maximumWarning": "2MB",
+									"maximumError": "5MB"
+								},
+								{
+									"type": "anyComponentStyle",
+									"maximumWarning": "20kB",
+									"maximumError": "40kB"
+								}
+							],
+							"outputHashing": "all",
+							"optimization": {
+								"scripts": true,
+								"styles": {
+									"minify": true,
+									"inlineCritical": false
+								},
+								"fonts": true
+							}
+						},
+						"development": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.development.ts"
+								}
+							]
+						},
+						"adityarailcab": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.adityarailcab.ts"
+								}
+							]
+						},
+						"realboom": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.realboom.ts"
+								}
+							]
+						},
+						"dev": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.dev.ts"
+								}
+							]
+						},
+						"test": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true,
+							"fileReplacements": [
+								{
+									"replace": "src/environments/environment.ts",
+									"with": "src/environments/environment.development.ts"
+								}
+							],
+							"polyfills": []
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"serve-original": {
+					"builder": "@angular/build:dev-server",
+					"options": {
+						"port": 4300
+					},
+					"configurations": {
+						"production": {
+							"buildTarget": "realboom-wallet-web:esbuild:production"
+						},
+						"development": {
+							"buildTarget": "realboom-wallet-web:esbuild:development"
+						},
+						"adityarailcab": {
+							"buildTarget": "realboom-wallet-web:esbuild:adityarailcab"
+						},
+						"realboom": {
+							"buildTarget": "realboom-wallet-web:esbuild:realboom"
+						},
+						"dev": {
+							"buildTarget": "realboom-wallet-web:esbuild:dev"
+						}
+					},
+					"defaultConfiguration": "development"
+				}
+			}
+		}
+	}
+}

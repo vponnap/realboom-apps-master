@@ -1,0 +1,137 @@
+<div class="ffp">
+  <div class="ffp__header">
+    <button type="button" class="ffp__back" [title]="'shared.adminCrud.backToList' | translate" (click)="cancel()">
+      <i class="bi bi-arrow-left-short"></i>
+    </button>
+    <div class="ffp__heading">
+      <h1>{{ titleKey | translate }}</h1>
+      <nav class="ffp__crumbs">
+        <span>{{ 'nav.sections.accessManagement' | translate }}</span>
+        <i class="bi bi-chevron-right"></i>
+        <a (click)="cancel()">{{ 'nav.items.franchisePlans' | translate }}</a>
+        <i class="bi bi-chevron-right"></i>
+        <span class="ffp__crumbs-current">{{ titleKey | translate }}</span>
+      </nav>
+    </div>
+    <span class="ffp__dirty" *ngIf="hasPendingChanges()">{{ 'shared.adminCrud.unsavedChanges' | translate }}</span>
+  </div>
+
+  <section class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'shared.adminCrud.details' | translate: { entity: ('accessManagement.franchisePlans.entity' | translate) } }}</span>
+      </div>
+    </div>
+
+    <div class="table-surface__body">
+      <p class="ffp__muted" *ngIf="isLoading">{{ 'accessManagement.franchises.loading' | translate }}</p>
+      <p class="ffp__error" *ngIf="loadFailed" role="alert">{{ 'accessManagement.franchisePlans.errorMessage' | translate }}</p>
+
+      <form class="ffp__grid" *ngIf="!isLoading && !loadFailed" (ngSubmit)="save()" autocomplete="off">
+        <p class="ffp__hint ffp__field--wide">{{ 'accessManagement.franchisePlans.areaHint' | translate }}</p>
+
+        <div class="ffp__field">
+          <label for="plan-app">{{ 'accessManagement.franchises.application' | translate }}<em class="ffp__req">*</em></label>
+          <rou-searchable-select
+            [(ngModel)]="form.applicationCode"
+            name="planApplication"
+            inputId="plan-app"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchises.chooseApplication' | translate">
+            <rou-ss-option *ngFor="let application of applications" [value]="application.code" [label]="application.name || application.code"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+
+        <div class="ffp__field">
+          <label for="plan-scope">{{ 'accessManagement.franchisePlans.scope' | translate }}</label>
+          <rou-searchable-select [(ngModel)]="form.scope" (ngModelChange)="onScopeChange()" name="planScope" inputId="plan-scope" [allowOther]="false">
+            <rou-ss-option *ngFor="let scope of scopes" [value]="scope" [label]="scopeLabel(scope)"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+
+        <div class="ffp__field" *ngIf="form.scope !== 'GENERAL'">
+          <label for="plan-country">{{ 'accessManagement.franchisePlans.country' | translate }}<em class="ffp__req">*</em></label>
+          <rou-searchable-select
+            [(ngModel)]="form.countryCode"
+            (ngModelChange)="onCountryChange()"
+            name="planCountry"
+            inputId="plan-country"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchisePlans.chooseCountry' | translate">
+            <rou-ss-option *ngFor="let country of countries" [value]="country.code" [label]="country.name + ' (' + country.code + ')'"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+
+        <div class="ffp__field" *ngIf="form.scope === 'TYPE_DEFAULT'">
+          <label for="plan-type">{{ 'accessManagement.franchisePlans.scopeType' | translate }}<em class="ffp__req">*</em></label>
+          <rou-searchable-select
+            [(ngModel)]="form.scopeType"
+            (ngModelChange)="onScopeTypeChange()"
+            name="planScopeType"
+            inputId="plan-type"
+            [allowOther]="false"
+            [placeholder]="'accessManagement.franchiseLocations.chooseType' | translate">
+            <rou-ss-option *ngFor="let type of types" [value]="type" [label]="typeLabel(type)"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+
+        <!-- A place plan: the cascade state > district > city / town > local place, or the deprecated text fields -->
+        <div class="ffp__field ffp__field--wide" *ngIf="form.scope === 'PLACE'">
+          <ng-container *ngIf="canPickPlaces; else oldPlaceFields">
+            <label>{{ 'accessManagement.franchisePlans.place' | translate }}</label>
+            <p class="ffp__hint">{{ 'accessManagement.franchisePlans.placeHint' | translate }}</p>
+            <app-location-picker [countryCode]="form.countryCode" [chain]="form.chain" (selected)="onPlacePicked($event)"></app-location-picker>
+          </ng-container>
+          <ng-template #oldPlaceFields>
+            <p class="ffp__hint">{{ 'accessManagement.franchisePlans.oldFieldsHint' | translate }}</p>
+            <div class="ffp__grid">
+              <div class="ffp__field">
+                <label for="plan-state-name">{{ 'accessManagement.franchisePlans.stateName' | translate }}</label>
+                <input id="plan-state-name" class="input" type="text" maxlength="100" [(ngModel)]="form.stateName" [disabled]="!form.countryCode" name="planStateName" />
+              </div>
+              <div class="ffp__field">
+                <label for="plan-state-code">{{ 'accessManagement.franchisePlans.stateCode' | translate }}</label>
+                <input id="plan-state-code" class="input" type="text" maxlength="10" [(ngModel)]="form.stateCode" [disabled]="!form.countryCode" name="planStateCode" />
+              </div>
+              <div class="ffp__field">
+                <label for="plan-city">{{ 'accessManagement.franchisePlans.city' | translate }}</label>
+                <input id="plan-city" class="input" type="text" maxlength="100" [(ngModel)]="form.city" [disabled]="!form.countryCode" name="planCity" />
+              </div>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- A type default: every place of the type under a state or district (or in the whole country) -->
+        <div class="ffp__field ffp__field--wide" *ngIf="form.scope === 'TYPE_DEFAULT' && form.scopeType">
+          <label>{{ 'accessManagement.franchisePlans.under' | translate }}</label>
+          <p class="ffp__hint">{{ 'accessManagement.franchisePlans.underHint' | translate }}</p>
+          <app-location-picker *ngIf="canPickPlaces" [countryCode]="form.countryCode" [chain]="form.chain" [selectableTypes]="underTypes"
+                               (selected)="onUnderPicked($event)"></app-location-picker>
+        </div>
+
+        <div class="ffp__field">
+          <label for="plan-limit">{{ 'accessManagement.franchises.agentLimit' | translate }}<em class="ffp__req">*</em></label>
+          <input id="plan-limit" class="input" type="number" min="1" [(ngModel)]="form.agentLimit" name="planLimit" />
+        </div>
+
+        <div class="ffp__field">
+          <label for="plan-currency">{{ 'accessManagement.franchisePlans.currency' | translate }}</label>
+          <rou-searchable-select [(ngModel)]="form.currency" name="planCurrency" inputId="plan-currency" [allowOther]="false">
+            <rou-ss-option *ngFor="let code of currenciesOf(form)" [value]="code" [label]="code + ' (' + symbol(code) + ')'"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+
+        <div class="ffp__field">
+          <label for="plan-fee">{{ 'accessManagement.franchises.fee' | translate }}<em class="ffp__req">*</em></label>
+          <rou-amount-input valueMode="number" inputId="plan-fee" [showLabel]="false" [label]="'accessManagement.franchises.fee' | translate"
+                            [currency]="form.currency" [(ngModel)]="form.fee" name="planFee"></rou-amount-input>
+        </div>
+
+        <div class="ffp__actions">
+          <button type="submit" class="btn-accent" [disabled]="saving">{{ 'accessManagement.franchises.save' | translate }}</button>
+          <button type="button" class="btn-secondary" [disabled]="saving" (click)="cancel()">{{ 'accessManagement.franchises.cancel' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>

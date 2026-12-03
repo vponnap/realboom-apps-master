@@ -1,0 +1,113 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.journals.title' | translate"
+    [subtitle]="'adminWallet.journals.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'walletAdminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate: 'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminJournals"></app-screen-help>
+  <app-wallet-scope-note (changed)="load()"></app-wallet-scope-note>
+
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading"><h2>{{ 'adminWallet.journals.tableTitle' | translate }}</h2></div>
+      <span class="wk-chip wk-chip--neutral">{{ total | number }}</span>
+    </div>
+    <div class="table-surface__body">
+      <form class="list-filters" (ngSubmit)="apply()" autocomplete="off">
+        <rou-searchable-select
+          name="type"
+          [(ngModel)]="filter.type"
+          [ariaLabel]="'adminWallet.fields.journalType' | translate"
+          [allowOther]="false"
+          [placeholder]="('adminWallet.fields.journalType' | translate) + ': ' + ('walletAdminShared.fields.all' | translate)">
+          <rou-ss-option *ngFor="let t of types" [value]="t" [label]="t | walletLabel: 'journalType' | translate"></rou-ss-option>
+        </rou-searchable-select>
+        <rou-searchable-select
+          *ngIf="apps.length; else appText"
+          name="app"
+          [(ngModel)]="filter.app"
+          [ariaLabel]="'adminWallet.fields.app' | translate"
+          [allowOther]="false"
+          [placeholder]="('adminWallet.fields.app' | translate) + ': ' + ('walletAdminShared.fields.all' | translate)">
+          <rou-ss-option *ngFor="let a of apps" [value]="a.appCode" [label]="a.displayName + ' (' + a.appCode + ')'"></rou-ss-option>
+        </rou-searchable-select>
+        <ng-template #appText>
+          <input name="app" class="input wk-mono" [(ngModel)]="filter.app" [placeholder]="'adminWallet.fields.app' | translate"
+                 [attr.aria-label]="'adminWallet.fields.app' | translate" />
+        </ng-template>
+        <rou-searchable-select
+          name="status"
+          [(ngModel)]="filter.status"
+          [ariaLabel]="'walletAdminShared.fields.status' | translate"
+          [allowOther]="false"
+          [placeholder]="('walletAdminShared.fields.status' | translate) + ': ' + ('walletAdminShared.fields.all' | translate)">
+          <rou-ss-option *ngFor="let s of statuses" [value]="s" [label]="s | walletLabel: 'journalStatus' | translate"></rou-ss-option>
+        </rou-searchable-select>
+        <input name="user" class="input wk-mono" [(ngModel)]="filter.user" [maxlength]="userIdMax"
+               [placeholder]="'adminWallet.fields.userId' | translate" [attr.aria-label]="'adminWallet.fields.userId' | translate" />
+        <input name="agent" class="input wk-mono" [(ngModel)]="filter.agent" [maxlength]="userIdMax"
+               [placeholder]="'adminWallet.fields.agentId' | translate" [attr.aria-label]="'adminWallet.fields.agentId' | translate" />
+        <input name="from" type="date" class="input" [(ngModel)]="filter.from"
+               [title]="'walletAdminShared.fields.from' | translate" [attr.aria-label]="'walletAdminShared.fields.from' | translate" />
+        <input name="to" type="date" class="input" [(ngModel)]="filter.to"
+               [title]="'walletAdminShared.fields.to' | translate" [attr.aria-label]="'walletAdminShared.fields.to' | translate" />
+        <button type="submit" class="btn-accent"><i class="bi bi-funnel" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.apply' | translate }}</button>
+        <button type="button" class="btn-secondary" (click)="reset()">{{ 'walletAdminShared.buttons.reset' | translate }}</button>
+        <div class="wk-field__error list-filters__error" role="alert" *ngIf="dateError">{{ 'walletAdminShared.validation.dateOrder' | translate }}</div>
+      </form>
+
+      <app-loading-state *ngIf="loading && !rows.length"></app-loading-state>
+      <rou-common-table
+        [columns]="columns"
+        [rows]="rows"
+        [isLoading]="loading"
+        [hasError]="!!errorMessage"
+        [errorMessage]="errorMessage"
+        [emptyMessage]="'adminWallet.journals.empty' | translate"
+        [showActionsColumn]="false"
+        [clickableRows]="canOpenDetail"
+        (rowClick)="open($event)">
+        <ng-template rouCell="postedAt" let-j>{{ j.postedAt | rouDate: 'medium' }}</ng-template>
+        <ng-template rouCell="journalType" let-j>
+          {{ j.journalType | walletLabel: 'journalType' | translate }}
+          <span class="wk-sub wk-mono">{{ j.journalId }}</span>
+        </ng-template>
+        <ng-template rouCell="whatHappened" let-j>{{ sentence(j).key | translate: sentence(j).params }}</ng-template>
+        <ng-template rouCell="appCode" let-j><span class="wk-mono">{{ j.appCode }}</span></ng-template>
+        <ng-template rouCell="totalAmount" let-j>{{ j.totalAmount | walletMoney }}</ng-template>
+        <ng-template rouCell="subjectUserId" let-j>
+          <span class="wk-mono">{{ (j.subjectUserId | personName) || ('walletAdminShared.fields.none' | translate) }}</span>
+        </ng-template>
+        <ng-template rouCell="initiatedByUserId" let-j>
+          <span class="wk-mono">{{ j.initiatedByUserId | personName }}</span>
+          <span class="wk-sub">{{ j.initiatedByRole }}</span>
+        </ng-template>
+        <ng-template rouCell="status" let-j>
+          <app-status-badge [tone]="j.status | walletTone: statusTones" [label]="j.status | walletLabel: 'journalStatus' | translate"></app-status-badge>
+        </ng-template>
+      </rou-common-table>
+
+      <rou-table-footer
+        [page]="page - 1"
+        [size]="pageSize"
+        [itemCount]="rows.length"
+        [hasMore]="page * pageSize < total"
+        [totalItems]="total"
+        [loading]="loading"
+        [sizeOptions]="pageSizeOptions"
+        (pageChange)="onPage($event + 1)"
+        (sizeChange)="onPageSize($event)">
+      </rou-table-footer>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,111 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'rides.pageHeader.kicker' | translate"
+    [title]="'rides.detail.title' | translate"
+    [subtitle]="view.shortId(rideId)"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <a class="btn btn-outline-secondary d-flex align-items-center gap-2" [routerLink]="['..']">
+        <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminShared.buttons.backToList' | translate }}
+      </a>
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminRideDetail"></rou-screen-help>
+
+  <app-loading-state *ngIf="loading && !ride" [label]="'rides.detail.loading' | translate"></app-loading-state>
+  <app-empty-state *ngIf="notFound" icon="bi-search" [title]="'adminRides.detail.notFound' | translate"></app-empty-state>
+  <app-error-state *ngIf="errorMessage" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="ride as r">
+    <!-- Summary -->
+    <section class="wk-panel ride-hero">
+      <div class="ride-hero__main">
+        <div class="ride-hero__badges">
+          <app-status-badge [tone]="view.tone(r.status)" [icon]="view.statusIcon(r.status)" [label]="view.statusLabel(r.status)"></app-status-badge>
+          <span class="wk-chip wk-chip--neutral" *ngIf="r.vehicleType">{{ r.vehicleType }}</span>
+          <span class="wk-chip wk-chip--warning" *ngIf="r.surgeMultiplier && r.surgeMultiplier > 1">
+            {{ 'rides.detail.surge' | translate: { multiplier: r.surgeMultiplier } }}
+          </span>
+        </div>
+        <div class="ride-hero__fare">
+          <span class="ride-hero__amount">{{ view.formatFare(r.totalFare) }}</span>
+          <span class="wk-hint">{{ view.formatDistance(r.distanceKm) }}</span>
+        </div>
+      </div>
+      <app-key-value-list class="ride-hero__ids" [items]="view.summaryItems(r)"></app-key-value-list>
+    </section>
+
+    <div class="wk-note wk-note--warning" *ngIf="r.cancelReason">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div>
+        <strong>{{ 'rides.detail.cancellation.title' | translate }}</strong>
+        <div>{{ r.cancelReason }}</div>
+        <div class="wk-hint" *ngIf="r.cancelledBy">{{ 'rides.detail.cancellation.by' | translate }} {{ r.cancelledBy }}</div>
+      </div>
+    </div>
+
+    <div class="wk-cards">
+      <!-- Route -->
+      <section class="wk-card wk-card--wide">
+        <h4 class="wk-section__title"><i class="bi bi-map" aria-hidden="true"></i> {{ 'rides.detail.route.title' | translate }}</h4>
+        <div class="route-track">
+          <div class="route-track__stop">
+            <i class="route-track__dot route-track__dot--pickup" aria-hidden="true"></i>
+            <div>
+              <span class="route-track__label">{{ 'rides.detail.route.pickup' | translate }}</span>
+              <strong class="route-track__address">{{ r.pickupAddress }}</strong>
+              <span class="wk-sub wk-mono">{{ view.formatCoordinate(r.pickupLat) }}, {{ view.formatCoordinate(r.pickupLng) }}</span>
+            </div>
+          </div>
+          <div class="route-track__stop">
+            <i class="route-track__dot route-track__dot--drop" aria-hidden="true"></i>
+            <div>
+              <span class="route-track__label">{{ 'rides.detail.route.dropoff' | translate }}</span>
+              <strong class="route-track__address">{{ r.dropAddress }}</strong>
+              <span class="wk-sub wk-mono">{{ view.formatCoordinate(r.dropLat) }}, {{ view.formatCoordinate(r.dropLng) }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Passenger -->
+      <section class="wk-card">
+        <h4 class="wk-section__title"><i class="bi bi-person" aria-hidden="true"></i> {{ 'rides.detail.passenger.title' | translate }}</h4>
+        <app-key-value-list [items]="view.passengerItems(r)"></app-key-value-list>
+      </section>
+
+      <!-- Driver -->
+      <section class="wk-card">
+        <h4 class="wk-section__title"><i class="bi bi-person-badge" aria-hidden="true"></i> {{ 'rides.detail.driver.title' | translate }}</h4>
+        <app-key-value-list *ngIf="r.driver || r.driverId; else noDriver" [items]="view.driverItems(r)"></app-key-value-list>
+        <ng-template #noDriver><span class="wk-hint">{{ 'rides.detail.driver.unassigned' | translate }}</span></ng-template>
+      </section>
+
+      <!-- Fare -->
+      <section class="wk-card">
+        <h4 class="wk-section__title"><i class="bi bi-receipt" aria-hidden="true"></i> {{ 'rides.detail.fareStats.title' | translate }}</h4>
+        <app-key-value-list [items]="view.fareItems(r)"></app-key-value-list>
+      </section>
+
+      <!-- Timeline -->
+      <section class="wk-card">
+        <h4 class="wk-section__title"><i class="bi bi-clock-history" aria-hidden="true"></i> {{ 'rides.detail.timeline.title' | translate }}</h4>
+        <ol class="ride-timeline">
+          <li class="ride-timeline__step" *ngFor="let step of view.timelineSteps(r)">
+            <i class="ride-timeline__dot" [ngClass]="'ride-timeline__dot--' + step.tone" aria-hidden="true"></i>
+            <div>
+              <span class="ride-timeline__label">{{ step.labelKey | translate }}</span>
+              <strong>{{ view.formatDate(step.value) }}</strong>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </ng-container>
+</div>

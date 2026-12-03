@@ -1,0 +1,85 @@
+<section class="tf" *rouHasPrivilege="[privileges.createPlan, privileges.updatePlan]">
+  <header class="tf__head">
+    <h2>{{ i18n + '.title' | translate }}</h2>
+    <p>{{ i18n + '.hint' | translate }}</p>
+    <p class="tf__wallet-note" data-testid="wallet-note">
+      <i class="bi bi-wallet2" aria-hidden="true"></i>
+      {{ i18n + '.walletNote' | translate: { times: walletMultiplier } }}
+    </p>
+  </header>
+
+  <div class="tf__filters">
+    <div class="tf__field">
+      <label>{{ i18n + '.application' | translate }}</label>
+      <rou-searchable-select
+        [options]="applicationLabels()"
+        [ngModel]="applicationLabel()"
+        (valueChange)="pickApplication($event)"
+        [ngModelOptions]="{ standalone: true }"
+        [allowOther]="false"
+        [placeholder]="'accessManagement.franchises.chooseApplication' | translate">
+      </rou-searchable-select>
+    </div>
+    <div class="tf__field">
+      <label>{{ i18n + '.country' | translate }}</label>
+      <rou-searchable-select
+        [(ngModel)]="countryCode"
+        (ngModelChange)="onCountryChange()"
+        name="typeFeesCountry"
+        [allowOther]="false"
+        [placeholder]="'accessManagement.franchisePlans.chooseCountry' | translate">
+        <rou-ss-option *ngFor="let country of countries" [value]="country.code" [label]="country.name + ' (' + country.code + ')'"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+    <div class="tf__field tf__under" *ngIf="countryCode">
+      <label>{{ i18n + '.under' | translate }}</label>
+      <app-location-picker [countryCode]="countryCode" [selectableTypes]="underTypes" (selected)="onUnderPicked($event)"></app-location-picker>
+      <small class="tf__hint">{{ 'accessManagement.franchisePlans.underHint' | translate }}</small>
+    </div>
+  </div>
+
+  <p class="tf__empty" *ngIf="!ready">
+    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    <span>{{ i18n + '.chooseFirst' | translate }}</span>
+  </p>
+
+  <ng-container *ngIf="ready">
+    <div class="tf__table">
+      <rou-common-table
+        [columns]="columns"
+        [rows]="rows"
+        [isLoading]="loading"
+        [hasError]="failed"
+        [showActionsColumn]="false"
+        [emptyMessage]="i18n + '.loading' | translate"
+        [errorMessage]="i18n + '.loadFailed' | translate">
+        <ng-template rouCell="agentLimit" let-row>
+          <input class="input tf__input" type="number" min="1" step="1" [(ngModel)]="row.agentLimit" [disabled]="!canEdit(row) || saving"
+                 [name]="'agents' + row.type" [attr.aria-label]="i18n + '.agents' | translate" />
+        </ng-template>
+        <ng-template rouCell="fee" let-row>
+          <rou-amount-input class="tf__amount" data-testid="fee-amount" [showLabel]="false" [label]="i18n + '.fee' | translate"
+                            [currency]="row.currency" [ngModel]="feeAmount(row)" (ngModelChange)="setFee(row, $event)"
+                            [disabled]="!canEdit(row) || saving" [name]="'fee' + row.type"></rou-amount-input>
+        </ng-template>
+        <ng-template rouCell="wallet" let-row>
+          <span class="tf__readonly" data-testid="wallet-total" [title]="i18n + '.walletHint' | translate">
+            {{ wallet(row) | rouMoney: row.currency : '—' }}
+          </span>
+        </ng-template>
+        <ng-template rouCell="perAgent" let-row>
+          <span class="tf__readonly" data-testid="wallet-per-agent" [title]="i18n + '.perAgentHint' | translate">
+            {{ perAgent(row) | rouMoney: row.currency : '—' }}
+          </span>
+        </ng-template>
+        <ng-template rouCell="state" let-row>
+          <span class="tf__state" [ngClass]="'tf__state--' + stateOf(row)" *ngIf="stateOf(row) !== 'empty'">{{ stateLabel(row) }}</span>
+        </ng-template>
+      </rou-common-table>
+    </div>
+
+    <div class="tf__actions">
+      <button type="button" class="btn-accent" [disabled]="!canSave" (click)="save()">{{ i18n + '.save' | translate }}</button>
+    </div>
+  </ng-container>
+</section>

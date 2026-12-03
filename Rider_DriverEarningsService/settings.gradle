@@ -1,0 +1,3 @@
+rootProject.name = 'realboom-driver-earnings-service'
+
+includeBuild('../Rider_ResilientClient')

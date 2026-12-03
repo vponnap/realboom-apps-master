@@ -1,0 +1,20 @@
+<div class="pager" *ngIf="total > 0">
+  <span class="pager__info">{{ 'adminShared.table.showing' | translate: { start: start, end: end, total: total } }}</span>
+  <div class="pager__controls">
+    <label class="pager__size">
+      <span>{{ 'adminShared.table.perPage' | translate }}</span>
+      <rou-searchable-select [disabled]="disabled" [ngModel]="pageSize" (ngModelChange)="changeSize($event)" [allowOther]="false">
+        <rou-ss-option *ngFor="let option of pageSizeOptions" [value]="option" [label]="option"></rou-ss-option>
+      </rou-searchable-select>
+    </label>
+    <button type="button" class="pager__btn" [disabled]="disabled || !hasPrevious" (click)="go(current - 1)"
+      [attr.aria-label]="'adminShared.table.previous' | translate">
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <span class="pager__page">{{ 'adminShared.table.page' | translate: { page: current, pages: pages } }}</span>
+    <button type="button" class="pager__btn" [disabled]="disabled || !hasNext" (click)="go(current + 1)"
+      [attr.aria-label]="'adminShared.table.next' | translate">
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>

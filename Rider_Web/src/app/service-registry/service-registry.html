@@ -1,0 +1,90 @@
+<rou-page-header
+  [kicker]="'apiDocs.eyebrow' | translate"
+  [title]="'serviceRegistry.title' | translate"
+  [subtitle]="'serviceRegistry.subtitle' | translate">
+</rou-page-header>
+
+<rou-screen-help screen="serviceRegistry"></rou-screen-help>
+
+<rou-stat-cards [stats]="stats"></rou-stat-cards>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker" *ngIf="lastUpdated">
+        {{ 'serviceRegistry.lastUpdated' | translate: { time: (lastUpdated | rouDate:'mediumTime') } }}
+      </span>
+    </div>
+    <div class="reg-actions">
+      <label class="reg-auto">
+        <input type="checkbox" [(ngModel)]="autoRefresh" (ngModelChange)="onAutoRefreshChange()">
+        <span>{{ 'serviceRegistry.autoRefresh' | translate }}</span>
+      </label>
+      <button type="button" class="table-create-btn" (click)="refresh()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'serviceRegistry.refresh' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="table-surface__body">
+    <div class="list-filters">
+      <input class="input" type="text" [placeholder]="'serviceRegistry.searchPlaceholder' | translate"
+             [(ngModel)]="query" (ngModelChange)="applyFilters()" />
+      <rou-searchable-select
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="applyFilters()"
+        [allowOther]="false"
+        [placeholder]="'shared.listPage.anyStatus' | translate">
+        <rou-ss-option *ngFor="let s of statuses" [value]="s" [label]="statusLabel(s)"></rou-ss-option>
+      </rou-searchable-select>
+      <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'shared.listPage.clear' | translate }}</button>
+    </div>
+
+    <p class="reg-state" *ngIf="isLoading && rows.length === 0">{{ 'serviceRegistry.loading' | translate }}</p>
+    <p class="reg-state reg-state--error" *ngIf="hasError">{{ 'serviceRegistry.loadFailed' | translate }}</p>
+    <p class="reg-state" *ngIf="!isLoading && !hasError && rows.length === 0">{{ 'serviceRegistry.empty' | translate }}</p>
+
+    <div class="reg-app" *ngFor="let row of rows; trackBy: trackByApp">
+      <div class="reg-app__head">
+        <strong>{{ row.name }}</strong>
+        <span class="reg-count" [class.reg-count--bad]="row.up < row.total">
+          {{ 'serviceRegistry.upOfTotal' | translate: { up: row.up, total: row.total } }}
+        </span>
+      </div>
+      <div class="reg-table-wrap">
+        <table class="common-table reg-table">
+          <colgroup>
+            <col class="reg-col-instance"><col class="reg-col-address"><col class="reg-col-status">
+            <col class="reg-col-registered"><col class="reg-col-renewed"><col class="reg-col-links">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>{{ 'serviceRegistry.columns.instance' | translate }}</th>
+              <th>{{ 'serviceRegistry.columns.address' | translate }}</th>
+              <th>{{ 'serviceRegistry.columns.status' | translate }}</th>
+              <th>{{ 'serviceRegistry.columns.registered' | translate }}</th>
+              <th>{{ 'serviceRegistry.columns.lastRenewed' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let i of row.instances; trackBy: trackByInstance">
+              <td class="reg-mono">{{ i.instanceId }}</td>
+              <td>
+                {{ i.host || i.ip || '—' }}<span *ngIf="i.port">:{{ i.port }}</span>
+                <div class="reg-sub" *ngIf="i.ip && i.host && i.ip !== i.host">{{ i.ip }}</div>
+              </td>
+              <td><span class="reg-pill" [ngClass]="'reg-pill--' + statusTone(i.status)">{{ statusLabel(i.status) }}</span></td>
+              <td>{{ i.registeredAt ? (i.registeredAt | rouDate:'medium') : '—' }}</td>
+              <td>{{ i.lastRenewedAt ? (i.lastRenewedAt | rouDate:'mediumTime') : '—' }}</td>
+              <td class="reg-links">
+                <a *ngIf="i.healthCheckUrl" [href]="i.healthCheckUrl" target="_blank" rel="noopener noreferrer"
+                   [title]="'serviceRegistry.health' | translate"><i class="bi bi-heart-pulse"></i></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

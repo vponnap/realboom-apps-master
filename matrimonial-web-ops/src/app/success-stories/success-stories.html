@@ -1,0 +1,82 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.successStories.kicker' | translate"
+  [title]="'matrimonyOps.successStories.title' | translate"
+  [subtitle]="'matrimonyOps.successStories.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.successStories.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="successStories"></app-screen-help>
+
+<div class="tab-toggle">
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab === 'pending'"
+    (click)="setTab('pending')"
+  >
+    {{ 'matrimonyOps.successStories.tabs.pending' | translate }}
+  </button>
+  <button
+    type="button"
+    class="tab-btn"
+    [class.active]="activeTab === 'all'"
+    (click)="setTab('all')"
+  >
+    {{ 'matrimonyOps.successStories.tabs.all' | translate }}
+  </button>
+</div>
+
+<rou-common-table
+  [columns]="columns"
+  [rows]="stories"
+  [isLoading]="loading"
+  [hasError]="!!errorMessage"
+  [errorMessage]="errorMessage ?? ''"
+  [emptyMessage]="'matrimonyOps.successStories.empty' | translate"
+  actionsLabel=" "
+  [showActionsColumn]="canReview"
+  [clickableRows]="true"
+  (rowClick)="openDetail($event)"
+>
+  <ng-template #rowActions let-story>
+    @if (story.status === 'PENDING_REVIEW') {
+      <div class="story-actions">
+        <button
+          *rouHasPrivilege="privileges.reject"
+          type="button"
+          class="btn-secondary"
+          [disabled]="actingId === story.id"
+          (click)="$event.stopPropagation(); reject(story)"
+        >
+          {{ 'matrimonyOps.successStories.actions.reject' | translate }}
+        </button>
+        <button
+          *rouHasPrivilege="privileges.approve"
+          type="button"
+          class="btn-primary"
+          [disabled]="actingId === story.id"
+          (click)="$event.stopPropagation(); approve(story)"
+        >
+          {{ 'matrimonyOps.successStories.actions.approve' | translate }}
+        </button>
+      </div>
+    }
+  </ng-template>
+</rou-common-table>
+<rou-table-footer
+  [page]="page"
+  [size]="size"
+  [itemCount]="stories.length"
+  [hasMore]="hasMore"
+  [totalItems]="totalItems"
+  [loading]="loading"
+  [sizeOptions]="sizeOptions"
+  (pageChange)="goToPage($event)"
+  (sizeChange)="changeSize($event)"
+></rou-table-footer>

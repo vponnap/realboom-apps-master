@@ -1,0 +1,42 @@
+@use '../../shared/styles/workspace-ui' as wk;
+@use '../config-ui' as cfg;
+
+@include wk.kit;
+@include cfg.cfg;
+
+.cfg-title-cell {
+  max-width: 320px;
+}
+
+.cfg-thumb {
+  width: 96px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid wk.$border;
+  background: wk.$soft-surface;
+}
+
+.cfg-preview {
+  padding: 0.75rem;
+  border: 1px solid wk.$soft-border;
+  border-radius: 12px;
+  background: wk.$soft-surface;
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+
+  &--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 8rem;
+    color: wk.$muted;
+    font-size: 2rem;
+  }
+}

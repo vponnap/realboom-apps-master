@@ -1,0 +1,998 @@
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+// AdminWeb workspace UI kit  (docs: docs/ADMIN_UI_KIT.md)
+//
+// The look of the existing AdminWeb screens (drivers, finance, support, rides, ...) as reusable SCSS.
+// Everything is built from the rou-shared-lib theme tokens (--workspace-panel, --edu-ink, --field-*, ...), so
+// light/dark/other themes, RTL and the Rider_Web federation host keep working. No hard-coded greys.
+//
+// WHY MIXINS (not a global stylesheet): AdminWeb's own global styles are not loaded when Rider_Web hosts it via
+// native federation, but component styles are bundled with the component. A screen therefore includes the kit in
+// its own scss:
+//
+//     @use '../../shared/styles/workspace-ui' as wk;
+//     @include wk.kit;
+//
+// This module emits NO css by itself; it only defines variables and mixins. Classes the global theme already
+// provides (tab-toggle/tab-btn, table-surface, common-table, fleet-footer, fleet-pagination, empty-state,
+// app-state, badge-*, status-pill, skeleton-row, btn, form-control, ...) are NOT redefined here: use them as-is.
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+// ── Tokens (theme variables with the light-theme literal as fallback) ──────────────────────────────
+$font: 'Outfit', 'Poppins', sans-serif;
+$mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+/// Brand colour. --theme-hero-start is var(--rou-primary) in the default theme and follows the selected theme.
+$brand: var(--theme-hero-start, #0B6E4F);
+$accent: var(--button-accent-start, #D4A017);
+$accent-end: var(--button-accent-end, #A67D0E);
+
+$ink: var(--edu-ink, #1b2a4a);
+$muted: var(--edu-muted, #5a6a7e);
+$panel: var(--workspace-panel, #fff);
+$border: var(--workspace-border, rgba(11, 110, 79, 0.08));
+$soft-surface: var(--theme-soft-surface, #f0f4f8);
+$soft-border: var(--theme-soft-border, rgba(11, 110, 79, 0.08));
+$soft-shadow: var(--theme-soft-shadow, 0 8px 32px rgba(11, 110, 79, 0.06));
+$row-hover: var(--theme-row-hover, #f5f9ff);
+$highlight: var(--theme-highlight-soft, rgba(11, 110, 79, 0.07));
+$table-head: var(--theme-table-head, #f8fafc);
+$table-head-text: var(--theme-table-head-text, #64748b);
+$table-border: var(--theme-table-border, rgba(0, 0, 0, 0.05));
+$field-bg: var(--field-bg, rgba(255, 255, 255, 0.92));
+$field-text: var(--field-text, #1b2a4a);
+$field-border: var(--field-border, rgba(11, 110, 79, 0.18));
+$field-placeholder: var(--field-placeholder, rgba(90, 106, 126, 0.72));
+$focus-ring: var(--field-focus-ring, rgba(11, 110, 79, 0.15));
+$danger: var(--danger-text, #b91c1c);
+$danger-soft: var(--danger-soft, rgba(220, 38, 38, 0.12));
+
+/// Soft brand-tinted card shadow used by stat cards and panels (drivers.scss).
+$card-shadow: 0 2px 12px color-mix(in srgb, #{$brand} 8%, transparent);
+$card-shadow-hover: 0 6px 20px color-mix(in srgb, #{$brand} 13%, transparent);
+$overlay-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+
+// Semantic colours that have no theme token (same literals the existing screens use).
+$info: #0284c7;
+
+// ── Helpers ──────────────────────────────────────────────────────────────────────────────────────
+
+/// Pill colours for a status tone. tone: success | warning | danger | info | neutral | brand.
+@mixin chip-tone($tone) {
+  @if $tone == success {
+    background: var(--theme-success-pill-bg, #dcfce7);
+    color: var(--theme-success-pill-text, #15803d);
+  } @else if $tone == warning {
+    background: var(--theme-pending-pill-bg, #fef3c7);
+    color: var(--theme-pending-pill-text, #b45309);
+  } @else if $tone == danger {
+    background: var(--theme-failed-pill-bg, #fee2e2);
+    color: var(--theme-failed-pill-text, #b91c1c);
+  } @else if $tone == info {
+    background: color-mix(in srgb, #{$info} 14%, transparent);
+    color: color-mix(in srgb, #{$info} 72%, #{$ink});
+  } @else if $tone == brand {
+    background: $highlight;
+    color: $brand;
+  } @else {
+    background: color-mix(in srgb, #{$muted} 15%, transparent);
+    color: $muted;
+  }
+}
+
+/// Keyboard focus ring shared by custom interactive elements.
+@mixin focus-ring {
+  outline: 3px solid $focus-ring;
+  outline-offset: 2px;
+}
+
+/// Soft panel surface (16px radius, brand-tinted shadow) - the "card" of every workspace screen.
+@mixin panel-surface {
+  background: $panel;
+  border: 1px solid $border;
+  border-radius: 16px;
+  box-shadow: $card-shadow;
+  backdrop-filter: blur(8px);
+}
+
+// ── Building blocks ───────────────────────────────────────────────────────────────────────────────
+
+/// Component host: block, full width, theme font. Include once at the top level of a screen's scss.
+@mixin host {
+  :host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    font-family: $font;
+  }
+}
+
+/// <div class="wk-page py-4"> page wrapper.
+@mixin page {
+  .wk-page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    font-family: $font;
+    color: $ink;
+  }
+}
+
+/// Gradient icon stat cards (drivers `dr-stat-*`):
+/// .wk-stats > .wk-stat > (.wk-stat__icon.wk-stat__icon--blue|green|orange|purple|red|teal) + .wk-stat__body
+@mixin stats {
+  .wk-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .wk-stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    min-height: 88px;
+    padding: 1.25rem 1.5rem;
+    @include panel-surface;
+    transition: box-shadow 0.2s, transform 0.15s;
+
+    &:hover {
+      box-shadow: $card-shadow-hover;
+      transform: translateY(-2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      &:hover { transform: none; }
+    }
+  }
+
+  .wk-stat__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 1.25rem;
+    color: #fff;
+
+    &--blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    &--green { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    &--orange { background: linear-gradient(135deg, #{$accent}, #{$accent-end}); }
+    &--purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+    &--red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    &--teal { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+  }
+
+  .wk-stat__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .wk-stat__label {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: $muted;
+  }
+
+  .wk-stat__value {
+    margin: 0;
+    font-family: $font;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: $ink;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .wk-stat__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: $muted;
+  }
+
+  // Optional "vs yesterday" delta line.
+  .wk-stat__delta {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $muted;
+
+    &--up { color: var(--theme-success-pill-text, #15803d); }
+    &--down { color: var(--theme-failed-pill-text, #b91c1c); }
+  }
+}
+
+/// Panel (card) and its optional header: .wk-panel > .wk-panel__head (h3.wk-panel__title + actions) + body.
+@mixin panel {
+  .wk-panel {
+    min-width: 0;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    @include panel-surface;
+
+    &--flush { padding: 0; overflow: hidden; }
+  }
+
+  .wk-panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .wk-panel__title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: $font;
+    font-size: 1rem;
+    font-weight: 700;
+    color: $ink;
+
+    > i { color: $brand; }
+  }
+}
+
+/// Row holding the tab toggle (start) and a search box / buttons (end): .wk-toolbar.
+@mixin toolbar {
+  .wk-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  // Search box with a leading icon (logical properties: flips in RTL).
+  .wk-search {
+    position: relative;
+    width: min(360px, 100%);
+
+    .wk-search__icon {
+      position: absolute;
+      inset-inline-start: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+      color: $muted;
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .wk-search__input {
+      padding-inline-start: 2.25rem;
+    }
+  }
+}
+
+/// Augments the global `.tab-toggle` / `.tab-btn` (rou-shared-lib) with icon alignment, wrapping and the count pill.
+/// Markup: .tab-toggle > button.tab-btn[.active] > i + text + span.wk-tab-count[.wk-tab-count--warn]
+@mixin tabs {
+  .tab-toggle {
+    max-width: 100%;
+    flex-wrap: wrap;
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      &:focus-visible { @include focus-ring; }
+
+      &.active { color: $brand; }
+    }
+  }
+
+  .wk-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 99px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, #{$brand} 12%, transparent);
+    color: $brand;
+
+    &--warn { @include chip-tone(warning); }
+  }
+}
+
+/// Filter panel (rides `.filter-card`) with labelled fields.
+/// .wk-filters > .wk-filters__head? + .wk-filter-row > .wk-field[.wk-field--grow] > label.wk-field__label + control
+/// Controls are plain Bootstrap `.form-control.form-control-sm` / `.form-select.form-select-sm`.
+@mixin filters {
+  .wk-filters {
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid $soft-border;
+    border-radius: 12px;
+    background: $panel;
+    box-shadow: 0 1px 4px color-mix(in srgb, #{$brand} 6%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .wk-filters__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: $ink;
+
+    > i { color: $brand; }
+  }
+
+  .wk-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  .wk-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 9rem;
+
+    &--grow { flex: 1 1 14rem; }
+    &--check { flex-direction: row; align-items: center; gap: 0.5rem; min-width: 0; }
+  }
+
+  .wk-field__label {
+    margin: 0;
+    font-family: $font;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $muted;
+  }
+
+  .wk-field__error {
+    font-size: 0.75rem;
+    color: $danger;
+  }
+}
+
+/// Helpers for cells inside the global `.common-table`.
+@mixin table-utils {
+  .wk-num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wk-mono {
+    font-family: $mono;
+    font-size: 0.78rem;
+  }
+
+  // Secondary line under a cell value.
+  .wk-sub {
+    display: block;
+    font-size: 0.75rem;
+    color: $muted;
+  }
+
+  .wk-clip {
+    display: inline-block;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  .wk-nowrap { white-space: nowrap; }
+  .wk-wrap { white-space: normal; max-width: 260px; }
+
+  // Clickable row (opens a drawer).
+  .common-table tbody tr.wk-row-link {
+    cursor: pointer;
+
+    &:focus-visible { @include focus-ring; }
+  }
+
+  // Sortable header rendered as a button.
+  .wk-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible { @include focus-ring; }
+  }
+}
+
+/// Status chips and banners. .wk-chip.wk-chip--success|warning|danger|info|neutral|brand ; .wk-note.wk-note--info|warning|danger|success
+@mixin chips {
+  .wk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0.25rem 0.7rem;
+    border-radius: 9999px;
+    font-family: $font;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    @include chip-tone(neutral);
+
+    &--success { @include chip-tone(success); }
+    &--warning { @include chip-tone(warning); }
+    &--danger { @include chip-tone(danger); }
+    &--info { @include chip-tone(info); }
+    &--brand { @include chip-tone(brand); }
+    &--neutral { @include chip-tone(neutral); }
+    &--mono { font-family: $mono; font-size: 0.72rem; }
+  }
+}
+
+@mixin notes {
+  .wk-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid color-mix(in srgb, #{$info} 28%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, #{$info} 9%, transparent);
+    color: $ink;
+    font-family: $font;
+    font-size: 0.85rem;
+
+    > i { color: $info; }
+
+    &--warning {
+      border-color: color-mix(in srgb, #d97706 32%, transparent);
+      background: color-mix(in srgb, #f59e0b 12%, transparent);
+      > i { color: #d97706; }
+    }
+
+    &--danger {
+      border-color: color-mix(in srgb, #dc2626 30%, transparent);
+      background: $danger-soft;
+      color: $danger;
+      > i { color: $danger; }
+    }
+
+    &--success {
+      border-color: color-mix(in srgb, #16a34a 30%, transparent);
+      background: color-mix(in srgb, #16a34a 11%, transparent);
+      > i { color: #16a34a; }
+    }
+  }
+}
+
+/// Small text helpers and button rows.
+@mixin text-utils {
+  .wk-hint {
+    margin: 0;
+    font-size: 0.78rem;
+    color: $muted;
+  }
+
+  .wk-error {
+    margin: 0;
+    font-size: 0.78rem;
+    color: $danger;
+  }
+
+  .wk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  // Label + control on one line (e.g. "auto refresh" checkbox in a page-header action slot).
+  .wk-inline-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: $muted;
+    cursor: pointer;
+  }
+}
+
+/// Key/value status strip (label above value) used for compact "system status" rows.
+@mixin status-strip {
+  .wk-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 2rem;
+  }
+
+  .wk-strip__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    > span:first-child {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: $muted;
+    }
+
+    > strong {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: $ink;
+    }
+  }
+}
+
+/// Sections inside a drawer / detail panel: .wk-section > h4.wk-section__title + content.
+@mixin section {
+  .wk-section {
+    margin-bottom: 1.25rem;
+  }
+
+  .wk-section__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    font-family: $font;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: $brand;
+
+    > i { font-size: 0.9rem; }
+  }
+
+  // Code / payload block.
+  .wk-pre {
+    margin: 0;
+    max-height: 260px;
+    overflow: auto;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid $soft-border;
+    border-radius: 10px;
+    background: $soft-surface;
+    color: $ink;
+    font-family: $mono;
+    font-size: 0.74rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    // code is always left-to-right, even in Arabic
+    direction: ltr;
+    text-align: left;
+  }
+}
+
+/// Everything a normal screen needs. Include once per screen scss: `@include wk.kit;`
+@mixin kit {
+  @include host;
+  @include page;
+  @include stats;
+  @include panel;
+  @include toolbar;
+  @include tabs;
+  @include filters;
+  @include table-utils;
+  @include chips;
+  @include notes;
+  @include text-utils;
+  @include status-strip;
+  @include section;
+}
+
+/// Polished list screens (train-admin bookings/refunds/stuck/reconciliation, audit events). Opt-in, NOT part of `kit`:
+/// .wk-toolbar--filters (search + labelled small controls + count) and .wk-list (panel with head, fixed-layout table,
+/// primary/secondary cell text, row chevron). Include next to `wk.kit`: `@include wk.list;`
+@mixin list {
+  .wk-toolbar--filters {
+    justify-content: flex-start;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .wk-search { flex: 1 1 260px; max-width: 380px; }
+  }
+
+  .wk-toolbar__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 140px;
+    margin: 0;
+
+    &--check { flex-direction: row; align-items: center; gap: 0.5rem; min-width: 0; padding-bottom: 0.4rem; }
+  }
+
+  .wk-toolbar__count {
+    margin-inline-start: auto;
+    align-self: center;
+    font-size: 0.85rem;
+    color: $muted;
+  }
+
+  .wk-list {
+    margin-bottom: 1rem;
+    padding: 0;
+    overflow: hidden;
+    @include panel-surface;
+  }
+
+  .wk-list__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid $border;
+  }
+
+  .wk-list__title {
+    margin: 0;
+    font-family: $font;
+    font-size: 1rem;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  .wk-list__actions { margin-inline-start: auto; display: flex; align-items: center; gap: 0.5rem; }
+  .wk-list__state { padding: 1rem 1.25rem; }
+  .wk-list__note { margin: 0; padding: 0.6rem 1.25rem; border-top: 1px solid $border; }
+  .wk-list__foot { padding: 0 1.25rem 0.5rem; }
+
+  .wk-table {
+    width: 100%;
+    min-width: 760px;
+    table-layout: fixed;
+    font-size: 0.875rem;
+
+    th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    td { padding-block: 0.8rem; vertical-align: middle; }
+  }
+
+  .wk-col-action { width: 3.5rem; }
+  td.wk-action, th.wk-action { text-align: end; }
+
+  // Human text first, code/id second and muted; both single-line with ellipsis (set [title] for the full value).
+  .wk-primary {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: $ink;
+  }
+
+  .wk-secondary {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+    color: $muted;
+  }
+
+  .wk-id {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: $mono;
+    font-size: 0.78rem;
+    direction: ltr;
+    text-align: start;
+  }
+
+  .wk-muted { color: $muted; }
+
+  .wk-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+  // Detail section card grid (booking / refund / audit event in-page sections).
+  .wk-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .wk-card {
+    min-width: 0;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid $soft-border;
+    border-radius: 12px;
+    background: $panel;
+
+    &--wide { grid-column: 1 / -1; }
+  }
+
+  .wk-detail-head {
+    align-items: flex-start;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid $soft-border;
+  }
+
+  .wk-detail-head__lead { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .wk-detail-head__lead h3:focus { outline: none; }
+
+  :host-context([dir='rtl']) .wk-dir-icon { display: inline-block; transform: scaleX(-1); }
+}
+
+// ── Pieces used by the shared UI components (src/app/shared/ui) ───────────────────────────────────
+
+/// Pager footer (fleet-footer look): summary start, controls end.
+@mixin pager {
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0 0.25rem;
+    font-family: $font;
+    font-size: 0.82rem;
+    color: $muted;
+  }
+
+  .pager__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .pager__size {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+
+    select {
+      height: 36px;
+      padding: 0 0.65rem;
+      border: 1px solid $field-border;
+      border-radius: 10px;
+      background: $field-bg;
+      color: $field-text;
+      font-family: $font;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+
+      &:focus {
+        outline: none;
+        border-color: color-mix(in srgb, #{$brand} 55%, transparent);
+        box-shadow: 0 0 0 3px $focus-ring;
+      }
+    }
+  }
+
+  .pager__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 0.6rem;
+    border: 1px solid $field-border;
+    border-radius: 10px;
+    background: $field-bg;
+    color: $ink;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+
+    &:hover:not(:disabled) {
+      border-color: color-mix(in srgb, #{$brand} 40%, transparent);
+      background: $row-hover;
+    }
+
+    &:focus-visible { @include focus-ring; }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    // chevrons mirror in RTL
+    i { display: inline-block; }
+  }
+
+  :host-context([dir='rtl']) .pager__btn i { transform: scaleX(-1); }
+
+  .pager__page {
+    min-width: 6rem;
+    text-align: center;
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+/// Dashed state block (loading / empty / error) - rou-shared-lib `.app-state`.
+@mixin state {
+  .state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 180px;
+    padding: 2rem 1rem;
+    text-align: center;
+    font-family: $font;
+    color: $muted;
+    background: color-mix(in srgb, #{$panel} 92%, transparent);
+    border: 1px dashed $soft-border;
+    border-radius: 12px;
+
+    strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: $ink;
+    }
+
+    // Icon tile (rounded square) like `.app-state__icon`.
+    > i {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      margin-bottom: 0.35rem;
+      border-radius: 14px;
+      background: $highlight;
+      color: $brand;
+      font-size: 1.25rem;
+    }
+
+    &--loading {
+      flex-direction: row;
+      gap: 0.6rem;
+      min-height: 0;
+      padding: 1.5rem 1rem;
+      border-style: solid;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    &--error > i {
+      background: $danger-soft;
+      color: $danger;
+    }
+  }
+
+  .state__body {
+    max-width: 32rem;
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
+  }
+}
+
+/// Right-hand side drawer (logical edge: flips to the left in RTL).
+@mixin drawer($z: 1050) {
+  .drawer__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: #{$z - 10};
+    background: rgba(15, 23, 42, 0.45);
+  }
+
+  .drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: $z;
+    display: flex;
+    flex-direction: column;
+    max-width: 100vw;
+    background: $panel;
+    backdrop-filter: blur(20px);
+    color: $ink;
+    font-family: $font;
+    border-inline-start: 1px solid $border;
+    box-shadow: -12px 0 40px color-mix(in srgb, #{$brand} 16%, transparent);
+  }
+
+  :host-context([dir='rtl']) .drawer {
+    box-shadow: 12px 0 40px color-mix(in srgb, #{$brand} 16%, transparent);
+  }
+
+  .drawer__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 1px solid $soft-border;
+  }
+
+  .drawer__title {
+    margin: 0;
+    font-family: $font;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: $ink;
+  }
+
+  .drawer__subtitle {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: $muted;
+  }
+
+  .drawer__close {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 1px solid $soft-border;
+    border-radius: 10px;
+    background: transparent;
+    color: $muted;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+
+    &:hover {
+      background: $highlight;
+      color: $brand;
+      border-color: color-mix(in srgb, #{$brand} 25%, transparent);
+    }
+
+    &:focus-visible { @include focus-ring; }
+  }
+
+  .drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.1rem 1.4rem;
+  }
+
+  .drawer__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.85rem 1.4rem;
+    border-top: 1px solid $soft-border;
+    background: color-mix(in srgb, #{$soft-surface} 55%, transparent);
+
+    &:empty { display: none; }
+  }
+}

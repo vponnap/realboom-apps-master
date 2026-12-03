@@ -1,0 +1,159 @@
+<div class="joblogs-view container-fluid px-4 py-3" *ngIf="reportsmetadata">
+
+  <!-- ================= HEADER ================= -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <p class="font-2xl mb-1">{{ 'reports.jobLogs.title' | translate }}</p>
+      <div class="text-muted small">
+        {{ 'reports.jobLogs.codeVersion' | translate: { code: reportsmetadata.reportCode, version: reportsmetadata.reportVersion } }}
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+      <span class="badge px-3 py-2"
+        [ngClass]="{
+          'bg-success': reportsmetadata.processingStatus === 'GENERATED',
+          'bg-danger': reportsmetadata.processingStatus === 'FAILED'
+        }">
+        {{ reportsmetadata.processingStatus }}
+      </span>
+
+      <i class="bi bi-x-lg close-icon" (click)="cancel()"></i>
+    </div>
+  </div>
+
+  <!-- ================= KPI CARDS ================= -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-md-6">
+      <div class="kpi-card">
+        <div class="kpi-label">{{ 'reports.jobLogs.labels.fileName' | translate }}</div>
+        <div class="kpi-value text-truncate" title="{{ reportsmetadata.fileName }}">
+          {{ reportsmetadata.fileName }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <div class="kpi-card">
+        <div class="kpi-label">{{ 'reports.jobLogs.labels.recordsProcessed' | translate }}</div>
+        <div class="kpi-value">
+          {{ reportsmetadata.totalRecordsProcessed | number }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <div class="kpi-card">
+        <div class="kpi-label">{{ 'reports.jobLogs.labels.executionTime' | translate }}</div>
+        <div class="kpi-value">
+          {{ 'reports.jobLogs.labels.milliseconds' | translate: { value: reportsmetadata.totalExecutionDurationMs } }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <div class="kpi-card">
+        <div class="kpi-label">{{ 'reports.jobLogs.labels.throughput' | translate }}</div>
+        <div class="kpi-value">
+          {{ 'reports.jobLogs.labels.tps' | translate: { value: (reportsmetadata.tps | number:'1.0-2') } }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= METADATA ================= -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">
+      {{ 'reports.jobLogs.labels.metadata' | translate }}
+    </div>
+    <div class="card-body">
+      <div class="row gy-3">
+        <div class="col-md-6">
+          <div class="meta-label">{{ 'reports.jobLogs.labels.product' | translate }}</div>
+          <div class="meta-value">{{ reportsmetadata.productName }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="meta-label">{{ 'reports.jobLogs.labels.triggeredBy' | translate }}</div>
+          <div class="meta-value">{{ reportsmetadata.triggeredBy }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="meta-label">{{ 'reports.jobLogs.labels.deliveryChannel' | translate }}</div>
+          <div class="meta-value">{{ reportsmetadata.deliveryChannel }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="meta-label">{{ 'reports.jobLogs.labels.storageChannel' | translate }}</div>
+          <div class="meta-value">{{ reportsmetadata.fileStorageChannel }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="meta-label">{{ 'reports.jobLogs.labels.deliveryStatus' | translate }}</div>
+          <span class="badge bg-primary">{{ reportsmetadata.deliveryStatus }}</span>
+        </div>
+        <div class="col-md-6">
+          <div class="meta-label">{{ 'reports.jobLogs.labels.attempts' | translate }}</div>
+          <div class="meta-value">
+            {{ reportsmetadata.attemptCount }} / {{ reportsmetadata.maxRetries }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EXECUTION TIMELINE ================= -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">
+      {{ 'reports.jobLogs.labels.timeline' | translate }}
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">{{ 'reports.jobLogs.labels.stage' | translate }}</th>
+            <th>{{ 'reports.jobLogs.labels.status' | translate }}</th>
+            <th>{{ 'reports.jobLogs.labels.duration' | translate }}</th>
+            <th>{{ 'reports.jobLogs.labels.thread' | translate }}</th>
+            <th>{{ 'reports.jobLogs.labels.details' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let step of reportsmetadata.executionSteps">
+            <td class="ps-4 fw-medium">{{ step.stage }}</td>
+            <td>
+              <span class="badge"
+                [ngClass]="{
+                  'bg-success': step.status === 'COMPLETED',
+                  'bg-warning text-dark': step.status === 'IN_PROGRESS',
+                  'bg-danger': step.status === 'FAILED'
+                }">
+                {{ step.status }}
+              </span>
+            </td>
+            <td>{{ 'reports.jobLogs.labels.milliseconds' | translate: { value: (step.durationMs ?? '-') } }}</td>
+            <td class="text-muted small">{{ step.threadName }}</td>
+            <td class="text-muted small">{{ step.message || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= FILE INFO ================= -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-white fw-semibold">
+      {{ 'reports.jobLogs.labels.fileInformation' | translate }}
+    </div>
+    <div class="card-body d-flex justify-content-between align-items-center">
+      <div>
+        <div class="meta-label">{{ 'reports.jobLogs.labels.fileSize' | translate }}</div>
+        <div class="meta-value">
+          {{ 'reports.jobLogs.labels.bytes' | translate: { value: (reportsmetadata.fileSizeBytes | number) } }}
+        </div>
+      </div>
+
+      <a class="btn btn-outline-primary btn-sm"
+         [href]="reportsmetadata.filePath"
+         target="_blank">
+        <i class="bi bi-download me-1"></i> {{ 'reports.jobLogs.buttons.downloadFile' | translate }}
+      </a>
+    </div>
+  </div>
+</div>

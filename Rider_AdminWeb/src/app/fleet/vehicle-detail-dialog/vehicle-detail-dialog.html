@@ -1,0 +1,227 @@
+<div class="vehicle-dialog">
+
+  <!-- Dialog Header -->
+  <div class="dialog-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon">
+        <i class="bi bi-truck"></i>
+      </div>
+      <div>
+        <h2 class="dialog-title mb-0">{{ 'fleet.vehicleDetail.title' | translate }}</h2>
+        <p class="dialog-subtitle mb-0" *ngIf="vehicle">{{ vehicle.vehicle_number }}</p>
+      </div>
+    </div>
+    <button class="close-btn" (click)="close()" [title]="'fleet.vehicleDetail.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="dialog-body d-flex align-items-center justify-content-center py-5" *ngIf="loading">
+    <div class="d-flex flex-column align-items-center gap-3">
+      <div class="spinner-border text-primary" role="status"></div>
+      <span class="text-muted">{{ 'fleet.vehicleDetail.loading' | translate }}</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="dialog-body" *ngIf="!loading && vehicle">
+
+    <!-- Status Row -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <span [ngClass]="getStatusBadgeClass(vehicle.status)">{{ statusKey(vehicle.status) | translate }}</span>
+      <div class="d-flex gap-2">
+<ng-container *rouHasPrivilege="'ADMIN_VEHICLE_ACTIVATE'">
+        <button
+          *ngIf="isInactive(vehicle.status)"
+          class="btn btn-success btn-sm"
+          [disabled]="actionLoading"
+          (click)="activateVehicle()"
+        >
+          <i class="bi bi-power me-1"></i>
+          <span *ngIf="!actionLoading">{{ 'fleet.vehicleDetail.activate' | translate }}</span>
+          <span *ngIf="actionLoading">
+            <span class="spinner-border spinner-border-sm me-1"></span>{{ 'fleet.vehicleDetail.working' | translate }}
+          </span>
+        </button>
+</ng-container>
+<ng-container *rouHasPrivilege="'ADMIN_VEHICLE_DEACTIVATE'">
+        <button
+          *ngIf="!isInactive(vehicle.status)"
+          class="btn btn-danger btn-sm"
+          [disabled]="actionLoading"
+          (click)="deactivateVehicle()"
+        >
+          <i class="bi bi-plug-fill me-1"></i>
+          <span *ngIf="!actionLoading">{{ 'fleet.vehicleDetail.deactivate' | translate }}</span>
+          <span *ngIf="actionLoading">
+            <span class="spinner-border spinner-border-sm me-1"></span>{{ 'fleet.vehicleDetail.working' | translate }}
+          </span>
+        </button>
+</ng-container>
+      </div>
+    </div>
+
+    <!-- Vehicle Info Section -->
+    <div class="detail-section mb-4">
+      <h6 class="section-title">
+        <i class="bi bi-info-circle me-2"></i>{{ 'fleet.vehicleDetail.info.title' | translate }}
+      </h6>
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.regNumber' | translate }}</label>
+            <span class="field-value font-mono">{{ vehicle.vehicle_number }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.vehicleType' | translate }}</label>
+            <span class="field-value">{{ vehicle.vehicle_type ? (typeKey(vehicle.vehicle_type) | translate) : ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.model' | translate }}</label>
+            <span class="field-value">{{ vehicle.vehicle_model || ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.city' | translate }}</label>
+            <span class="field-value">{{ vehicle.city || ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.make' | translate }}</label>
+            <span class="field-value">{{ vehicle.make || ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.year' | translate }}</label>
+            <span class="field-value">{{ vehicle.year || ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.color' | translate }}</label>
+            <span class="field-value">{{ vehicle.color || ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.vendorId' | translate }}</label>
+            <span class="field-value font-mono">{{ vehicle.vendor_id || ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.info.lastMaintenance' | translate }}</label>
+            <span class="field-value">
+              {{ vehicle.last_maintenance ? (vehicle.last_maintenance | rouDate:'MMM dd, yyyy') : ('fleet.na' | translate) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Driver Info Section -->
+    <div class="detail-section mb-4" *ngIf="vehicle.driver_name || vehicle.driver_id">
+      <h6 class="section-title">
+        <i class="bi bi-person me-2"></i>{{ 'fleet.vehicleDetail.driver.title' | translate }}
+      </h6>
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.driver.name' | translate }}</label>
+            <span class="field-value">{{ vehicle.driver_name || ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="detail-field">
+            <label class="field-label">{{ 'fleet.vehicleDetail.driver.phone' | translate }}</label>
+            <span class="field-value">{{ vehicle.driver_phone || ('fleet.na' | translate) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents & Compliance Section -->
+    <div class="detail-section">
+      <h6 class="section-title">
+        <i class="bi bi-file-earmark-text me-2"></i>{{ 'fleet.vehicleDetail.documents.title' | translate }}
+      </h6>
+
+      <!-- Upload progress -->
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>{{ 'fleet.vehicleDetail.documents.uploadedOf' | translate: { uploaded: uploadedDocCount, total: vehicleDocTypes.length } }}</span>
+        </div>
+        <div class="progress" style="height: 6px; border-radius: 6px;">
+          <div
+            class="progress-bar"
+            style="background: #1e3a5f;"
+            role="progressbar"
+            [style.width.%]="(uploadedDocCount / vehicleDocTypes.length) * 100">
+          </div>
+        </div>
+      </div>
+
+      <!-- Document cards -->
+      <div class="row g-2">
+        <div *ngFor="let doc of vehicleDocTypes" class="col-12 col-sm-6">
+          <div class="doc-view-card" [class.doc-view-card-uploaded]="isDocUploaded(doc.type)">
+
+            <div class="doc-view-header">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi" [ngClass]="isDocUploaded(doc.type) ? 'bi-file-earmark-check-fill text-success' : 'bi-file-earmark text-muted'"></i>
+                <span class="doc-view-label">{{ doc.labelKey | translate }}</span>
+              </div>
+              <span *ngIf="isDocUploaded(doc.type)" class="doc-badge-uploaded">
+                <i class="bi bi-check-lg me-1"></i>{{ 'fleet.vehicleDetail.documents.uploaded' | translate }}
+              </span>
+              <span *ngIf="!isDocUploaded(doc.type)" class="doc-badge-missing">
+                {{ 'fleet.vehicleDetail.documents.missing' | translate }}
+              </span>
+            </div>
+
+            <!-- Read-only: shows the document filed in Rider_DMS; click the chip to view it. -->
+            <rou-doc-upload
+              *ngIf="vehicle.id"
+              [inputId]="'vehicleView_' + doc.type"
+              [disabled]="true"
+              [category]="doc.category"
+              [ownerId]="vehicle.id"
+              [autoLoad]="true"
+              [ngModel]="null"
+              (ngModelChange)="onDmsDoc(doc.type, $event)">
+            </rou-doc-upload>
+
+            <div *ngIf="isDocUploaded(doc.type)" class="doc-view-meta">
+              <span *ngIf="doc.hasExpiry && getDocExpiry(doc.type)" class="doc-expiry-text"
+                    [class.doc-expiry-alert]="isExpiryAlert(doc.type)">
+                <i class="bi" [ngClass]="isExpiryAlert(doc.type) ? 'bi-exclamation-triangle-fill' : 'bi-calendar3'"></i>
+                {{ getDocExpiry(doc.type) | rouDate:'MMM dd, yyyy' }}
+              </span>
+              <span *ngIf="doc.hasExpiry && !getDocExpiry(doc.type)" class="doc-expiry-text text-muted">
+                <i class="bi bi-calendar3"></i> {{ 'fleet.vehicleDetail.documents.noExpiry' | translate }}
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Dialog Footer -->
+  <div class="dialog-footer d-flex justify-content-end" *ngIf="!loading">
+    <button class="btn btn-outline-secondary btn-sm" (click)="close()">
+      <i class="bi bi-x me-1"></i>{{ 'fleet.vehicleDetail.close' | translate }}
+    </button>
+  </div>
+
+</div>

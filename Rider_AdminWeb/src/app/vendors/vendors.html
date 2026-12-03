@@ -1,0 +1,135 @@
+<div class="container-fluid py-4 px-4">
+
+  <rou-page-header
+    [kicker]="'adminVendors.page.kicker' | translate"
+    [title]="'adminVendors.page.title' | translate"
+    [subtitle]="'adminVendors.page.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+  </rou-page-header>
+  <rou-screen-help screen="adminVendors"></rou-screen-help>
+
+  <!-- ── Metrics Cards ──────────────────────────────────────────────────── -->
+  <div class="mb-4" *ngIf="!loading || allVendors.length > 0 || pendingVendors.length > 0">
+    <rou-stat-cards [stats]="statCards"></rou-stat-cards>
+  </div>
+
+  <!-- Tabs & Search Bar -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div class="tab-toggle">
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'pending'"
+        (click)="setTab('pending')">
+        <i class="bi bi-clock-history me-1"></i>{{ 'adminVendors.tabs.pending' | translate }}
+        <span class="tab-count tab-count--orange" *ngIf="pendingTotal > 0">{{ pendingTotal }}</span>
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'all'"
+        (click)="setTab('all')">
+        <i class="bi bi-check-circle me-1"></i>{{ 'adminVendors.tabs.approved' | translate }}
+      </button>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <div class="sort-box">
+        <label class="sort-label" for="vendorSort">{{ 'adminVendors.sort.label' | translate }}</label>
+        <rou-searchable-select
+          class="sort-select"
+          inputId="vendorSort"
+          [ngModel]="sortColumn"
+          (ngModelChange)="setSort($event)"
+          [allowOther]="false"
+          [placeholder]="'adminVendors.sort.default' | translate">
+          <rou-ss-option *ngFor="let o of sortOptions" [value]="o.value" [label]="o.labelKey | translate"></rou-ss-option>
+        </rou-searchable-select>
+        <button type="button" class="sort-dir-btn" (click)="toggleSortDirection()" [disabled]="!sortColumn"
+          [title]="(sortDirection === 'asc' ? 'adminVendors.sort.ascending' : 'adminVendors.sort.descending') | translate"
+          [attr.aria-label]="(sortDirection === 'asc' ? 'adminVendors.sort.ascending' : 'adminVendors.sort.descending') | translate">
+          <i class="bi" [ngClass]="sortDirection === 'asc' ? 'bi-sort-up' : 'bi-sort-down'"></i>
+        </button>
+      </div>
+      <div class="search-box">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-control search-input"
+          [placeholder]="'adminVendors.search.placeholder' | translate"
+          [(ngModel)]="search" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="app-state app-state--error" *ngIf="!loading && hasError">
+    <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+    <h3>{{ 'adminVendors.error.title' | translate }}</h3>
+    <p>{{ 'adminVendors.error.body' | translate }}</p>
+    <button class="btn btn-outline-primary btn-sm" (click)="activeTab === 'pending' ? loadPending() : loadAll()">
+      <i class="bi bi-arrow-clockwise me-1"></i>{{ 'adminVendors.common.retry' | translate }}
+    </button>
+  </div>
+
+  <div class="table-surface" *ngIf="!hasError">
+    <div class="table-surface__body">
+      <!-- Loading Skeleton -->
+      <div *ngIf="loading" class="table-skeleton mb-3">
+        <div class="skeleton-row mb-2" *ngFor="let i of [1,2,3,4,5]"></div>
+      </div>
+
+      <rou-common-table
+        [columns]="columns"
+        [rows]="sortedVendors"
+        [isLoading]="loading"
+        [hasError]="false"
+        [emptyMessage]="'adminVendors.empty.title' | translate"
+        [showActionsColumn]="true"
+        [clickableRows]="true"
+        (rowClick)="openDetail($event)">
+        <ng-template #rowActions let-row>
+          <div class="row-menu-wrap" (click)="$event.stopPropagation()">
+            <button class="kebab-btn" (click)="toggleMenu(row.vendor_id, $event)" [title]="'adminVendors.menu.actions' | translate">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            <div class="row-menu" *ngIf="openMenuId === row.vendor_id">
+              <button class="row-menu-item" (click)="openDetail(row); openMenuId = null">
+                <i class="bi bi-eye"></i> {{ 'adminVendors.menu.review' | translate }}
+              </button>
+              <a class="row-menu-item" [routerLink]="['/drivers']" [queryParams]="{ vendor_id: row.vendor_id }" (click)="openMenuId = null">
+                <i class="bi bi-people"></i> {{ 'adminVendors.menu.viewDrivers' | translate }}
+              </a>
+              <ng-container *rouHasPrivilege="'ADMIN_DRIVER_ONBOARDING_REGISTER'">
+                <a *ngIf="row.status === 'approved'" class="row-menu-item" [routerLink]="['/drivers/onboard']" [queryParams]="{ vendor_id: row.vendor_id, vendor_name: row.business_name }" (click)="openMenuId = null">
+                  <i class="bi bi-person-plus"></i> {{ 'adminVendors.menu.addDriver' | translate }}
+                </a>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'ADMIN_VENDOR_SUSPEND'">
+                <button *ngIf="row.status === 'approved'" class="row-menu-item row-menu-item--warn" [disabled]="actionVendorId === row.vendor_id" (click)="suspendVendor(row, $event); openMenuId = null">
+                  <span *ngIf="actionVendorId === row.vendor_id" class="spinner-border spinner-border-sm me-1"></span>
+                  <i *ngIf="actionVendorId !== row.vendor_id" class="bi bi-slash-circle"></i>
+                  {{ (actionVendorId === row.vendor_id ? 'adminVendors.menu.suspending' : 'adminVendors.menu.suspend') | translate }}
+                </button>
+              </ng-container>
+            </div>
+          </div>
+        </ng-template>
+      </rou-common-table>
+
+      <rou-table-footer
+        [page]="page - 1"
+        [size]="limit"
+        [itemCount]="sortedVendors.length"
+        [hasMore]="page < totalPages"
+        [totalItems]="total"
+        [loading]="loading"
+        [sizeOptions]="pageSizeOptions"
+        (pageChange)="onPage($event)"
+        (sizeChange)="onPageSize($event)">
+      </rou-table-footer>
+    </div>
+  </div>
+
+</div>

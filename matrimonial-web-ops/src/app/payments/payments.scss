@@ -1,0 +1,103 @@
+// Feature-specific overrides only — shared table/pill/empty-state styles live in
+// the global src/styles.scss.
+
+.filter-card {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .form-control {
+    max-width: 200px;
+  }
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+
+    .form-control {
+      max-width: none;
+    }
+  }
+}
+
+// The expanded payment's panel sits between the table and its footer, so the row stays a
+// single line of text and the actions keep their room.
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  margin: 12px 0;
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+    }
+
+    span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.6;
+    }
+
+    code {
+      font-size: 12px;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.refund-note {
+  border-left: 3px solid currentColor;
+  padding-left: 12px;
+  font-size: 13px;
+  opacity: 0.9;
+
+  p {
+    margin: 4px 0 0;
+  }
+
+  .muted {
+    opacity: 0.7;
+  }
+}
+
+// Set apart from the everyday actions: this group overrules the payment gateway.
+.override {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px dashed currentColor;
+  border-radius: 8px;
+  opacity: 0.85;
+
+  &__label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 900px) {
+    margin-left: 0;
+  }
+}

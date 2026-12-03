@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rider-customer-postgres
+    environment:
+      POSTGRES_DB: rider_customer
+      POSTGRES_USER: rider
+      POSTGRES_PASSWORD: rider
+    ports:
+      # 5440 host port — distinct from the other extracted services' compose files
+      # (Pricing/Dispatch use 5433, Payment uses 5433 on its own network, etc.)
+      # so this stack can run alongside them on the same host without a port clash.
+      - "5440:5432"
+    volumes:
+      - rider_customer_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rider -d rider_customer"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  customer-service:
+    build: .
+    container_name: rider-customer-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DATASOURCE_URL: jdbc:postgresql://postgres:5432/rider_customer
+      DATASOURCE_USERNAME: rider
+      DATASOURCE_PASSWORD: rider
+      JWT_SECRET: rider-admin-super-secret-key-change-in-production-min-256bit
+    ports:
+      - "9107:9107"
+
+volumes:
+  rider_customer_pg_data:

@@ -1,0 +1,54 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'walletNav.sections.agent' | translate"
+    [title]="'agentWallet.overview.title' | translate"
+    [subtitle]="'agentWallet.overview.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'agentWallet.common.lastUpdated' | translate: { time: (lastUpdated | rouDate: 'shortTime') }"
+    [loading]="isLoading"
+    [loadingLabel]="'agentWallet.common.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'agentWallet.common.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="agentOverview"></app-screen-help>
+
+  <div class="wk-note wk-note--info" role="note" *rouHasPrivilege="adminHint.privilege">
+    <i class="bi bi-person-gear" aria-hidden="true"></i>
+    <span>{{ 'agentWallet.adminHint.text' | translate }}</span>
+    <a class="btn-secondary btn-sm" [routerLink]="adminHint.link">{{ 'agentWallet.adminHint.open' | translate }}</a>
+  </div>
+
+  <div class="wk-note wk-note--warning" role="alert" *ngIf="errorKey">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorKey | translate }}
+    <button type="button" class="btn-secondary btn-sm" (click)="load()">{{ 'agentWallet.common.retry' | translate }}</button>
+  </div>
+
+  <div class="wk-note wk-note--warning" role="status" *ngIf="isFrozen">
+    <i class="bi bi-snow" aria-hidden="true"></i> {{ 'agentWallet.overview.frozen' | translate: { status: statusLabel } }}
+  </div>
+
+  <rou-stat-cards [stats]="stats"></rou-stat-cards>
+
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'agentWallet.overview.perAppTitle' | translate }}</span>
+      </div>
+    </div>
+    <div class="table-surface__body">
+      <rou-common-table
+        [columns]="columns"
+        [rows]="rows"
+        [isLoading]="isLoading"
+        [hasError]="!!errorKey"
+        [showActionsColumn]="false"
+        [emptyMessage]="'agentWallet.overview.perAppEmpty' | translate"
+        [errorMessage]="(errorKey || 'agentWallet.errors.GENERIC') | translate">
+      </rou-common-table>
+    </div>
+  </div>
+</div>

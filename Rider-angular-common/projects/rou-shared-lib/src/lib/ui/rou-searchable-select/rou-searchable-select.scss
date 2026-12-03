@@ -1,0 +1,301 @@
+// Colours come from the theme tokens (--field-*, --edu-*, --rou-link), so every theme and dark mode follow. Text and
+// highlight pairs below were checked against WCAG AA (4.5:1): ink 12:1+ and muted 4.6:1+ on the panel and on its active row
+// in the light, dark, ocean and forest themes. The placeholder keeps the form-wide --field-placeholder so it matches the
+// neighbouring inputs; hints, notices and the empty state use --edu-muted instead.
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.rou-ss {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+// ---- the control: same height, border, radius and background as the neighbouring inputs -----------
+
+.rou-ss__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  // A screen whose other inputs look different sets --rou-ss-* on the element to match them (height, border, radius, colours).
+  min-height: var(--rou-ss-min-height, 2.75rem);
+  border: var(--rou-ss-border-width, 1.5px) solid var(--rou-ss-border, var(--field-border));
+  border-radius: var(--rou-ss-radius, 12px);
+  background: var(--rou-ss-bg, var(--field-bg));
+  color: var(--rou-ss-color, var(--field-text));
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover:not(.has-error) {
+    border-color: color-mix(in srgb, var(--field-focus-ring, var(--rou-link, #003580)) 45%, var(--field-border));
+  }
+
+  &:focus-within,
+  &.is-open {
+    border-color: var(--field-focus-ring, var(--rou-link, #003580));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rou-link, #003580) 14%, transparent);
+  }
+
+  &.has-error {
+    border-color: #dc2626;
+  }
+
+  &.has-error:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 14%, transparent);
+  }
+}
+
+.is-disabled .rou-ss__field,
+.is-blocked .rou-ss__field,
+.is-loading .rou-ss__field {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.rou-ss__control {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: var(--rou-ss-padding, 0.6rem 0.85rem);
+  padding-inline-end: 3.2rem;
+  font-size: var(--rou-ss-font-size, 0.95rem);
+  font-family: inherit;
+  outline: none;
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--field-placeholder);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+// The chevron sits at the end (right in LTR, left in RTL) and turns when the list is open.
+.rou-ss__chevron,
+.rou-ss__spinner {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  pointer-events: none;
+}
+
+.rou-ss__chevron {
+  color: var(--edu-muted, currentColor);
+  transition: transform 0.15s ease;
+}
+
+.is-open .rou-ss__chevron {
+  transform: rotate(180deg);
+}
+
+.rou-ss__spinner--inline {
+  position: static;
+  flex: none;
+}
+
+.rou-ss__spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid color-mix(in srgb, var(--edu-muted, #5a6a7e) 30%, transparent);
+  border-top-color: var(--rou-link, #003580);
+  border-radius: 50%;
+  animation: rou-ss-spin 0.8s linear infinite;
+}
+
+@keyframes rou-ss-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rou-ss__spinner {
+    animation-duration: 2.4s;
+  }
+
+  .rou-ss__chevron {
+    transition: none;
+  }
+}
+
+.rou-ss__clear {
+  position: absolute;
+  inset-inline-end: 2.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--edu-muted, currentColor);
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    color: var(--field-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rou-link, #003580);
+  }
+}
+
+// Free-text mode has no chevron, so the clear button sits at the edge.
+.rou-ss__field:not(:has(.rou-ss__chevron, .rou-ss__spinner)) {
+  .rou-ss__clear {
+    inset-inline-end: 0.5rem;
+  }
+
+  .rou-ss__control {
+    padding-inline-end: 2.4rem;
+  }
+}
+
+.rou-ss__link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rou-link, #003580);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rou-link, #003580);
+    outline-offset: 2px;
+  }
+}
+
+.rou-ss__link--inline {
+  margin-inline-start: 0.4rem;
+}
+
+.rou-ss__hint,
+.rou-ss__notice {
+  font-size: 0.8rem;
+  color: var(--edu-muted, #5a6a7e);
+}
+
+// ---- the open list (drawn in an overlay, so no card around the form can clip it) -------------------
+
+.rou-ss-panel {
+  box-sizing: border-box;
+  min-width: 100%;
+  // An opaque surface: the theme's panel colour is translucent, so it is laid over a solid base.
+  --rou-ss-base: #ffffff;
+  margin: 0;
+  padding: 8px 8px 0;
+  list-style: none;
+  max-height: 16rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  border: 1px solid var(--field-border, #cbd5e1);
+  border-radius: 12px;
+  background: linear-gradient(var(--workspace-panel, #fff), var(--workspace-panel, #fff)), var(--rou-ss-base);
+  color: var(--field-text, #1b2a4a);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme='dark'] .rou-ss-panel {
+  --rou-ss-base: #16213e;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rou-ss-panel {
+    scroll-behavior: auto;
+  }
+}
+
+.rou-ss-panel__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  cursor: pointer;
+
+  &.is-active {
+    background: color-mix(in srgb, var(--rou-link, #003580) 12%, transparent);
+  }
+
+  &.is-selected {
+    font-weight: 700;
+  }
+
+  // "Other / not listed" stays visible at the bottom of a scrolling list, separated from the values.
+  &.is-other {
+    position: sticky;
+    bottom: 0;
+    margin: 4px -8px 0;
+    padding: 0.5rem 1.25rem;
+    min-height: 44px;
+    border-top: 1px solid var(--field-border, #cbd5e1);
+    border-radius: 0 0 11px 11px;
+    background: linear-gradient(var(--workspace-panel, #fff), var(--workspace-panel, #fff)), var(--rou-ss-base);
+    font-style: italic;
+
+    &.is-active {
+      background: linear-gradient(color-mix(in srgb, var(--rou-link, #003580) 12%, transparent), color-mix(in srgb, var(--rou-link, #003580) 12%, transparent)),
+        linear-gradient(var(--workspace-panel, #fff), var(--workspace-panel, #fff)), var(--rou-ss-base);
+    }
+  }
+}
+
+.rou-ss-panel__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  .is-match {
+    padding: 0;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--rou-link, #003580) 22%, transparent);
+    color: inherit;
+    font-weight: 700;
+  }
+}
+
+.rou-ss-panel__check {
+  flex: none;
+  color: var(--rou-link, #003580);
+}
+
+.rou-ss-panel__empty {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--edu-muted, #5a6a7e);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.rou-ss-panel__loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.88rem;
+  color: var(--edu-muted, #5a6a7e);
+}

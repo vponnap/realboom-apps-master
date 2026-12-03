@@ -1,0 +1,109 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.departmentFunding.title' | translate"
+    [subtitle]="'adminWallet.departmentFunding.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading || sending">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminDepartmentFunding"></app-screen-help>
+
+  <div class="wk-note"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'adminWallet.departmentFunding.hint' | translate }}</div>
+  <div class="wk-note" *ngIf="!canGrant"><i class="bi bi-lock" aria-hidden="true"></i> {{ 'adminWallet.departmentFunding.readOnly' | translate }}</div>
+
+  <app-loading-state *ngIf="loading && !rows.length"></app-loading-state>
+  <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+  <app-empty-state *ngIf="!loading && !errorMessage && !rows.length" [message]="'adminWallet.departmentFunding.noHeads' | translate"></app-empty-state>
+
+  <div class="table-surface" *ngIf="rows.length">
+    <div class="table-surface__body">
+      <form class="wk-form-grid wk-form-grid--end" (ngSubmit)="submit()">
+        <div>
+          <label class="form-label" for="fund-app">{{ 'adminWallet.departmentFunding.app' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="fund-app"
+            name="app"
+            [(ngModel)]="appCode"
+            [disabled]="sending"
+            [allowOther]="false"
+            [placeholder]="'adminWallet.departmentFunding.appPlaceholder' | translate">
+            <rou-ss-option *ngFor="let a of apps" [value]="a.appCode" [label]="a.displayName + ' (' + a.appCode + ')'"></rou-ss-option>
+          </rou-searchable-select>
+          <small class="wk-hint" *ngIf="!apps.length">{{ 'adminWallet.departmentFunding.noApps' | translate }}</small>
+        </div>
+        <div>
+          <label class="form-label" for="fund-reason">{{ 'adminWallet.departmentFunding.reason' | translate }}</label>
+          <input id="fund-reason" name="reason" class="form-control" [(ngModel)]="reason" [maxlength]="reasonMax" [disabled]="sending"
+                 [placeholder]="'adminWallet.departmentFunding.reasonPlaceholder' | translate" />
+        </div>
+        <div>
+          <label class="form-label" for="fund-same">{{ 'adminWallet.departmentFunding.sameAmount' | translate }}</label>
+          <div class="input-group">
+            <input walletAmountInput id="fund-same" name="same" class="form-control" inputmode="decimal" [(ngModel)]="sameAmount" [disabled]="sending" placeholder="0.00" />
+            <button type="button" class="btn btn-outline-secondary" (click)="applySameAmount()" [disabled]="sending || !selected.length">
+              {{ 'adminWallet.departmentFunding.applyToSelected' | translate }}
+            </button>
+          </div>
+        </div>
+        <div class="wk-form-actions">
+          <ng-container *rouHasPrivilege="'WALLET_ADMIN_GRANT_CREATE'">
+            <button type="submit" class="btn btn-primary" [disabled]="!canSubmit">
+              <i class="bi bi-cash-coin" aria-hidden="true"></i> {{ 'adminWallet.departmentFunding.submit' | translate }}
+            </button>
+          </ng-container>
+        </div>
+      </form>
+
+      <div class="table-frame">
+        <table class="table align-middle common-table mb-0">
+          <thead>
+            <tr>
+              <th class="wk-check">
+                <input type="checkbox" class="form-check-input" [disabled]="sending" (change)="toggleAll($any($event.target).checked)"
+                       [attr.aria-label]="'adminWallet.departmentFunding.selectAll' | translate" />
+              </th>
+              <th>{{ 'adminWallet.departmentFunding.department' | translate }}</th>
+              <th>{{ 'adminWallet.departmentFunding.head' | translate }}</th>
+              <th class="wk-amount">{{ 'adminWallet.departmentFunding.amount' | translate }}</th>
+              <th>{{ 'adminWallet.departmentFunding.status' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of rows; trackBy: trackByUnit">
+              <td class="wk-check">
+                <input type="checkbox" class="form-check-input" name="sel-{{ r.head.unitId }}" [(ngModel)]="r.selected" [disabled]="sending"
+                       [attr.aria-label]="'adminWallet.departmentFunding.select' | translate: { department: r.head.unitName }" />
+              </td>
+              <td><strong>{{ r.head.unitName }}</strong> <span class="text-muted wk-mono">{{ r.head.unitCode }}</span></td>
+              <td>{{ r.head.headName }}</td>
+              <td class="wk-amount">
+                <input walletAmountInput class="form-control form-control-sm text-end" name="amt-{{ r.head.unitId }}" inputmode="decimal" placeholder="0.00"
+                       [(ngModel)]="r.amount" [disabled]="sending || !r.selected" [class.is-invalid]="r.selected && r.amount && !amountValid(r)" />
+              </td>
+              <td>
+                <span class="wk-chip wk-chip--success" *ngIf="r.status === 'done'">{{ 'adminWallet.departmentFunding.statusDone' | translate }}</span>
+                <span class="wk-chip wk-chip--neutral" *ngIf="r.status === 'sending'">{{ 'adminWallet.departmentFunding.statusSending' | translate }}</span>
+                <span class="wk-chip wk-chip--danger" *ngIf="r.status === 'failed'" [title]="r.error">{{ 'adminWallet.departmentFunding.statusFailed' | translate }}</span>
+                <small class="wk-field__error d-block" *ngIf="r.status === 'failed'">{{ r.error }}</small>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot *ngIf="selected.length">
+            <tr>
+              <td colspan="3" class="text-end"><strong>{{ 'adminWallet.departmentFunding.total' | translate }} ({{ selected.length }})</strong></td>
+              <td class="wk-amount"><strong>{{ total | walletMoney }}</strong></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

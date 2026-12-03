@@ -1,0 +1,11 @@
+# Auto-detect text files and normalize to LF in the repo.
+* text=auto eol=lf
+
+# Shell/Unix scripts must always use LF — a CRLF shebang breaks execution
+# in Linux Docker containers (e.g. Gradle wrapper builds on this Windows repo).
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Windows-only scripts stay CRLF
+*.bat text eol=crlf
+gradlew.bat text eol=crlf

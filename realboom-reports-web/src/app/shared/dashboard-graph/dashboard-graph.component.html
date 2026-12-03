@@ -1,0 +1,110 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 w-100">
+  <p class="graph-title">{{ chartTitle?.text | translate }}</p>
+  <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+    <rou-searchable-select
+      class="graph-selector"
+      [(ngModel)]="filterSelectedforReportFormat"
+      [ariaLabel]="'reports.dashboard.reportFormat' | translate"
+      *ngIf="graphId === 'DASHBOARD_REPORTS_ENGINE'"
+      (ngModelChange)="getGraphsWithFilter(filterSelected, graphId, filterSelectedforReportFormat)"
+      [allowOther]="false">
+      <rou-ss-option *ngFor="let f of filtersForReportFormats" [value]="f.key" [label]="f.label"></rou-ss-option>
+    </rou-searchable-select>
+    <rou-searchable-select
+      class="graph-selector"
+      [(ngModel)]="filterSelected"
+      [ariaLabel]="'reports.dashboard.period' | translate"
+      (ngModelChange)="getGraphsWithFilter(filterSelected, graphId, filterSelectedforReportFormat)"
+      [allowOther]="false">
+      <rou-ss-option *ngFor="let f of filters" [value]="f.key" [label]="f.labelKey | translate"></rou-ss-option>
+    </rou-searchable-select>
+  </div>
+</div>
+<div *ngIf="chart === 'LINE_CHART' || chart === 'BAR_CHART'">
+  <apx-chart [series]="lineChartOptions.series" [chart]="lineChartOptions.chart" [xaxis]="chartXaxis "
+    [dataLabels]="lineChartOptions.dataLabels ?? {}" [labels]="chartLabels" [theme]="lineChartOptions.theme "
+    [tooltip]="lineChartOptions.tooltip " [colors]="lineChartOptions.colors ?? []"
+    [responsive]="lineChartOptions.responsive">
+  </apx-chart>
+</div>
+
+<div *ngIf="chart === 'H_BAR_CHART'">
+  <apx-chart [series]="horizonalbarChartOptions.series" [chart]="horizonalbarChartOptions.chart" [xaxis]="chartXaxis "
+    [dataLabels]="horizonalbarChartOptions.dataLabels ?? {}" [labels]="chartLabels"
+    [plotOptions]="horizonalbarChartOptions.plotOptions " [theme]="horizonalbarChartOptions.theme "
+    [tooltip]="horizonalbarChartOptions.tooltip" [colors]="horizonalbarChartOptions.colors ?? []"
+    [responsive]="horizonalbarChartOptions.responsive">
+  </apx-chart>
+</div>
+<div *ngIf="chart === 'V_BAR_CHART'">
+  <apx-chart [series]="barChartOptions.series" [chart]="barChartOptions.chart" [xaxis]="chartXaxis "
+    [dataLabels]="barChartOptions.dataLabels ?? {}" [labels]="chartLabels" [theme]="barChartOptions.theme "
+    [tooltip]="barChartOptions.tooltip " [colors]="barChartOptions.colors ?? []"
+    [responsive]="barChartOptions.responsive">
+  </apx-chart>
+</div>
+
+<div *ngIf="chart === 'V_STACKED_CHART'" id="chart">
+  <apx-chart [series]="stackedVerticalChartOptions.series" [chart]="stackedVerticalChartOptions.chart"
+    [xaxis]="chartXaxis" [theme]="stackedVerticalChartOptions.theme " [tooltip]="stackedVerticalChartOptions.tooltip "
+    [colors]="stackedVerticalChartOptions.colors ?? []" [responsive]="stackedVerticalChartOptions.responsive">
+  </apx-chart>
+</div>
+
+<div *ngIf="chart === 'H_STACKED_CHART'" id="chart">
+  <apx-chart [series]="stackedHorizontalChartOptions.series" [chart]="stackedHorizontalChartOptions.chart"
+    [xaxis]="chartXaxis" [plotOptions]="stackedHorizontalChartOptions.plotOptions ?? {}"
+    [theme]="stackedHorizontalChartOptions.theme " [dataLabels]="stackedHorizontalChartOptions.dataLabels ?? {}"
+    [tooltip]="stackedHorizontalChartOptions.tooltip " [colors]="stackedHorizontalChartOptions.colors ?? []"
+    [responsive]="stackedHorizontalChartOptions.responsive">
+  </apx-chart>
+</div>
+
+<div *ngIf="chart === 'PIE_CHART'" id="chart">
+  <apx-chart [series]="pieChartOptions.series" [chart]="pieChartOptions.chart" [labels]="pieChartOptions.labels"
+    [dataLabels]="pieChartOptions.dataLabels" [plotOptions]="pieChartOptions.plotOptions ?? {}"
+    [legend]="pieChartOptions.legend ?? {}" style="height: 450px!important;" [theme]="pieChartOptions.theme"
+    [tooltip]="pieChartOptions.tooltip" [colors]="pieChartOptions.colors ?? []"
+    [responsive]="pieChartOptions.responsive">
+  </apx-chart>
+</div>
+
+
+<div *ngIf="chart === 'DONUT_CHART'" id="chart">
+  <!-- <apx-chart [series]="donutChartOptions.series" [chart]="donutChartOptions.chart" [xaxis]="chartXaxis"
+    [labels]="chartLabels" [theme]="donutChartOptions.theme " [tooltip]="donutChartOptions.tooltip "
+    [plotOptions]="donutChartOptions.plotOptions"
+    [colors]="donutChartOptions.colors ?? []" [responsive]="donutChartOptions.responsive">
+  </apx-chart> -->
+  <apx-chart [series]="donutChartOptions.series" [chart]="donutChartOptions.chart" [labels]="chartLabels"
+    [xaxis]="chartXaxis" [responsive]="donutChartOptions.responsive" [theme]="donutChartOptions.theme"
+    [tooltip]="donutChartOptions.tooltip" [colors]="donutChartOptions.colors ?? []"></apx-chart>
+</div>
+
+<div *ngIf="chart === 'SEMI_DONUT_CHART'" id="chart">
+  <apx-chart [series]="semidonutChartOptions.series" [chart]="semidonutChartOptions.chart" [xaxis]="chartXaxis"
+    [labels]="chartLabels" [plotOptions]="semidonutChartOptions.plotOptions " [grid]="semidonutChartOptions.grid "
+    [theme]="semidonutChartOptions.theme " [tooltip]="semidonutChartOptions.tooltip "
+    [colors]="semidonutChartOptions.colors ?? []" [responsive]="semidonutChartOptions.responsive">
+  </apx-chart>
+</div>
+<div *ngIf="chart === 'POLAR_AREA_CHART'" id="chart">
+  <apx-chart [series]="polarAreaChartOption.series" [chart]="polarAreaChartOption.chart" [labels]="chartLabels"
+    [theme]="polarAreaChartOption.theme " [tooltip]="polarAreaChartOption.tooltip "
+    [colors]="polarAreaChartOption.colors ?? []" [responsive]="polarAreaChartOption.responsive"
+    [stroke]="polarAreaChartOption.stroke " [fill]="polarAreaChartOption.fill ">
+  </apx-chart>
+</div>
+<div *ngIf="chart === 'RADIAL_BAR_CHART'" id="chart">
+  <apx-chart [series]="radialBarChartOption.series" [chart]="radialBarChartOption.chart" [labels]="chartLabels"
+    [theme]="radialBarChartOption.theme " [tooltip]="radialBarChartOption.tooltip "
+    [colors]="radialBarChartOption.colors ?? []" [legend]="radialBarChartOption.legend "
+    [responsive]="radialBarChartOption.responsive" [plotOptions]="radialBarChartOption.plotOptions ">
+  </apx-chart>
+</div>
+<div *ngIf="chart === 'DUMBBELL_CHART'" id="chart">
+  <apx-chart [series]="dumbBellChartOption.series" [chart]="dumbBellChartOption.chart"
+    [theme]="dumbBellChartOption.theme " [colors]="dumbBellChartOption.colors" [legend]="dumbBellChartOption.legend "
+    [responsive]="dumbBellChartOption.responsive" [plotOptions]="dumbBellChartOption.plotOptions ">
+  </apx-chart>
+</div>

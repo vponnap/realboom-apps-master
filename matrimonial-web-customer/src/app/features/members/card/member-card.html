@@ -1,0 +1,37 @@
+<article class="member">
+  <a class="member__photo" [routerLink]="['/members', member.profileId]" [attr.aria-label]="member.fullName">
+    <app-profile-photo [profileId]="member.profileId" [photoId]="member.photoId" [alt]="member.fullName"></app-profile-photo>
+    <span class="member__shade" aria-hidden="true"></span>
+    <span class="member__match" *ngIf="member.matchPercent != null" data-testid="match">
+      <i class="bi bi-stars" aria-hidden="true"></i>{{ 'customerApp.members.matchPercent' | translate: { percent: member.matchPercent } }}
+    </span>
+    <span class="member__headline">
+      <span class="member__name">{{ member.fullName }}<span *ngIf="member.age" class="member__age">, {{ member.age }}</span></span>
+      <span class="member__place" *ngIf="member.place"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ member.place }}</span>
+    </span>
+  </a>
+  <div class="member__body" *ngIf="member.community">
+    <span class="cu-chip"><i class="bi bi-people" aria-hidden="true"></i>{{ member.community }}</span>
+  </div>
+  <div class="member__actions">
+    <a class="btn-primary member__view" [routerLink]="['/members', member.profileId]">
+      <i class="bi bi-person-lines-fill" aria-hidden="true"></i>{{ 'customerApp.members.viewProfile' | translate }}
+    </a>
+    <button type="button" class="member__icon member__icon--interest" data-testid="send-interest" [class.is-on]="interestSent"
+      [disabled]="sending || interestSent" [attr.aria-pressed]="interestSent"
+      [attr.aria-label]="interestLabelKey | translate"
+      [title]="interestLabelKey | translate" (click)="sendInterest()">
+      <i class="bi" [ngClass]="interestSent ? 'bi-heart-fill' : 'bi-heart'" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="member__icon member__icon--save" data-testid="save-member" [class.is-on]="saved"
+      [disabled]="saving" [attr.aria-pressed]="saved"
+      [attr.aria-label]="(saved ? 'customerApp.members.unfavorite' : 'customerApp.members.favorite') | translate"
+      [title]="(saved ? 'customerApp.members.unfavorite' : 'customerApp.members.favorite') | translate" (click)="toggleSaved()">
+      <i class="bi" [ngClass]="saved ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="member__dismiss" *ngIf="dismissible" [disabled]="busy" (click)="dismissed.emit(member)"
+      [attr.aria-label]="'customerApp.members.notInterested' | translate" [title]="'customerApp.members.notInterested' | translate">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+</article>

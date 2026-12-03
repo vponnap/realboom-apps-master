@@ -1,0 +1,67 @@
+<app-qa-header [title]="'qaDashboard.executive.title' | translate" [subtitle]="'qaDashboard.executive.subtitle' | translate"
+               [workspace]="workspace" [loading]="isLoading" (workspaceChange)="setWorkspace($event)" (refresh)="reload()">
+</app-qa-header>
+
+<ng-container *rouHasPrivilege="privileges.executiveSummaryRead">
+  <div class="qa-no-print qa-print-bar">
+    <app-qa-filter-bar [facets]="facets" [filters]="filters" (filtersChange)="onFiltersChange($event)"></app-qa-filter-bar>
+    <button type="button" class="btn-secondary qa-print" (click)="print()" [disabled]="!loaded">
+      <i class="bi bi-printer"></i> {{ 'qaDashboard.executive.print' | translate }}
+    </button>
+  </div>
+
+  <p class="qa-state qa-state--error" role="alert" *ngIf="hasError">{{ 'qaDashboard.loadFailed' | translate }}</p>
+  <p class="qa-state" *ngIf="isLoading && !loaded && !hasError">{{ 'qaDashboard.loading' | translate }}</p>
+  <p class="qa-state qa-empty" *ngIf="!isLoading && !hasError && loaded && !hasRuns">{{ 'qaDashboard.executive.empty' | translate }}</p>
+
+  <article class="qa-page" *ngIf="hasRuns">
+    <header class="qa-page__head">
+      <h2>{{ 'qaDashboard.executive.reportTitle' | translate }}</h2>
+      <p class="qa-card__sub">
+        {{ 'qaDashboard.executive.scope' | translate: { workspace: summary.workspace, release: summary.release || ('qaDashboard.filters.all' | translate), environment: summary.environment ? environmentLabel(summary.environment) : ('qaDashboard.filters.all' | translate) } }}
+        · {{ summary.generatedAt | rouDate:'medium' }}
+      </p>
+    </header>
+
+    <ul class="qa-headline">
+      <li *ngFor="let code of summary.headline" class="qa-headline__item">{{ headlineText(code) }}</li>
+    </ul>
+
+    <div class="qa-tiles">
+      <div class="qa-tile"><div class="qa-tile__label">{{ 'qaDashboard.overview.totalUnique' | translate }}</div><div class="qa-tile__value">{{ summary.totals.total }}</div></div>
+      <div class="qa-tile qa-tile--pass"><div class="qa-tile__label">{{ 'qaDashboard.overview.passed' | translate }}</div><div class="qa-tile__value">{{ summary.totals.passed }}</div>
+        <div class="qa-tile__sub">{{ 'qaDashboard.overview.successPct' | translate: { percent: pct(summary.totals.successPct) } }}</div></div>
+      <div class="qa-tile qa-tile--fail"><div class="qa-tile__label">{{ 'qaDashboard.overview.failed' | translate }}</div><div class="qa-tile__value">{{ summary.totals.failed }}</div>
+        <div class="qa-tile__sub" *ngIf="failureDelta !== null">{{ 'qaDashboard.executive.failureDelta' | translate: { delta: failureDelta, release: summary.previousRelease?.release } }}</div></div>
+      <div class="qa-tile qa-tile--skip"><div class="qa-tile__label">{{ 'qaDashboard.overview.skipped' | translate }}</div><div class="qa-tile__value">{{ summary.totals.skipped }}</div></div>
+      <div class="qa-tile"><div class="qa-tile__label">{{ 'qaDashboard.overview.avgDuration' | translate }}</div><div class="qa-tile__value">{{ durationText(summary.totals.avgDurationMs) }}</div></div>
+    </div>
+
+    <section class="qa-card">
+      <h3>{{ 'qaDashboard.executive.modules' | translate }}</h3>
+      <table class="common-table qa-table qa-modules" *ngIf="summary.modules.length > 0; else noModules">
+        <thead><tr><th>{{ 'qaDashboard.columns.module' | translate }}</th><th class="qa-num">{{ 'qaDashboard.status.PASSED' | translate }}</th><th class="qa-num">{{ 'qaDashboard.status.FAILED' | translate }}</th><th class="qa-num">{{ 'qaDashboard.overview.totalUnique' | translate }}</th></tr></thead>
+        <tbody><tr *ngFor="let m of summary.modules"><td>{{ m.module }}</td><td class="qa-num">{{ m.passed }}</td><td class="qa-num">{{ m.failed }}</td><td class="qa-num">{{ m.total }}</td></tr></tbody>
+      </table>
+      <ng-template #noModules><p class="qa-state">{{ 'qaDashboard.charts.empty' | translate }}</p></ng-template>
+    </section>
+
+    <section class="qa-card">
+      <h3>{{ 'qaDashboard.executive.topRisks' | translate }}</h3>
+      <p class="qa-state" *ngIf="risks.length === 0">{{ 'qaDashboard.executive.noRisks' | translate }}</p>
+      <ul class="qa-list qa-risks" *ngIf="risks.length > 0">
+        <li *ngFor="let r of risks"><span class="qa-mono">{{ r.tcId || r.testKey }}</span> {{ r.name }}
+          <span class="qa-pill" [ngClass]="'qa-pill--' + statusTone(r.status)">{{ statusLabel(r.status) }}</span>
+          <span class="qa-muted" *ngIf="r.failureCategory">{{ categoryLabel(r.failureCategory) }}</span></li>
+      </ul>
+    </section>
+
+    <section class="qa-card">
+      <h3>{{ 'qaDashboard.executive.slowest' | translate }}</h3>
+      <p class="qa-state" *ngIf="slowest.length === 0">{{ 'qaDashboard.charts.empty' | translate }}</p>
+      <ul class="qa-list qa-slowest" *ngIf="slowest.length > 0">
+        <li *ngFor="let r of slowest"><span class="qa-mono">{{ r.tcId || r.testKey }}</span> {{ r.name }} <span class="qa-muted">{{ durationText(r.durationMs) }}</span></li>
+      </ul>
+    </section>
+  </article>
+</ng-container>

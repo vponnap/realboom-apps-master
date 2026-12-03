@@ -1,0 +1,154 @@
+<div class="wk-page py-4">
+  <ng-container *ngIf="!isFormPage">
+    <rou-page-header
+      [kicker]="'adminFranchise.kicker' | translate"
+      [title]="'adminFranchise.referralPlans.title' | translate"
+      [subtitle]="'adminFranchise.referralPlans.subtitle' | translate"
+      [loading]="loading()"
+      [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+      <div actions class="wk-actions">
+        <button type="button" class="btn btn-outline-secondary" (click)="load()" [disabled]="loading()">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+        </button>
+        <ng-container *rouHasPrivilege="privileges.referralCreate">
+          <button type="button" class="btn btn-primary" (click)="goToCreate()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'adminFranchise.referralPlans.add' | translate }}
+          </button>
+        </ng-container>
+      </div>
+    </rou-page-header>
+
+    <p class="fa-intro">{{ 'adminFranchise.referralPlans.note' | translate }}</p>
+  </ng-container>
+
+  <app-franchise-form-header *ngIf="isFormPage"
+    [kicker]="'adminFranchise.kicker' | translate"
+    [listTitle]="'adminFranchise.referralPlans.title' | translate"
+    [title]="(mode() === 'edit' ? 'adminFranchise.referralPlans.editTitle' : mode() === 'version' ? 'adminFranchise.referralPlans.versionTitle' : 'adminFranchise.referralPlans.addTitle') | translate"
+    [backLabel]="'adminShared.buttons.backToList' | translate"
+    (back)="backToList()"></app-franchise-form-header>
+
+  <section class="table-surface mb-3" *ngIf="formOpen()" aria-labelledby="fa-ref-form-title">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <h2 id="fa-ref-form-title">{{ (mode() === 'edit' ? 'adminFranchise.referralPlans.editTitle' : mode() === 'version' ? 'adminFranchise.referralPlans.versionTitle' : 'adminFranchise.referralPlans.addTitle') | translate }}</h2>
+      </div>
+    </div>
+    <form class="table-surface__body" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-franchise-scope-fields [scope]="scope" [period]="period" [levels]="scopeLevels" [planItems]="planItems()" [planLoading]="planOptionsLoading()"></app-franchise-scope-fields>
+      <h3 class="fa-section__title"><i class="bi bi-percent" aria-hidden="true"></i> {{ 'adminFranchise.sections.settings' | translate }}</h3>
+      <div class="row g-3" [formGroup]="rate">
+        <div class="col-md-3">
+          <label class="form-label" for="fa-ref-type">{{ 'adminFranchise.fields.valueType' | translate }} *</label>
+          <rou-searchable-select inputId="fa-ref-type" formControlName="valueType" [allowOther]="false">
+            <rou-ss-option *ngFor="let t of valueTypes" [value]="t" [label]="valueTypeKeys[t] | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <ng-container *ngIf="!isFixed; else fixedRate">
+          <div class="col-md-2">
+            <label class="form-label" for="fa-ref-bp">{{ 'adminFranchise.fields.basisPoints' | translate }} *</label>
+            <input id="fa-ref-bp" class="form-control" type="number" min="0" max="10000" step="1" formControlName="basisPoints" />
+            <div class="invalid-feedback d-block" *ngIf="rate.errors?.['basisPoints'] && rate.touched">{{ 'adminFranchise.validation.basisPoints0' | translate }}</div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="fa-ref-min">{{ 'adminFranchise.fields.minAmount' | translate }}</label>
+            <rou-amount-input valueMode="text" [showLabel]="false" inputId="fa-ref-min" [label]="'adminFranchise.fields.minAmount' | translate" formControlName="minAmount"></rou-amount-input>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="fa-ref-max">{{ 'adminFranchise.fields.maxAmount' | translate }}</label>
+            <rou-amount-input valueMode="text" [showLabel]="false" inputId="fa-ref-max" [label]="'adminFranchise.fields.maxAmount' | translate" formControlName="maxAmount"></rou-amount-input>
+            <div class="invalid-feedback d-block" *ngIf="rate.errors?.['minGreaterThanMax']">{{ 'adminFranchise.validation.minGreaterThanMax' | translate }}</div>
+          </div>
+        </ng-container>
+        <ng-template #fixedRate>
+          <div class="col-md-3">
+            <label class="form-label" for="fa-ref-fixed">{{ 'adminFranchise.fields.fixedAmount' | translate }} *</label>
+            <rou-amount-input valueMode="text" [showLabel]="false" inputId="fa-ref-fixed" [label]="'adminFranchise.fields.fixedAmount' | translate" formControlName="fixedAmount"></rou-amount-input>
+            <div class="invalid-feedback d-block" *ngIf="(rate.errors?.['fixedAmount'] || rate.controls.fixedAmount.invalid) && rate.touched">{{ 'adminFranchise.validation.fixedAmount' | translate }}</div>
+          </div>
+        </ng-template>
+        <div class="col-md-3">
+          <label class="form-label" for="fa-ref-max-members">{{ 'adminFranchise.fields.maxReferralsPerMember' | translate }}</label>
+          <input id="fa-ref-max-members" class="form-control" type="number" min="1" step="1" [formControl]="form.controls.maxReferralsPerMember" />
+          <div class="invalid-feedback d-block" *ngIf="form.controls.maxReferralsPerMember.invalid">{{ 'adminFranchise.validation.wholeFrom1' | translate }}</div>
+        </div>
+      </div>
+      <div class="form-text">{{ 'adminFranchise.hints.referralCarved' | translate }}</div>
+      <div class="wk-note wk-note--danger mt-3" role="alert" *ngIf="formError()">{{ formError() }}</div>
+      <div class="wk-actions fa-form__footer">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ 'adminShared.buttons.save' | translate }}</button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="cancelForm()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+      </div>
+    </form>
+  </section>
+
+  <ng-container *ngIf="!isFormPage">
+    <app-franchise-close-panel *ngIf="closing()" [day]="closeDay" [minDay]="today()" [busy]="saving()"
+                               (confirmed)="confirmClose()" (cancelled)="cancelClose()"></app-franchise-close-panel>
+
+
+    <rou-stat-cards [stats]="statCards"></rou-stat-cards>
+
+    <app-loading-state *ngIf="loading() && !hasRows()"></app-loading-state>
+    <app-error-state *ngIf="loadError() && !loading()" [message]="loadError()" (retry)="load()"></app-error-state>
+
+    <div class="table-surface" *ngIf="!loadError()">
+      <div class="table-surface__body">
+        <app-franchise-scope-filter [group]="filter" [levels]="scopeLevels" [busy]="loading()" (applied)="applyFilter()" (cleared)="resetFilter()"></app-franchise-scope-filter>
+        <div class="fa-empty" *ngIf="!loading() && !hasRows()">
+          <i class="bi bi-inbox" aria-hidden="true"></i>
+          <strong>{{ 'adminFranchise.referralPlans.empty' | translate }}</strong>
+          <p>{{ 'adminFranchise.common.emptyHint' | translate }}</p>
+          <ng-container *rouHasPrivilege="privileges.referralCreate">
+            <button type="button" class="btn btn-primary" (click)="goToCreate()">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'adminFranchise.referralPlans.add' | translate }}
+            </button>
+          </ng-container>
+        </div>
+        <rou-common-table
+          *ngIf="hasRows()"
+          [columns]="columns"
+          [rows]="rows()"
+          [isLoading]="loading()"
+          [actionsLabel]="'adminShared.table.actions' | translate">
+          <ng-template rouCell="scope" let-row>
+            <app-status-badge tone="info" [label]="enumLabel(scopeKeys, row.scope.level)"></app-status-badge>
+            <span class="wk-sub">{{ scopeText(row) }}</span>
+          </ng-template>
+          <ng-template rouCell="rate" let-row>
+            <ng-container *ngIf="row.rate.valueType === 'FIXED'; else pctRate">{{ row.rate.fixedAmount | franchiseMoney }}</ng-container>
+            <ng-template #pctRate>{{ bp(row.rate.basisPoints) }}</ng-template>
+          </ng-template>
+          <ng-template rouCell="maxReferralsPerMember" let-row>{{ row.maxReferralsPerMember ?? '—' }}</ng-template>
+          <ng-template rouCell="ruleVersion" let-row>{{ row.ruleVersion }}</ng-template>
+          <ng-template rouCell="period" let-row>{{ row.effectiveFrom }} → {{ row.effectiveTo || '…' }}</ng-template>
+          <ng-template rouCell="status" let-row>
+            <app-status-badge [tone]="phaseTones[phaseOf(row)]" [label]="phaseKeys[phaseOf(row)] | translate"></app-status-badge>
+          </ng-template>
+          <ng-template #rowActions let-row>
+            <div class="wk-actions wk-nowrap">
+                          <ng-container *rouHasPrivilege="privileges.referralUpdate">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="phaseOf(row) === 'UPCOMING'" (click)="goToEdit(row)">{{ 'adminShared.buttons.edit' | translate }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-warning" *ngIf="phaseOf(row) === 'IN_FORCE'" (click)="openClose(row)">{{ 'adminFranchise.close.action' | translate }}</button>
+                          </ng-container>
+                          <ng-container *rouHasPrivilege="privileges.referralCreate">
+                            <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="phaseOf(row) !== 'UPCOMING'" (click)="goToNewVersion(row)">{{ 'adminFranchise.newVersion' | translate }}</button>
+                          </ng-container>
+                        </div>
+          </ng-template>
+        </rou-common-table>
+        <rou-table-footer
+          [page]="page() - 1"
+          [size]="pageSize()"
+          [itemCount]="rows().length"
+          [hasMore]="page() * pageSize() < total()"
+          [totalItems]="total()"
+          [loading]="loading()"
+          [sizeOptions]="pageSizeOptions"
+          (pageChange)="goToPage($event + 1)"
+          (sizeChange)="changePageSize($event)">
+        </rou-table-footer>
+      </div>
+    </div>
+  </ng-container>
+</div>

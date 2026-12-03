@@ -1,0 +1,45 @@
+<form class="add-agent" (ngSubmit)="submit()" autocomplete="off">
+  <h2 class="add-agent__title" [id]="titleId">
+    {{ (data.franchiseCode ? 'accessManagement.franchiseMembers.addAgentDialog.title' : 'accessManagement.franchises.addAgentTitle') | translate: { code: data.franchiseCode } }}
+  </h2>
+  <p class="add-agent__hint">{{ 'accessManagement.franchiseMembers.addAgentDialog.hint' | translate }}</p>
+
+  <p class="add-agent__full" role="status" data-testid="add-agent-full" *ngIf="openApplications.length === 0">
+    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+    {{ 'accessManagement.franchiseMembers.addAgentDialog.limitReached' | translate }}
+  </p>
+
+  <div class="add-agent__grid" *ngIf="openApplications.length > 0">
+    <div class="add-agent__field add-agent__field--wide">
+      <label for="add-agent-application">{{ 'accessManagement.franchises.application' | translate }}<em class="add-agent__req">*</em></label>
+      <rou-searchable-select
+        [(ngModel)]="agent.applicationCode"
+        name="agentApplication"
+        inputId="add-agent-application"
+        [allowOther]="false"
+        [placeholder]="'accessManagement.franchises.chooseApplication' | translate">
+        <rou-ss-option *ngFor="let application of openApplications" [value]="application.applicationCode"
+                       [label]="appName(application.applicationCode) + ' (' + ('accessManagement.franchises.placesLeft' | translate) + ': ' + placesLeft(application) + ')'"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+    <div class="add-agent__field">
+      <label for="add-agent-name">{{ 'accessManagement.franchises.fullName' | translate }}<em class="add-agent__req">*</em></label>
+      <input id="add-agent-name" class="input" type="text" maxlength="200" [(ngModel)]="agent.fullName" name="agentName" />
+    </div>
+    <div class="add-agent__field">
+      <label for="add-agent-email">{{ 'accessManagement.franchises.email' | translate }}<em class="add-agent__req">*</em></label>
+      <input id="add-agent-email" class="input" type="email" maxlength="200" [(ngModel)]="agent.email" name="agentEmail" />
+    </div>
+    <div class="add-agent__field add-agent__field--wide">
+      <rou-phone-number-input [(ngModel)]="agent.phone" name="agentPhone" #agentPhone="ngModel"
+                              [label]="'accessManagement.franchises.phone' | translate"></rou-phone-number-input>
+    </div>
+  </div>
+
+  <div class="add-agent__actions">
+    <button type="button" class="btn-secondary" [disabled]="saving" (click)="cancel()">{{ 'accessManagement.franchises.cancel' | translate }}</button>
+    <button type="submit" class="btn-accent" data-testid="add-agent-submit" [disabled]="saving || openApplications.length === 0">
+      {{ 'accessManagement.franchises.addAgent' | translate }}
+    </button>
+  </div>
+</form>

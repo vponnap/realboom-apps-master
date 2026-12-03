@@ -1,0 +1,153 @@
+<div class="sc-page container-fluid py-4">
+
+  <rou-page-header
+    [kicker]="'scheduledCabs.pageHeader.kicker' | translate"
+    [title]="'scheduledCabs.pageHeader.title' | translate"
+    [subtitle]="'scheduledCabs.pageHeader.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="d-flex gap-2">
+      <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2"
+              (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i> {{ 'scheduledCabs.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminScheduledCabs"></rou-screen-help>
+
+  <!-- ── Metrics Cards ──────────────────────────────────────────────────── -->
+  <div class="mb-4" *ngIf="!loading || rides.length > 0">
+    <rou-stat-cards [stats]="statCards"></rou-stat-cards>
+  </div>
+
+  <!-- ── Table Surface ─────────────────────────────────────────────────── -->
+  <div class="table-surface">
+    <div class="table-surface__body">
+
+      <!-- Filters + Search -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="filter-tabs">
+          <button *ngFor="let f of rideFilters"
+            class="filter-tab-btn"
+            [class.active]="rideFilter === f.value"
+            (click)="setFilter(f.value)">
+            {{ f.labelKey | translate }}
+            <span class="sc-tab-count" *ngIf="f.value === 'overdue' && overdueCount > 0">
+              {{ overdueCount }}
+            </span>
+          </button>
+        </div>
+        <div class="search-wrapper">
+          <i class="bi bi-search search-icon"></i>
+          <input type="text" class="form-control search-input"
+            [placeholder]="'scheduledCabs.filters.searchPlaceholder' | translate"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange()" />
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div class="app-state app-state--error" *ngIf="!loading && error">
+        <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+        <h3>{{ 'scheduledCabs.error.title' | translate }}</h3>
+        <p>{{ error }}</p>
+        <button class="btn btn-outline-primary btn-sm" (click)="load()">
+          <i class="bi bi-arrow-clockwise me-1"></i> {{ 'scheduledCabs.error.retry' | translate }}
+        </button>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div *ngIf="loading" class="table-skeleton" [attr.aria-label]="'scheduledCabs.loadingAria' | translate">
+        <div class="skeleton-row" *ngFor="let r of [1,2,3,4,5,6,7]"></div>
+      </div>
+
+      <!-- Table -->
+      <ng-container *ngIf="!error && !loading">
+        <rou-common-table
+          [columns]="columns"
+          [rows]="paginatedRides"
+          [isLoading]="loading"
+          [hasError]="false"
+          [emptyMessage]="emptyMessage"
+          [actionsLabel]="'scheduledCabs.table.actions' | translate"
+          [showActionsColumn]="true">
+          <ng-template #rowActions let-ride>
+            <button *rouHasPrivilege="'ADMIN_RIDE_CANCEL'" class="row-action-btn danger"
+              [title]="'scheduledCabs.cancelAction' | translate"
+              [disabled]="cancellingId === ride.id"
+              (click)="openCancelConfirm(ride)">
+              <i class="bi"
+                 [class.bi-x-circle]="cancellingId !== ride.id"
+                 [class.bi-hourglass-split]="cancellingId === ride.id"></i>
+            </button>
+          </ng-template>
+        </rou-common-table>
+
+        <rou-table-footer
+          [page]="page - 1"
+          [size]="limit"
+          [itemCount]="paginatedRides.length"
+          [hasMore]="page < totalPages"
+          [totalItems]="filteredRides.length"
+          [loading]="loading"
+          [sizeOptions]="pageSizeOptions"
+          (pageChange)="onPage($event + 1)"
+          (sizeChange)="onPageSize($event)"></rou-table-footer>
+      </ng-container>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Cancel Confirm Modal ───────────────────────────────────────────────── -->
+<div class="sc-overlay" *ngIf="cancelConfirmRide" (click)="closeCancel()">
+  <div class="sc-modal" (click)="$event.stopPropagation()">
+
+    <div class="sc-modal__icon">
+      <i class="bi bi-x-circle-fill"></i>
+    </div>
+    <h2 class="sc-modal__title">{{ 'scheduledCabs.cancelModal.title' | translate }}</h2>
+
+    <div class="sc-modal__details">
+      <div class="sc-detail-row">
+        <span class="sc-detail-label">{{ 'scheduledCabs.cancelModal.pnr' | translate }}</span>
+        <span class="sc-detail-value">{{ cancelConfirmRide.pnrNumber || '—' }}</span>
+      </div>
+      <div class="sc-detail-row">
+        <span class="sc-detail-label">{{ 'scheduledCabs.cancelModal.train' | translate }}</span>
+        <span class="sc-detail-value">{{ cancelConfirmRide.trainNumber || '—' }}</span>
+      </div>
+      <div class="sc-detail-row">
+        <span class="sc-detail-label">{{ 'scheduledCabs.cancelModal.arrival' | translate }}</span>
+        <span class="sc-detail-value">{{ formatDate(cancelConfirmRide.scheduledAt) }}</span>
+      </div>
+      <div class="sc-detail-row">
+        <span class="sc-detail-label">{{ 'scheduledCabs.cancelModal.station' | translate }}</span>
+        <span class="sc-detail-value">{{ cancelConfirmRide.arrivalStation || '—' }}</span>
+      </div>
+    </div>
+
+    <div class="sc-form__group">
+      <label class="sc-form__label">{{ 'scheduledCabs.cancelModal.reasonLabel' | translate }} <span class="sc-form__opt">{{ 'scheduledCabs.cancelModal.optional' | translate }}</span></label>
+      <textarea class="sc-form__textarea" rows="2"
+        [placeholder]="'scheduledCabs.cancelModal.reasonPlaceholder' | translate"
+        [(ngModel)]="cancelReason"></textarea>
+    </div>
+
+    <p class="sc-modal__warn">
+      <i class="bi bi-exclamation-triangle-fill me-1"></i>
+      {{ 'scheduledCabs.cancelModal.warning' | translate }}
+    </p>
+
+    <div class="sc-modal__actions">
+      <button class="btn-secondary" (click)="closeCancel()">{{ 'scheduledCabs.cancelModal.keepBooking' | translate }}</button>
+      <button class="btn-danger" (click)="confirmCancel()">
+        <i class="bi bi-x-circle me-1"></i> {{ 'scheduledCabs.cancelModal.confirmCancel' | translate }}
+      </button>
+    </div>
+
+  </div>
+</div>

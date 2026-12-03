@@ -1,0 +1,74 @@
+@use '../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+@include wk.list;
+
+// ── List ─────────────────────────────────────────────────────────────────────────────────────────
+.action-select { max-width: 9.5rem; }
+.wk-nowrap { flex-wrap: nowrap; }
+
+// Custom Modal Overlay
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.action-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.action-modal-content {
+  background: var(--workspace-panel);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--workspace-border);
+  width: 100%;
+  max-width: 440px;
+  animation: modalFadeIn 0.2s ease;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.action-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem 0;
+
+  .action-modal-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--edu-ink);
+    margin: 0;
+    font-family: 'Outfit', 'Poppins', sans-serif;
+  }
+}
+
+.action-modal-body {
+  padding: 1rem 1.5rem;
+}
+
+.action-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0 1.5rem 1.25rem;
+}

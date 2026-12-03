@@ -1,0 +1,295 @@
+:host {
+  display: block;
+}
+
+.required-label::after {
+  content: ' *';
+  color: #b91c1c;
+}
+
+.hint {
+  color: var(--edu-muted);
+  font-size: 0.8rem;
+}
+
+.panel-title {
+  color: var(--edu-ink);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.empty-panel {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--edu-muted);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+// Mirrors nms-templates/template-form .tf-dirty-pill (shared "Unsaved changes" badge).
+.tf-dirty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  i {
+    font-size: 20px;
+    line-height: 1;
+  }
+}
+
+// ---- Type list ----
+.type-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0.85rem 0.5rem;
+  border-bottom: 1px solid var(--workspace-border);
+  cursor: pointer;
+  border-radius: 8px;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: var(--theme-soft-surface);
+  }
+
+  &.selected {
+    background: var(--theme-highlight-soft);
+    box-shadow: inset 3px 0 0 var(--rou-primary);
+  }
+}
+
+// ---- Version history ----
+.versions-table-wrap {
+  overflow-x: auto;
+}
+
+.versions-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th {
+    text-align: start;
+    padding: 0.6rem 0.75rem;
+    color: var(--edu-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--workspace-border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid var(--workspace-border);
+    color: var(--edu-ink);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: var(--theme-row-hover);
+  }
+}
+
+.version-actions {
+  white-space: nowrap;
+}
+
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-inline-start: 1rem;
+  color: var(--rou-link);
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  i {
+    margin-inline-end: 0.3rem;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ---- Builder ----
+.builder-header {
+  flex-wrap: wrap;
+}
+
+.builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-sm-action {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+
+  i {
+    margin-inline-end: 0.25rem;
+  }
+}
+
+.copy-select {
+  width: auto;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.add-step-btn {
+  width: 100%;
+  margin-top: 1rem;
+  border-style: dashed;
+}
+
+.steps-list {
+  display: grid;
+  gap: 14px;
+}
+
+.step-card {
+  border: 1px solid var(--workspace-border);
+  border-radius: 10px;
+  background: var(--theme-soft-surface);
+  overflow: hidden;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.75rem 1rem;
+  background: var(--workspace-panel);
+  border-bottom: 1px solid var(--workspace-border);
+}
+
+.step-fields-header {
+  display: flex;
+  gap: 10px;
+}
+
+.step-title-input {
+  max-width: 260px;
+  font-weight: 600;
+}
+
+.step-key-input {
+  max-width: 180px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--edu-muted);
+  display: inline-flex;
+  align-items: center;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.fields-list {
+  padding: 0.5rem 1rem 0.75rem;
+  display: grid;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 8px;
+  background: var(--workspace-panel);
+}
+
+.field-type-icon {
+  color: var(--rou-link);
+  font-size: 1rem;
+}
+
+.field-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.field-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.row-action-btn.danger:hover {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.inline-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px dashed var(--workspace-border);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--edu-muted);
+  font-size: 0.82rem;
+  background: var(--workspace-panel);
+}
+
+// ---- CDK drag preview ----
+.cdk-drag-preview {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+  border-radius: 8px;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.steps-list.cdk-drop-list-dragging .step-card:not(.cdk-drag-placeholder),
+.fields-list.cdk-drop-list-dragging .field-row:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (max-width: 768px) {
+  .step-fields-header {
+    flex-direction: column;
+  }
+
+  .step-title-input,
+  .step-key-input {
+    max-width: none;
+  }
+}

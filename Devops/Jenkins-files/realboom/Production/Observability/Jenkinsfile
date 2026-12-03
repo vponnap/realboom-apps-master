@@ -1,0 +1,324 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    // Metrics stack for the realboom platform.
+    //
+    //   Java services --OTLP--> realboom-prod-otel-collector:4318 --> :8889 --+
+    //   node_exporter (host) ----------------------------------------------+--> realboom-prod-prometheus --> realboom-prod-grafana
+    //   cAdvisor (containers), postgres / redis / kafka / elasticsearch exporters --+     (alerts)        (8 dashboards)
+    //
+    // Configs, alert rules and dashboards live next to this file (Devops/Jenkins-files/realboom/Production/Observability/...) and are
+    // baked into three small images, so nothing is needed on the host. Traces are not routed through here: the services
+    // still send them straight to Jaeger.
+
+    environment {
+        DOCKER_NETWORK = 'realboom-prod-network'
+        OBS_DIR = 'Devops/Jenkins-files/realboom/Production/Observability'
+
+        COLLECTOR_CONTAINER = 'realboom-prod-otel-collector'
+        PROMETHEUS_CONTAINER = 'realboom-prod-prometheus'
+        GRAFANA_CONTAINER = 'realboom-prod-grafana'
+
+        COLLECTOR_BASE_IMAGE = 'otel/opentelemetry-collector-contrib:0.111.0'
+        PROMETHEUS_BASE_IMAGE = 'prom/prometheus:v2.55.0'
+        GRAFANA_BASE_IMAGE = 'grafana/grafana-oss:11.3.0'
+        // Logs: Alloy reads every realboom-* container's log through the Docker API and ships it to Loki; Grafana queries Loki.
+        LOKI_CONTAINER = 'realboom-prod-loki'
+        ALLOY_CONTAINER = 'realboom-prod-alloy'
+        LOKI_BASE_IMAGE = 'grafana/loki:3.2.0'
+        ALLOY_BASE_IMAGE = 'grafana/alloy:v1.4.2'
+
+        NODE_EXPORTER_IMAGE = 'prom/node-exporter:v1.8.2'
+        CADVISOR_IMAGE = 'gcr.io/cadvisor/cadvisor:v0.49.1'
+        POSTGRES_EXPORTER_IMAGE = 'quay.io/prometheuscommunity/postgres-exporter:v0.15.0'
+        REDIS_EXPORTER_IMAGE = 'oliver006/redis_exporter:v1.62.0'
+        KAFKA_EXPORTER_IMAGE = 'danielqsj/kafka-exporter:v1.8.0'
+        ELASTICSEARCH_EXPORTER_IMAGE = 'quay.io/prometheuscommunity/elasticsearch-exporter:v1.8.0'
+        BLACKBOX_EXPORTER_IMAGE = 'prom/blackbox-exporter:v0.25.0'
+
+        // Host ports. Collector and exporters stay inside the Docker network; node_exporter listens on the host (9400,
+        // not opened in the security group) so that it reports the real network cards and disks.
+        PROMETHEUS_HOST_PORT = '9190'
+        GRAFANA_HOST_PORT = '3010'
+        NODE_EXPORTER_PORT = '9400'
+
+        // Prometheus keeps at most this much history, so the metrics store can never fill the disk.
+        PROMETHEUS_RETENTION_TIME = '15d'
+        PROMETHEUS_RETENTION_SIZE = '2GB'
+
+        POSTGRES_CONTAINER_NAME = 'realboom-prod-postgres-container'
+        KAFKA_CONTAINER_NAME = 'realboom-prod-kafka'
+        ELASTICSEARCH_CONTAINER_NAME = 'realboom-prod-elasticsearch'
+
+        // Grafana admin login: Jenkins "Username with password" credential 'realboom_grafana_creds'.
+        GRAFANA_CREDS = credentials('realboom_prod_grafana_creds')
+        // Read-only access for the Postgres exporter: the same shared superuser the services use.
+        POSTGRES_CREDS = credentials('realboom_prod_postgres_creds')
+        // Alert emails: Grafana sends through this SMTP account (Jenkins credential 'smtp-credentials', the same Gmail account NMS uses;
+        // the values are documented in secrete.txt, never stored in the repository). Recipients: ALERT_EMAIL_TO, comma or semicolon
+        // separated; by default the SMTP account itself.
+        SMTP_CREDS = credentials('realboom_prod_smtp_credentials')
+        ALERT_EMAIL_TO = "${SMTP_CREDS_USR}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // The configs, rules and dashboards are files in this repository.
+                checkout scm
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                // Pull first: if a download fails (no disk space), this stage fails and the running stack is left alone.
+                // Each pull is tried up to 3 times: a transient containerd error ("failed commit on ref ... no such file or
+                // directory", seen when another job prunes or pulls at the same moment) clears on the next attempt, while a
+                // real failure such as a full disk still fails the build after the third.
+                sh """
+                    pull_image() {
+                        for attempt in 1 2 3; do
+                            docker pull "\$1" && return 0
+                            echo "docker pull \$1 failed (attempt \$attempt of 3), retrying in 15s"
+                            sleep 15
+                        done
+                        return 1
+                    }
+                    pull_image ${COLLECTOR_BASE_IMAGE}
+                    pull_image ${PROMETHEUS_BASE_IMAGE}
+                    pull_image ${GRAFANA_BASE_IMAGE}
+                    pull_image ${LOKI_BASE_IMAGE}
+                    pull_image ${ALLOY_BASE_IMAGE}
+                    pull_image ${NODE_EXPORTER_IMAGE}
+                    pull_image ${CADVISOR_IMAGE}
+                    pull_image ${POSTGRES_EXPORTER_IMAGE}
+                    pull_image ${REDIS_EXPORTER_IMAGE}
+                    pull_image ${KAFKA_EXPORTER_IMAGE}
+                    pull_image ${ELASTICSEARCH_EXPORTER_IMAGE}
+                    pull_image ${BLACKBOX_EXPORTER_IMAGE}
+
+                    docker build --build-arg BASE_IMAGE=${COLLECTOR_BASE_IMAGE} -t realboom-prod-otel-collector-image:${BUILD_NUMBER} ${OBS_DIR}/collector
+                    docker build --build-arg BASE_IMAGE=${PROMETHEUS_BASE_IMAGE} -t realboom-prod-prometheus-image:${BUILD_NUMBER} ${OBS_DIR}/prometheus
+                    docker build --build-arg BASE_IMAGE=${GRAFANA_BASE_IMAGE} -t realboom-prod-grafana-image:${BUILD_NUMBER} ${OBS_DIR}/grafana
+                    docker build --build-arg BASE_IMAGE=${LOKI_BASE_IMAGE} -t realboom-prod-loki-image:${BUILD_NUMBER} ${OBS_DIR}/loki
+                    docker build --build-arg BASE_IMAGE=${ALLOY_BASE_IMAGE} -t realboom-prod-alloy-image:${BUILD_NUMBER} ${OBS_DIR}/alloy
+                """
+            }
+        }
+
+        stage('Prepare Postgres Credentials') {
+            steps {
+                // Percent-encode the credential before it goes into a URL (a raw '#', '@' or ':' would mis-parse).
+                script {
+                    env.PG_USER_ENC = java.net.URLEncoder.encode(env.POSTGRES_CREDS_USR, 'UTF-8')
+                    env.PG_PASS_ENC = java.net.URLEncoder.encode(env.POSTGRES_CREDS_PSW, 'UTF-8')
+                }
+            }
+        }
+
+        stage('Run Exporters') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    # --- host metrics: host network + host pid so the real disks and network cards are visible
+                    docker rm -f realboom-prod-node-exporter || true
+                    docker run -d --name realboom-prod-node-exporter \
+                        --network host --pid host \
+                        --memory=64m --memory-swap=64m --restart unless-stopped \
+                        -v /:/host:ro,rslave \
+                        ${NODE_EXPORTER_IMAGE} \
+                        --path.rootfs=/host --web.listen-address=0.0.0.0:${NODE_EXPORTER_PORT}
+
+                    # --- container metrics
+                    docker rm -f realboom-prod-cadvisor || true
+                    docker run -d --name realboom-prod-cadvisor \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=256m --memory-swap=256m --restart unless-stopped \
+                        --privileged --device=/dev/kmsg \
+                        -v /:/rootfs:ro -v /var/run:/var/run:ro -v /sys:/sys:ro \
+                        -v /var/lib/docker/:/var/lib/docker:ro -v /dev/disk/:/dev/disk:ro \
+                        ${CADVISOR_IMAGE} \
+                        --docker_only=true --housekeeping_interval=30s --store_container_labels=false
+
+                    # --- PostgreSQL
+                    docker rm -f realboom-prod-postgres-exporter || true
+                    docker run -d --name realboom-prod-postgres-exporter \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=64m --memory-swap=64m --restart unless-stopped \
+                        -e DATA_SOURCE_NAME="postgresql://${PG_USER_ENC}:${PG_PASS_ENC}@${POSTGRES_CONTAINER_NAME}:5432/postgres?sslmode=disable" \
+                        ${POSTGRES_EXPORTER_IMAGE}
+
+                    # --- Redis (one exporter, several servers: see prometheus.yml)
+                    docker rm -f realboom-prod-redis-exporter || true
+                    docker run -d --name realboom-prod-redis-exporter \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=64m --memory-swap=64m --restart unless-stopped \
+                        ${REDIS_EXPORTER_IMAGE}
+
+                    # --- Kafka
+                    docker rm -f realboom-prod-kafka-exporter || true
+                    docker run -d --name realboom-prod-kafka-exporter \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=128m --memory-swap=128m --restart unless-stopped \
+                        ${KAFKA_EXPORTER_IMAGE} \
+                        --kafka.server=${KAFKA_CONTAINER_NAME}:9092
+
+                    # --- Elasticsearch
+                    docker rm -f realboom-prod-elasticsearch-exporter || true
+                    docker run -d --name realboom-prod-elasticsearch-exporter \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=64m --memory-swap=64m --restart unless-stopped \
+                        ${ELASTICSEARCH_EXPORTER_IMAGE} \
+                        --es.uri=http://${ELASTICSEARCH_CONTAINER_NAME}:9200 --es.all --es.indices
+
+                    # --- external availability + TLS expiry probes (targets are listed in prometheus.yml)
+                    docker rm -f realboom-prod-blackbox-exporter || true
+                    docker run -d --name realboom-prod-blackbox-exporter \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=64m --memory-swap=64m --restart unless-stopped \
+                        ${BLACKBOX_EXPORTER_IMAGE}
+                """
+            }
+        }
+
+        stage('Run Collector') {
+            steps {
+                sh """
+                    docker stop -t 20 ${COLLECTOR_CONTAINER} || true
+                    docker rm -f ${COLLECTOR_CONTAINER} || true
+                    docker run -d \
+                        --name ${COLLECTOR_CONTAINER} \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=256m --memory-swap=256m \
+                        --restart unless-stopped \
+                        realboom-prod-otel-collector-image:${BUILD_NUMBER}
+                """
+            }
+        }
+
+        stage('Run Prometheus') {
+            steps {
+                sh """
+                    docker volume create realboom-prod-prometheus-data || true
+                    docker stop -t 30 ${PROMETHEUS_CONTAINER} || true
+                    docker rm -f ${PROMETHEUS_CONTAINER} || true
+                    docker run -d \
+                        --name ${PROMETHEUS_CONTAINER} \
+                        --network ${DOCKER_NETWORK} \
+                        --add-host=host.docker.internal:host-gateway \
+                        -p ${PROMETHEUS_HOST_PORT}:9090 \
+                        --memory=768m --memory-swap=768m \
+                        --restart unless-stopped \
+                        -v realboom-prod-prometheus-data:/prometheus \
+                        realboom-prod-prometheus-image:${BUILD_NUMBER} \
+                        --config.file=/etc/prometheus/prometheus.yml \
+                        --storage.tsdb.path=/prometheus \
+                        --storage.tsdb.retention.time=${PROMETHEUS_RETENTION_TIME} \
+                        --storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE} \
+                        --web.enable-lifecycle
+                """
+            }
+        }
+
+        stage('Run Loki and Alloy') {
+            steps {
+                // Loki keeps 72 hours of logs (limits_config.retention_period) in a named volume; Alloy ships the container logs to it.
+                sh """
+                    docker volume create realboom-prod-loki-data || true
+                    docker stop -t 30 ${LOKI_CONTAINER} || true
+                    docker rm -f ${LOKI_CONTAINER} || true
+                    docker run -d \
+                        --name ${LOKI_CONTAINER} \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=512m --memory-swap=512m \
+                        --restart unless-stopped \
+                        -v realboom-prod-loki-data:/loki \
+                        realboom-prod-loki-image:${BUILD_NUMBER} \
+                        -config.file=/etc/loki/config.yaml
+
+                    docker volume create realboom-prod-alloy-data || true
+                    docker stop -t 20 ${ALLOY_CONTAINER} || true
+                    docker rm -f ${ALLOY_CONTAINER} || true
+                    docker run -d \
+                        --name ${ALLOY_CONTAINER} \
+                        --network ${DOCKER_NETWORK} \
+                        --memory=384m --memory-swap=384m \
+                        --restart unless-stopped \
+                        --user 0 \
+                        -v /var/run/docker.sock:/var/run/docker.sock:ro \
+                        -v /var/log/nginx:/var/log/nginx:ro \
+                        -v realboom-prod-alloy-data:/var/lib/alloy/data \
+                        realboom-prod-alloy-image:${BUILD_NUMBER} \
+                        run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+                """
+            }
+        }
+
+        stage('Run Grafana') {
+            steps {
+                sh """
+                    docker volume create realboom-prod-grafana-data || true
+                    docker stop -t 30 ${GRAFANA_CONTAINER} || true
+                    docker rm -f ${GRAFANA_CONTAINER} || true
+                    docker run -d \
+                        --name ${GRAFANA_CONTAINER} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${GRAFANA_HOST_PORT}:3000 \
+                        --memory=384m --memory-swap=384m \
+                        --restart unless-stopped \
+                        -v realboom-prod-grafana-data:/var/lib/grafana \
+                        -e GF_SECURITY_ADMIN_USER="\$GRAFANA_CREDS_USR" \
+                        -e GF_SECURITY_ADMIN_PASSWORD="\$GRAFANA_CREDS_PSW" \
+                        -e GF_USERS_ALLOW_SIGN_UP=false \
+                        -e GF_SMTP_ENABLED=true \
+                        -e GF_SMTP_HOST=smtp.gmail.com:587 \
+                        -e GF_SMTP_USER="\$SMTP_CREDS_USR" \
+                        -e GF_SMTP_PASSWORD="\$SMTP_CREDS_PSW" \
+                        -e GF_SMTP_FROM_ADDRESS="\$SMTP_CREDS_USR" \
+                        -e GF_SMTP_FROM_NAME="Realboom Alerts" \
+                        -e GF_SMTP_STARTTLS_POLICY=MandatoryStartTLS \
+                        -e ALERT_EMAIL_TO="${ALERT_EMAIL_TO}" \
+                        realboom-prod-grafana-image:${BUILD_NUMBER}
+                """
+            }
+        }
+
+        stage('Verify Targets') {
+            steps {
+                // Prints which scrape targets Prometheus can reach (informational: a stopped Kafka or Elasticsearch shows as down).
+                sh """
+                    sleep 45
+                    docker exec ${PROMETHEUS_CONTAINER} wget -qO- http://localhost:9090/api/v1/targets 2>/dev/null \
+                        | grep -oE '"job":"[^"]*"|"health":"[^"]*"' | paste -sd' ' | sed 's/"job"/\\n"job"/g' || true
+                """
+            }
+        }
+
+        stage('Validate Dashboards') {
+            steps {
+                // Informational (never fails the build): runs every dashboard query against the live data sources and prints which
+                // panels are empty or broken, with suggestions when a metric is named differently. Metrics need a few minutes after a
+                // deploy, so empty panels right after the first run are normal.
+                sh """
+                    sleep 60
+                    if command -v python3 >/dev/null 2>&1; then
+                        GRAFANA_URL=http://localhost:${GRAFANA_HOST_PORT} GRAFANA_USER="\$GRAFANA_CREDS_USR" GRAFANA_PASSWORD="\$GRAFANA_CREDS_PSW" \
+                            python3 ${OBS_DIR}/scripts/validate_dashboards.py || true
+                    else
+                        echo "python3 is not installed on the Jenkins host: run ${OBS_DIR}/scripts/validate_dashboards.py from any machine that can reach Grafana"
+                    fi
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

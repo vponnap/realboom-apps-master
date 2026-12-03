@@ -1,0 +1,249 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.subscriptionPlans.kicker' | translate"
+  [title]="'matrimonyOps.subscriptionPlans.title' | translate"
+  [subtitle]="'matrimonyOps.subscriptionPlans.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions class="header-actions">
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.subscriptionPlans.refresh' | translate }}
+    </button>
+    <button *rouHasPrivilege="privileges.create" type="button" class="btn-primary" (click)="openCreate()">
+      <i class="bi bi-plus-lg"></i> {{ 'matrimonyOps.subscriptionPlans.newPlan' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="subscriptionPlans"></app-screen-help>
+
+@if (summary) {
+  <section class="summary-grid" [attr.aria-label]="'matrimonyOps.subscriptionPlans.summary.ariaLabel' | translate">
+    <div class="card summary-tile">
+      <span class="summary-tile__label"><i class="bi bi-award"></i> {{ 'matrimonyOps.subscriptionPlans.summary.activePlans' | translate }}</span>
+      <strong class="summary-tile__value">{{ summary.activePlans }}</strong>
+      <span class="summary-tile__hint">{{ 'matrimonyOps.subscriptionPlans.summary.ofTotal' | translate: { total: summary.totalPlans } }}</span>
+    </div>
+    <div class="card summary-tile">
+      <span class="summary-tile__label"><i class="bi bi-people"></i> {{ 'matrimonyOps.subscriptionPlans.summary.members' | translate }}</span>
+      <strong class="summary-tile__value">{{ summary.activeMembers }}</strong>
+      <span class="summary-tile__hint">{{ 'matrimonyOps.subscriptionPlans.summary.membersHint' | translate }}</span>
+    </div>
+    <div class="card summary-tile" [class.summary-tile--warn]="summary.expiringSoon > 0">
+      <span class="summary-tile__label"><i class="bi bi-hourglass-split"></i> {{ 'matrimonyOps.subscriptionPlans.summary.expiring' | translate: { days: summary.expiringWithinDays } }}</span>
+      <strong class="summary-tile__value">{{ summary.expiringSoon }}</strong>
+      <span class="summary-tile__hint">{{ 'matrimonyOps.subscriptionPlans.summary.expiringHint' | translate }}</span>
+    </div>
+  </section>
+}
+
+<div class="view-bar">
+  <div class="view-switch" role="tablist" [attr.aria-label]="'matrimonyOps.subscriptionPlans.view.ariaLabel' | translate">
+    @for (v of visibleViews; track v) {
+      <button type="button" role="tab" [class.active]="view === v" [attr.aria-selected]="view === v" (click)="setView(v)">
+        <i class="bi" [ngClass]="viewIcons[v]"></i>
+        {{ 'matrimonyOps.subscriptionPlans.view.' + v | translate }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (errorKey) {
+  <div class="card plan-empty" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    <p>{{ errorKey | translate }}</p>
+    <button type="button" class="btn-secondary" (click)="load()">{{ 'matrimonyOps.subscriptionPlans.refresh' | translate }}</button>
+  </div>
+} @else if (view === 'cards') {
+  @if (!loading && plans.length === 0) {
+    <div class="card plan-empty">
+      <i class="bi bi-award"></i>
+      <h3>{{ 'matrimonyOps.subscriptionPlans.emptyTitle' | translate }}</h3>
+      <p>{{ 'matrimonyOps.subscriptionPlans.emptyHint' | translate }}</p>
+      <div class="template-row" *rouHasPrivilege="privileges.create">
+        <p class="template-row__title">{{ 'matrimonyOps.subscriptionPlans.templates.title' | translate }}</p>
+        <div class="template-row__buttons">
+          @for (template of templates; track template.tier) {
+            <button type="button" class="template-btn" [attr.data-tier]="template.tier" (click)="openTemplate(template)">
+              <span class="template-btn__tier">{{ 'matrimonyOps.subscriptionPlans.tiers.' + template.tier | translate }}</span>
+              <span class="template-btn__text">{{ 'matrimonyOps.subscriptionPlans.templates.tagline.' + template.tier | translate }}</span>
+            </button>
+          }
+        </div>
+        <p class="template-row__hint">{{ 'matrimonyOps.subscriptionPlans.templates.hint' | translate }}</p>
+        <button type="button" class="btn-secondary" (click)="openCreate()">
+          <i class="bi bi-plus-lg"></i> {{ 'matrimonyOps.subscriptionPlans.templates.blank' | translate }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="plan-grid">
+      @for (plan of plans; track trackPlan($index, plan)) {
+        <app-plan-card
+          [plan]="plan"
+          [members]="membersOf(plan)"
+          [expiringSoon]="expiringOf(plan)"
+          [busy]="togglingId === plan.id"
+          (edit)="openEdit($event)"
+          (duplicate)="openDuplicate($event)"
+          (activate)="activate($event)"
+          (deactivate)="deactivate($event)"
+        ></app-plan-card>
+      }
+    </div>
+  }
+} @else if (view === 'table') {
+  <div class="data-card">
+    <div class="data-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'matrimonyOps.subscriptionPlans.columns.name' | translate }}</th>
+            <th>{{ 'matrimonyOps.subscriptionPlans.columns.tier' | translate }}</th>
+            <th>{{ 'matrimonyOps.subscriptionPlans.columns.duration' | translate }}</th>
+            <th>{{ 'matrimonyOps.subscriptionPlans.columns.price' | translate }}</th>
+            <th>{{ 'matrimonyOps.subscriptionPlans.columns.members' | translate }}</th>
+            <th>{{ 'matrimonyOps.subscriptionPlans.columns.status' | translate }}</th>
+            @if (canChangeAny) {
+              <th class="col-actions">{{ 'matrimonyOps.subscriptionPlans.columns.actions' | translate }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (plan of plans; track trackPlan($index, plan)) {
+            <tr>
+              <td>
+                <span class="cell-name">
+                  <span class="cell-icon" [attr.data-tier]="plan.tier"><i class="bi bi-award"></i></span>
+                  <span class="cell-name__text">
+                    <strong>{{ plan.name }}</strong>
+                    @if (plan.tagline) {
+                      <small>{{ plan.tagline }}</small>
+                    }
+                  </span>
+                  @if (plan.recommended) {
+                    <span class="pill pill--accent"><i class="bi bi-star-fill"></i> {{ 'matrimonyOps.subscriptionPlans.recommended' | translate }}</span>
+                  }
+                </span>
+              </td>
+              <td>
+                <span class="pill pill--tier" [attr.data-tier]="plan.tier">
+                  {{ (plan.tier ? 'matrimonyOps.subscriptionPlans.tiers.' + plan.tier : 'matrimonyOps.subscriptionPlans.tiers.none') | translate }}
+                </span>
+              </td>
+              <td><span class="cell-icon-text"><i class="bi bi-calendar3"></i> {{ durationOf(plan).key | translate: durationOf(plan).params }}</span></td>
+              <td>
+                <strong>{{ plan.price | rouMoney }}</strong>
+                @if (plan.listPrice && plan.discountPercent) {
+                  <small class="was">{{ plan.listPrice | rouMoney }}</small>
+                }
+              </td>
+              <td><span class="cell-icon-text"><i class="bi bi-people"></i> {{ membersOf(plan) }}</span></td>
+              <td>
+                <span class="pill" [class.pill--ok]="plan.active" [class.pill--off]="!plan.active">
+                  <span class="dot"></span>{{ (plan.active ? 'matrimonyOps.subscriptionPlans.active' : 'matrimonyOps.subscriptionPlans.inactive') | translate }}
+                </span>
+                @if (plan.shared) {
+                  <span class="pill pill--info" [title]="'matrimonyOps.subscriptionPlans.sharedHint' | translate">{{ 'matrimonyOps.subscriptionPlans.shared' | translate }}</span>
+                }
+              </td>
+              @if (canChangeAny) {
+                <td class="col-actions">
+                  <span class="row-actions">
+                    @if (plan.editable !== false) {
+                      <button *rouHasPrivilege="privileges.update" type="button" class="icon-action" [title]="'matrimonyOps.subscriptionPlans.edit' | translate" [attr.aria-label]="'matrimonyOps.subscriptionPlans.edit' | translate" (click)="openEdit(plan)"><i class="bi bi-pencil"></i></button>
+                    }
+                    <button *rouHasPrivilege="privileges.create" type="button" class="icon-action" [title]="'matrimonyOps.subscriptionPlans.duplicate' | translate" [attr.aria-label]="'matrimonyOps.subscriptionPlans.duplicate' | translate" (click)="openDuplicate(plan)"><i class="bi bi-copy"></i></button>
+                    @if (plan.editable !== false) {
+                      @if (plan.active) {
+                        <button *rouHasPrivilege="privileges.deactivate" type="button" class="icon-action icon-action--warn" [disabled]="togglingId === plan.id" [title]="'matrimonyOps.subscriptionPlans.deactivate' | translate" [attr.aria-label]="'matrimonyOps.subscriptionPlans.deactivate' | translate" (click)="deactivate(plan)"><i class="bi bi-eye-slash"></i></button>
+                      } @else {
+                        <button *rouHasPrivilege="privileges.activate" type="button" class="icon-action icon-action--ok" [disabled]="togglingId === plan.id" [title]="'matrimonyOps.subscriptionPlans.activate' | translate" [attr.aria-label]="'matrimonyOps.subscriptionPlans.activate' | translate" (click)="activate(plan)"><i class="bi bi-eye"></i></button>
+                      }
+                    }
+                  </span>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr><td [attr.colspan]="canChangeAny ? 7 : 6" class="table-empty">{{ emptyMessageKey | translate }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+} @else {
+  <div class="data-card">
+    @if (membersFailed) {
+      <div class="table-empty"><i class="bi bi-exclamation-triangle"></i> {{ 'matrimonyOps.subscriptionPlans.history.loadError' | translate }}
+        <button type="button" class="btn-secondary" (click)="loadMembers()">{{ 'matrimonyOps.subscriptionPlans.refresh' | translate }}</button></div>
+    } @else {
+      <div class="data-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ 'matrimonyOps.subscriptionPlans.history.member' | translate }}</th>
+              <th>{{ 'matrimonyOps.subscriptionPlans.history.plan' | translate }}</th>
+              <th>{{ 'matrimonyOps.subscriptionPlans.history.period' | translate }}</th>
+              <th>{{ 'matrimonyOps.subscriptionPlans.columns.status' | translate }}</th>
+              <th>{{ 'matrimonyOps.subscriptionPlans.history.paid' | translate }}</th>
+              <th>{{ 'matrimonyOps.subscriptionPlans.history.contacts' | translate }}</th>
+              <th>{{ 'matrimonyOps.subscriptionPlans.history.interests' | translate }}</th>
+              <th>{{ 'matrimonyOps.subscriptionPlans.history.activity.title' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of memberRows; track row.id) {
+              <tr>
+                <td>
+                  <span class="cell-name">
+                    <span class="cell-icon cell-icon--round"><i class="bi bi-person"></i></span>
+                    <span class="cell-name__text"><strong>{{ row.memberName || '—' }}</strong><small>{{ row.memberEmail }}</small></span>
+                  </span>
+                </td>
+                <td>
+                  <span class="pill pill--tier" [attr.data-tier]="row.tier">{{ row.planName || '—' }}</span>
+                </td>
+                <td>
+                  <span class="cell-icon-text"><i class="bi bi-calendar-range"></i>
+                    {{ row.startedAt | date: 'mediumDate' }} – {{ row.expiresAt | date: 'mediumDate' }}</span>
+                </td>
+                <td>
+                  <span class="pill" [class.pill--ok]="row.status === 'ACTIVE'" [class.pill--off]="row.status !== 'ACTIVE'">
+                    <span class="dot"></span>{{ 'matrimonyOps.subscriptionPlans.history.status.' + row.status | translate }}
+                  </span>
+                </td>
+                <td>
+                  @if (row.amount | rouMoney; as paid) {
+                    <strong>{{ paid }}</strong>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  <span class="cell-icon-text"><i class="bi bi-telephone"></i>
+                    @if (row.contactViewsIncluded < 0) {
+                      {{ 'matrimonyOps.subscriptionPlans.history.contactsUnlimited' | translate: { used: row.contactViewsUsed } }}
+                    } @else {
+                      {{ 'matrimonyOps.subscriptionPlans.history.contactsOf' | translate: { used: row.contactViewsUsed, included: row.contactViewsIncluded } }}
+                    }
+                  </span>
+                </td>
+                <td><span class="cell-icon-text"><i class="bi bi-heart"></i> {{ row.interestsSent }}</span></td>
+                <td>
+                  <span class="activity-chips" data-testid="activity">
+                    <span class="activity-chip" [attr.title]="'matrimonyOps.subscriptionPlans.history.activity.messages' | translate"><i class="bi bi-chat-dots"></i> {{ row.messagesSent }}</span>
+                    <span class="activity-chip" [attr.title]="'matrimonyOps.subscriptionPlans.history.activity.views' | translate"><i class="bi bi-eye"></i> {{ row.profileViewsReceived }}</span>
+                    <span class="activity-chip" [attr.title]="'matrimonyOps.subscriptionPlans.history.activity.saved' | translate"><i class="bi bi-star"></i> {{ row.profilesSaved }}</span>
+                    <span class="activity-chip" [attr.title]="'matrimonyOps.subscriptionPlans.history.activity.searches' | translate"><i class="bi bi-search"></i> {{ row.premiumSearches }}</span>
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="8" class="table-empty">{{ (membersLoading ? 'matrimonyOps.subscriptionPlans.history.loading' : 'matrimonyOps.subscriptionPlans.history.empty') | translate }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

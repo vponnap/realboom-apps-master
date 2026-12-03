@@ -1,0 +1,262 @@
+// RealBoom code coverage for ALL projects: runs the unit tests of every backend service (JaCoCo) and every Angular web
+// app (Vitest), keeps the HTML reports as build artifacts and uploads one summary to the System > Code coverage screen
+// of the staff portal (scripts/collect-coverage.mjs --upload).
+//
+// This is slow (tests of 20+ services and 6 web apps run one after the other), so run it on demand or on a schedule,
+// not on every deploy. It never deploys anything and does not touch running containers.
+//
+// Needs (Jenkins credentials and files):
+//   github-token          to check out the repository (already used by every job)
+//   qa_admin_creds        Username with password of a user that holds CONFIG_COVERAGE_RUN_CREATE (the bootstrap admin
+//                         does). Used only to sign in and get a short-lived token for the upload.
+//   /var/lib/jenkins/artifacts/rou-shared-lib/rou-shared-lib-*.tgz   written by the AngularCommon job (run it first)
+// Which projects this build was asked to run: null means all of them, otherwise the list of folder names.
+// PROJECTS (free text) wins over PROJECT (the drop-down).
+def selectedProjects() {
+    def list = params.PROJECTS?.trim()
+    if (list) {
+        return list.split(',').collect { it.trim() }.findAll { it }
+    }
+    return params.PROJECT == 'all' ? null : [params.PROJECT]
+}
+
+// Keeps the newest coverage summary of a project in COVERAGE_STORE (the files the collector reads), so later builds that
+// run other projects still report this one.
+def keepCoverage(String project) {
+    withEnv(["P=${project}"]) {
+        sh '''
+            mkdir -p "$COVERAGE_STORE"
+            # Only a complete file is kept: a run that crashed can leave an empty or half-written report behind, and the
+            # collector refuses such a file (so one bad file would block the whole upload).
+            { find "$P" -path '*/node_modules' -prune -o -path '*/coverage/*' -name coverage-summary.json -print
+              find "$P" -path '*/build/reports/jacoco/test/jacocoTestReport.xml' -print; } 2>/dev/null | while read -r f; do
+                case "$f" in
+                    *.xml)  grep -q '<report[ >]' "$f" && grep -q '</report>' "$f" || continue ;;
+                    *.json) [ -s "$f" ] || continue ;;
+                esac
+                cp --parents -p "$f" "$COVERAGE_STORE"/
+            done
+        '''
+    }
+}
+
+pipeline {
+    agent any
+
+    tools {
+        jdk 'jdk21'
+    }
+
+    options {
+        timeout(time: 8, unit: 'HOURS')
+        buildDiscarder(logRotator(numToKeepStr: '10', artifactNumToKeepStr: '3'))
+        disableConcurrentBuilds()
+    }
+
+    parameters {
+        choice(name: 'PROJECT',
+               choices: ['all', 'Rider_UAM', 'Rider_ApiGateway', 'Rider_AuditService', 'Rider_ConfigService',
+                         'Rider_CustomerService', 'Rider_DMS', 'Rider_DispatchService', 'Rider_DriverEarningsService',
+                         'Rider_LocationService', 'Rider_NMS', 'Rider_OnboardingService', 'Rider_PaymentService',
+                         'Rider_PricingService', 'Rider_ResilientClient', 'Rider_RideService', 'Rider_SearchAPI',
+                         'Rider_FranchiseService', 'Rider_SearchSync', 'Rider_ServiceRegistry', 'Rider_TrainService', 'Rider_WalletService',
+                         'Rider_WorkflowService', 'Rider_AdminAPI', 'Rider_ReportService', 'matrimonial-api',
+                         'Rider_Web', 'Rider_AdminWeb', 'realboom-wallet-web', 'matrimonial-web-ops',
+                         'matrimonial-web-customer', 'realboom-reports-web', 'Rider-angular-common'],
+               description: 'Run ONE project (pick it here) or all of them. Results of earlier runs are kept, so the Code coverage screen fills up as you run the projects one by one.')
+        string(name: 'PROJECTS', defaultValue: '',
+               description: 'Optional: a comma-separated list of folders (e.g. Rider_UAM,Rider_AdminWeb). When filled in, it is used instead of PROJECT.')
+        booleanParam(name: 'INCLUDE_BACKEND', defaultValue: true, description: 'Run the Gradle services')
+        booleanParam(name: 'INCLUDE_WEB', defaultValue: true, description: 'Run the Angular web apps')
+        booleanParam(name: 'BACKEND_IN_CONTAINER', defaultValue: true,
+                     description: 'Run the Gradle tests inside an Ubuntu 22.04 container. The embedded MongoDB the tests start does not know the Ubuntu 26.04 / ARM combination of the Jenkins server, but it does know 22.04.')
+        booleanParam(name: 'UPLOAD', defaultValue: true, description: 'Upload the summary to the Code coverage screen')
+        string(name: 'UPLOAD_BASE_URL', defaultValue: 'http://localhost:9101',
+               description: 'API gateway the summary is uploaded to (reached from this server, so localhost works)')
+        string(name: 'WEB_HEAP_MB', defaultValue: '4096', description: 'Node heap for the web app coverage runs')
+    }
+
+    environment {
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+        SHARED_LIB_STORE = '/var/lib/jenkins/artifacts/rou-shared-lib'
+        NPM_CACHE = '/var/lib/jenkins/.cache/realboom-npm'
+        // Node 24 (npm 11): the apps need Node >= 24.16 for native federation, and npm 10's installer crashes on some lock files here
+        NODE_IMAGE = 'node:24'
+        BACKEND_IMAGE = 'eclipse-temurin:21-jdk-jammy'
+        BACKEND_CACHE = '/var/lib/jenkins/.cache/realboom-backend'
+        // The newest coverage summary of every project is kept here between builds, so a run of one project adds to
+        // (and does not replace) what the Code coverage screen shows for the others.
+        COVERAGE_STORE = '/var/lib/jenkins/artifacts/coverage'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'dev']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[$class: 'CloneOption', depth: 1, shallow: true, noTags: true]]
+                ])
+            }
+        }
+
+        stage('Backend coverage') {
+            when { expression { params.INCLUDE_BACKEND } }
+            steps {
+                script {
+                    // Every Gradle service that has the one-word `coverage` task (tests + JaCoCo HTML and XML).
+                    def services = [
+                        'Rider_AdminAPI', 'Rider_ApiGateway', 'Rider_AuditService', 'Rider_ConfigService',
+                        'Rider_CustomerService', 'Rider_DMS', 'Rider_DispatchService', 'Rider_DriverEarningsService',
+                        'Rider_LocationService', 'Rider_NMS', 'Rider_OnboardingService', 'Rider_PaymentService',
+                        'Rider_PricingService', 'Rider_ResilientClient', 'Rider_RideService', 'Rider_SearchAPI',
+                        'Rider_SearchSync', 'Rider_ServiceRegistry', 'Rider_TrainService', 'Rider_UAM',
+                        'Rider_WalletService', 'Rider_WorkflowService', 'Rider_ReportService', 'Rider_FranchiseService', 'matrimonial-api'
+                    ]
+                    def wanted = selectedProjects()
+                    services.each { svc ->
+                        if (wanted == null || wanted.contains(svc)) {
+                            stage("coverage: ${svc}") {
+                                // One service failing (or having failing tests) must not stop the others: its stage turns
+                                // red, the build ends UNSTABLE, and the report is still collected below.
+                                catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                                    if (params.BACKEND_IN_CONTAINER) {
+                                        // The whole checkout is mounted, because services build the sibling Rider_ResilientClient too.
+                                        // /etc/passwd and /etc/group are mounted read-only so the Jenkins user id has a name inside
+                                        // the container: PostgreSQL's initdb (the embedded test database) refuses to start without one.
+                                        // HOME and the Gradle cache live in a persistent folder so downloads (Gradle, embedded Mongo and
+                                        // Postgres binaries) happen once.
+                                        withEnv(["SVC=${svc}"]) {
+                                            sh '''
+                                                mkdir -p "$BACKEND_CACHE/home" "$BACKEND_CACHE/gradle"
+                                                docker rm -f realboom-coverage-backend >/dev/null 2>&1 || true
+                                                # A container left over from an older or aborted run still holds the shared Gradle cache lock.
+                                                docker ps -q --filter ancestor="$BACKEND_IMAGE" | xargs -r docker rm -f >/dev/null 2>&1 || true
+                                                docker run --rm --name realboom-coverage-backend --user "$(id -u):$(id -g)"                                                   -e HOME=/cache/home -e GRADLE_USER_HOME=/cache/gradle                                                   -e JAVA_TOOL_OPTIONS=-Duser.home=/cache/home                                                   -v "$BACKEND_CACHE":/cache -v "$PWD":/ws -w "/ws/$SVC" -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro                                                   --memory=4g --cpu-shares=128 "$BACKEND_IMAGE"                                                   sh -c 'chmod +x ./gradlew && ./gradlew clean coverage --no-daemon --continue -Dorg.gradle.jvmargs="-Xmx1g -XX:MaxMetaspaceSize=384m"'
+                                            '''
+                                        }
+                                    } else {
+                                        dir(svc) {
+                                            sh '''
+                                                chmod +x ./gradlew
+                                                ./gradlew clean coverage --no-daemon --continue                                                   -Dorg.gradle.jvmargs="-Xmx768m -XX:MaxMetaspaceSize=256m"
+                                            '''
+                                        }
+                                    }
+                                }
+                                keepCoverage(svc)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Web coverage') {
+            when { expression { params.INCLUDE_WEB } }
+            steps {
+                script {
+                    def apps = [
+                        'Rider_Web', 'Rider_AdminWeb', 'realboom-wallet-web', 'matrimonial-web-ops',
+                        'matrimonial-web-customer', 'realboom-reports-web', 'Rider-angular-common'
+                    ]
+                    def wanted = selectedProjects()
+                    sh 'mkdir -p "$NPM_CACHE"'
+                    apps.each { app ->
+                        if (wanted == null || wanted.contains(app)) {
+                            stage("coverage: ${app}") {
+                                catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                                    withEnv(["APP=${app}"]) {
+                                        // 1) the apps depend on the packed shared library as file:rou-shared-lib-<ver>.tgz and the
+                                        //    lock file pins its hash: copy the stored build over it and re-pin (same as the Web job).
+                                        // 2) install and run the coverage script inside a Node container (the host needs no Node).
+                                        sh '''
+                                            cd "$APP"
+                                            # The shared library itself (Rider-angular-common) has no packed copy of itself to pin.
+                                            if [ "$APP" != "Rider-angular-common" ]; then
+                                                LIB_TGZ=$(ls "$SHARED_LIB_STORE"/rou-shared-lib-*.tgz 2>/dev/null | head -1)
+                                                if [ -z "$LIB_TGZ" ]; then
+                                                    echo "ERROR: no rou-shared-lib .tgz in $SHARED_LIB_STORE - run the AngularCommon job first." >&2
+                                                    exit 1
+                                                fi
+                                                EXPECTED=$(grep -o '"rou-shared-lib": *"file:[^"]*"' package.json | head -1 | sed 's/.*file://; s/"$//')
+                                                cp "$LIB_TGZ" "$EXPECTED"
+                                                NEW_SRI=sha512-$(openssl dgst -sha512 -binary "$EXPECTED" | base64 -w0)
+                                                sed -i '/"resolved": "file:'"$EXPECTED"'"/{n;s#"integrity": "[^"]*"#"integrity": "'"$NEW_SRI"'"#}' package-lock.json
+                                            fi
+
+                                            docker rm -f realboom-coverage-web >/dev/null 2>&1 || true
+                                            docker run --rm --name realboom-coverage-web --user "$(id -u):$(id -g)" \
+                                              -e HOME=/tmp -e npm_config_cache=/npm-cache \
+                                              -e COVERAGE_HEAP_MB="$WEB_HEAP_MB" -e VITEST_MAX_WORKERS=1 -e CI=true \
+                                              -v "$NPM_CACHE":/npm-cache -v "$PWD":/workspace -w /workspace \
+                                              --memory=7g --cpu-shares=128 "$NODE_IMAGE" \
+                                              sh -c "(npm install --no-audit --no-fund || (rm -rf node_modules && npm install --no-audit --no-fund --legacy-peer-deps)) && npm run test:coverage"
+                                        '''
+                                    }
+                                }
+                                keepCoverage(app)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Collect and upload') {
+            steps {
+                // Puts back the newest coverage files of the projects that were NOT run in this build (kept by earlier
+                // builds), so the summary always holds the latest known result of every project, then gathers them all,
+                // writes build/coverage-report.json and, when UPLOAD is ticked, signs in with qa_admin_creds and uploads it.
+                // Projects that have never been run show as "missing".
+                sh '''
+                    mkdir -p "$COVERAGE_STORE"
+                    # Remove unusable files kept by earlier builds (empty or half-written reports), then put the rest back.
+                    find "$COVERAGE_STORE" -name jacocoTestReport.xml | while read -r f; do
+                        grep -q '<report[ >]' "$f" && grep -q '</report>' "$f" || { echo "Dropping the unusable report $f"; rm -f "$f"; }
+                    done
+                    find "$COVERAGE_STORE" -name coverage-summary.json -empty -print -delete
+                    cp -a "$COVERAGE_STORE"/. . || true
+                    # A project that was not run in this build must not be blocked by an unusable file left in its folder.
+                    find . -name jacocoTestReport.xml -path '*/build/reports/jacoco/test/*' | while read -r f; do
+                        grep -q '<report[ >]' "$f" && grep -q '</report>' "$f" || { echo "Ignoring the unusable report $f"; rm -f "$f"; }
+                    done
+                '''
+                withCredentials([usernamePassword(credentialsId: 'qa_admin_creds',
+                                                  usernameVariable: 'COV_USER', passwordVariable: 'COV_PASS')]) {
+                    sh '''
+                        set +x
+                        mkdir -p build
+                        docker run --rm --network host --user "$(id -u):$(id -g)" \
+                          -e HOME=/tmp -e UPLOAD="$UPLOAD" -e BASE_URL="$UPLOAD_BASE_URL" \
+                          -e COV_USER -e COV_PASS \
+                          -v "$PWD":/workspace -w /workspace "$NODE_IMAGE" \
+                          sh -c 'node scripts/collect-coverage.mjs --out build/coverage-report.json || exit 1
+                                 if [ "$UPLOAD" = "true" ]; then
+                                   TOKEN=$(node Devops/Jenkins-files/realboom/Coverage/get-token.mjs) || exit 1
+                                   COVERAGE_UPLOAD_TOKEN="$TOKEN" node scripts/collect-coverage.mjs --out build/coverage-report.json --upload "$BASE_URL"
+                                 fi'
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            // A test container started by this build must not outlive it (an aborted build leaves `docker run` running and it keeps the
+            // shared Gradle cache locked for the next build).
+            sh 'docker rm -f realboom-coverage-backend realboom-coverage-web >/dev/null 2>&1 || true'
+            // The summary JSON (also what the screen holds) and the full HTML reports for line-by-line reading.
+            archiveArtifacts artifacts: 'build/coverage-report.json', allowEmptyArchive: true
+            archiveArtifacts artifacts: '*/build/reports/jacoco/test/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: '*/coverage/**', allowEmptyArchive: true
+            junit testResults: '*/build/test-results/test/*.xml', allowEmptyResults: true
+        }
+    }
+}

@@ -1,0 +1,75 @@
+<section class="stories">
+  <rou-page-header
+    [kicker]="'customerApp.nav.sections.more' | translate"
+    [title]="'customerApp.stories.title' | translate"
+    [subtitle]="'customerApp.stories.subtitle' | translate"
+    [loading]="loading">
+    <div actions>
+      <button type="button" class="btn-primary" *ngIf="!composing" (click)="compose()">
+        <i class="bi bi-pencil-square" aria-hidden="true"></i> {{ 'customerApp.stories.share' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="stories"></rou-screen-help>
+
+  <form class="story-form" *ngIf="composing" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>{{ 'customerApp.stories.shareTitle' | translate }}</h2>
+    <p class="stories__hint">{{ 'customerApp.stories.shareHint' | translate }}</p>
+
+    <div class="story-field">
+      <label for="ss-partner">{{ 'customerApp.stories.partner' | translate }} *</label>
+      <select id="ss-partner" formControlName="partnerProfileId" class="form-select" required>
+        <option value="" disabled>{{ 'customerApp.profile.choose' | translate }}</option>
+        <option *ngFor="let p of partners" [value]="p.profileId">{{ p.fullName }}</option>
+      </select>
+      <p class="stories__hint" *ngIf="partnersLoaded && partners.length === 0">{{ 'customerApp.stories.noPartners' | translate }}</p>
+      <p class="field-error" *ngIf="form.controls.partnerProfileId.touched && form.controls.partnerProfileId.invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+    </div>
+    <div class="story-field">
+      <label for="ss-title">{{ 'customerApp.stories.storyTitle' | translate }} *</label>
+      <input id="ss-title" type="text" formControlName="title" class="form-control" [attr.maxlength]="titleMax" required />
+      <p class="field-error" *ngIf="form.controls.title.touched && form.controls.title.invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+    </div>
+    <div class="story-field">
+      <label for="ss-story">{{ 'customerApp.stories.storyText' | translate }} *</label>
+      <textarea id="ss-story" formControlName="story" class="form-control" rows="6" [attr.maxlength]="textMax" required></textarea>
+      <p class="stories__count">{{ storyLength }} / {{ textMax }}</p>
+      <p class="field-error" *ngIf="form.controls.story.touched && form.controls.story.invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+    </div>
+    <div class="story-form__actions">
+      <button type="button" class="btn-secondary" (click)="cancel()">{{ 'customerApp.profile.actions.cancel' | translate }}</button>
+      <button type="submit" class="btn-primary" [disabled]="saving">{{ 'customerApp.stories.submit' | translate }}</button>
+    </div>
+  </form>
+
+  <div class="stories-tabs" role="tablist">
+    <button *ngFor="let t of tabs" type="button" role="tab" class="stories-tab" [class.active]="tab === t" [attr.aria-selected]="tab === t" (click)="setTab(t)">
+      {{ 'customerApp.stories.tabs.' + t | translate }}
+    </button>
+  </div>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.stories.errors.load' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="load(0)">{{ 'customerApp.connections.retry' | translate }}</button>
+  </div>
+  <div class="cu-empty" *ngIf="!loading && !failed && items.length === 0">
+    <span class="cu-empty__icon"><i class="bi bi-hearts" aria-hidden="true"></i></span>
+    <p>{{ 'customerApp.stories.empty.' + tab | translate }}</p>
+  </div>
+
+  <div class="stories-grid" *ngIf="items.length > 0">
+    <article class="story" *ngFor="let s of items; trackBy: trackStory">
+      <header class="story__head">
+        <h3>{{ s.title }}</h3>
+        <span class="story__status" *ngIf="tab === 'mine'" [ngClass]="'story__status--' + tones[s.status]">{{ 'customerApp.stories.status.' + s.status | translate }}</span>
+      </header>
+      <p class="story__couple"><i class="bi bi-heart-fill" aria-hidden="true"></i> {{ s.submitterFullName }} &amp; {{ s.partnerFullName }}</p>
+      <p class="story__text">{{ s.story }}</p>
+      <p class="story__note" *ngIf="tab === 'mine' && s.status === 'REJECTED' && s.reviewNotes">{{ s.reviewNotes }}</p>
+      <span class="story__date">{{ s.createdAt | date: 'mediumDate' }}</span>
+    </article>
+  </div>
+
+  <button type="button" class="btn-secondary stories__more" *ngIf="hasMore" [disabled]="loading" (click)="load(page + 1)">{{ 'customerApp.notifications.loadMore' | translate }}</button>
+</section>

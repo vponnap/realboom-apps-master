@@ -1,0 +1,65 @@
+# A one-off run, for example the first load, a repair, or the confirmed reconcile that follows a dry run.
+# Copy it, change metadata.name (a Job name is unique) and args, then: kubectl apply -f job-manual.yaml
+#   first load of one model:     --job=uam-user-mongo --mode=FULL
+#   one month, re-read:          --job=uam-user-mongo --mode=DATE_RANGE --from=2026-03-01 --to=2026-04-01
+#   look without writing:        --job=uam-user-mongo --mode=FULL --dry-run
+#   delete stale documents:      --job=uam-user-mongo --mode=RECONCILE --confirm      (after reading a dry run)
+#   resume a failed run:         the same args plus the same --run-key=<key> as the failed run
+# Uses the ConfigMap and Secret of cronjob.yaml.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: railcab-search-sync-manual-20260101
+  labels:
+    app: railcab-search-sync
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 14400
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels:
+        app: railcab-search-sync
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sync
+          image: railcab-search-sync:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - --job=uam-user-mongo
+            - --mode=FULL
+            - --run-key=first-load-20260101
+          envFrom:
+            - configMapRef:
+                name: railcab-search-sync-config
+          env:
+            - name: SEARCHSYNC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: railcab-search-sync-secrets, key: searchsync-db-password}
+            - name: ELASTICSEARCH_USERNAME
+              valueFrom:
+                secretKeyRef: {name: railcab-search-sync-secrets, key: elasticsearch-username}
+            - name: ELASTICSEARCH_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: railcab-search-sync-secrets, key: elasticsearch-password}
+            - name: UAM_MONGODB_URI
+              valueFrom:
+                secretKeyRef: {name: railcab-search-sync-secrets, key: uam-mongodb-uri}
+          resources:
+            requests: {cpu: 250m, memory: 384Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}

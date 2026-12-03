@@ -1,0 +1,116 @@
+<div class="detail-dialog">
+  <div class="detail-header">
+    <div>
+      <h2>{{ profile.fullName }}, {{ age }}</h2>
+      <p class="detail-subtitle">{{ location }}</p>
+    </div>
+    <button type="button" class="row-action-btn" (click)="close()" [attr.aria-label]="'matrimonyOps.profileReview.detail.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  @if (profile.photoIds.length > 0) {
+    <div class="photo-strip">
+      @for (photoId of profile.photoIds; track photoId) {
+        <div class="photo-frame">
+          <app-secure-image [profileId]="profile.id" [photoId]="photoId"></app-secure-image>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="photo-strip photo-strip--empty">
+      <i class="bi bi-camera"></i>
+      <span>{{ 'matrimonyOps.profileReview.detail.noPhotos' | translate }}</span>
+    </div>
+  }
+
+  <div class="detail-section">
+    <h4><i class="bi bi-badge-vo"></i> {{ 'matrimonyOps.profileReview.detail.sections.basics' | translate }}</h4>
+    <div class="field-grid">
+      @for (row of basics; track row.label) {
+        @if (row.value) {
+          <div class="field-row">
+            <i class="bi" [class]="row.icon"></i>
+            <div>
+              <div class="field-label">{{ row.label }}</div>
+              <div class="field-value">{{ row.value }}</div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h4><i class="bi bi-mortarboard"></i> {{ 'matrimonyOps.profileReview.detail.sections.career' | translate }}</h4>
+    <div class="field-grid">
+      @for (row of careerAndLifestyle; track row.label) {
+        @if (row.value) {
+          <div class="field-row">
+            <i class="bi" [class]="row.icon"></i>
+            <div>
+              <div class="field-label">{{ row.label }}</div>
+              <div class="field-value">{{ row.value }}</div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (profile.aboutMe) {
+    <div class="detail-section">
+      <h4><i class="bi bi-chat-quote"></i> {{ 'matrimonyOps.profileReview.detail.sections.about' | translate }}</h4>
+      <p class="about-text">{{ profile.aboutMe }}</p>
+    </div>
+  }
+
+  @if (canViewPayments) {
+  <div class="detail-section">
+    <h4><i class="bi bi-receipt"></i> {{ 'matrimonyOps.profileReview.detail.sections.payments' | translate }}</h4>
+    @if (paymentsLoading) {
+      <div class="skeleton-bar" style="height: 12px; width: 60%"></div>
+    } @else if (payments.length === 0) {
+      <p class="about-text">{{ 'matrimonyOps.profileReview.detail.payments.none' | translate }}</p>
+    } @else {
+      @if (totalPaidLabel) {
+        <p class="payments-total">{{ totalPaidLabel }}</p>
+      }
+      <ul class="payments-list">
+        @for (payment of payments; track payment.id) {
+          <li>
+            <span class="payments-list__name">
+              {{ paymentName(payment) }}
+            </span>
+            <span class="payments-list__amount">{{ payment.amount | rouMoney }}</span>
+            <span class="status-pill" [class]="'status-' + payment.status.toLowerCase()">
+              {{ paymentStatusLabel(payment.status) }}
+            </span>
+            @if (payment.refund) {
+              <span class="status-pill status-refunded">{{ 'matrimonyOps.profileReview.detail.payments.refunded' | translate }}</span>
+            }
+            <span class="payments-list__date">{{ payment.createdAt | date: 'd MMM y' }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  }
+
+  <div class="detail-footer">
+    <span class="status-pill" [class]="'status-' + profile.reviewStatus.toLowerCase()">
+      {{ reviewStatusLabel }}
+    </span>
+
+    @if (profile.reviewStatus === 'PENDING_REVIEW' && canDecide) {
+      <div class="detail-actions">
+        <button *rouHasPrivilege="privileges.reject" type="button" class="btn-danger" [disabled]="acting" (click)="reject()">
+          <i class="bi bi-x-lg"></i> {{ 'matrimonyOps.profileReview.actions.reject' | translate }}
+        </button>
+        <button *rouHasPrivilege="privileges.approve" type="button" class="btn-primary" [disabled]="acting" (click)="approve()">
+          <i class="bi bi-check-lg"></i> {{ 'matrimonyOps.profileReview.actions.approve' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

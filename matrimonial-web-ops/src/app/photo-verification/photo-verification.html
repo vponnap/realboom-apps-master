@@ -1,0 +1,61 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.photoVerification.kicker' | translate"
+  [title]="'matrimonyOps.photoVerification.title' | translate"
+  [subtitle]="'matrimonyOps.photoVerification.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.photoVerification.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="photoVerification"></app-screen-help>
+
+@if (!loading && items.length === 0) {
+  <div class="card">
+    <div class="empty-state">
+      <i class="bi bi-images"></i>
+      <p>{{ 'matrimonyOps.photoVerification.empty' | translate }}</p>
+    </div>
+  </div>
+} @else {
+  <div class="photo-grid">
+    @for (item of items; track item.photoId) {
+      <div class="card photo-card">
+        <div class="photo-frame">
+          <app-secure-image [path]="'/ops/photos/' + item.photoId" [alt]="item.profileFullName"></app-secure-image>
+        </div>
+        <div class="photo-card-body">
+          <span class="photo-profile-name">{{ item.profileFullName }}</span>
+          <span class="photo-meta">{{ 'matrimonyOps.photoVerification.uploaded' | translate: { date: (item.createdAt | date: 'MMM d, y, h:mm a') } }}</span>
+          <div class="photo-actions" *rouHasPrivilege="[privileges.verify, privileges.reject]">
+            <button
+              *rouHasPrivilege="privileges.verify"
+              type="button"
+              class="btn-primary btn-sm"
+              [disabled]="actingOnPhotoId === item.photoId"
+              (click)="verify(item)"
+            >
+              @if (actingOnPhotoId === item.photoId) {
+                <span class="spinner-border spinner-border-sm"></span>
+              } @else {
+                <i class="bi bi-check-lg"></i> {{ 'matrimonyOps.photoVerification.verify' | translate }}
+              }
+            </button>
+            <button
+              *rouHasPrivilege="privileges.reject"
+              type="button"
+              class="btn-outline-danger btn-sm"
+              [disabled]="actingOnPhotoId === item.photoId"
+              (click)="reject(item)"
+            >
+              <i class="bi bi-x-lg"></i> {{ 'matrimonyOps.photoVerification.reject' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

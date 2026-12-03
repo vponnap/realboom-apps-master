@@ -1,0 +1,113 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.alerts.title' | translate"
+    [subtitle]="'adminWallet.alerts.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'walletAdminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate: 'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminAlerts"></app-screen-help>
+
+  <div class="wk-stats">
+    <div class="wk-stat">
+      <div class="wk-stat__icon" [ngClass]="open ? 'wk-stat__icon--orange' : 'wk-stat__icon--green'"><i class="bi" [ngClass]="open ? 'bi-bell' : 'bi-check2-circle'" aria-hidden="true"></i></div>
+      <div class="wk-stat__body">
+        <p class="wk-stat__label">{{ 'adminWallet.alerts.openCount' | translate }}</p>
+        <p class="wk-stat__value">{{ open | number }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading"><h2>{{ 'adminWallet.alerts.listTitle' | translate }}</h2></div>
+    </div>
+    <div class="table-surface__body">
+      <div class="list-filters">
+        <select id="alert-status" class="input" [(ngModel)]="status" (change)="load()" [attr.aria-label]="'adminWallet.alerts.show' | translate">
+          <option *ngFor="let s of statusFilters" [value]="s">{{ (s ? 'adminWallet.alerts.statuses.' + s : 'adminWallet.alerts.showAll') | translate }}</option>
+        </select>
+      </div>
+
+      <app-loading-state *ngIf="loading && !alerts.length"></app-loading-state>
+      <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+      <app-empty-state *ngIf="!loading && !errorMessage && !alerts.length" [message]="'adminWallet.alerts.empty' | translate"></app-empty-state>
+
+      <div class="table-frame" *ngIf="alerts.length">
+        <table class="table align-middle common-table mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'adminWallet.alerts.columns.type' | translate }}</th>
+              <th>{{ 'adminWallet.alerts.columns.what' | translate }}</th>
+              <th>{{ 'adminWallet.alerts.columns.raised' | translate }}</th>
+              <th>{{ 'adminWallet.alerts.columns.told' | translate }}</th>
+              <th>{{ 'adminWallet.alerts.columns.status' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of alerts; trackBy: trackById">
+              <td><span class="wk-chip" [ngClass]="a.status === 'OPEN' ? 'wk-chip--warning' : 'wk-chip--neutral'">{{ 'adminWallet.alerts.types.' + a.type | translate }}</span></td>
+              <td>{{ 'adminWallet.alerts.messages.' + a.type | translate: { who: (a.subjectRef | personName), amount: (a.amount | walletMoney), app: a.appCode } }}</td>
+              <td class="wk-nowrap">{{ a.createdAt | rouDate: 'medium' }}</td>
+              <td>
+                <span class="wk-chip" [ngClass]="a.notified ? 'wk-chip--success' : 'wk-chip--neutral'">{{ (a.notified ? 'adminWallet.alerts.toldYes' : 'adminWallet.alerts.toldNo') | translate }}</span>
+              </td>
+              <td>
+                <span class="wk-chip" [ngClass]="a.status === 'OPEN' ? 'wk-chip--warning' : 'wk-chip--success'">{{ 'adminWallet.alerts.statuses.' + a.status | translate }}</span>
+                <small class="d-block text-muted" *ngIf="a.acknowledgedBy">{{ 'adminWallet.alerts.seenBy' | translate: { name: (a.acknowledgedBy | personName) } }}</small>
+              </td>
+              <td class="text-end">
+                <ng-container *rouHasPrivilege="'WALLET_ADMIN_ALERT_ACKNOWLEDGEMENT_UPDATE'">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="a.status === 'OPEN'" (click)="acknowledge(a)">{{ 'adminWallet.alerts.acknowledge' | translate }}</button>
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-surface" *rouHasPrivilege="'WALLET_ADMIN_ALERT_SETTINGS_READ'">
+    <div class="table-surface__header"><div class="table-heading"><h2>{{ 'adminWallet.alerts.settingsTitle' | translate }}</h2></div></div>
+    <div class="table-surface__body">
+      <p class="wk-hint">{{ 'adminWallet.alerts.settingsHint' | translate }}</p>
+      <app-error-state *ngIf="settingsError" [message]="settingsError"></app-error-state>
+      <form class="wk-form-grid" (ngSubmit)="save()">
+        <div class="form-check form-switch wk-form-grid__wide">
+          <input id="alert-enabled" name="enabled" class="form-check-input" type="checkbox" role="switch" [(ngModel)]="enabled" [disabled]="!canSaveSettings" />
+          <label class="form-check-label" for="alert-enabled">{{ 'adminWallet.alerts.enabled' | translate }}</label>
+        </div>
+        <div>
+          <label class="form-label" for="alert-low">{{ 'adminWallet.alerts.lowFloat' | translate }}</label>
+          <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="alert-low" name="low" class="form-control text-end" inputmode="decimal" [(ngModel)]="lowFloat" [disabled]="!canSaveSettings" /></div>
+          <small class="text-muted">{{ 'adminWallet.alerts.lowFloatHint' | translate }}</small>
+        </div>
+        <div>
+          <label class="form-label" for="alert-large">{{ 'adminWallet.alerts.large' | translate }}</label>
+          <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="alert-large" name="large" class="form-control text-end" inputmode="decimal" [(ngModel)]="large" [disabled]="!canSaveSettings" /></div>
+          <small class="text-muted">{{ 'adminWallet.alerts.largeHint' | translate }}</small>
+        </div>
+        <div class="wk-form-grid__wide">
+          <label class="form-label" for="alert-recipients">{{ 'adminWallet.alerts.recipients' | translate }}</label>
+          <textarea id="alert-recipients" name="recipients" class="form-control" rows="3" [(ngModel)]="recipientsText" [disabled]="!canSaveSettings"
+                    [placeholder]="'adminWallet.alerts.recipientsPlaceholder' | translate"></textarea>
+          <small class="text-muted">{{ 'adminWallet.alerts.recipientsHint' | translate }}</small>
+          <small class="wk-field__error" role="alert" *ngIf="invalidRecipient">{{ 'adminWallet.alerts.invalidEmail' | translate: { email: invalidRecipient } }}</small>
+        </div>
+        <div class="wk-form-grid__wide wk-form-actions" *rouHasPrivilege="'WALLET_ADMIN_ALERT_SETTINGS_UPDATE'">
+          <button type="submit" class="btn btn-primary" [disabled]="!canSave"><i class="bi bi-check2" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

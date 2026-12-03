@@ -1,0 +1,86 @@
+# Test catalog of Rider_Web (the staff portal itself): one line per screen = one test case. The screens of the federated remotes (admin, wallet, reports, matrimony ops) are in their own catalogs.
+# screenKey is the screen's stable key in the RealBoom audit trail (area.screen, lower case, like system.qa): it is the id of the test
+# case and is never renamed (it is queryable history in the QA portal). Where a screen already has its SCREEN_KEY constant in
+# Rider_Web, use that exact value; for the others it is derived from the route and must be set to the real key when the screen gets one.
+# Add a new screen at the END with the next free tcId (never reuse or renumber a tcId), then run: node scripts/gen-screen-features.mjs
+# Columns: tcId (ROU_<APP>_<number>, the stable test case number), screenKey,path,labelKey (sidebar label in Rider_Web/src/app/layout/nav-items.constants.ts),area (the area tag: uam, wallet, matrimony, ...).
+tcId,screenKey,path,labelKey,area,access,idSource
+ROU_RW_001,today.overview,/today,nav.items.today,platform
+ROU_RW_002,home.dashboard,/home,nav.items.home,platform
+ROU_RW_003,payments.make_payment,/payments/make-payment,nav.items.makePayment,payment
+ROU_RW_004,access_management.organizations,/access-management/organizations,nav.items.organizations,uam
+ROU_RW_005,org_structure.builder,/org-structure/builder,nav.items.orgBuilder,uam
+ROU_RW_006,org_structure.chart,/org-structure/chart,nav.items.orgChart,uam
+ROU_RW_007,org_structure.import,/org-structure/import,nav.items.orgImport,uam
+ROU_RW_008,access_management.applications,/access-management/applications,nav.items.applications,uam
+ROU_RW_009,access_management.users,/access-management/users,nav.items.users,uam
+ROU_RW_010,access_management.roles,/access-management/roles,nav.items.roles,uam
+ROU_RW_011,access_management.clients,/access-management/clients,nav.items.apiClients,uam
+ROU_RW_012,access_management.security_policies,/access-management/security-policies,nav.items.securityPolicies,uam
+ROU_RW_013,org_structure.logins,/org-structure/logins,nav.items.orgLogins,uam
+ROU_RW_014,onboarding.forms,/onboarding-forms,nav.items.onboardingForms,onboarding
+ROU_RW_015,onboarding.reviews,/onboarding-reviews,nav.items.onboardingReviews,onboarding
+ROU_RW_016,onboarded_users.list,/onboarded-users,nav.items.onboardedUsers,onboarding
+ROU_RW_017,nms.templates,/nms-templates,nav.items.communicationTemplates,nms
+ROU_RW_018,nms.template_events,/nms-templates/events,nav.items.eventsAttributes,nms
+ROU_RW_019,document_management.document_types,/document-management/document-types,nav.items.documentTypes,platform
+ROU_RW_020,document_management.lifecycle,/document-management/lifecycle,nav.items.documentLifecycle,platform
+ROU_RW_021,system.coverage,/system/coverage,nav.items.codeCoverage,config
+ROU_RW_022,api_docs.overview,/api-docs,nav.items.apiDocs,platform
+ROU_RW_023,api_docs.javadoc,/api-docs/java-doc,nav.items.javaDocs,platform
+ROU_RW_024,service_registry.list,/service-registry,nav.items.serviceRegistry,platform
+ROU_RW_025,workflow.tasks,/workflow,nav.items.workflow,workflow
+ROU_RW_026,profile.overview,/profile,nav.items.myProfile,platform
+ROU_RW_027,system.qa,/system/qa,nav.items.qaAutomation,config
+ROU_RW_028,auth.change_password,/change-password,nav.items.changePassword,platform
+ROU_RW_029,home.my_bookings,/my-bookings,nav.items.myBookings,platform
+ROU_RW_030,notifications.inbox,/notifications,nav.items.notifications,platform
+ROU_RW_031,workspace.board,/workspace,nav.items.workspace,platform
+ROU_RW_032,qa.overview,/qa/overview,nav.items.qaOverview,config
+ROU_RW_033,qa.suite_regression,/qa/regression,nav.items.qaRegression,config
+ROU_RW_034,qa.suite_smoke,/qa/smoke,nav.items.qaSmoke,config
+ROU_RW_035,qa.failures,/qa/failures,nav.items.qaFailures,config
+ROU_RW_036,qa.executions_test_cases,/qa/executions/test-cases,nav.items.qaExecutionsTestCases,config
+ROU_RW_037,qa.executions_test_sets,/qa/executions/test-sets,nav.items.qaExecutionsTestSets,config
+ROU_RW_038,qa.executive_summary,/qa/executive-summary,nav.items.qaExecutiveSummary,config
+ROU_RW_039,qa.test_cases,/qa/test-cases,nav.items.qaTestCases,config
+ROU_RW_040,qa.test_sets,/qa/test-sets,nav.items.qaTestSets,config
+ROU_RW_041,qa.endpoint_inventory,/qa/endpoint-inventory,nav.items.qaEndpointInventory,config
+ROU_RW_042,qa.test_case_studio,/qa/test-case-studio,nav.items.qaTestCaseStudio,config
+ROU_RW_043,qa.test_case_studio_new,/qa/test-case-studio/new,nav.items.qaTestCaseStudio,config
+ROU_RW_044,access_management.user_detail,/access-management/users/{id},nav.items.users,uam,member,GET /api/v1/uam/users?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_045,access_management.user_edit,/access-management/users/{id}/edit,nav.items.users,uam,member,GET /api/v1/uam/users?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_046,access_management.role_edit,/access-management/roles/{id}/edit,nav.items.roles,uam,member,GET /api/v1/uam/roles?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_047,access_management.organization_edit,/access-management/organizations/{id}/edit,nav.items.organizations,uam,member,GET /api/v1/uam/organizations?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_048,access_management.application_edit,/access-management/applications/{id}/edit,nav.items.applications,uam,member,GET /api/v1/uam/applications?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_049,access_management.client_edit,/access-management/clients/{id}/edit,nav.items.apiClients,uam,member,GET /api/v1/uam/clients?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_050,access_management.security_policy_edit,/access-management/security-policies/{id}/edit,nav.items.securityPolicies,uam,member,GET /api/v1/uam/security-policies?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_051,access_management.notification_template_edit,/access-management/notification-templates/{id}/edit,nav.items.notificationTemplates,uam,member,GET /api/v1/uam/notification-templates?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_053,document_management.document_type_edit,/document-management/document-types/{id}/edit,nav.items.documentTypes,platform,member,GET /api/v1/dms/document-types?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_054,document_management.lifecycle_detail,/document-management/lifecycle/{id},nav.items.documentLifecycle,platform,member,GET /api/v1/dms/lifecycle/documents?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_055,qa.test_case_studio_edit,/qa/test-case-studio/{id},nav.items.qaTestCaseStudio,config,member,GET /api/v1/config/qa/studio/cases?page=0&size=1 | $.responseObject.items[0].id
+ROU_RW_056,qa.api_documents,/qa/api-documents,nav.items.qaApiDocuments,config,member,
+ROU_RW_057,food.admin,/food,nav.items.foodAdmin,platform
+ROU_RW_058,access_management.franchises,/access-management/franchises,nav.items.franchises,uam
+ROU_RW_059,access_management.my_franchises,/access-management/my-franchises,nav.items.myFranchises,uam
+ROU_RW_060,access_management.franchise_plans,/access-management/franchise-plans,nav.items.franchisePlans,uam
+ROU_RW_061,access_management.my_earnings,/access-management/my-earnings,nav.items.myEarnings,uam
+ROU_RW_062,access_management.my_payouts,/access-management/my-payouts,nav.items.myPayouts,uam
+ROU_RW_063,franchise.members,/access-management/franchise-members,nav.items.franchiseMembers,uam
+ROU_RW_064,access_management.application_access,/access-management/applications/{id}/access,nav.items.applications,uam,member,GET /api/v1/uam/applications?page=0&size=1 | $.responseObject.content[0].code
+ROU_RW_065,wallet.my-statement,/access-management/my-statement,nav.items.myWalletStatement,wallet
+ROU_RW_066,wallet.account-statement,/access-management/account-statement,nav.items.accountStatement,wallet
+ROU_RW_067,franchise.locations,/access-management/franchise-locations,nav.items.franchiseLocations,uam
+ROU_RW_068,franchise.package_templates,/access-management/franchise-packages,nav.items.franchisePackages,uam
+ROU_RW_069,wallet.my-float,/access-management/my-float,nav.items.myFloat,wallet
+ROU_RW_070,wallet.partner-floats,/access-management/partner-floats,nav.items.partnerFloats,wallet
+ROU_RW_071,public.track,/track,publicTrack.heading,ride,public
+ROU_RW_072,franchise.demand,/access-management/franchise-demand,nav.items.franchiseDemand,uam
+ROU_RW_073,access_management.organization_legal_profile,/access-management/organizations/{id}/legal-profile,nav.items.organizations,uam,member,GET /api/v1/uam/organizations?page=0&size=1 | $.responseObject.content[0].id
+ROU_RW_074,access_management.franchise_legal_profile,/access-management/franchises/{id}/legal-profile,nav.items.franchises,uam,member,GET /api/v1/franchise | $.responseObject[0].unitId
+ROU_RW_075,access_management.my_franchise_legal_profile,/access-management/my-franchises/{id}/legal-profile,nav.items.myFranchises,uam,member,GET /api/v1/franchise/mine | $.responseObject[0].unitId
+ROU_RW_076,access_management.franchise_onboarding,/access-management/franchises/{id}/onboarding,nav.items.franchises,uam,member,GET /api/v1/franchise | $.responseObject[0].unitId
+ROU_RW_077,access_management.my_franchise_onboarding,/access-management/my-franchises/{id}/onboarding,nav.items.myFranchises,uam,member,GET /api/v1/franchise/mine | $.responseObject[0].unitId
+ROU_RW_078,access_management.setup_checklist,/access-management/setup-checklist,nav.items.setupChecklist,uam
+ROU_RW_079,access_management.franchise_hierarchy,/access-management/franchises/{id}/hierarchy,nav.items.franchises,uam,member,GET /api/v1/franchise | $.responseObject[0].unitId
+ROU_RW_080,access_management.franchise_drivers,/access-management/franchises/{id}/drivers,nav.items.myFranchises,uam,member,GET /api/v1/franchise/mine | $.responseObject[0].unitId

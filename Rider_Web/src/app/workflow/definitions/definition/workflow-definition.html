@@ -1,0 +1,376 @@
+<div class="wd-bar">
+  <button type="button" class="btn-secondary" (click)="back()">
+    <i class="bi bi-arrow-left"></i> {{ 'workflow.definitions.back' | translate }}
+  </button>
+  <div class="wd-title" *ngIf="detail">
+    <strong>{{ detail.definition.name || key }}</strong>
+    <span class="wd-key">{{ key }}</span>
+  </div>
+  <label class="wd-version" *ngIf="detail && detail.versions.length > 0">
+    <span>{{ 'workflow.definitions.columns.version' | translate }}</span>
+    <rou-searchable-select [ngModel]="version" (ngModelChange)="selectVersion($event)" [allowOther]="false">
+      <rou-ss-option *ngFor="let v of detail.versions" [value]="v.version" [label]="'v' + v.version + (v.deployedAt ? ' · ' + (v.deployedAt | rouDate:'medium') : '')"></rou-ss-option>
+    </rou-searchable-select>
+  </label>
+</div>
+
+<p class="wd-state" *ngIf="isLoading && !detail">{{ 'workflow.loading' | translate }}</p>
+<p class="wd-state wd-state--error" *ngIf="loadError">{{ 'workflow.definitions.loadFailed' | translate }}</p>
+
+<ng-container *ngIf="detail">
+  <p class="wd-note" *ngIf="!isLatest">
+    <i class="bi bi-clock-history"></i> {{ 'workflow.definitions.oldVersion' | translate }}
+  </p>
+  <p class="wd-note" *ngIf="!canEdit">
+    <i class="bi bi-info-circle"></i> {{ 'workflow.definitions.readOnly' | translate }}
+  </p>
+
+  <div class="wd-grid">
+    <section class="wd-card">
+      <header class="wd-card__head">
+        <h3>{{ 'workflow.definitions.xmlTitle' | translate }}</h3>
+        <div class="wd-actions" *ngIf="canEdit && isLatest">
+          <button type="button" class="btn-secondary" (click)="discard()" [disabled]="!hasChanges || isBusy">
+            {{ 'workflow.definitions.discard' | translate }}
+          </button>
+          <ng-container *rouHasPrivilege="'WORKFLOW_DEFINITION_PREVIEW'">
+            <button type="button" class="btn-secondary" (click)="preview()" [disabled]="isBusy">
+              <i class="bi bi-eye"></i> {{ 'workflow.definitions.preview' | translate }}
+            </button>
+          </ng-container>
+          <ng-container *rouHasPrivilege="'WORKFLOW_DEFINITION_VALIDATE'">
+            <button type="button" class="btn-secondary" (click)="check()" [disabled]="isBusy || hasSlaErrors">
+              <i class="bi bi-check2-square"></i> {{ 'workflow.definitions.check' | translate }}
+            </button>
+          </ng-container>
+          <ng-container *rouHasPrivilege="requireApproval ? 'WORKFLOW_DEFINITION_PROPOSE' : 'WORKFLOW_DEFINITION_DEPLOY'">
+            <button type="button" class="btn-accent" (click)="deploy()" [disabled]="isBusy || !hasChanges || hasSlaErrors">
+              <i class="bi bi-cloud-upload"></i> {{ (requireApproval ? 'workflow.definitions.proposals.submit' : 'workflow.definitions.deploy') | translate }}
+            </button>
+          </ng-container>
+        </div>
+      </header>
+      <textarea class="wd-xml" spellcheck="false" [(ngModel)]="xml" [readonly]="!canEdit || !isLatest"></textarea>
+
+      <div class="wd-validation" *ngIf="validation">
+        <p class="wd-validation__ok" *ngIf="validation.valid"><i class="bi bi-check-circle"></i> {{ 'workflow.definitions.valid' | translate }}</p>
+        <ng-container *ngIf="!validation.valid">
+          <p class="wd-validation__bad"><i class="bi bi-exclamation-triangle"></i> {{ 'workflow.definitions.invalid' | translate }}</p>
+          <ul><li *ngFor="let error of validation.errors">{{ error }}</li></ul>
+        </ng-container>
+      </div>
+      <p class="wd-hint" *ngIf="canEdit && isLatest">{{ 'workflow.definitions.rulesHint' | translate }}</p>
+    </section>
+
+    <section class="wd-card">
+      <header class="wd-card__head">
+        <h3>{{ 'workflow.definitions.diagramTitle' | translate }}</h3>
+        <span class="wd-badge" *ngIf="previewing">{{ 'workflow.definitions.previewing' | translate }}</span>
+      </header>
+      <app-bpmn-graph-view [graph]="graph"></app-bpmn-graph-view>
+    </section>
+  </div>
+
+  <section class="wd-card wd-proposals" *ngIf="canEdit && proposals.length > 0">
+    <header class="wd-card__head">
+      <h3>{{ 'workflow.definitions.proposals.title' | translate }}</h3>
+    </header>
+    <ul class="wd-proposals__list">
+      <li class="wd-proposals__item" *ngFor="let p of proposals">
+        <div class="wd-proposals__head">
+          <span class="wd-badge" [class.wd-badge--pending]="p.status === 'PENDING'">{{ 'workflow.definitions.proposals.status.' + p.status | translate }}</span>
+          <span>{{ p.proposedAt | rouDate:'medium' }}</span>
+          <span>· {{ 'workflow.definitions.proposals.by' | translate: { name: personName(p.proposedBy) } }}</span>
+          <span *ngIf="p.decidedBy">· {{ 'workflow.definitions.proposals.decidedBy' | translate: { name: personName(p.decidedBy) } }}</span>
+          <span *ngIf="p.deployedVersion">· v{{ p.deployedVersion }}</span>
+        </div>
+        <p class="wd-proposals__note" *ngIf="p.note">{{ p.note }}</p>
+        <p class="wd-proposals__note wd-proposals__note--bad" *ngIf="p.decisionNote">{{ p.decisionNote }}</p>
+        <div class="wd-proposals__actions" *ngIf="p.status === 'PENDING'">
+          <button type="button" class="btn-secondary" (click)="viewProposal(p)" [disabled]="isBusy"><i class="bi bi-eye"></i> {{ 'workflow.definitions.proposals.view' | translate }}</button>
+          <ng-container *rouHasPrivilege="'WORKFLOW_DEFINITION_PROPOSAL_APPROVE'">
+            <button type="button" class="btn-accent" *ngIf="p.proposedBy !== myId" (click)="approveProposal(p)" [disabled]="isBusy"><i class="bi bi-check2-circle"></i> {{ 'workflow.definitions.proposals.approve' | translate }}</button>
+          </ng-container>
+          <ng-container *rouHasPrivilege="'WORKFLOW_DEFINITION_PROPOSAL_REJECT'">
+            <button type="button" class="btn-secondary" *ngIf="p.proposedBy !== myId" (click)="rejectProposal(p)" [disabled]="isBusy"><i class="bi bi-x-circle"></i> {{ 'workflow.definitions.proposals.reject' | translate }}</button>
+          </ng-container>
+          <ng-container *rouHasPrivilege="'WORKFLOW_DEFINITION_PROPOSAL_WITHDRAW'">
+            <button type="button" class="btn-secondary" *ngIf="p.proposedBy === myId" (click)="withdrawProposal(p)" [disabled]="isBusy"><i class="bi bi-arrow-counterclockwise"></i> {{ 'workflow.definitions.proposals.withdraw' | translate }}</button>
+          </ng-container>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wd-card wd-log" *ngIf="detail.versions.length > 0">
+    <header class="wd-card__head">
+      <h3>{{ 'workflow.definitions.changeLog.title' | translate }}</h3>
+      <ng-container *rouHasPrivilege="'WORKFLOW_DEFINITION_MIGRATE'">
+        <button type="button" class="btn-secondary" *ngIf="canEdit && isLatest && detail.versions.length > 1"
+                (click)="migrateRunning()" [disabled]="isBusy" [title]="'workflow.definitions.migrate.hint' | translate">
+          <i class="bi bi-arrow-right-circle"></i> {{ 'workflow.definitions.migrate.button' | translate }}
+        </button>
+      </ng-container>
+    </header>
+    <div class="wd-log__migration" *ngIf="migrationResult && migrationResult.problems.length > 0">
+      <strong>{{ 'workflow.definitions.migrate.problems' | translate: { count: migrationResult.problems.length } }}</strong>
+      <ul>
+        <li *ngFor="let p of migrationResult.problems">
+          <a [routerLink]="['/workflow', 'instances', p.instanceId]">v{{ p.fromVersion }} · {{ p.instanceId }}</a>: {{ p.reasons.join('; ') }}
+        </li>
+      </ul>
+    </div>
+    <ol class="wd-log__list">
+      <li class="wd-log__item" *ngFor="let v of detail.versions">
+        <div class="wd-log__head">
+          <strong>v{{ v.version }}</strong>
+          <span>{{ v.deployedAt | rouDate:'medium' }}</span>
+          <span>· {{ deployer(v) }}</span>
+          <button type="button" class="wd-link" *ngIf="v.version !== version" (click)="selectVersion(v.version)">{{ 'workflow.definitions.changeLog.open' | translate }}</button>
+          <span class="wd-badge" *ngIf="v.version === version">{{ 'workflow.definitions.changeLog.viewing' | translate }}</span>
+          <span *ngIf="v.approvedBy">· {{ 'workflow.definitions.proposals.approvedBy' | translate: { name: personName(v.approvedBy) } }}</span>
+        </div>
+        <p class="wd-log__note" *ngIf="v.note">{{ v.note }}</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wd-card wd-sla">
+    <header class="wd-card__head">
+      <h3>{{ 'workflow.definitions.sla.title' | translate }}</h3>
+      <span class="wd-sla__count" *ngIf="steps.length > 0">{{ steps.length }}</span>
+    </header>
+
+    <div class="wd-sla__banner">
+      <i class="bi bi-info-circle"></i>
+      <div>
+        <p>{{ 'workflow.definitions.who.hint' | translate }}</p>
+        <p>{{ 'workflow.definitions.sla.hint' | translate }}</p>
+      </div>
+    </div>
+
+    <p class="wd-state" *ngIf="steps.length === 0">{{ 'workflow.definitions.sla.empty' | translate }}</p>
+
+    <ol class="wd-steps" *ngIf="steps.length > 0">
+      <li class="wd-step" *ngFor="let step of steps; let i = index; trackBy: trackByStep">
+        <div class="wd-step__head">
+          <span class="wd-step__num">{{ i + 1 }}</span>
+          <div class="wd-step__title">
+            <strong>{{ step.name }}</strong>
+            <span class="wd-key">{{ step.id }}</span>
+          </div>
+          <span class="wd-step__badge" [class.wd-step__badge--set]="step.amount !== null || step.custom">
+            <i class="bi bi-stopwatch"></i>
+            <ng-container *ngIf="step.amount !== null">{{ step.amount }} {{ slaUnitKeyPrefix + step.unit | translate }}</ng-container>
+            <ng-container *ngIf="step.amount === null && !step.custom">{{ 'workflow.definitions.sla.none' | translate }}</ng-container>
+            <ng-container *ngIf="step.custom">{{ step.custom }}</ng-container>
+          </span>
+        </div>
+
+        <div class="wd-step__body">
+          <div class="wd-field wd-field--wide">
+            <span class="wd-field__label"><i class="bi bi-diagram-3"></i> {{ 'workflow.definitions.who.modeLabel' | translate }}</span>
+            <div class="wd-seg" role="radiogroup">
+              <button type="button" class="wd-seg__btn" role="radio" *ngFor="let m of assignModes"
+                      [class.wd-seg__btn--on]="mode(step) === m" [attr.aria-checked]="mode(step) === m"
+                      [disabled]="!canEdit || !isLatest" (click)="setMode(step, m)">
+                {{ assignModeKeyPrefix + m | translate }}
+              </button>
+            </div>
+          </div>
+
+          <div class="wd-field wd-field--wide" *ngIf="mode(step) === 'PERSON'">
+            <span class="wd-field__label"><i class="bi bi-person"></i> {{ 'workflow.definitions.who.assignee' | translate }}</span>
+            <select class="input" [ngModel]="step.assignee || ''" (ngModelChange)="setAssignee(step, $event)"
+                    [disabled]="!canEdit || !isLatest">
+              <option value="">{{ 'workflow.definitions.who.noAssignee' | translate }}</option>
+              <option *ngIf="step.assignee && !label(userOptions, step.assignee)" [value]="step.assignee">{{ step.assignee }}</option>
+              <option *ngFor="let u of userOptions" [value]="u.value">{{ u.label }}</option>
+            </select>
+          </div>
+
+          <div class="wd-field wd-field--wide" *ngIf="mode(step) === 'USERS'">
+            <span class="wd-field__label"><i class="bi bi-person-lines-fill"></i> {{ 'workflow.definitions.who.users' | translate }}</span>
+            <div class="wd-chips" *ngIf="step.candidateUsers.length > 0">
+              <span class="wd-chip" *ngFor="let u of step.candidateUsers">
+                {{ label(userOptions, u) }}
+                <button type="button" *ngIf="canEdit && isLatest" [attr.aria-label]="'workflow.definitions.who.remove' | translate"
+                        (click)="removeWho(step, 'candidateUsers', u)"><i class="bi bi-x-lg"></i></button>
+              </span>
+            </div>
+            <rou-searchable-select
+              *ngIf="canEdit && isLatest"
+              [ngModel]="''"
+              (ngModelChange)="addWho(step, 'candidateUsers', $event)"
+              [allowOther]="false"
+              [placeholder]="'workflow.definitions.who.addUser' | translate">
+              <rou-ss-option *ngFor="let u of remaining(userOptions, step.candidateUsers)" [value]="u.value" [label]="u.label"></rou-ss-option>
+            </rou-searchable-select>
+          </div>
+
+          <div class="wd-field wd-field--wide" *ngIf="mode(step) === 'ROLES'">
+            <span class="wd-field__label"><i class="bi bi-people"></i> {{ 'workflow.definitions.who.roles' | translate }}</span>
+            <div class="wd-chips" *ngIf="rolesOf(step).length > 0">
+              <span class="wd-chip" *ngFor="let g of rolesOf(step)">
+                {{ label(roleOptions, g) }}
+                <button type="button" *ngIf="canEdit && isLatest" [attr.aria-label]="'workflow.definitions.who.remove' | translate"
+                        (click)="removeWho(step, 'candidateGroups', g)"><i class="bi bi-x-lg"></i></button>
+              </span>
+            </div>
+            <rou-searchable-select
+              *ngIf="canEdit && isLatest"
+              [ngModel]="''"
+              (ngModelChange)="addWho(step, 'candidateGroups', $event)"
+              [allowOther]="false"
+              [placeholder]="'workflow.definitions.who.addRole' | translate">
+              <rou-ss-option *ngFor="let r of remaining(roleOptions, step.candidateGroups)" [value]="r.value" [label]="r.label"></rou-ss-option>
+            </rou-searchable-select>
+          </div>
+
+          <div class="wd-field wd-field--wide" *ngIf="mode(step) === 'DEPARTMENTS'">
+            <span class="wd-field__label"><i class="bi bi-diagram-3"></i> {{ 'workflow.definitions.who.departments' | translate }}</span>
+            <div class="wd-chips" *ngIf="departmentsOf(step).length > 0">
+              <span class="wd-chip" *ngFor="let d of departmentsOf(step)">
+                {{ label(departmentOptions, d) }}
+                <button type="button" *ngIf="canEdit && isLatest" [attr.aria-label]="'workflow.definitions.who.remove' | translate"
+                        (click)="removeWho(step, 'candidateGroups', d)"><i class="bi bi-x-lg"></i></button>
+              </span>
+            </div>
+            <rou-searchable-select
+              *ngIf="canEdit && isLatest"
+              [ngModel]="''"
+              (ngModelChange)="addWho(step, 'candidateGroups', $event)"
+              [allowOther]="false"
+              [placeholder]="'workflow.definitions.who.addDepartment' | translate">
+              <rou-ss-option *ngFor="let d of remaining(departmentOptions, step.candidateGroups)" [value]="d.value" [label]="d.label"></rou-ss-option>
+            </rou-searchable-select>
+          </div>
+
+          <div class="wd-field wd-field--wide">
+            <span class="wd-field__label"><i class="bi bi-bell"></i> {{ 'workflow.definitions.notify.label' | translate }}</span>
+            <div class="wd-seg wd-seg--multi">
+              <button type="button" class="wd-seg__btn" *ngFor="let c of notifyChannels"
+                      [class.wd-seg__btn--on]="channelOn(step, c)" [attr.aria-pressed]="channelOn(step, c)"
+                      [disabled]="!canEdit || !isLatest" (click)="toggleChannel(step, c)">
+                {{ notifyChannelKeyPrefix + c | translate }}
+              </button>
+            </div>
+            <span class="wd-field__note">
+              <ng-container *ngIf="step.notifyChannels === null">{{ 'workflow.definitions.notify.usingDefault' | translate }}</ng-container>
+              <ng-container *ngIf="step.notifyChannels !== null && step.notifyChannels.length === 0">{{ 'workflow.definitions.notify.off' | translate }}</ng-container>
+              <button type="button" class="wd-link" *ngIf="step.notifyChannels !== null && canEdit && isLatest" (click)="useDefaultChannels(step)">
+                {{ 'workflow.definitions.notify.reset' | translate }}
+              </button>
+            </span>
+          </div>
+
+          <div class="wd-field wd-field--wide">
+            <span class="wd-field__label"><i class="bi bi-exclamation-triangle"></i> {{ 'workflow.definitions.notify.escalate' | translate }}</span>
+            <div class="wd-chips" *ngIf="step.escalateTo.length > 0">
+              <span class="wd-chip" *ngFor="let u of step.escalateTo">
+                {{ label(userOptions, u) }}
+                <button type="button" *ngIf="canEdit && isLatest" [attr.aria-label]="'workflow.definitions.who.remove' | translate"
+                        (click)="removeWho(step, 'escalateTo', u)"><i class="bi bi-x-lg"></i></button>
+              </span>
+            </div>
+            <rou-searchable-select
+              *ngIf="canEdit && isLatest"
+              [ngModel]="''"
+              (ngModelChange)="addWho(step, 'escalateTo', $event)"
+              [allowOther]="false"
+              [placeholder]="'workflow.definitions.notify.addEscalation' | translate">
+              <rou-ss-option *ngFor="let u of remaining(userOptions, step.escalateTo)" [value]="u.value" [label]="u.label"></rou-ss-option>
+            </rou-searchable-select>
+          </div>
+
+          <div class="wd-field">
+            <span class="wd-field__label"><i class="bi bi-alarm"></i> {{ 'workflow.definitions.notify.remindBefore' | translate }}</span>
+            <div class="wd-field__pair">
+              <input class="input" type="number" step="1" inputmode="numeric"
+                     [class.input--invalid]="reminderInvalid(step, 'remindBefore')"
+                     [attr.min]="reminderLimit('remindBefore', reminderUnit(step, 'remindBefore')).min"
+                     [attr.max]="reminderLimit('remindBefore', reminderUnit(step, 'remindBefore')).max"
+                     [ngModel]="reminderAmount(step, 'remindBefore')"
+                     (ngModelChange)="setReminder(step, 'remindBefore', $event, reminderUnit(step, 'remindBefore'))"
+                     [placeholder]="'workflow.definitions.notify.noReminder' | translate"
+                     [disabled]="!canEdit || !isLatest" />
+              <rou-searchable-select
+                [ngModel]="reminderUnit(step, 'remindBefore')"
+                (ngModelChange)="setReminder(step, 'remindBefore', reminderAmount(step, 'remindBefore'), $event)"
+                [disabled]="!canEdit || !isLatest"
+                [allowOther]="false">
+                <rou-ss-option *ngFor="let u of slaUnits" [value]="u" [label]="slaUnitKeyPrefix + u | translate"></rou-ss-option>
+              </rou-searchable-select>
+            </div>
+            <span class="wd-field__error" *ngIf="reminderInvalid(step, 'remindBefore')">
+              {{ 'workflow.definitions.sla.range' | translate: { min: reminderLimit('remindBefore', reminderUnit(step, 'remindBefore')).min, max: reminderLimit('remindBefore', reminderUnit(step, 'remindBefore')).max, unit: (slaUnitKeyPrefix + reminderUnit(step, 'remindBefore') | translate) } }}
+            </span>
+          </div>
+
+          <div class="wd-field">
+            <span class="wd-field__label"><i class="bi bi-arrow-repeat"></i> {{ 'workflow.definitions.notify.repeatEvery' | translate }}</span>
+            <div class="wd-field__pair">
+              <input class="input" type="number" step="1" inputmode="numeric"
+                     [class.input--invalid]="reminderInvalid(step, 'repeatEvery')"
+                     [attr.min]="reminderLimit('repeatEvery', reminderUnit(step, 'repeatEvery')).min"
+                     [attr.max]="reminderLimit('repeatEvery', reminderUnit(step, 'repeatEvery')).max"
+                     [ngModel]="reminderAmount(step, 'repeatEvery')"
+                     (ngModelChange)="setReminder(step, 'repeatEvery', $event, reminderUnit(step, 'repeatEvery'))"
+                     [placeholder]="'workflow.definitions.notify.once' | translate"
+                     [disabled]="!canEdit || !isLatest" />
+              <rou-searchable-select
+                [ngModel]="reminderUnit(step, 'repeatEvery')"
+                (ngModelChange)="setReminder(step, 'repeatEvery', reminderAmount(step, 'repeatEvery'), $event)"
+                [disabled]="!canEdit || !isLatest"
+                [allowOther]="false">
+                <rou-ss-option *ngFor="let u of slaUnits" [value]="u" [label]="slaUnitKeyPrefix + u | translate"></rou-ss-option>
+              </rou-searchable-select>
+            </div>
+            <span class="wd-field__error" *ngIf="reminderInvalid(step, 'repeatEvery')">
+              {{ 'workflow.definitions.sla.range' | translate: { min: reminderLimit('repeatEvery', reminderUnit(step, 'repeatEvery')).min, max: reminderLimit('repeatEvery', reminderUnit(step, 'repeatEvery')).max, unit: (slaUnitKeyPrefix + reminderUnit(step, 'repeatEvery') | translate) } }}
+            </span>
+          </div>
+
+          <div class="wd-field">
+            <span class="wd-field__label"><i class="bi bi-person-up"></i> {{ 'workflow.definitions.notify.reassignOnOverdue' | translate }}</span>
+            <select class="input" [ngModel]="step.reassignOnOverdue || ''" (ngModelChange)="setReassign(step, $event)"
+                    [disabled]="!canEdit || !isLatest">
+              <option value="">{{ 'workflow.definitions.notify.noReassign' | translate }}</option>
+              <option *ngIf="step.reassignOnOverdue && !label(userOptions, step.reassignOnOverdue)" [value]="step.reassignOnOverdue">{{ step.reassignOnOverdue }}</option>
+              <option *ngFor="let u of userOptions" [value]="u.value">{{ u.label }}</option>
+            </select>
+          </div>
+
+          <div class="wd-field">
+            <span class="wd-field__label"><i class="bi bi-stopwatch"></i> {{ 'workflow.definitions.sla.amount' | translate }}</span>
+            <ng-container *ngIf="!step.custom; else customSla">
+              <div class="wd-field__pair">
+                <input class="input" type="number" step="1" inputmode="numeric"
+                       [class.input--invalid]="slaDraft[step.id] !== undefined"
+                       [attr.min]="limit(displayUnit(step)).min" [attr.max]="limit(displayUnit(step)).max"
+                       [ngModel]="displayAmount(step)" (ngModelChange)="setSla(step, $event, displayUnit(step))"
+                       [placeholder]="'workflow.definitions.sla.none' | translate"
+                       [attr.aria-label]="'workflow.definitions.sla.amount' | translate"
+                       [disabled]="!canEdit || !isLatest" />
+                <rou-searchable-select
+                  [ngModel]="displayUnit(step)"
+                  (ngModelChange)="setSla(step, displayAmount(step), $event)"
+                  [ariaLabel]="'workflow.definitions.sla.unit' | translate"
+                  [disabled]="!canEdit || !isLatest"
+                  [allowOther]="false">
+                  <rou-ss-option *ngFor="let u of slaUnits" [value]="u" [label]="slaUnitKeyPrefix + u | translate"></rou-ss-option>
+                </rou-searchable-select>
+              </div>
+              <span class="wd-field__error" *ngIf="slaDraft[step.id] !== undefined">
+                {{ 'workflow.definitions.sla.range' | translate: { min: limit(displayUnit(step)).min, max: limit(displayUnit(step)).max, unit: (slaUnitKeyPrefix + displayUnit(step) | translate) } }}
+              </span>
+            </ng-container>
+            <ng-template #customSla>
+              <span class="wd-field__custom">{{ 'workflow.definitions.sla.custom' | translate: { value: step.custom } }}</span>
+            </ng-template>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </section>
+</ng-container>

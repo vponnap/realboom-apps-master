@@ -1,0 +1,92 @@
+<rou-page-header
+  [kicker]="'onboardingSubmissions.title' | translate"
+  [title]="displayName"
+  [subtitle]="subtitle"
+  [loading]="isLoading"
+  [loadingLabel]="'shared.pageHeader.loading' | translate">
+</rou-page-header>
+
+<rou-screen-help screen="onboardedUserDetail"></rou-screen-help>
+
+<div class="detail-toolbar">
+  <button type="button" class="btn-secondary" routerLink="/onboarded-users">
+    <i class="bi bi-arrow-left"></i> {{ 'onboardingSubmissions.back' | translate }}
+  </button>
+  <button type="button" class="btn-secondary" *ngIf="submission?.workflowInstanceId"
+          [routerLink]="['/workflow', 'instances', submission?.workflowInstanceId]">
+    <i class="bi bi-clock-history"></i> {{ 'onboardingReviews.history' | translate }}
+  </button>
+  <ng-container *rouHasPrivilege="'RIDER_ONBOARDING_ADMIN_ACCESS'">
+    <button type="button" class="btn-accent" *ngIf="canRetryProvisioning" [disabled]="isRetrying" (click)="retryProvisioning()">
+      <i class="bi bi-arrow-repeat"></i> {{ 'onboardingSubmissions.retry.button' | translate }}
+    </button>
+  </ng-container>
+</div>
+
+<mat-tab-group class="table-surface" animationDuration="150ms">
+
+  <mat-tab [label]="'onboardingSubmissions.tabs.overview' | translate">
+    <div class="table-surface__body" *ngIf="submission as s">
+      <div class="detail-grid">
+        <div class="detail-item"><span class="label">{{ 'onboardingSubmissions.columns.type' | translate }}</span><strong>{{ 'onboardingSubmissions.types.' + s.typeCode | translate }}</strong></div>
+        <div class="detail-item"><span class="label">{{ 'onboardingSubmissions.columns.status' | translate }}</span><strong>{{ 'onboardingSubmissions.statuses.' + s.status | translate }}</strong></div>
+        <div class="detail-item"><span class="label">{{ 'onboardingSubmissions.schemaVersion' | translate }}</span><span>v{{ s.schemaVersion }}</span></div>
+        <div class="detail-item"><span class="label">{{ 'onboardingSubmissions.columns.submitted' | translate }}</span><span>{{ date(s.createdAt) }}</span></div>
+        <div class="detail-item"><span class="label">{{ 'onboardingSubmissions.updated' | translate }}</span><span>{{ date(s.updatedAt) }}</span></div>
+        <div class="detail-item" *ngIf="s.reference"><span class="label">{{ 'onboardingSubmissions.columns.reference' | translate }}</span><strong class="mono">{{ s.reference }}</strong></div>
+        <div class="detail-item"><span class="label">{{ 'onboardingSubmissions.submissionId' | translate }}</span><span class="mono">{{ s.id }}</span></div>
+        <div class="detail-item"><span class="label">{{ 'onboardingSubmissions.accountId' | translate }}</span><span class="mono">{{ s.subjectId || '—' }}</span></div>
+      </div>
+      <div class="detail-rounds" *ngIf="s.previousWorkflowInstanceIds?.length">
+        <span class="label">{{ 'onboardingSubmissions.earlierRounds' | translate }}</span>
+        <a class="detail-rounds__link" *ngFor="let id of s.previousWorkflowInstanceIds; let i = index"
+           [routerLink]="['/workflow', 'instances', id]">
+          <i class="bi bi-clock-history"></i> {{ 'onboardingSubmissions.round' | translate: { n: i + 1 } }}
+        </a>
+      </div>
+      <div class="detail-reason" *ngIf="s.returnReason">
+        <span class="label">{{ 'onboardingSubmissions.returnReason' | translate }}</span>
+        <p>{{ s.returnReason }}</p>
+      </div>
+      <div class="detail-reason" *ngIf="s.rejectionReason">
+        <span class="label">{{ 'onboardingSubmissions.reason' | translate }}</span>
+        <p>{{ s.rejectionReason }}</p>
+      </div>
+    </div>
+  </mat-tab>
+
+  <mat-tab [label]="'onboardingSubmissions.tabs.documents' | translate">
+    <div class="table-surface__body">
+      <rou-common-table
+        [columns]="documentColumns"
+        [rows]="documents"
+        [isLoading]="isLoading"
+        [emptyMessage]="'onboardingSubmissions.documents.empty' | translate">
+        <ng-template #rowActions let-row>
+          <button type="button" class="row-action-btn" *ngIf="row.documentId && row.stored !== false" [title]="'onboardingSubmissions.documents.view' | translate" (click)="openDocument(row)">
+            <i class="bi bi-eye"></i>
+          </button>
+        </ng-template>
+      </rou-common-table>
+    </div>
+  </mat-tab>
+
+  <mat-tab [label]="'onboardingSubmissions.tabs.answers' | translate">
+    <div class="table-surface__body">
+      <rou-common-table
+        [columns]="answerColumns"
+        [rows]="answerRows"
+        [isLoading]="isLoading"
+        [showActionsColumn]="false"
+        [emptyMessage]="'onboardingSubmissions.noAnswers' | translate">
+      </rou-common-table>
+    </div>
+  </mat-tab>
+
+  <mat-tab [label]="'workspace.recordNotes.title' | translate">
+    <div class="table-surface__body">
+      <app-record-notes [refType]="recordType" [refId]="submissionId"></app-record-notes>
+    </div>
+  </mat-tab>
+
+</mat-tab-group>

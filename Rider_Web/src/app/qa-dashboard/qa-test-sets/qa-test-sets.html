@@ -1,0 +1,62 @@
+<app-qa-header [title]="'qaDashboard.testSets.title' | translate" [subtitle]="'qaDashboard.testSets.subtitle' | translate"
+               [workspace]="workspace" [loading]="isLoading" (workspaceChange)="setWorkspace($event)" (refresh)="reload()">
+</app-qa-header>
+
+<ng-container *rouHasPrivilege="privileges.testSetList">
+  <div class="qa-sets-bar qa-no-print">
+    <ng-container *rouHasPrivilege="privileges.testSetCreate">
+      <button type="button" class="btn-accent qa-create" (click)="openCreate()">
+        <i class="bi bi-plus-lg"></i> {{ 'qaDashboard.testSets.create' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <p class="qa-state qa-state--error" role="alert" *ngIf="hasError">{{ 'qaDashboard.loadFailed' | translate }}</p>
+  <p class="qa-state" *ngIf="isLoading && !loaded && !hasError">{{ 'qaDashboard.loading' | translate }}</p>
+  <p class="qa-state qa-empty" *ngIf="!isLoading && !hasError && loaded && testSets.length === 0">{{ 'qaDashboard.testSets.empty' | translate }}</p>
+
+  <div class="table-surface" *ngIf="testSets.length > 0">
+    <div class="table-surface__body">
+      <div class="qa-table-wrap">
+        <table class="common-table qa-table qa-sets">
+          <thead>
+            <tr>
+              <th>{{ 'qaDashboard.columns.testSet' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.suite' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.tagExpression' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.description' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.updated' | translate }}</th>
+              <th class="qa-no-print">{{ 'qaDashboard.columns.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let set of testSets; trackBy: trackBySet" class="qa-set-row">
+              <td class="qa-name">{{ set.name }}</td>
+              <td>{{ suiteLabel(set.suite) }}</td>
+              <td class="qa-mono">{{ set.tagExpression }}</td>
+              <td>{{ summary(set.description) || '—' }}</td>
+              <td>{{ set.updatedAt | rouDate:'medium' }}</td>
+              <td class="qa-no-print">
+                <span class="qa-actions">
+                  <ng-container *rouHasPrivilege="privileges.testSetRun">
+                    <button type="button" class="btn-secondary qa-run" (click)="openRun(set)" [disabled]="busyId !== null">
+                      <i class="bi bi-play-fill"></i> {{ 'qaDashboard.testSets.run' | translate }}
+                    </button>
+                  </ng-container>
+                  <ng-container *rouHasPrivilege="privileges.testSetUpdate">
+                    <button type="button" class="btn-secondary qa-edit" (click)="openEdit(set)" [disabled]="busyId !== null"
+                            [attr.aria-label]="'qaDashboard.testSets.edit' | translate"><i class="bi bi-pencil"></i></button>
+                  </ng-container>
+                  <ng-container *rouHasPrivilege="privileges.testSetDelete">
+                    <button type="button" class="btn-secondary qa-delete" (click)="confirmDelete(set)" [disabled]="busyId !== null"
+                            [attr.aria-label]="'qaDashboard.testSets.delete' | translate"><i class="bi bi-trash"></i></button>
+                  </ng-container>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ng-container>

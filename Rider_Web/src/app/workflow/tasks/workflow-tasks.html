@@ -1,0 +1,123 @@
+<input #fileInput type="file" class="wf-file-input" hidden (change)="onAttachmentChosen($event)" />
+<div class="table-surface">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: total } }}</span>
+    </div>
+    <button type="button" class="table-create-btn" (click)="load()" [disabled]="isLoading">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'workflow.refresh' | translate }}
+    </button>
+  </div>
+
+  <div class="table-surface__body">
+    <div class="list-filters">
+      <rou-searchable-select
+        class="wf-view"
+        [(ngModel)]="view"
+        (ngModelChange)="applyFilters()"
+        [ariaLabel]="'workflow.tasks.view' | translate"
+        [allowOther]="false">
+        <rou-ss-option *ngFor="let v of views" [value]="v" [label]="viewKeyPrefix + v | translate"></rou-ss-option>
+      </rou-searchable-select>
+      <input class="input wf-search" type="search" [placeholder]="'workflow.tasks.search' | translate" [(ngModel)]="q" (keyup.enter)="applyFilters()" />
+      <input class="input" type="text" [placeholder]="'workflow.tasks.stepFilter' | translate" [(ngModel)]="step" (keyup.enter)="applyFilters()" />
+      <input class="input wf-date" type="date" [(ngModel)]="createdFrom" [max]="createdTo || null" (ngModelChange)="applyFilters()" [attr.aria-label]="'workflow.tasks.createdFrom' | translate" [title]="'workflow.tasks.createdFrom' | translate" />
+      <input class="input wf-date" type="date" [(ngModel)]="createdTo" [min]="createdFrom || null" (ngModelChange)="applyFilters()" [attr.aria-label]="'workflow.tasks.createdTo' | translate" [title]="'workflow.tasks.createdTo' | translate" />
+      <input class="input" type="text" [placeholder]="'workflow.tasks.processKey' | translate" [(ngModel)]="processKey" (keyup.enter)="applyFilters()" />
+      <input class="input" type="text" [placeholder]="'workflow.tasks.subjectType' | translate" [(ngModel)]="subjectType" (keyup.enter)="applyFilters()" />
+      <button type="button" class="btn-accent" (click)="applyFilters()"><i class="bi bi-funnel"></i> {{ 'shared.listPage.filter' | translate }}</button>
+      <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'shared.listPage.clear' | translate }}</button>
+    </div>
+
+    <p class="wf-state" *ngIf="isLoading && tasks.length === 0">{{ 'workflow.loading' | translate }}</p>
+    <p class="wf-state wf-state--error" *ngIf="hasError">{{ 'workflow.tasks.loadFailed' | translate }}</p>
+    <p class="wf-state" *ngIf="!isLoading && !hasError && tasks.length === 0">{{ 'workflow.tasks.empty' | translate }}</p>
+
+    <div class="wf-table-wrap" *ngIf="tasks.length > 0">
+      <table class="common-table">
+        <thead>
+          <tr>
+            <th>{{ 'workflow.tasks.columns.step' | translate }}</th>
+            <th>{{ 'workflow.tasks.columns.assignee' | translate }}</th>
+            <th>{{ 'workflow.tasks.columns.process' | translate }}</th>
+            <th>{{ 'workflow.tasks.columns.subject' | translate }}</th>
+            <th>{{ 'workflow.tasks.columns.instance' | translate }}</th>
+            <th>{{ 'workflow.tasks.columns.created' | translate }}</th>
+            <th>{{ 'workflow.tasks.columns.due' | translate }}</th>
+            <th class="text-end"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of tasks; trackBy: trackByTask">
+            <td>
+              {{ task.taskName || task.taskKey || task.taskId }}
+              <div class="wf-sub wf-mono">{{ task.taskId }}</div>
+            </td>
+            <td>
+              <ng-container *ngIf="task.assignee; else offered">
+                <span class="wf-pill wf-pill--mine" *ngIf="isMine(task); else other">{{ 'workflow.tasks.you' | translate }}</span>
+                <ng-template #other><span class="wf-mono">{{ task.assignee }}</span></ng-template>
+              </ng-container>
+              <ng-template #offered>
+                <span class="wf-pill">{{ 'workflow.tasks.unassigned' | translate }}</span>
+                <div class="wf-sub" *ngIf="task.candidateUsers?.length">{{ 'workflow.tasks.offeredUsers' | translate: { names: offeredUsers(task) } }}</div>
+                <div class="wf-sub" *ngIf="offeredRoles(task)">{{ 'workflow.tasks.offeredRoles' | translate: { names: offeredRoles(task) } }}</div>
+                <div class="wf-sub" *ngIf="offeredDepartments(task)">{{ 'workflow.tasks.offeredDepartments' | translate: { names: offeredDepartments(task) } }}</div>
+                <div class="wf-sub" *ngIf="!task.candidateUsers?.length && !task.candidateGroups?.length">{{ 'workflow.tasks.openToAll' | translate }}</div>
+              </ng-template>
+            </td>
+            <td>{{ task.processKey }}</td>
+            <td>{{ subjectOf(task) }}</td>
+            <td class="wf-mono">{{ task.processInstanceId }}</td>
+            <td>{{ task.createdAt ? (task.createdAt | rouDate:'medium') : '—' }}</td>
+            <td>
+              <ng-container *ngIf="task.dueDate; else noSla">
+                {{ task.dueDate | rouDate:'medium' }}
+                <span class="wf-pill wf-pill--overdue" *ngIf="task.overdue">{{ 'workflow.tasks.overdue' | translate }}</span>
+              </ng-container>
+              <ng-template #noSla><span class="wf-sub">{{ 'workflow.tasks.noSla' | translate }}</span></ng-template>
+            </td>
+            <td class="text-end wf-actions">
+              <ng-container *rouHasPrivilege="'WORKFLOW_TASK_REASSIGN'">
+                <button type="button" class="row-action-btn" *ngIf="canReassign(task)" [title]="'workflow.tasks.reassign' | translate"
+                        [disabled]="claimingId === task.taskId" (click)="openReassign(task)">
+                  <i class="bi bi-person-up"></i>
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'WORKFLOW_TASK_RELEASE'">
+                <button type="button" class="row-action-btn" *ngIf="canRelease(task)" [title]="'workflow.tasks.release' | translate"
+                        [disabled]="claimingId === task.taskId" (click)="release(task)">
+                  <i class="bi bi-box-arrow-left"></i>
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'WORKFLOW_TASK_ATTACHMENT_CREATE'">
+                <button type="button" class="row-action-btn" [title]="'workflow.tasks.attach' | translate"
+                        [disabled]="claimingId === task.taskId" (click)="pickAttachment(task, fileInput)">
+                  <i class="bi bi-paperclip"></i>
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'WORKFLOW_TASK_COMMENT_CREATE'">
+                <button type="button" class="row-action-btn" [title]="'workflow.tasks.addComment' | translate" (click)="openComment(task)">
+                  <i class="bi bi-chat-left-text"></i>
+                </button>
+              </ng-container>
+              <button type="button" class="row-action-btn" [title]="'workflow.tasks.viewInstance' | translate" (click)="viewInstance(task)">
+                <i class="bi bi-eye"></i>
+              </button>
+              <ng-container *rouHasPrivilege="'WORKFLOW_TASK_CLAIM'">
+                <button type="button" class="btn-secondary btn-sm" *ngIf="!task.assignee" (click)="claim(task)" [disabled]="claimingId === task.taskId">
+                  <i class="bi bi-person-check"></i> {{ 'workflow.tasks.claim' | translate }}
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'WORKFLOW_TASK_COMPLETE'">
+                <button type="button" class="btn-accent btn-sm" (click)="openComplete(task)" [disabled]="completingId === task.taskId">
+                  <i class="bi bi-check2-circle"></i> {{ 'workflow.tasks.complete' | translate }}
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

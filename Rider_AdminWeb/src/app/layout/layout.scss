@@ -1,0 +1,90 @@
+/* Top route progress bar */
+.route-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  background: transparent;
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #D4A017, #ffaa00);
+    border-radius: 0 2px 2px 0;
+    transition: none;
+    box-shadow: 0 0 8px rgba(212, 160, 23, 0.6);
+  }
+
+  &.active::after {
+    animation: route-progress 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes route-progress {
+  0%   { width: 0;    opacity: 1; }
+  60%  { width: 85%;  opacity: 1; }
+  100% { width: 100%; opacity: 0; }
+}
+
+.layout-wrapper {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .5);
+  z-index: 40;
+  display: none;
+
+  @media (max-width: 768px) {
+    display: block;
+  }
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  // margin-left: 256px;
+  transition: margin-left .3s ease;
+
+  &.sidebar-collapsed {
+    margin-left: 64px;
+  }
+
+  @media (max-width: 768px) {
+    margin-left: 0 !important;
+  }
+}
+
+.page-content {
+  flex: 1;
+  padding: 1.5rem;
+  overflow: auto;
+
+  > * {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  @media (max-width: 576px) {
+    padding: 1rem;
+  }
+}
+
+// Ensure gradient background shows through content area
+.page-content {
+  background: transparent;
+}
+

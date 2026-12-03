@@ -1,0 +1,131 @@
+<main class="login-page">
+  <rou-language-switcher></rou-language-switcher>
+
+  <section class="login-card" [attr.aria-label]="i18n.ariaLabel | translate: { appName: branding.appName }">
+    <div class="login-brand">
+      <div class="login-logo-box">
+        <img
+          [src]="branding.logoImagePath"
+          [alt]="i18n.logoAlt | translate: { appName: branding.appName }"
+          class="login-logo"
+        />
+      </div>
+      <div class="login-brand-text">
+        <h1>{{ branding.appName }}</h1>
+        <p>{{ branding.tagline }}</p>
+      </div>
+    </div>
+
+    <div class="login-heading">
+      <h2>{{ (step === 'mfa' ? i18n.mfaTitle : i18n.title) | translate }}</h2>
+      <p>{{ (step === 'mfa' ? i18n.mfaDescription : i18n.subtitle) | translate: { appName: branding.appName } }}</p>
+    </div>
+
+    <div
+      *ngIf="notice"
+      class="login-notice"
+      [class.login-notice--warning]="notice.tone === 'warning'"
+      role="status"
+      data-testid="login-notice"
+    >
+      <i class="bi" [class.bi-info-circle]="notice.tone === 'info'" [class.bi-shield-exclamation]="notice.tone === 'warning'" aria-hidden="true"></i>
+      <span>{{ notice.key | translate: { appName: branding.appName } }}</span>
+    </div>
+
+    <div *ngIf="errorMessage" class="login-error" role="alert" data-testid="login-error">
+      <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <ng-container *ngIf="step === 'credentials'">
+        <div class="field-group">
+          <label class="label" for="login-username">{{ i18n.usernameLabel | translate }} <span aria-hidden="true">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-person input-icon" aria-hidden="true"></i>
+            <input
+              id="login-username"
+              type="text"
+              formControlName="username"
+              class="input with-icon"
+              autocomplete="username"
+              required
+              [placeholder]="i18n.usernamePlaceholder | translate"
+              [attr.aria-invalid]="usernameCtrl.touched && usernameCtrl.invalid"
+              aria-describedby="login-username-error"
+            />
+          </div>
+          <p id="login-username-error" class="field-error" *ngIf="usernameCtrl.touched && usernameCtrl.hasError('required')">
+            {{ i18n.usernameRequired | translate }}
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label class="label" for="login-password">{{ i18n.passwordLabel | translate }} <span aria-hidden="true">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-lock input-icon" aria-hidden="true"></i>
+            <input
+              id="login-password"
+              [type]="hidePassword ? 'password' : 'text'"
+              formControlName="password"
+              class="input with-icon with-suffix"
+              autocomplete="current-password"
+              required
+              [placeholder]="i18n.passwordPlaceholder | translate"
+              [attr.aria-invalid]="passwordCtrl.touched && passwordCtrl.invalid"
+              aria-describedby="login-password-error"
+            />
+            <button
+              type="button"
+              class="input-suffix-btn"
+              (click)="hidePassword = !hidePassword"
+              [attr.aria-pressed]="!hidePassword"
+              [attr.aria-label]="(hidePassword ? i18n.passwordShow : i18n.passwordHide) | translate"
+              [title]="(hidePassword ? i18n.passwordShow : i18n.passwordHide) | translate"
+            >
+              <i class="bi" [class.bi-eye]="hidePassword" [class.bi-eye-slash]="!hidePassword" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="login-password-error" class="field-error" *ngIf="passwordCtrl.touched && passwordCtrl.hasError('required')">
+            {{ i18n.passwordRequired | translate }}
+          </p>
+        </div>
+      </ng-container>
+
+      <div class="field-group" *ngIf="step === 'mfa'">
+        <label class="label" for="login-totp">{{ i18n.totpLabel | translate }} <span aria-hidden="true">*</span></label>
+        <div class="input-wrapper">
+          <i class="bi bi-shield-lock input-icon" aria-hidden="true"></i>
+          <input
+            id="login-totp"
+            type="text"
+            formControlName="totpCode"
+            class="input with-icon totp-input"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            placeholder="123456"
+            required
+            [attr.maxlength]="totpLength"
+            [attr.aria-invalid]="totpCtrl.touched && totpCtrl.invalid"
+            aria-describedby="login-totp-error"
+          />
+        </div>
+        <p id="login-totp-error" class="field-error" *ngIf="totpCtrl.touched && totpCtrl.invalid">
+          {{ i18n.totpInvalid | translate: { count: totpLength } }}
+        </p>
+      </div>
+
+      <button type="submit" class="login-submit" [disabled]="loading" [attr.aria-busy]="loading">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ (loading ? i18n.signingIn : step === 'mfa' ? i18n.verify : i18n.signIn) | translate }}
+      </button>
+
+      <button *ngIf="step === 'mfa'" type="button" class="text-button back-button" [disabled]="loading" (click)="backToCredentials()">
+        <i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i>
+        {{ i18n.back | translate }}
+      </button>
+    </form>
+  </section>
+
+  <span class="powered-by">{{ branding.poweredBy }}</span>
+</main>

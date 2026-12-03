@@ -1,0 +1,12 @@
+SELECT 'CREATE DATABASE rider_ride OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_ride')\gexec
+SELECT 'CREATE DATABASE rider_dispatch OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_dispatch')\gexec
+SELECT 'CREATE DATABASE rider_payment OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_payment')\gexec
+SELECT 'CREATE DATABASE rider_pricing OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_pricing')\gexec
+SELECT 'CREATE DATABASE rider_customer OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_customer')\gexec
+SELECT 'CREATE DATABASE rider_driver_earnings OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_driver_earnings')\gexec
+SELECT 'CREATE DATABASE rider_workflow OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_workflow')\gexec
+SELECT 'CREATE DATABASE railcab_nms OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'railcab_nms')\gexec
+SELECT 'CREATE DATABASE railcab_uam OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'railcab_uam')\gexec
+SELECT 'CREATE DATABASE railcab_dms OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'railcab_dms')\gexec
+SELECT 'CREATE DATABASE rider_wallet OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_wallet')\gexec
+SELECT 'CREATE DATABASE rider_franchise OWNER rider' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'rider_franchise')\gexec

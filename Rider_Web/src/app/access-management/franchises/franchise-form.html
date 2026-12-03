@@ -1,0 +1,226 @@
+<div class="ffp">
+  <div class="ffp__header">
+    <button type="button" class="ffp__back" [title]="'shared.adminCrud.backToList' | translate" (click)="cancel()">
+      <i class="bi bi-arrow-left-short"></i>
+    </button>
+    <div class="ffp__heading">
+      <h1>{{ titleKey | translate }}<ng-container *ngIf="franchise"> &middot; {{ franchise.code }}</ng-container></h1>
+      <nav class="ffp__crumbs">
+        <span>{{ 'nav.sections.accessManagement' | translate }}</span>
+        <i class="bi bi-chevron-right"></i>
+        <a (click)="cancel()">{{ 'nav.items.franchises' | translate }}</a>
+        <i class="bi bi-chevron-right"></i>
+        <span class="ffp__crumbs-current">{{ titleKey | translate }}</span>
+      </nav>
+    </div>
+    <span class="ffp__dirty" *ngIf="hasPendingChanges()">{{ 'shared.adminCrud.unsavedChanges' | translate }}</span>
+  </div>
+
+  <p class="ffp__muted" *ngIf="isLoading">{{ 'accessManagement.franchises.loading' | translate }}</p>
+  <p class="ffp__error" *ngIf="loadFailed" role="alert">{{ 'accessManagement.franchises.errorMessage' | translate }}</p>
+
+  <!-- Open a franchise: the owner, then each application with its fee and its agent places -->
+  <section class="table-surface" *ngIf="!isLoading && !loadFailed && isNew">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'shared.adminCrud.details' | translate: { entity: ('accessManagement.franchises.entity' | translate) } }}</span>
+      </div>
+    </div>
+    <div class="table-surface__body">
+      <div class="ffp__grid">
+        <p class="ffp__hint ffp__field--wide">{{ 'accessManagement.franchises.ownerHint' | translate }}</p>
+
+        <div class="ffp__field">
+          <label for="owner-name">{{ 'accessManagement.franchises.ownerName' | translate }}<em class="ffp__req">*</em></label>
+          <input id="owner-name" class="input" type="text" maxlength="200" [(ngModel)]="form.ownerName" name="ownerName"
+                 [class.is-invalid]="!!openErrors.ownerName" (input)="clearOpenError('ownerName')" />
+          <small class="ffp__error" role="alert" data-testid="owner-name-error" *ngIf="openErrors.ownerName">{{ openErrors.ownerName }}</small>
+        </div>
+        <div class="ffp__field">
+          <label for="owner-email">{{ 'accessManagement.franchises.ownerEmail' | translate }}<em class="ffp__req">*</em></label>
+          <input id="owner-email" class="input" type="email" maxlength="200" [(ngModel)]="form.ownerEmail" name="ownerEmail"
+                 [class.is-invalid]="!!openErrors.ownerEmail" (input)="clearOpenError('ownerEmail')" />
+          <small class="ffp__error" role="alert" data-testid="owner-email-error" *ngIf="openErrors.ownerEmail">{{ openErrors.ownerEmail }}</small>
+        </div>
+        <!-- The phone control also reports a change when it is redrawn; only a keystroke (the input event bubbling up) clears the message. -->
+        <div class="ffp__field" (input)="clearOpenError('ownerPhone')">
+          <rou-phone-number-input [(ngModel)]="form.ownerPhone" name="ownerPhone" #ownerPhone="ngModel"
+                                  [label]="'accessManagement.franchises.ownerPhone' | translate"></rou-phone-number-input>
+          <small class="ffp__error" role="alert" data-testid="owner-phone-error" *ngIf="openErrors.ownerPhone">{{ openErrors.ownerPhone }}</small>
+        </div>
+
+        <h2 class="ffp__section ffp__field--wide">{{ 'accessManagement.franchises.applicationsTitle' | translate }}</h2>
+        <p class="ffp__hint ffp__field--wide">{{ 'accessManagement.franchises.agentLimitHint' | translate }}</p>
+
+        <div class="ffp__field--wide">
+          <div class="franchise-terms franchise-terms--plans" *ngFor="let row of form.rows; let i = index">
+            <rou-searchable-select
+              [options]="applicationLabels(optionsFor(i))"
+              [ngModel]="applicationLabelOf(row.applicationCode)"
+              (valueChange)="pickApplication(row, $event)"
+              [ngModelOptions]="{ standalone: true }"
+              [allowOther]="false"
+              [inputId]="'app' + i"
+              [placeholder]="'accessManagement.franchises.chooseApplication' | translate"
+              [ariaLabel]="'accessManagement.franchises.application' | translate">
+            </rou-searchable-select>
+            <rou-searchable-select
+              [(ngModel)]="row.planKey"
+              (ngModelChange)="onPlanChange(row)"
+              [name]="'plan' + i"
+              [disabled]="plansFor(row).length === 0"
+              [blockedHint]="row.applicationCode ? null : ('accessManagement.franchises.regionChooseApplication' | translate)"
+              [showUnavailableNotice]="false"
+              [ariaLabel]="'accessManagement.franchises.region' | translate"
+              [allowOther]="false"
+              [placeholder]="(plansFor(row).length ? 'accessManagement.franchises.regionCustom' : 'accessManagement.franchises.regionNone') | translate">
+              <rou-ss-option *ngFor="let plan of plansFor(row)" [value]="planKey(plan)" [label]="planLabel(plan)"></rou-ss-option>
+            </rou-searchable-select>
+            <input class="input" type="number" min="1" [(ngModel)]="row.agentLimit" [disabled]="!!row.planKey" [name]="'limit' + i"
+                   [placeholder]="'accessManagement.franchises.agentLimit' | translate" [title]="'accessManagement.franchises.agentLimitHint' | translate" />
+            <rou-amount-input class="fee-amount" valueMode="number" [showLabel]="false" [label]="'accessManagement.franchises.fee' | translate"
+                              [currency]="currencyOf(row)" [(ngModel)]="row.fee" [disabled]="!!row.planKey" [name]="'fee' + i"></rou-amount-input>
+            <button type="button" class="row-action-btn danger" *ngIf="form.rows.length > 1" [title]="'accessManagement.franchises.removeRow' | translate" (click)="removeRow(i)">
+              <i class="bi bi-x-lg"></i>
+            </button>
+            <div class="franchise-place" style="grid-column: 1 / -1" *ngIf="row.applicationCode && canPickPlaces">
+              <label>{{ 'accessManagement.franchises.place' | translate }}<span *ngIf="placeRequired(row.applicationCode)"> *</span>
+                <app-location-picker [countryCode]="placeCountry" [franchiseScoped]="franchisePlaceOptions" (selected)="onPlacePicked(row, $event)"></app-location-picker>
+              </label>
+              <p class="franchise-hint">{{ 'accessManagement.franchises.placeHint' | translate }}</p>
+              <p class="franchise-hint" *ngIf="placeRequired(row.applicationCode)">{{ 'accessManagement.franchises.placeRequiredHint' | translate }}</p>
+              <p class="franchise-hint" *ngIf="row.placeNote">{{ placeNoteText(row) }}</p>
+            </div>
+            <p class="franchise-state franchise-state--error" style="grid-column: 1 / -1"
+               *ngIf="row.applicationCode && !canPickPlaces && placeRequired(row.applicationCode)">{{ 'accessManagement.franchises.placeNoAccess' | translate }}</p>
+            <ng-container *ngTemplateOutlet="packageSection; context: { $implicit: row, prefix: 'open' + i }"></ng-container>
+          </div>
+          <button type="button" class="btn-secondary" (click)="addRow()"><i class="bi bi-plus"></i> {{ 'accessManagement.franchises.addApplicationRow' | translate }}</button>
+        </div>
+
+        <div class="ffp__actions">
+          <button type="button" class="btn-accent" [disabled]="saving" (click)="submitOpening(ownerPhone.invalid === true)">{{ 'accessManagement.franchises.submit' | translate }}</button>
+          <button type="button" class="btn-secondary" [disabled]="saving" (click)="cancel()">{{ 'accessManagement.franchises.cancel' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manage a franchise: the terms of each of its applications, and more applications -->
+  <section class="table-surface" *ngIf="!isLoading && !loadFailed && franchise as owned">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'accessManagement.franchises.applicationsTitle' | translate }}</span>
+        <span class="franchise-badge">{{ statusLabel(owned.status) }}</span>
+        <ng-container *rouHasPrivilege="privileges.setStatus">
+          <button type="button" *ngFor="let target of statusTargets(owned)" class="btn-secondary" [disabled]="changingStatus"
+                  [attr.data-testid]="'status-' + target" (click)="changeStatus(target)">
+            {{ statusActionLabel(target) }}
+          </button>
+        </ng-container>
+      </div>
+      <div class="franchise-usage">
+        {{ 'accessManagement.franchises.usage' | translate: { used: owned.totalAgentCount, limit: owned.totalAgentLimit } }}
+        <span class="usage-bar"><span [style.width.%]="usagePercent(owned.totalAgentCount, owned.totalAgentLimit)"></span></span>
+      </div>
+    </div>
+    <div class="table-surface__body">
+      <rou-common-table
+        [columns]="columns"
+        [rows]="owned.applications"
+        [emptyMessage]="'accessManagement.franchises.emptyApplications' | translate">
+        <ng-template rouCell="applicationCode" let-application>{{ nameOf(application.applicationCode) }}</ng-template>
+        <ng-template rouCell="locationName" let-application>
+          <ng-container *ngIf="application.locationName">{{ application.locationName }}</ng-container>
+          <span *ngIf="!application.locationName && !canPickPlaces">&mdash;</span>
+          <app-location-picker *ngIf="!application.locationName && canPickPlaces" [franchiseScoped]="franchisePlaceOptions"
+                               [countryCode]="placeCountry" (selected)="onEditPlacePicked(edits[application.applicationCode], $event)"></app-location-picker>
+          <small class="franchise-hint" *ngIf="!application.locationName && placeRequired(application.applicationCode)">{{ 'accessManagement.franchises.placeMissing' | translate }}</small>
+        </ng-template>
+        <ng-template rouCell="agentLimit" let-application>
+          <input class="input" type="number" min="1" [(ngModel)]="edits[application.applicationCode].agentLimit" [name]="'edit-limit-' + application.applicationCode"
+                 [attr.aria-label]="'accessManagement.franchises.agentLimit' | translate" />
+          <small class="franchise-hint">{{ 'accessManagement.franchises.usage' | translate: { used: application.agentCount, limit: application.agentLimit } }}</small>
+        </ng-template>
+        <ng-template rouCell="fee" let-application>
+          <rou-amount-input class="fee-amount" valueMode="number" [showLabel]="false" [label]="'accessManagement.franchises.fee' | translate"
+                            [currency]="currencyOf(edits[application.applicationCode])" [(ngModel)]="edits[application.applicationCode].fee"
+                            [name]="'edit-fee-' + application.applicationCode"></rou-amount-input>
+        </ng-template>
+        <ng-template #rowActions let-application>
+          <ng-container *rouHasPrivilege="privileges.updateApplication">
+            <button type="button" class="btn-accent" [disabled]="saving" (click)="saveTerms(application)">{{ 'accessManagement.franchises.save' | translate }}</button>
+          </ng-container>
+        </ng-template>
+      </rou-common-table>
+
+      <div class="franchise-terms" *ngIf="addable().length > 0">
+        <ng-container *rouHasPrivilege="privileges.addApplication">
+          <rou-searchable-select
+            [options]="applicationLabels(addable())"
+            [ngModel]="applicationLabelOf(newApplication.applicationCode)"
+            (valueChange)="pickNewApplication($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [allowOther]="false"
+            inputId="newApplication"
+            [placeholder]="'accessManagement.franchises.chooseApplication' | translate"
+            [ariaLabel]="'accessManagement.franchises.application' | translate">
+          </rou-searchable-select>
+          <input class="input" type="number" min="1" [(ngModel)]="newApplication.agentLimit" name="newLimit" [placeholder]="'accessManagement.franchises.agentLimit' | translate" />
+          <rou-amount-input class="fee-amount" valueMode="number" [showLabel]="false" [label]="'accessManagement.franchises.fee' | translate"
+                            [currency]="currencyOf(newApplication)" [(ngModel)]="newApplication.fee" name="newFee"></rou-amount-input>
+          <div class="franchise-place" style="grid-column: 1 / -1" *ngIf="newApplication.applicationCode && canPickPlaces">
+            <label>{{ 'accessManagement.franchises.place' | translate }}<span *ngIf="placeRequired(newApplication.applicationCode)"> *</span>
+              <app-location-picker [countryCode]="placeCountry" [franchiseScoped]="franchisePlaceOptions" (selected)="onPlacePicked(newApplication, $event)"></app-location-picker>
+            </label>
+            <p class="franchise-hint">{{ 'accessManagement.franchises.placeHint' | translate }}</p>
+            <p class="franchise-hint" *ngIf="placeRequired(newApplication.applicationCode)">{{ 'accessManagement.franchises.placeRequiredHint' | translate }}</p>
+            <p class="franchise-hint" *ngIf="newApplication.placeNote">{{ placeNoteText(newApplication) }}</p>
+          </div>
+          <p class="franchise-state franchise-state--error" style="grid-column: 1 / -1"
+             *ngIf="newApplication.applicationCode && !canPickPlaces && placeRequired(newApplication.applicationCode)">{{ 'accessManagement.franchises.placeNoAccess' | translate }}</p>
+          <ng-container *ngTemplateOutlet="packageSection; context: { $implicit: newApplication, prefix: 'new' }"></ng-container>
+          <button type="button" class="btn-accent" [disabled]="saving" (click)="addApplication()">{{ 'accessManagement.franchises.addApplication' | translate }}</button>
+        </ng-container>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Package template picker, explicit commission and referral of one application row. Needs the privileges the service checks too. -->
+<ng-template #packageSection let-row let-prefix="prefix">
+  <div class="package-section" style="grid-column: 1 / -1" *ngIf="row.applicationCode">
+    <ng-container *rouHasPrivilege="[packagePrivileges.list, packagePrivileges.read]">
+      <label>{{ 'accessManagement.franchisePackages.template' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="row.templateId"
+          (ngModelChange)="onTemplateChange(row)"
+          [name]="prefix + 'Template'"
+          [disabled]="templatesFor(row).length === 0"
+          [showUnavailableNotice]="false"
+          [allowOther]="false"
+          [placeholder]="(templatesFor(row).length ? 'accessManagement.franchisePackages.noTemplate' : 'accessManagement.franchisePackages.noTemplates') | translate">
+          <rou-ss-option *ngFor="let template of templatesFor(row)" [value]="template.id" [label]="template.name"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <ng-container *ngIf="chosenTemplate(row)">
+        <p class="franchise-hint">{{ templatePlansText(row) }}</p>
+        <p class="franchise-hint">{{ 'accessManagement.franchisePackages.templateHint' | translate }}</p>
+      </ng-container>
+    </ng-container>
+    <ng-container *rouHasPrivilege="packagePrivileges.commissionCreate">
+      <label class="inline-check">
+        <input type="checkbox" [(ngModel)]="row.customCommission" [name]="prefix + 'CustomCommission'" />
+        {{ 'accessManagement.franchisePackages.customCommission' | translate }}
+      </label>
+      <app-franchise-lines-editor *ngIf="row.customCommission" [lines]="row.commissionLines" [idPrefix]="prefix + 'Line'" [currency]="currencyOf(row)"></app-franchise-lines-editor>
+    </ng-container>
+    <ng-container *rouHasPrivilege="packagePrivileges.referralCreate">
+      <label class="inline-check">
+        <input type="checkbox" [(ngModel)]="row.customReferral" (ngModelChange)="onCustomReferralChange(row)" [name]="prefix + 'CustomReferral'" />
+        {{ 'accessManagement.franchisePackages.customReferral' | translate }}
+      </label>
+      <app-franchise-referral-editor *ngIf="row.customReferral && row.referral" [referral]="row.referral" [idPrefix]="prefix + 'Ref'" [currency]="currencyOf(row)"></app-franchise-referral-editor>
+    </ng-container>
+  </div>
+</ng-template>

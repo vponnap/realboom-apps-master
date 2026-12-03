@@ -1,0 +1,148 @@
+<div class="page">
+  @if (loading()) {
+    <div class="card">Loading...</div>
+  } @else {
+    <div class="page-head">
+      <div class="page-title-row">
+        <span class="page-icon"><mat-icon>article</mat-icon></span>
+        <div><h1>{{ title() }}</h1><p class="muted">{{ subtitle() }}</p></div>
+      </div>
+      <button mat-stroked-button (click)="edit()"><mat-icon>edit</mat-icon>Edit</button>
+    </div>
+    <mat-tab-group
+      ><mat-tab label="Overview"
+        ><div class="detail-layout">
+          @if (heroImage()) {
+            <section class="hero card"><img [src]="heroImage()" [alt]="title()" /><div><span>Record overview</span><h2>{{ title() }}</h2><p>{{ subtitle() }}</p></div></section>
+          }
+          @if (hasLocation()) {
+            <a class="location-card card" [href]="locationUrl()" target="_blank" rel="noopener"><mat-icon>location_on</mat-icon><div><small>Service location</small><strong>{{ data()["locationLabel"] }}</strong><span>Open in Google Maps</span></div></a>
+          }
+          <div class="card grid">
+          @for (item of entries(); track item[0]) {
+            <div class="detail-item">
+              <small>{{ label(item[0]) }}</small>
+              @if (isImage(item[0], item[1])) {
+                <img class="detail-image" [src]="item[1]" [alt]="label(item[0])" />
+              } @else if (isObject(item[1])) {
+                <div class="value-list">@for (value of objectEntries(item[1]); track value[0]) { <span><small>{{ label(value[0]) }}</small><strong>{{ display(value[1]) }}</strong></span> }</div>
+              } @else if (isCurrency(item[0])) {
+                <p class="emphasis">{{ currency(item[1]) }}</p>
+              } @else if (isDate(item[0], item[1])) {
+                <p>{{ date(item[1]) }}</p>
+              } @else if (isStatus(item[0], item[1])) {
+                <p><span class="detail-status" [class.positive]="stateClass(item[1]) === 'positive'" [class.negative]="stateClass(item[1]) === 'negative'">{{ display(item[1]) }}</span></p>
+              } @else {
+                <p>{{ display(item[1]) }}</p>
+              }
+            </div>
+          }
+          </div>
+        </div></mat-tab
+      >
+      @if (resource === "restaurants") {
+        <mat-tab label="Menu"
+          ><p class="card">
+            Open Food Items to review this restaurant's current menu and availability.
+          </p></mat-tab
+        ><mat-tab label="Orders"
+          ><p class="card">
+            Open Orders to review fulfilment activity for this restaurant.
+          </p></mat-tab
+        ><mat-tab label="Performance"
+          ><p class="card">
+            Performance data is available in Analytics and Reports.
+          </p></mat-tab
+        >
+      }
+      @if (resource === "customers") {
+        <mat-tab label="Orders & payments"
+          ><p class="card">
+            Open Orders or Payments to review this customer's activity.
+          </p></mat-tab
+        >
+      }
+      @if (resource === "orders") {
+        <mat-tab label="Status timeline"
+          ><div class="card">
+            <mat-form-field
+              ><mat-label>Next status</mat-label
+              ><mat-select [formControl]="status">
+                @for (value of orderStatuses; track value) {
+                  <mat-option [value]="value">{{ value }}</mat-option>
+                }
+              </mat-select></mat-form-field
+            ><button mat-flat-button color="primary" (click)="orderStatus()">
+              Update status</button
+            ><mat-form-field
+              ><mat-label>Delivery partner</mat-label
+              ><mat-select [formControl]="partner">@for (item of partners(); track item["deliveryPartnerId"]) { <mat-option [value]="item['deliveryPartnerId']">{{ item["name"] }} · {{ item["vehicleNumber"] }}</mat-option> }</mat-select></mat-form-field
+            ><button mat-stroked-button (click)="assign()">
+              Assign delivery
+            </button>
+          </div></mat-tab
+        >
+      }
+      @if (resource === "payments") {
+        <mat-tab label="Refund"
+          ><div class="card">
+            <mat-form-field
+              ><mat-label>Reason</mat-label
+              ><input matInput [formControl]="reason" /></mat-form-field
+            ><button mat-flat-button color="warn" (click)="refund()">
+              Initiate refund
+            </button>
+          </div></mat-tab
+        >
+      }
+      @if (statusResources.includes(resource)) {
+        <mat-tab label="Administration"
+          ><div class="card">
+            <mat-form-field
+              ><mat-label>New status</mat-label
+              ><input matInput [formControl]="resourceStatus" /></mat-form-field
+            ><button
+              mat-flat-button
+              color="primary"
+              (click)="changeResourceStatus()"
+            >
+              Apply status
+            </button>
+          </div></mat-tab
+        >
+      }
+      @if (resource === "reviews") {
+        <mat-tab label="Moderation"
+          ><div class="card">
+            <button mat-stroked-button (click)="review('HIDDEN')">
+              Hide review</button
+            ><button mat-stroked-button (click)="review('VISIBLE')">
+              Restore review
+            </button>
+          </div></mat-tab
+        >
+      }
+      @if (resource === "support-tickets") {
+        <mat-tab label="Reply"
+          ><div class="card">
+            <mat-form-field
+              ><mat-label>Reply</mat-label
+              ><textarea
+                matInput
+                [formControl]="reply"
+              ></textarea></mat-form-field
+            ><mat-form-field
+              ><mat-label>Status</mat-label
+              ><input matInput [formControl]="ticketStatus" /></mat-form-field
+            ><mat-form-field
+              ><mat-label>Priority</mat-label
+              ><input matInput [formControl]="priority" /></mat-form-field
+            ><button mat-flat-button color="primary" (click)="ticketReply()">
+              Send reply
+            </button>
+          </div></mat-tab
+        >
+      }
+    </mat-tab-group>
+  }
+</div>

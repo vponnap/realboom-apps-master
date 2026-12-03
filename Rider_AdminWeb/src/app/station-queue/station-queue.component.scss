@@ -1,0 +1,172 @@
+// ── Filter tab count chip ─────────────────────────────────────────────────────
+.sq-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rou-primary);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  margin-left: 4px;
+}
+
+// ── Confirm-clear overlay ─────────────────────────────────────────────────────
+.sq-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: sq-fade-in 0.15s ease;
+}
+
+@keyframes sq-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.sq-modal {
+  background: var(--workspace-panel);
+  border: 1px solid var(--workspace-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(20px);
+  padding: 2rem;
+  max-width: 420px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  animation: sq-slide-up 0.18s ease;
+}
+
+@keyframes sq-slide-up {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.sq-modal__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.sq-modal__title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--edu-ink);
+  letter-spacing: -0.02em;
+}
+
+.sq-modal__body {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--edu-muted);
+  line-height: 1.65;
+
+  strong { color: var(--edu-ink); }
+  code {
+    font-size: 0.8rem;
+    background: var(--theme-highlight-soft);
+    color: var(--rou-link);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+  }
+}
+
+.sq-modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.sq-modal--wide { max-width: 520px; }
+
+.sq-modal__icon--blue {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+// ── Station form ───────────────────────────────────────────────────────────
+.sq-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0.25rem 0 0.5rem;
+  text-align: left;
+
+  &__group { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; }
+
+  &__row { display: flex; gap: 0.75rem; }
+
+  &__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-secondary, #666);
+  }
+
+  &__req { color: #d32f2f; }
+
+  &__input {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--workspace-border, #ddd);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: var(--text-primary, #111);
+    background: var(--workspace-panel, #fff);
+    width: 100%;
+    transition: border-color 0.15s;
+
+    &:focus { outline: none; border-color: var(--primary, #1976d2); }
+    &:disabled { background: var(--workspace-bg, #f5f5f5); color: var(--text-muted, #888); }
+  }
+
+  &__hint {
+    font-size: 0.75rem;
+    color: var(--text-muted, #888);
+    margin: 0;
+
+    &--info {
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      color: #1565c0;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+  }
+
+  &__error {
+    background: #fdecea;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    color: #b71c1c;
+  }
+}

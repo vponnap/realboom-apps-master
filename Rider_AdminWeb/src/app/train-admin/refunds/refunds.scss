@@ -1,0 +1,8 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+@include wk.list;
+
+.wk-panel__title:focus { outline: none; }
+
+.rf-actions { justify-content: flex-end; flex-wrap: nowrap; }

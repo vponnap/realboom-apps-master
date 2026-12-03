@@ -1,0 +1,82 @@
+enum FcmMessageType {
+  newRideRequest,
+  rideAccepted,
+  driverAssigned,
+  driverEnRoute,
+  driverNearby,
+  driverArrived,
+  waitingChargeStarted,
+  rideStarted,
+  rideCompleted,
+  rideCancelledByCustomer,
+  rideCancelledByDriver,
+  noDriverFound,
+  chatMessage,
+  callInvite,
+  earlyDropRequested,
+  earlyDropAccepted,
+  earlyDropDeclined,
+  earlyDropAutoAccepted,
+  earlyDropAutoDeclined,
+  paymentPending,
+  paymentCompleted,
+  paymentFailed,
+  rideClosed,
+  rideDisputeOpened,
+  rideDisputeResolved,
+  unknown;
+
+  /// Ride lifecycle pushes whose data the booking flow applies like the
+  /// matching socket frame, then re-reads the ride, so the ride screens move on
+  /// even when the socket is down (docs/RIDE_FLOW_FIXES_2026-11.md B4/B6/F1).
+  bool get isRideLifecycleFrame => const {
+        driverNearby,
+        driverArrived,
+        waitingChargeStarted,
+        rideStarted,
+        rideCompleted,
+        earlyDropRequested,
+        earlyDropAccepted,
+        earlyDropDeclined,
+        earlyDropAutoAccepted,
+        earlyDropAutoDeclined,
+        paymentPending,
+        paymentCompleted,
+        paymentFailed,
+        rideClosed,
+        rideDisputeOpened,
+        rideDisputeResolved,
+      }.contains(this);
+
+  /// Push `type` values. `DRIVER_ARRIVING` (the ride event name) is an alias of
+  /// driver en route, `BOOKING_CANCELLED` of a ride cancelled for the customer
+  /// (contract section 3). Matching is case-insensitive.
+  static FcmMessageType fromString(String? value) => switch (value?.trim().toUpperCase()) {
+        'NEW_RIDE_REQUEST' => newRideRequest,
+        'RIDE_ACCEPTED' => rideAccepted,
+        'DRIVER_ASSIGNED' => driverAssigned,
+        'DRIVER_EN_ROUTE' || 'DRIVER_ARRIVING' => driverEnRoute,
+        'DRIVER_NEARBY' => driverNearby,
+        'DRIVER_ARRIVED' => driverArrived,
+        'WAITING_CHARGE_STARTED' => waitingChargeStarted,
+        'RIDE_STARTED' => rideStarted,
+        'RIDE_COMPLETED' => rideCompleted,
+        'RIDE_CANCELLED_BY_CUSTOMER' => rideCancelledByCustomer,
+        'RIDE_CANCELLED_BY_DRIVER' || 'BOOKING_CANCELLED' => rideCancelledByDriver,
+        'NO_DRIVER_FOUND' => noDriverFound,
+        'CHAT_MESSAGE' => chatMessage,
+        'CALL_INVITE' => callInvite,
+        'EARLY_DROP_REQUESTED' => earlyDropRequested,
+        'EARLY_DROP_ACCEPTED' => earlyDropAccepted,
+        'EARLY_DROP_DECLINED' => earlyDropDeclined,
+        'EARLY_DROP_AUTO_ACCEPTED' => earlyDropAutoAccepted,
+        'EARLY_DROP_AUTO_DECLINED' => earlyDropAutoDeclined,
+        'PAYMENT_PENDING' => paymentPending,
+        'PAYMENT_COMPLETED' => paymentCompleted,
+        'PAYMENT_FAILED' => paymentFailed,
+        'RIDE_CLOSED' => rideClosed,
+        'RIDE_DISPUTE_OPENED' => rideDisputeOpened,
+        'RIDE_DISPUTE_RESOLVED' => rideDisputeResolved,
+        _ => unknown,
+      };
+}

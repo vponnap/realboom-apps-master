@@ -1,0 +1,4 @@
+rootProject.name = 'matrimonial-api'
+
+// Shared timeout/bulkhead/circuit-breaker/retry wrapper for service-to-service calls (composite build)
+includeBuild('../Rider_ResilientClient')

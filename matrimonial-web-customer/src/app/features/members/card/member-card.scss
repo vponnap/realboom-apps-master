@@ -1,0 +1,207 @@
+:host {
+  display: block;
+}
+
+.member {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: var(--workspace-panel);
+  box-shadow: var(--theme-soft-shadow, 0 4px 16px rgba(16, 24, 40, 0.06));
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+
+  &:hover,
+  &:focus-within {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--button-accent-start) 45%, var(--workspace-border));
+    box-shadow: 0 16px 34px -18px rgba(16, 24, 40, 0.38);
+  }
+}
+
+// The photo fills the top; the name and place sit on it over a soft dark gradient.
+.member__photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--theme-highlight-soft);
+  color: #fff;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid var(--button-accent-start);
+    outline-offset: -3px;
+  }
+}
+
+:host ::ng-deep .member__photo app-profile-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.member__shade {
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+// How well the profile matches, as a chip in the photo's top corner.
+.member__match {
+  position: absolute;
+  inset-block-start: 0.7rem;
+  inset-inline-start: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #166534;
+  font-size: 0.74rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  text-shadow: none;
+}
+
+.member__headline {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.9rem 1rem;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.member__name {
+  overflow: hidden;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member__age {
+  font-weight: 600;
+}
+
+.member__place {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow: hidden;
+  font-size: 0.84rem;
+  opacity: 0.95;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem 0;
+}
+
+.member__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.member__view {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  text-align: center;
+}
+
+// One-tap actions next to "View profile": send an interest, save to favourites.
+.member__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 0.8rem;
+  background: transparent;
+  color: var(--edu-muted);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s, transform 0.1s;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--button-accent-start);
+    color: var(--button-accent-start);
+    outline: none;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &.is-on {
+    border-color: transparent;
+    background: var(--theme-highlight-soft);
+    color: var(--button-accent-start);
+  }
+
+  &--interest.is-on {
+    color: #be185d;
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  &.is-on:disabled {
+    cursor: default;
+    opacity: 1;
+  }
+}
+
+.member__dismiss {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 0.8rem;
+  background: transparent;
+  color: var(--edu-muted);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--danger-text, #b91c1c);
+    background: var(--danger-soft, rgba(220, 38, 38, 0.1));
+    color: var(--danger-text, #b91c1c);
+    outline: none;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: progress;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member,
+  .member__icon,
+  .member__dismiss {
+    transition: none;
+  }
+}

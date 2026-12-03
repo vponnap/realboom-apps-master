@@ -1,0 +1,36 @@
+@use '../../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+.statement-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.statement-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.statement-tile {
+  border: 1px solid #d9e2dc;
+  border-radius: 10px;
+  padding: 12px 14px;
+
+  &__label {
+    display: block;
+    font-size: 12px;
+    opacity: 0.75;
+  }
+
+  &__value {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}

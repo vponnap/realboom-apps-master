@@ -1,0 +1,66 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'walletNav.sections.agent' | translate"
+    [title]="'agentWallet.customerStatement.title' | translate"
+    [subtitle]="'agentWallet.customerStatement.subtitle' | translate: { customer: customerUserId }">
+  </rou-page-header>
+
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'walletShared.listPage.total' | translate: { count: statement?.totalLines ?? 0 } }}</span>
+      </div>
+      <button type="button" class="btn-secondary" (click)="back()">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ 'agentWallet.customerStatement.back' | translate }}
+      </button>
+    </div>
+
+    <div class="statement-toolbar" *ngIf="months.length">
+      <label for="statement-month">{{ 'agentWallet.customerStatement.month' | translate }}</label>
+      <select id="statement-month" [value]="month" (change)="onMonthChange($any($event.target).value)">
+        <option *ngFor="let m of months" [value]="m.month" [selected]="m.month === month">{{ m.month }} ({{ m.count }})</option>
+      </select>
+    </div>
+
+    <div class="statement-summary" *ngIf="statement">
+      <div class="statement-tile">
+        <span class="statement-tile__label">{{ 'agentWallet.customerStatement.opening' | translate }}</span>
+        <span class="statement-tile__value">{{ format(statement.openingBalance) }}</span>
+      </div>
+      <div class="statement-tile">
+        <span class="statement-tile__label">{{ 'agentWallet.customerStatement.credits' | translate }}</span>
+        <span class="statement-tile__value">{{ format(statement.totals.credits) }}</span>
+      </div>
+      <div class="statement-tile">
+        <span class="statement-tile__label">{{ 'agentWallet.customerStatement.debits' | translate }}</span>
+        <span class="statement-tile__value">{{ format(statement.totals.debits) }}</span>
+      </div>
+      <div class="statement-tile">
+        <span class="statement-tile__label">{{ 'agentWallet.customerStatement.closing' | translate }}</span>
+        <span class="statement-tile__value">{{ format(statement.closingBalance) }}</span>
+      </div>
+    </div>
+
+    <div class="table-surface__body">
+      <rou-common-table
+        [columns]="columns"
+        [rows]="statement?.lines ?? []"
+        [isLoading]="isLoading"
+        [hasError]="!!errorKey"
+        [emptyMessage]="'agentWallet.customerStatement.empty' | translate"
+        [errorMessage]="(errorKey || 'agentWallet.errors.GENERIC') | translate">
+      </rou-common-table>
+
+      <rou-table-footer
+        [page]="page"
+        [size]="pageSize"
+        [itemCount]="statement?.lines?.length ?? 0"
+        [hasMore]="page + 1 < (statement?.totalPages ?? 0)"
+        [totalItems]="statement?.totalLines ?? 0"
+        [loading]="isLoading"
+        [sizeOptions]="pageSizeOptions"
+        (pageChange)="goToPage($event)">
+      </rou-table-footer>
+    </div>
+  </div>
+</div>

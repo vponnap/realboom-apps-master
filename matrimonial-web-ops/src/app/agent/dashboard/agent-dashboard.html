@@ -1,0 +1,152 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.dashboard.kicker' | translate"
+  [title]="'matrimonyOps.agent.dashboard.title' | translate"
+  [subtitle]="'matrimonyOps.agent.dashboard.subtitle' | translate"
+  [loading]="loading || meLoading"
+>
+  <div actions>
+    <a *rouHasPrivilege="'MATRIMONY_AGENT_CUSTOMER_CREATE'" routerLink="add-customer" class="btn-primary">
+      <i class="bi bi-person-plus"></i> {{ 'matrimonyOps.agent.dashboard.addCustomer' | translate }}
+    </a>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="agentDashboard"></app-screen-help>
+
+@if (notAgent) {
+  <div class="alert alert-info" role="status" data-testid="not-agent">{{ 'matrimonyOps.agent.dashboard.notAgent' | translate }}</div>
+}
+
+@if (me) {
+  <div class="stat-grid">
+    <div class="card code-card">
+      <span class="stat-label">{{ 'matrimonyOps.agent.dashboard.referralCode' | translate }}</span>
+      <div class="code-row">
+        <code>{{ me.referralCode }}</code>
+        <button type="button" class="btn-secondary" (click)="copyCode()">
+          <i class="bi bi-clipboard"></i> {{ 'matrimonyOps.agent.dashboard.copy' | translate }}
+        </button>
+      </div>
+      <span class="stat-hint">{{ 'matrimonyOps.agent.dashboard.referralHint' | translate }}</span>
+    </div>
+  </div>
+  <rou-stat-cards [stats]="stats"></rou-stat-cards>
+}
+
+@if (work) {
+  <rou-stat-cards [stats]="workStats"></rou-stat-cards>
+  @if (work.meetingsThisWeek.length > 0) {
+    <div class="card list-card">
+      <h4><i class="bi bi-calendar-event"></i> {{ 'matrimonyOps.agent.dashboard.work.meetingsTitle' | translate }}</h4>
+      <ul class="list-unstyled mb-0">
+        @for (meeting of work.meetingsThisWeek; track meeting.proposalId) {
+          <li>
+            <a [routerLink]="['proposals', meeting.proposalId]">
+              {{ meeting.customerAName }} &amp; {{ meeting.customerBName }}
+            </a>
+            <span class="stat-hint">{{ meeting.meetingAt | date: 'medium' }}@if (meeting.venue) { - {{ meeting.venue }} }</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+}
+
+<div class="card list-card">
+  <h4><i class="bi bi-people"></i> {{ 'matrimonyOps.agent.dashboard.myCustomers' | translate }}</h4>
+
+  <rou-common-table
+    [columns]="columns"
+    [rows]="referrals"
+    [isLoading]="loading"
+    [emptyMessage]="emptyMessage"
+    actionsLabel=" "
+    [showActionsColumn]="canCollect"
+  >
+    <ng-template #rowActions let-referral>
+      @if (awaitingPayment(referral)) {
+        <button *rouHasPrivilege="'MATRIMONY_AGENT_CUSTOMER_FEE_CREATE'" type="button" class="btn-secondary" (click)="startCollect(referral)">
+          <i class="bi bi-cash-coin"></i> {{ 'matrimonyOps.agent.dashboard.collect.action' | translate }}
+        </button>
+      }
+    </ng-template>
+  </rou-common-table>
+  <rou-table-footer
+    [page]="page"
+    [size]="size"
+    [itemCount]="referrals.length"
+    [hasMore]="hasMore"
+    [totalItems]="totalItems"
+    [loading]="loading"
+    [sizeOptions]="sizeOptions"
+    (pageChange)="goToPage($event)"
+    (sizeChange)="changeSize($event)"
+  ></rou-table-footer>
+</div>
+
+@if (selected) {
+  <div class="card collect-card">
+    <h4><i class="bi bi-cash-coin"></i> {{ 'matrimonyOps.agent.dashboard.collect.title' | translate: { name: selected.fullName ?? selected.email } }}</h4>
+    <form [formGroup]="collectForm" (ngSubmit)="submitCollect()">
+      @if (plans.length) {
+        <div class="form-group">
+          <label for="collect-plan">{{ 'matrimonyOps.agent.dashboard.collect.plan' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="collect-plan"
+            formControlName="planId"
+            [allowOther]="false"
+            [placeholder]="'matrimonyOps.agent.dashboard.collect.planPlaceholder' | translate">
+            @for (plan of plans; track plan.id) {
+            <rou-ss-option [value]="plan.id" [label]="planLabel(plan)"></rou-ss-option>
+            }
+          </rou-searchable-select>
+        </div>
+      }
+      @if (amountToCollect; as due) {
+        <div class="collect-amount">
+          <span class="stat-label">{{ 'matrimonyOps.agent.dashboard.collect.amount' | translate }}</span>
+          <strong>{{ due | rouMoney }}</strong>
+        </div>
+      }
+      <div class="form-group">
+        <label for="collect-mode">{{ 'matrimonyOps.agent.dashboard.collect.mode' | translate }}</label>
+        <rou-searchable-select
+         
+          inputId="collect-mode"
+          formControlName="paymentMode"
+          [allowOther]="false"
+          [placeholder]="'matrimonyOps.agent.dashboard.collect.modePlaceholder' | translate">
+          @for (mode of paymentModes; track mode) {
+          <rou-ss-option [value]="mode" [label]="modeLabel(mode)"></rou-ss-option>
+          }
+        </rou-searchable-select>
+      </div>
+      <div class="form-group">
+        <label for="collect-reference">{{ 'matrimonyOps.agent.dashboard.collect.reference' | translate }}</label>
+        <input id="collect-reference" type="text" class="form-control" maxlength="200" formControlName="paymentReference" />
+      </div>
+      @if (consentRequired) {
+        <label class="collect-consent">
+          <input type="checkbox" formControlName="consentCollected" />
+          {{ 'matrimonyOps.agent.dashboard.collect.consent' | translate }}
+        </label>
+      }
+      <p class="stat-hint">
+        {{ (approvalRequired ? 'matrimonyOps.agent.dashboard.collect.noteApproval' : 'matrimonyOps.agent.dashboard.collect.noteActivates') | translate }}
+      </p>
+      @if (collectError) {
+        <div class="form-error">{{ collectError }}</div>
+      }
+      <div class="actions">
+        <button type="button" class="btn-secondary" (click)="cancelCollect()">{{ 'matrimonyOps.shared.common.cancel' | translate }}</button>
+        <button type="submit" class="btn-primary" [disabled]="collecting">
+          @if (collecting) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          {{ 'matrimonyOps.agent.dashboard.collect.submit' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

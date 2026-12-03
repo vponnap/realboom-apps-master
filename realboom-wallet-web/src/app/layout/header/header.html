@@ -1,0 +1,37 @@
+<header class="app-header">
+  <div class="header-start">
+    <button type="button" class="icon-btn menu-btn" [attr.aria-label]="i18n.openMenu | translate" (click)="menuClick.emit()">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <h1 class="header-title" data-testid="header-title">
+      <ng-container *ngIf="titleKey$ | async as key; else brandTitle">{{ key | translate }}</ng-container>
+      <ng-template #brandTitle>{{ branding.appName }}</ng-template>
+    </h1>
+  </div>
+
+  <div class="header-end">
+    <button
+      type="button"
+      class="icon-btn"
+      (click)="theme.toggle()"
+      [attr.aria-label]="(theme.isDark ? i18n.themeToLight : i18n.themeToDark) | translate"
+      [title]="(theme.isDark ? i18n.themeToLight : i18n.themeToDark) | translate"
+    >
+      <i class="bi" [class.bi-sun-fill]="theme.isDark" [class.bi-moon-stars-fill]="!theme.isDark" aria-hidden="true"></i>
+    </button>
+
+    <rou-language-switcher class="header-lang"></rou-language-switcher>
+
+    <ng-container *ngIf="user$ | async as user">
+      <div class="user-chip" *ngIf="displayName(user)">
+        <span class="user-avatar" aria-hidden="true">{{ initial(user) }}</span>
+        <span class="user-name d-none d-sm-inline">{{ displayName(user) }}</span>
+      </div>
+    </ng-container>
+
+    <button type="button" class="logout-btn" data-testid="logout" (click)="logout()" [attr.aria-label]="i18n.logout | translate">
+      <i class="bi bi-box-arrow-right flip-rtl" aria-hidden="true"></i>
+      <span class="d-none d-md-inline" aria-hidden="true">{{ i18n.logout | translate }}</span>
+    </button>
+  </div>
+</header>

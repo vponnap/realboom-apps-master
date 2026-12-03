@@ -1,0 +1,309 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.insights.kicker' | translate"
+  [title]="'matrimonyOps.insights.title' | translate"
+  [subtitle]="'matrimonyOps.insights.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.insights.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="insights"></app-screen-help>
+
+<div class="insights-controls">
+  <div class="tab-toggle">
+    @for (tab of visibleTabs; track tab.id) {
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab === tab.id"
+        (click)="activeTab = tab.id"
+      >
+        <i class="bi" [class]="tab.icon"></i> {{ tab.labelKey | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="range-picker" role="group" [attr.aria-label]="'matrimonyOps.insights.dateRange' | translate">
+    @for (preset of presets; track preset.days) {
+      <button
+        type="button"
+        class="range-btn"
+        [class.active]="activePreset === preset"
+        [disabled]="loading"
+        (click)="selectPreset(preset)"
+      >
+        {{ preset.labelKey | translate }}
+      </button>
+    }
+    <span class="range-note">{{ 'matrimonyOps.insights.bucketedBy' | translate: { interval: ('matrimonyOps.insights.interval.' + activePreset.interval) | translate } }}</span>
+  </div>
+</div>
+
+@if (errorMessage) {
+  <div class="app-state app-state--error card">
+    <i class="bi bi-exclamation-triangle"></i>
+    <p>{{ errorMessage }}</p>
+    <button type="button" class="btn-secondary" (click)="load()">{{ 'matrimonyOps.insights.retry' | translate }}</button>
+  </div>
+} @else if (loading && !timeSeries) {
+  <div class="chart-grid">
+    @for (i of [1, 2, 3]; track i) {
+      <div class="card skeleton-card">
+        <div class="skeleton-bar" style="width: 35%; height: 14px; margin-bottom: 18px"></div>
+        <div class="skeleton-bar" style="width: 100%; height: 200px"></div>
+      </div>
+    }
+  </div>
+}
+
+<!-- ------------------------------------------------------------------ trends -->
+@if (!errorMessage && activeTab === 'trends' && timeSeries) {
+  <div class="tab-fade chart-grid">
+    @for (key of ['growth', 'moderation', 'engagement']; track key) {
+      @if (charts[key]; as chart) {
+        <div class="card chart-card" [class.chart-card--wide]="key === 'engagement'">
+          <div class="chart-head">
+            <h4>{{ chart.titleKey | translate }}</h4>
+            <span class="chart-hint">{{ chart.hintKey | translate }}</span>
+          </div>
+          <apx-chart
+            [series]="$any(chart.series)"
+            [chart]="$any(chart.chart)"
+            [xaxis]="$any(chart.xaxis)"
+            [yaxis]="$any(chart.yaxis)"
+            [colors]="chart.colors"
+            [stroke]="$any(chart.stroke)"
+            [fill]="$any(chart.fill)"
+            [plotOptions]="$any(chart.plotOptions)"
+            [dataLabels]="$any(chart.dataLabels)"
+            [legend]="$any(chart.legend)"
+            [tooltip]="$any(chart.tooltip)"
+            [grid]="$any(chart.grid)"
+          ></apx-chart>
+        </div>
+      }
+    }
+  </div>
+}
+
+<!-- ------------------------------------------------------- journey & team -->
+@if (!errorMessage && activeTab === 'journey') {
+  <div class="tab-fade">
+    <div class="chart-grid">
+      @if (charts['funnel']; as chart) {
+        <div class="card chart-card chart-card--wide">
+          <div class="chart-head">
+            <h4>{{ chart.titleKey | translate }}</h4>
+            <span class="chart-hint">{{ chart.hintKey | translate }}</span>
+          </div>
+          <apx-chart
+            [series]="$any(chart.series)"
+            [chart]="$any(chart.chart)"
+            [xaxis]="$any(chart.xaxis)"
+            [yaxis]="$any(chart.yaxis)"
+            [colors]="chart.colors"
+            [plotOptions]="$any(chart.plotOptions)"
+            [dataLabels]="$any(chart.dataLabels)"
+            [legend]="$any(chart.legend)"
+            [tooltip]="$any(chart.tooltip)"
+            [grid]="$any(chart.grid)"
+          ></apx-chart>
+        </div>
+      }
+    </div>
+
+    @if (funnel) {
+      <div class="card list-card">
+        <h4><i class="bi bi-funnel"></i> {{ 'matrimonyOps.insights.funnel.heading' | translate }}</h4>
+        <p class="card-copy">
+          {{ 'matrimonyOps.insights.funnel.copy' | translate }}
+        </p>
+        <rou-common-table
+          [columns]="funnelColumns"
+          [rows]="funnel.stages"
+          [showActionsColumn]="false"
+        ></rou-common-table>
+      </div>
+    }
+
+    @if (opsPerformance) {
+      <div class="stat-grid">
+        @for (queue of opsPerformance.queues; track queue.key) {
+          <div class="card queue-tile">
+            <div class="queue-tile__head">
+              <i class="bi bi-hourglass-split"></i>
+              <span>{{ queue.label }}</span>
+            </div>
+            <div class="queue-tile__value">{{ queue.pending }}</div>
+            <div class="queue-tile__hint">{{ 'matrimonyOps.insights.queue.waitingNow' | translate }}</div>
+            <div class="queue-tile__rows">
+              <div>
+                <span>{{ 'matrimonyOps.insights.queue.oldestWaiting' | translate }}</span>
+                <strong>{{ (queue.oldestPendingSince | date: 'MMM d, h:mm a') ?? '—' }}</strong>
+              </div>
+              <div>
+                <span>{{ 'matrimonyOps.insights.queue.medianDecision' | translate }}</span>
+                <strong>{{ formatMinutes(queue.medianDecisionMinutes) }}</strong>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="chart-grid">
+      @if (charts['reviewers']; as chart) {
+        <div class="card chart-card chart-card--wide">
+          <div class="chart-head">
+            <h4>{{ chart.titleKey | translate }}</h4>
+            <span class="chart-hint">{{ chart.hintKey | translate }}</span>
+          </div>
+          <apx-chart
+            [series]="$any(chart.series)"
+            [chart]="$any(chart.chart)"
+            [xaxis]="$any(chart.xaxis)"
+            [yaxis]="$any(chart.yaxis)"
+            [colors]="chart.colors"
+            [plotOptions]="$any(chart.plotOptions)"
+            [dataLabels]="$any(chart.dataLabels)"
+            [legend]="$any(chart.legend)"
+            [tooltip]="$any(chart.tooltip)"
+            [grid]="$any(chart.grid)"
+          ></apx-chart>
+        </div>
+      } @else if (!loading) {
+        <div class="card chart-card chart-card--wide empty-state">
+          <i class="bi bi-clipboard-check"></i>
+          <p>{{ 'matrimonyOps.insights.reviewers.empty' | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- ----------------------------------------------------------------- revenue -->
+@if (!errorMessage && activeTab === 'revenue' && revenue) {
+  <div class="tab-fade">
+    <div class="revenue-grid">
+      <div class="card revenue-tile">
+        <div class="revenue-tile__head">
+          <i class="bi bi-cash-stack"></i><span>{{ 'matrimonyOps.insights.revenue.grossCollected' | translate }}</span>
+        </div>
+        <div class="revenue-tile__value">{{ revenue.grossCollected | rouMoney }}</div>
+        <div class="revenue-tile__hint">{{ 'matrimonyOps.insights.revenue.successfulPayments' | translate: { count: revenue.succeededCount } }}</div>
+      </div>
+      <div class="card revenue-tile">
+        <div class="revenue-tile__head">
+          <i class="bi bi-arrow-counterclockwise"></i><span>{{ 'matrimonyOps.insights.revenue.refunded' | translate }}</span>
+        </div>
+        <div class="revenue-tile__value">{{ revenue.totalRefunded | rouMoney }}</div>
+        <div class="revenue-tile__hint">{{ 'matrimonyOps.insights.revenue.refundedHint' | translate }}</div>
+      </div>
+      <div class="card revenue-tile">
+        <div class="revenue-tile__head"><i class="bi bi-wallet2"></i><span>{{ 'matrimonyOps.insights.revenue.net' | translate }}</span></div>
+        <div class="revenue-tile__value">{{ revenue.netCollected | rouMoney }}</div>
+        <div class="revenue-tile__hint">
+          {{ 'matrimonyOps.insights.revenue.avgPerPayment' | translate: { avg: (revenue.averageTransactionValue | rouMoney) } }}
+        </div>
+      </div>
+      <div class="card revenue-tile">
+        <div class="revenue-tile__head"><i class="bi bi-arrow-repeat"></i><span>{{ 'matrimonyOps.insights.revenue.subscriptions' | translate }}</span></div>
+        <div class="revenue-tile__value">{{ revenue.activeSubscriptions }}</div>
+        <div class="revenue-tile__hint">
+          {{ 'matrimonyOps.insights.revenue.expiringSoon' | translate: { count: revenue.subscriptionsExpiringIn30Days } }}
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      @for (key of ['revenueTrend', 'gateway', 'product']; track key) {
+        @if (charts[key]; as chart) {
+          <div class="card chart-card" [class.chart-card--wide]="key === 'revenueTrend'">
+            <div class="chart-head">
+              <h4>{{ chart.titleKey | translate }}</h4>
+              <span class="chart-hint">{{ chart.hintKey | translate }}</span>
+            </div>
+            <apx-chart
+              [series]="$any(chart.series)"
+              [chart]="$any(chart.chart)"
+              [xaxis]="$any(chart.xaxis)"
+              [yaxis]="$any(chart.yaxis)"
+              [colors]="chart.colors"
+              [stroke]="$any(chart.stroke)"
+              [fill]="$any(chart.fill)"
+              [plotOptions]="$any(chart.plotOptions)"
+              [dataLabels]="$any(chart.dataLabels)"
+              [legend]="$any(chart.legend)"
+              [tooltip]="$any(chart.tooltip)"
+              [grid]="$any(chart.grid)"
+            ></apx-chart>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="card list-card">
+      <h4><i class="bi bi-credit-card-2-front"></i> {{ 'matrimonyOps.insights.gateway.heading' | translate }}</h4>
+      <p class="card-copy">{{ 'matrimonyOps.insights.gateway.copy' | translate }}</p>
+      <rou-common-table
+        [columns]="gatewayHealthColumns"
+        [rows]="revenue.byGateway"
+        [emptyMessage]="gatewayHealthEmptyKey | translate"
+        [showActionsColumn]="false"
+      ></rou-common-table>
+    </div>
+  </div>
+}
+
+<!-- ----------------------------------------------------------------- members -->
+@if (!errorMessage && activeTab === 'members' && demographics) {
+  <div class="tab-fade">
+    <div class="card summary-strip">
+      <strong>{{ demographics.approvedProfiles }}</strong>
+      <span>{{ 'matrimonyOps.insights.members.summary' | translate }}</span>
+    </div>
+
+    <div class="chart-grid">
+      @for (key of ['ageGender', 'language', 'cities']; track key) {
+        @if (charts[key]; as chart) {
+          <div class="card chart-card" [class.chart-card--wide]="key === 'cities'">
+            <div class="chart-head">
+              <h4>{{ chart.titleKey | translate }}</h4>
+              <span class="chart-hint">{{ chart.hintKey | translate }}</span>
+            </div>
+            <apx-chart
+              [series]="$any(chart.series)"
+              [chart]="$any(chart.chart)"
+              [labels]="$any(chart.labels)"
+              [xaxis]="$any(chart.xaxis)"
+              [yaxis]="$any(chart.yaxis)"
+              [colors]="chart.colors"
+              [plotOptions]="$any(chart.plotOptions)"
+              [dataLabels]="$any(chart.dataLabels)"
+              [legend]="$any(chart.legend)"
+              [tooltip]="$any(chart.tooltip)"
+              [grid]="$any(chart.grid)"
+            ></apx-chart>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="card list-card">
+      <h4><i class="bi bi-geo-alt"></i> {{ 'matrimonyOps.insights.state.heading' | translate }}</h4>
+      <p class="card-copy">
+        {{ 'matrimonyOps.insights.state.copy' | translate }}
+      </p>
+      <rou-common-table
+        [columns]="stateBalanceColumns"
+        [rows]="demographics.byState"
+        [emptyMessage]="stateBalanceEmptyKey | translate"
+        [showActionsColumn]="false"
+      ></rou-common-table>
+    </div>
+  </div>
+}

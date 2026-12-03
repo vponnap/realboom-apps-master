@@ -1,0 +1,20 @@
+# Allure reports of the QA runs (step-by-step screenshots), published for the "Open full report" button of System > QA automation.
+# Add this inside the server block of the host that should serve them (for example https://qa-reports.<your domain>), then
+#   sudo mkdir -p /var/www/qa-reports && sudo chown jenkins /var/www/qa-reports
+# and set the Jenkins parameters of the QA jobs: REPORT_DIR=/var/www/qa-reports  REPORT_BASE_URL=https://qa-reports.<your domain>
+#
+# Access: the reports contain screenshots of the tested screens, so they must not be public. The portal's sign-in cannot protect a
+# plain link, so use ONE of these (both shown): staff network only, or a user name and password.
+#   sudo apt install apache2-utils && sudo htpasswd -c /etc/nginx/.qa-reports-htpasswd qa
+location /qa-reports/ {
+    alias /var/www/qa-reports/;
+    index index.html;
+    default_type text/html;
+    # the Allure report is a small web app: it needs its scripts and its own data files
+    add_header Cache-Control "no-store";
+    add_header X-Robots-Tag "noindex, nofollow";
+    # allow 10.0.0.0/8;   # staff network (VPN), uncomment and adjust ...
+    # deny all;
+    auth_basic "QA reports";
+    auth_basic_user_file /etc/nginx/.qa-reports-htpasswd;   # ... or keep the password
+}

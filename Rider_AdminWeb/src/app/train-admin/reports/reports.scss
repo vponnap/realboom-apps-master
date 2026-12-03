@@ -1,0 +1,29 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// Inline value bars (data-series colours come from theme tokens).
+.bar-col { width: 36%; }
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #{wk.$muted} 18%, transparent);
+  overflow: hidden;
+}
+
+.bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: wk.$brand;
+
+  &--alt { background: wk.$accent; }
+  &--warn { background: color-mix(in srgb, #f59e0b 85%, #{wk.$ink}); }
+}
+
+.bar__value {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: wk.$muted;
+}

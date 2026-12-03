@@ -1,0 +1,157 @@
+<aside
+  class="sidebar"
+  [class.collapsed]="rail"
+  [class.mobile-open]="mobileOpen"
+  [attr.aria-label]="i18n.sidebarAriaLabel | translate: { appName: branding.appName }"
+  (keydown)="onMenuKeydown($event)"
+>
+  <div class="brand">
+    <button
+      *ngIf="rail; else fullBrand"
+      type="button"
+      class="brand-rail-btn"
+      [attr.aria-label]="i18n.expand | translate"
+      [title]="i18n.expand | translate"
+      (click)="toggleCollapse.emit()"
+    >
+      <span class="brand-logo-pill"><img [src]="branding.logoImagePath" alt="" /></span>
+    </button>
+    <ng-template #fullBrand>
+      <div class="brand-logo-wrap">
+        <img [src]="branding.logoImagePath" [alt]="branding.appName" class="brand-logo-img" />
+        <span class="brand-name">{{ branding.appName }}</span>
+      </div>
+      <button
+        type="button"
+        class="icon-btn collapse-btn--desktop"
+        [attr.aria-label]="i18n.collapse | translate"
+        [title]="i18n.collapse | translate"
+        (click)="toggleCollapse.emit()"
+      >
+        <i class="bi bi-chevron-left flip-rtl" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="icon-btn mobile-close-btn" [attr.aria-label]="i18n.close | translate" (click)="closeMobile.emit()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </ng-template>
+  </div>
+
+  <!-- Search: narrows the menu below by page or section name -->
+  <div class="sidebar-search" role="search" *ngIf="!rail">
+    <i class="bi bi-search sidebar-search__icon" aria-hidden="true"></i>
+    <input
+      #searchBox
+      type="search"
+      class="sidebar-search__input"
+      autocomplete="off"
+      spellcheck="false"
+      [value]="searchQuery"
+      [placeholder]="i18n.searchPlaceholder | translate"
+      [attr.aria-label]="i18n.searchAriaLabel | translate"
+      (input)="onSearchInput($any($event.target).value)"
+      (keydown)="onSearchKeydown($event)"
+    />
+    <button
+      *ngIf="searchQuery"
+      type="button"
+      class="sidebar-search__clear"
+      [attr.aria-label]="i18n.searchClear | translate"
+      (click)="clearSearch(); searchBox.focus()"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite" *ngIf="searching">{{ i18n.searchResults | translate: { count: resultCount } }}</p>
+
+  <!-- Pinned pages and the latest few opened, each in its own list (not while searching, not in the icon rail) -->
+  <div class="nav-quick" *ngIf="!searching && !rail && pinnedItems.length" data-testid="pinned-pages">
+    <p class="nav-quick__title">{{ i18n.pinnedTitle | translate }}</p>
+    <a
+      *ngFor="let item of pinnedItems; trackBy: trackItem"
+      class="nav-quick__link"
+      [routerLink]="item.path"
+      [class.active]="item.path === activePath"
+      [attr.aria-current]="item.path === activePath ? 'page' : null"
+      (click)="onNavigate()"
+    >
+      <i class="bi bi-pin-angle-fill" aria-hidden="true"></i><span>{{ item.labelKey | translate }}</span>
+    </a>
+  </div>
+  <div class="nav-quick" *ngIf="!searching && !rail && recentItems.length" data-testid="recent-pages">
+    <p class="nav-quick__title">{{ i18n.recentTitle | translate }}</p>
+    <a
+      *ngFor="let item of recentItems; trackBy: trackItem"
+      class="nav-quick__link"
+      [routerLink]="item.path"
+      (click)="onNavigate()"
+    >
+      <i class="bi bi-clock-history" aria-hidden="true"></i><span>{{ item.labelKey | translate }}</span>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section" *ngFor="let group of groups; trackBy: trackSection" [attr.data-section]="group.section.id">
+      <button
+        *ngIf="!rail; else railRule"
+        type="button"
+        class="nav-section-label"
+        [id]="'nav-section-' + group.section.id"
+        [attr.aria-expanded]="isSectionOpen(group.section.id)"
+        [attr.aria-controls]="'nav-list-' + group.section.id"
+        (click)="toggleSection(group.section.id)"
+      >
+        <span>{{ group.section.labelKey | translate }}</span>
+        <i class="bi bi-chevron-down nav-section-label__chevron" [class.is-folded]="!isSectionOpen(group.section.id)" aria-hidden="true"></i>
+      </button>
+      <ng-template #railRule><hr class="nav-section-rule" aria-hidden="true" /></ng-template>
+      <ul class="nav-list" *ngIf="isSectionOpen(group.section.id)" [id]="'nav-list-' + group.section.id" [attr.aria-labelledby]="rail ? null : 'nav-section-' + group.section.id">
+        <li class="nav-row" *ngFor="let row of group.rows; trackBy: trackItem">
+          <a
+            class="nav-item"
+            [routerLink]="row.item.path"
+            [class.active]="row.item.path === activePath"
+            [attr.aria-current]="row.item.path === activePath ? 'page' : null"
+            [attr.title]="rail ? (row.item.labelKey | translate) : null"
+            [attr.aria-label]="rail ? (row.item.labelKey | translate) : null"
+            (click)="onNavigate()"
+          >
+            <i class="bi" [ngClass]="row.item.icon" aria-hidden="true"></i>
+            <span class="nav-label" *ngIf="!rail"><ng-container *ngFor="let part of row.segments"><mark class="nav-match" *ngIf="part.match">{{ part.text }}</mark><ng-container *ngIf="!part.match">{{ part.text }}</ng-container></ng-container></span>
+          </a>
+          <button
+            *ngIf="!rail"
+            type="button"
+            class="nav-pin"
+            [class.is-pinned]="isPinned(row.item.path)"
+            [disabled]="!isPinned(row.item.path) && pinnedFull"
+            [attr.aria-pressed]="isPinned(row.item.path)"
+            [attr.aria-label]="(isPinned(row.item.path) ? i18n.pinnedRemove : i18n.pinnedAdd) | translate"
+            [title]="(isPinned(row.item.path) ? i18n.pinnedRemove : (pinnedFull ? i18n.pinnedFull : i18n.pinnedAdd)) | translate: { max: pinnedMax }"
+            (click)="togglePinned(row.item.path, $event)"
+          >
+            <i class="bi" [ngClass]="isPinned(row.item.path) ? 'bi-pin-angle-fill' : 'bi-pin-angle'" aria-hidden="true"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <p class="nav-empty" *ngIf="searching && resultCount === 0" role="status">{{ i18n.searchEmpty | translate }}</p>
+  </nav>
+
+  <!-- The member: a compact link to the profile (the header's account menu has sign-out and the rest) -->
+  <div class="sidebar-footer" *ngIf="user$ | async as user">
+    <a
+      class="user-block"
+      routerLink="/profile"
+      [class.centered]="rail"
+      [attr.aria-label]="rail ? (i18n.openProfile | translate) : null"
+      [attr.title]="rail ? (i18n.openProfile | translate) : null"
+      (click)="onNavigate()"
+    >
+      <span class="user-avatar" aria-hidden="true">{{ initial(user) }}</span>
+      <span class="user-info" *ngIf="!rail">
+        <span class="user-name">{{ displayName(user) }}</span>
+        <span class="user-role">{{ i18n.member | translate }}</span>
+      </span>
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,121 @@
+<section class="thread">
+  <header class="thread__head">
+    <button type="button" class="thread__back" (click)="closed.emit()" [attr.aria-label]="'customerApp.messages.back' | translate">
+      <i class="bi bi-arrow-left flip-rtl" aria-hidden="true"></i>
+    </button>
+    <a class="thread__photo" [routerLink]="['/members', partner.profileId]" [attr.aria-label]="partner.fullName">
+      <app-profile-photo [profileId]="partner.profileId" [photoId]="partner.photoId" [alt]="partner.fullName"></app-profile-photo>
+    </a>
+    <a class="thread__who" [routerLink]="['/members', partner.profileId]">
+      <span class="thread__name">{{ partner.fullName }}</span>
+      <span class="thread__status" *ngIf="partner.online"><i class="thread__dot" aria-hidden="true"></i>{{ 'customerApp.messages.online' | translate }}</span>
+    </a>
+  </header>
+
+  <div class="thread__scroll" #scroller (scroll)="onScroll()" role="log" aria-live="polite" [attr.aria-label]="'customerApp.messages.thread' | translate">
+    <button type="button" class="thread__earlier" *ngIf="hasEarlier" (click)="loadEarlier()">{{ 'customerApp.messages.earlier' | translate }}</button>
+    <p class="thread__state" *ngIf="loading"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'customerApp.messages.loading' | translate }}</p>
+    <p class="thread__state thread__state--error" *ngIf="failed" role="alert">{{ 'customerApp.messages.errors.load' | translate }}</p>
+    <p class="thread__state thread__state--empty" *ngIf="!loading && !failed && messages.length === 0">
+      <i class="bi bi-hand-thumbs-up" aria-hidden="true"></i>
+      {{ 'customerApp.messages.noMessages' | translate: { name: partner.fullName } }}
+    </p>
+
+    <ul class="thread__list">
+      <ng-container *ngFor="let m of messages; let i = index; trackBy: trackMessage">
+        <li class="day" *ngIf="startsDay(i)"><span>{{ dayLabel(m) }}</span></li>
+        <li class="bubble" [class.bubble--mine]="isMine(m)" [class.bubble--first]="startsRun(i)" [class.bubble--deleted]="m.deleted"
+          [class.bubble--emoji]="isEmojiMessage(m)">
+          <div class="bubble__body">
+            <p class="bubble__deleted" *ngIf="m.deleted"><i class="bi bi-slash-circle" aria-hidden="true"></i> {{ 'customerApp.messages.deletedMessage' | translate }}</p>
+            <ng-container *ngIf="!m.deleted">
+              <button type="button" class="bubble__file" *ngIf="m.attachmentFileRef" (click)="download(m)">
+                <span class="bubble__file-icon"><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i></span>
+                <span class="bubble__file-text">
+                  <span class="bubble__file-name">{{ m.attachmentFileName || ('customerApp.messages.attachment' | translate) }}</span>
+                  <small *ngIf="m.attachmentSizeBytes">{{ size(m.attachmentSizeBytes) }}</small>
+                </span>
+              </button>
+              <span class="bubble__text" *ngIf="m.content">{{ m.content }}</span>
+            </ng-container>
+            <span class="bubble__burst" *ngIf="burst && burst.messageId === m.id" [ngClass]="'burst--' + burst.effect" aria-hidden="true">
+              <span *ngFor="let p of burstParticles" class="bubble__burst-emoji" [style.--dx.px]="p.dx" [style.--dy.px]="p.dy" [style.--delay.s]="p.delay">{{ burst.emoji }}</span>
+            </span>
+            <ul class="bubble__chips" *ngIf="chips(m).length > 0">
+              <li *ngFor="let chip of chips(m); trackBy: trackChip">
+                <button type="button" class="bubble__chip" [class.bubble__chip--mine]="chip.mine" [class.bubble__chip--fresh]="isFresh(m, chip)" (click)="react(m, chip.emoji)"
+                  [attr.aria-pressed]="chip.mine" [attr.aria-label]="chip.emoji + (chip.count > 1 ? ' ×' + chip.count : '')">
+                  <span aria-hidden="true">{{ chip.emoji }}</span><small *ngIf="chip.count > 1">{{ chip.count }}</small>
+                </button>
+              </li>
+            </ul>
+            <span class="bubble__meta">
+              <time [attr.datetime]="m.sentAt">{{ m.sentAt | date: 'shortTime' }}</time>
+              <ng-container *ngIf="isMine(m) && !m.deleted">
+                <i class="bi bi-check2-all bubble__tick bubble__tick--read" *ngIf="m.readAt" role="img" [attr.aria-label]="'customerApp.messages.statusRead' | translate"></i>
+                <i class="bi bi-check2 bubble__tick" *ngIf="!m.readAt" role="img" [attr.aria-label]="'customerApp.messages.statusSent' | translate"></i>
+              </ng-container>
+            </span>
+            <div class="bubble__react" *ngIf="!m.deleted">
+              <button type="button" class="bubble__react-btn" (click)="toggleReactions(m)" [attr.aria-expanded]="reactingTo === m.id" aria-haspopup="true"
+                [attr.aria-label]="'customerApp.messages.react.open' | translate" [title]="'customerApp.messages.react.open' | translate">
+                <i class="bi bi-emoji-smile" aria-hidden="true"></i>
+              </button>
+              <div class="bubble__react-pop" *ngIf="reactingTo === m.id" role="menu">
+                <div class="bubble__react-bar" *ngIf="!reactionPanelOpen">
+                  <button *ngFor="let emoji of quickReactions" type="button" role="menuitem" class="bubble__react-emoji" (click)="react(m, emoji)"
+                    [class.is-mine]="emoji === (m.senderProfileId === ownProfileId ? m.senderReaction : m.recipientReaction)" [attr.aria-label]="emoji">{{ emoji }}</button>
+                  <button type="button" role="menuitem" class="bubble__react-emoji bubble__react-more" (click)="reactionPanelOpen = true"
+                    [attr.aria-label]="'customerApp.messages.react.more' | translate" [title]="'customerApp.messages.react.more' | translate">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <app-emoji-picker *ngIf="reactionPanelOpen" (picked)="react(m, $event)"></app-emoji-picker>
+              </div>
+            </div>
+            <button type="button" class="bubble__delete" *ngIf="isMine(m) && !m.deleted" (click)="remove(m)"
+              [attr.aria-label]="'customerApp.messages.delete' | translate" [title]="'customerApp.messages.delete' | translate">
+              <i class="bi bi-trash3" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      </ng-container>
+    </ul>
+  </div>
+
+  <button type="button" class="thread__jump" *ngIf="showJump" (click)="jumpToLatest()"
+    [attr.aria-label]="'customerApp.messages.jumpToLatest' | translate" [title]="'customerApp.messages.jumpToLatest' | translate">
+    <i class="bi bi-chevron-double-down" aria-hidden="true"></i>
+  </button>
+
+  <form class="thread__compose" [formGroup]="form" (ngSubmit)="send()">
+    <div class="thread__attachment" *ngIf="attachment">
+      <i class="bi bi-paperclip" aria-hidden="true"></i>
+      <span class="thread__attachment-name">{{ attachment.name }}</span>
+      <small>{{ size(attachment.size) }}</small>
+      <button type="button" (click)="clearAttachment()" [attr.aria-label]="'customerApp.messages.removeAttachment' | translate"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <div class="thread__row">
+      <div class="thread__field">
+        <div class="thread__emoji" #emojiWrap>
+          <button type="button" class="thread__emoji-btn" (click)="toggleEmoji()" [attr.aria-expanded]="emojiOpen" aria-haspopup="dialog"
+            [attr.aria-label]="'customerApp.messages.emoji.open' | translate" [title]="'customerApp.messages.emoji.open' | translate">
+            <i class="bi bi-emoji-smile" aria-hidden="true"></i>
+          </button>
+          <app-emoji-picker *ngIf="emojiOpen" class="thread__emoji-panel" (picked)="insertEmoji($event)"></app-emoji-picker>
+        </div>
+        <label class="thread__attach" [attr.aria-label]="'customerApp.messages.attach' | translate" [title]="'customerApp.messages.attach' | translate">
+          <i class="bi bi-paperclip" aria-hidden="true"></i>
+          <input type="file" class="visually-hidden" (change)="attach($event)" [disabled]="sending" />
+        </label>
+        <textarea #box class="thread__input" formControlName="text" rows="1" [attr.maxlength]="maxLength"
+          [placeholder]="'customerApp.messages.placeholder' | translate" [attr.aria-label]="'customerApp.messages.placeholder' | translate"
+          (input)="autosize($event)" (keydown.enter)="onEnter($event)"></textarea>
+      </div>
+      <button type="submit" class="thread__send" [disabled]="!canSend()" [attr.aria-label]="'customerApp.messages.send' | translate" [title]="'customerApp.messages.send' | translate">
+        <span *ngIf="sending" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <i *ngIf="!sending" class="bi bi-send-fill flip-rtl" aria-hidden="true"></i>
+      </button>
+    </div>
+  </form>
+</section>

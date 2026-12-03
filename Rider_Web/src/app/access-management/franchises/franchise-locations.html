@@ -1,0 +1,135 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="'nav.items.franchiseLocations' | translate"
+  [subtitle]="'accessManagement.franchiseLocations.subtitle' | translate">
+</rou-page-header>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: total } }}</span>
+    </div>
+    <ng-container *rouHasPrivilege="privileges.import">
+      <button type="button" class="btn-secondary location-import-toggle" (click)="toggleImport()">
+        <i class="bi bi-file-earmark-arrow-up"></i> {{ 'accessManagement.franchiseLocations.import.open' | translate }}
+      </button>
+    </ng-container>
+    <ng-container *rouHasPrivilege="privileges.create">
+      <button type="button" class="table-create-btn" (click)="addPlace()">
+        <i class="bi bi-plus-lg"></i> {{ 'accessManagement.franchiseLocations.newButton' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <div class="table-surface__body">
+    <ng-container *rouHasPrivilege="privileges.import">
+      <app-location-import *ngIf="showImport" (imported)="onImported()"></app-location-import>
+    </ng-container>
+
+    <section class="franchise-filters">
+      <label>{{ 'accessManagement.franchiseLocations.country' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="filters.countryCode"
+          name="filterCountry"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchiseLocations.anyCountry' | translate">
+          <rou-ss-option *ngFor="let country of countries" [value]="country.code" [label]="country.name + ' (' + country.code + ')'"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label>{{ 'accessManagement.franchiseLocations.type' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="filters.type"
+          name="filterType"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchiseLocations.anyType' | translate">
+          <rou-ss-option *ngFor="let type of types" [value]="type" [label]="typeLabel(type)"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label>{{ 'accessManagement.franchiseLocations.level' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="filters.level"
+          name="filterLevel"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchiseLocations.anyLevel' | translate">
+          <rou-ss-option *ngFor="let level of levels" [value]="level" [label]="levelLabel(level)"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label>{{ 'accessManagement.franchiseLocations.status' | translate }}
+        <rou-searchable-select
+          [(ngModel)]="filters.active"
+          name="filterActive"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchiseLocations.anyStatus' | translate">
+          <rou-ss-option value="true" [label]="'accessManagement.franchiseLocations.activeOnly' | translate"></rou-ss-option>
+          <rou-ss-option value="false" [label]="'accessManagement.franchiseLocations.inactiveOnly' | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label>{{ 'accessManagement.franchiseLocations.search' | translate }}
+        <input class="input" type="search" [(ngModel)]="filters.q" (keyup.enter)="load()" name="filterText"
+               [placeholder]="'accessManagement.franchiseLocations.searchPlaceholder' | translate" />
+      </label>
+      <div class="franchise-filters__parent" *rouHasPrivilege="privileges.children">
+        <label *ngIf="filters.countryCode">{{ 'accessManagement.franchiseLocations.parent' | translate }}
+          <app-location-picker [countryCode]="filters.countryCode" (selected)="onParentFilter($event)"></app-location-picker>
+        </label>
+      </div>
+      <div class="franchise-actions">
+        <button type="button" class="btn-accent" (click)="load()">{{ 'accessManagement.franchiseLocations.apply' | translate }}</button>
+        <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'shared.listPage.clear' | translate }}</button>
+      </div>
+    </section>
+
+    <p class="franchise-hint location-under" *ngIf="parent">
+      {{ 'accessManagement.franchiseLocations.under' | translate: { name: parent.name } }}
+      <button type="button" class="btn-secondary" (click)="clearParent()">{{ 'accessManagement.franchiseLocations.showAll' | translate }}</button>
+    </p>
+
+    <rou-common-table
+      [columns]="columns"
+      [rows]="items"
+      [isLoading]="isLoading"
+      [hasError]="hasError"
+      [emptyMessage]="'accessManagement.franchiseLocations.emptyMessage' | translate"
+      [errorMessage]="'accessManagement.franchiseLocations.errorMessage' | translate">
+      <ng-template rouCell="type" let-place>
+        <span class="franchise-badge">{{ typeLabel(place.type) }}</span>
+        <span class="franchise-badge franchise-badge--level">{{ levelLabel(place.level) }}</span>
+      </ng-template>
+      <ng-template rouCell="active" let-place>
+        <span class="franchise-badge" [class.franchise-badge--off]="!place.active">
+          {{ (place.active ? 'accessManagement.franchiseLocations.activeOnly' : 'accessManagement.franchiseLocations.inactiveOnly') | translate }}
+        </span>
+      </ng-template>
+      <ng-template #rowActions let-place>
+        <ng-container *rouHasPrivilege="privileges.children">
+          <button type="button" class="row-action-btn" [title]="'accessManagement.franchiseLocations.showChildren' | translate" (click)="drillInto(place)">
+            <i class="bi bi-diagram-3"></i>
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="privileges.update">
+          <button type="button" class="row-action-btn" [title]="'shared.listPage.rowActions.edit' | translate" (click)="editPlace(place)">
+            <i class="bi bi-pencil"></i>
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="privileges.status">
+          <button type="button" class="row-action-btn row-action-btn--toggle" (click)="toggleActive(place)"
+                  [title]="(place.active ? 'accessManagement.franchiseLocations.deactivate' : 'accessManagement.franchiseLocations.activate') | translate">
+            <i class="bi" [ngClass]="place.active ? 'bi-toggle-on' : 'bi-toggle-off'"></i>
+          </button>
+        </ng-container>
+      </ng-template>
+    </rou-common-table>
+
+    <rou-table-footer
+      [page]="page"
+      [size]="pageSize"
+      [itemCount]="items.length"
+      [hasMore]="page + 1 < totalPages"
+      [totalItems]="total"
+      [loading]="isLoading"
+      [sizeOptions]="pageSizeOptions"
+      (pageChange)="goToPage($event)"
+      (sizeChange)="onPageSizeChange($event)">
+    </rou-table-footer>
+  </div>
+</div>

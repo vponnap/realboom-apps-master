@@ -1,0 +1,115 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminTrainBookings.kicker' | translate"
+    [title]="'adminTrainBookings.title' | translate"
+    [subtitle]="'adminTrainBookings.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <ng-container *rouHasPrivilege="'TRAIN_ADMIN_BOOKING_EXPORT_READ'">
+        <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="exportCsv()" [disabled]="exporting || loading">
+          <i class="bi bi-filetype-csv" aria-hidden="true"></i>
+          {{ (exporting ? 'adminTrainBookings.actions.exporting' : 'adminTrainBookings.actions.exportCsv') | translate }}
+        </button>
+      </ng-container>
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminTrainBookings"></rou-screen-help>
+
+  <div [hidden]="!!selected">
+  <!-- Stat cards: per-status counts from the list response -->
+  <rou-stat-cards *ngIf="!loading || rows.length" [stats]="statCards"></rou-stat-cards>
+
+  <!-- Status tabs -->
+  <div class="wk-toolbar bk-tabs">
+    <div class="tab-toggle" role="tablist">
+      <button type="button" role="tab" class="tab-btn" *ngFor="let tab of tabs" [class.active]="filter.status === tab"
+        [attr.aria-selected]="filter.status === tab" (click)="selectTab(tab)">
+        {{ tabLabel(tab) }}<span class="wk-tab-count">{{ counts[tab] }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toolbar: search, filters, results count -->
+  <div class="wk-toolbar wk-toolbar--filters">
+    <div class="wk-search">
+      <i class="bi bi-search wk-search__icon" aria-hidden="true"></i>
+      <input type="search" class="form-control form-control-sm wk-search__input" [maxLength]="searchMax"
+        [attr.aria-label]="'adminShared.fields.search' | translate"
+        [placeholder]="'adminTrainBookings.search.placeholder' | translate"
+        [ngModel]="filter.query" (ngModelChange)="onSearch($event)" />
+    </div>
+    <label class="wk-toolbar__field">
+      <span class="wk-field__label">{{ 'adminTrainBookings.filters.journeyFrom' | translate }}</span>
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="filter.fromDate" (ngModelChange)="filtersChanged()" />
+    </label>
+    <label class="wk-toolbar__field">
+      <span class="wk-field__label">{{ 'adminTrainBookings.filters.journeyTo' | translate }}</span>
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="filter.toDate" (ngModelChange)="filtersChanged()" [min]="filter.fromDate" />
+    </label>
+    <label class="wk-toolbar__field">
+      <span class="wk-field__label">{{ 'adminTrainBookings.filters.travelClass' | translate }}</span>
+      <rou-searchable-select
+       
+        [(ngModel)]="filter.travelClass"
+        (ngModelChange)="filtersChanged()"
+        [allowOther]="false"
+        [placeholder]="'adminShared.fields.all' | translate">
+        <rou-ss-option *ngFor="let c of classOptions" [value]="c" [label]="c"></rou-ss-option>
+      </rou-searchable-select>
+    </label>
+    <label class="wk-toolbar__field">
+      <span class="wk-field__label">{{ 'adminTrainBookings.filters.paymentStatus' | translate }}</span>
+      <rou-searchable-select
+       
+        [(ngModel)]="filter.paymentStatus"
+        (ngModelChange)="filtersChanged()"
+        [allowOther]="false"
+        [placeholder]="'adminShared.fields.all' | translate">
+        <rou-ss-option *ngFor="let p of paymentOptions" [value]="p" [label]="paymentLabel(p)"></rou-ss-option>
+      </rou-searchable-select>
+    </label>
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="hasActiveFilters" (click)="clearFilters()">
+      <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ 'adminShared.buttons.reset' | translate }}
+    </button>
+    <span class="wk-toolbar__count" *ngIf="!loading && !loadError" aria-live="polite">{{ 'adminTrainBookings.list.count' | translate: { count: total } }}</span>
+  </div>
+  <div class="wk-field__error mb-3" *ngIf="dateRangeInvalid" role="alert">{{ 'adminShared.validation.dateOrder' | translate }}</div>
+
+  <!-- Bookings list -->
+  <section class="wk-list">
+    <header class="wk-list__head">
+      <h2 class="wk-list__title">{{ 'adminTrainBookings.list.title' | translate }}</h2>
+      <span class="wk-chip wk-chip--brand">{{ total | number }}</span>
+    </header>
+    <div class="wk-list__state" *ngIf="(loading && !rows.length) || loadError">
+      <app-loading-state *ngIf="loading && !rows.length"></app-loading-state>
+      <app-error-state *ngIf="loadError" [message]="loadError" (retry)="load()"></app-error-state>
+    </div>
+
+    <ng-container *ngIf="!loadError">
+      <rou-common-table [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+        [emptyMessage]="'adminTrainBookings.empty' | translate" [showActionsColumn]="true" [clickableRows]="true"
+        [actionsLabel]="'adminShared.buttons.view' | translate" (rowClick)="open($event)">
+        <ng-template #rowActions let-row>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="open(row); $event.stopPropagation()" (keydown.enter)="$event.stopPropagation()"
+            [attr.aria-label]="('adminShared.buttons.view' | translate) + ' ' + (row.pnr || row.id)">
+            <i class="bi bi-chevron-right wk-dir-icon" aria-hidden="true"></i>
+          </button>
+        </ng-template>
+      </rou-common-table>
+      <rou-table-footer [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="page * pageSize < total"
+        [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizes"
+        (pageChange)="changePage($event + 1)" (sizeChange)="changePageSize($event)"></rou-table-footer>
+    </ng-container>
+  </section>
+  </div>
+
+  <app-train-admin-booking-drawer *ngIf="selected" [booking]="selected" (closed)="closeDrawer()" (changed)="onChanged()"
+    (refreshed)="onDetailRefreshed($event)"></app-train-admin-booking-drawer>
+</div>

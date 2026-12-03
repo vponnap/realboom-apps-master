@@ -1,0 +1,6 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// Indent the mismatch table under the chevron column of its run.
+.recon-mismatches > td { padding-inline: 2.5rem wk.$space-4; }

@@ -1,0 +1,20 @@
+@if (data.confirm) {
+  <div class="rou-close">
+    @if (data.title) {
+      <h6 class="rou-close__title">{{ data.title }}</h6>
+    }
+    <p class="rou-close__message">{{ data.message }}</p>
+    <div class="rou-close__actions">
+      <button type="button" mat-button (click)="answer(false)">No</button>
+      <button type="button" mat-flat-button color="primary" (click)="answer(true)">Yes</button>
+    </div>
+  </div>
+} @else {
+  <div class="rou-close rou-close--center">
+    <h6 class="rou-close__title rou-close__title--success">{{ data.title || 'Thank you!' }}</h6>
+    @if (data.message) {
+      <p class="rou-close__message">{{ data.message }}</p>
+    }
+    <button type="button" mat-flat-button color="primary" (click)="answer(false)">Close</button>
+  </div>
+}

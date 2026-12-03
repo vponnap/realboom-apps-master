@@ -1,0 +1,62 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'walletNav.sections.agent' | translate"
+    [title]="'agentWallet.customers.title' | translate"
+    [subtitle]="'agentWallet.customers.subtitle' | translate">
+  </rou-page-header>
+
+  <app-screen-help screen="agentCustomers"></app-screen-help>
+
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'walletShared.listPage.total' | translate: { count: totalElements } }}</span>
+      </div>
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'agentWallet.common.refresh' | translate }}
+      </button>
+    </div>
+
+    <div class="table-surface__body">
+      <rou-common-table
+        [columns]="columns"
+        [rows]="rows"
+        [isLoading]="isLoading"
+        [hasError]="!!errorKey"
+        [emptyMessage]="'agentWallet.customers.empty' | translate"
+        [errorMessage]="(errorKey || 'agentWallet.errors.GENERIC') | translate">
+        <ng-template #rowActions let-row>
+          <button
+            type="button"
+            class="row-action-btn"
+            [title]="'agentWallet.customers.viewStatement' | translate"
+            [attr.aria-label]="'agentWallet.customers.viewStatement' | translate"
+            (click)="viewStatement(row)">
+            <i class="bi bi-journal-text"></i>
+          </button>
+          <button
+            type="button"
+            class="row-action-btn"
+            *rouHasPrivilege="privileges.load"
+            [title]="'agentWallet.customers.loadCredits' | translate"
+            [attr.aria-label]="'agentWallet.customers.loadCredits' | translate"
+            (click)="loadCredits(row)">
+            <i class="bi bi-send-plus"></i>
+          </button>
+        </ng-template>
+      </rou-common-table>
+
+      <rou-table-footer
+        [page]="page"
+        [size]="pageSize"
+        [itemCount]="rows.length"
+        [hasMore]="page + 1 < totalPages"
+        [totalItems]="totalElements"
+        [loading]="isLoading"
+        [sizeOptions]="pageSizeOptions"
+        (pageChange)="goToPage($event)"
+        (sizeChange)="onPageSizeChange($event)">
+      </rou-table-footer>
+    </div>
+  </div>
+</div>

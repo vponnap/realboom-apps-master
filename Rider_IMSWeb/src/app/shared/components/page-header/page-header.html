@@ -1,0 +1,18 @@
+<div class="page-hdr">
+  <div class="page-hdr__identity">
+    <span class="page-hdr__kicker" *ngIf="kicker">{{ kicker }}</span>
+    <h2 class="page-hdr__title">{{ title }}</h2>
+    <p class="page-hdr__subtitle" *ngIf="subtitle">{{ subtitle }}</p>
+    <span class="page-hdr__meta" *ngIf="lastUpdated && !loading">
+      <i class="bi bi-arrow-repeat"></i>
+      Last updated {{ lastUpdated | date:'shortTime' }}
+    </span>
+    <span class="page-hdr__meta page-hdr__meta--loading" *ngIf="loading">
+      <span class="spinner-border spinner-border-sm me-1"></span>
+      Loading…
+    </span>
+  </div>
+  <div class="page-hdr__actions">
+    <ng-content select="[actions]"></ng-content>
+  </div>
+</div>

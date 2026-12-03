@@ -1,0 +1,68 @@
+<div class="page">
+  <div class="page-head">
+    <div class="page-title-row"><span class="page-icon"><mat-icon>{{ id() ? "edit_note" : "add_box" }}</mat-icon></span><div><h1>{{ id() ? "Edit" : "Create" }} {{ title() }}</h1><p class="muted">Enter clear customer-facing information and operational details.</p></div></div>
+  </div>
+  <form class="card form" [formGroup]="form" (ngSubmit)="save()">
+    @for (field of fields(); track field.key) {
+      @if (field.type === "boolean") {
+        <mat-checkbox [formControlName]="field.key">{{
+          field.label
+        }}</mat-checkbox>
+      } @else if (field.reference) {
+        <mat-form-field appearance="outline"><mat-label>{{ field.label }}</mat-label><mat-select [formControlName]="field.key">
+          @if (!field.required) { <mat-option value="">All / not restricted</mat-option> }
+          @for (option of options(field); track $index) { <mat-option [value]="optionId(field, option)">{{ optionLabel(field, option) }}</mat-option> }
+        </mat-select></mat-form-field>
+      } @else if (field.options) {
+        <mat-form-field appearance="outline"><mat-label>{{ field.label }}</mat-label><mat-select [formControlName]="field.key">
+          @for (option of field.options; track option) { <mat-option [value]="option">{{ option.replaceAll('_', ' ') }}</mat-option> }
+        </mat-select></mat-form-field>
+      } @else if (field.type === "json") {
+        <mat-form-field appearance="outline" class="full-span"><mat-label>{{ field.label }}</mat-label>
+          <textarea matInput rows="8" [formControlName]="field.key" placeholder='{"amount": 99, "currency": "INR"}'></textarea>
+          <mat-hint>Enter a valid JSON object. Example: {{ '{"amount": 99, "currency": "INR"}' }}</mat-hint>
+          @if (form.controls[field.key].hasError("json")) { <mat-error>Enter valid JSON</mat-error> }
+        </mat-form-field>
+      } @else {
+        <mat-form-field
+          ><mat-label>{{ field.label }}</mat-label
+          ><input
+            matInput
+            [type]="field.type ?? 'text'"
+            [formControlName]="field.key"
+          />
+          @if (form.controls[field.key].hasError("required")) {
+            <mat-error>{{ field.label }} is required</mat-error>
+          }
+          @if (form.controls[field.key].hasError("email")) {
+            <mat-error>Enter a valid email</mat-error>
+          }
+        </mat-form-field>
+      }
+    }
+    @if (supportsImage()) {
+      <div class="upload">
+        <label>Upload image</label
+        ><input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="upload($event)"
+        />
+        @if (uploading()) {
+          <span>Uploading...</span>
+        }
+      </div>
+    }
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="back()"><mat-icon>close</mat-icon>Cancel</button
+      ><button
+        mat-flat-button
+        color="primary"
+        [disabled]="form.invalid || saving()"
+      >
+        <mat-icon>save</mat-icon>
+        {{ saving() ? "Saving..." : "Save" }}
+      </button>
+    </div>
+  </form>
+</div>

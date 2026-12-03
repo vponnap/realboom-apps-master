@@ -1,0 +1,101 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// Only what is specific to "share with my team": the split row, the member list and the total line. Page rhythm,
+// panels, step badges, notes, field errors and buttons come from the kit.
+
+.split-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: wk.$space-3;
+  margin-block-end: wk.$space-4;
+
+  &__field {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+
+  > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  @include wk.phone {
+    > button {
+      flex: 1 1 auto;
+      min-height: wk.$touch-target;
+    }
+  }
+}
+
+.team-list {
+  display: grid;
+  gap: wk.$space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: wk.$space-3;
+  padding: wk.$space-2 wk.$space-3;
+  border: 1px solid wk.$soft-border;
+  border-radius: wk.$control-radius;
+
+  &--included {
+    border-color: color-mix(in srgb, #{wk.$brand} 55%, transparent);
+    background: wk.$highlight;
+  }
+
+  &__person {
+    display: flex;
+    align-items: center;
+    gap: wk.$space-2;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: wk.$touch-target;
+    margin: 0;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  &__amount {
+    flex: 0 1 150px;
+    max-width: 150px;
+    text-align: end;
+  }
+
+  @include wk.phone {
+    &__amount {
+      flex: 1 1 100%;
+      max-width: none;
+      min-height: wk.$touch-target;
+    }
+  }
+}
+
+.team-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: wk.$space-2 wk.$space-3;
+
+  &__value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: wk.$ink;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.team-actions {
+  justify-content: flex-end;
+}

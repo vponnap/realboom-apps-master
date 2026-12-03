@@ -1,0 +1,112 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'walletNav.sections.agent' | translate"
+    [title]="'agentWallet.team.title' | translate"
+    [subtitle]="'agentWallet.team.subtitle' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <a class="btn-secondary" [routerLink]="routes.overview">
+        <i class="bi bi-wallet2" aria-hidden="true"></i> {{ 'agentWallet.team.backToWallet' | translate }}
+      </a>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="agentTeam"></app-screen-help>
+
+  <div class="wk-panel wk-balance" *ngIf="balance !== null">
+    <span class="wk-field__label">{{ 'agentWallet.team.myBalance' | translate }}</span>
+    <strong class="wk-balance__value">{{ balance | walletMoney }}</strong>
+  </div>
+
+  <app-loading-state *ngIf="state === 'loading'" [label]="'agentWallet.team.loading' | translate"></app-loading-state>
+
+  <div class="wk-note wk-note--warning" role="alert" *ngIf="state === 'error'">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ errorKey | translate }}
+    <button type="button" class="btn-secondary btn-sm" (click)="loadTeam()">{{ 'agentWallet.team.retry' | translate }}</button>
+  </div>
+
+  <app-empty-state *ngIf="state === 'ready' && rows.length === 0" [message]="'agentWallet.team.empty' | translate"></app-empty-state>
+
+  <div class="wk-panel-grid" *ngIf="state === 'ready' && rows.length > 0">
+    <section class="wk-panel team-card">
+      <header class="wk-panel__head"><h3 class="wk-panel__title"><span class="wk-step-badge" aria-hidden="true">1</span> {{ 'agentWallet.team.people.title' | translate }}</h3></header>
+
+      <div class="split-row">
+        <div class="split-row__field">
+          <label class="form-label" for="team-total">{{ 'agentWallet.team.split.total' | translate }}</label>
+          <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="team-total" class="input" type="text" inputmode="decimal" [formControl]="form.controls.total"
+                 [placeholder]="'agentWallet.team.split.totalPlaceholder' | translate" /></div>
+        </div>
+        <button type="button" class="btn-secondary" [disabled]="!canSplit" (click)="splitEqually()">
+          <i class="bi bi-distribute-vertical" aria-hidden="true"></i> {{ 'agentWallet.team.split.equally' | translate }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="clearAmounts()">{{ 'agentWallet.team.split.clear' | translate }}</button>
+      </div>
+
+      <ul class="team-list">
+        <li class="team-row" *ngFor="let row of rows" [class.team-row--included]="row.included">
+          <label class="team-row__person">
+            <input type="checkbox" [checked]="row.included" (change)="toggle(row)" />
+            <span>
+              <strong>{{ label(row.member) }}</strong>
+            </span>
+          </label>
+          <input walletAmountInput class="input team-row__amount" type="text" inputmode="decimal" [value]="row.amount"
+                 [class.is-invalid]="rowInvalid(row)"
+                 [attr.aria-label]="'agentWallet.team.people.amountFor' | translate: { name: label(row.member) }"
+                 [placeholder]="'agentWallet.team.people.amountPlaceholder' | translate"
+                 (input)="setAmount(row, $any($event.target).value)" />
+        </li>
+      </ul>
+      <small class="wk-field__error" role="alert" *ngIf="includedRows.length > 0 && !canSubmit && form.valid">
+        {{ 'agentWallet.team.errors.invalidAmount' | translate }}
+      </small>
+    </section>
+
+    <section class="wk-panel team-card">
+      <header class="wk-panel__head"><h3 class="wk-panel__title"><span class="wk-step-badge" aria-hidden="true">2</span> {{ 'agentWallet.team.details.title' | translate }}</h3></header>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="team-total">
+          <span class="wk-field__label">{{ 'agentWallet.team.details.totalShared' | translate }}</span>
+          <strong class="team-total__value">{{ totalShared | walletMoney }}</strong>
+          <small class="wk-muted">{{ 'agentWallet.team.details.people' | translate: { count: includedRows.length } }}</small>
+        </div>
+        <small class="wk-warning-text" *ngIf="exceedsBalance">{{ 'agentWallet.team.details.exceedsBalance' | translate }}</small>
+
+        <div class="mb-3 mt-3">
+          <label class="form-label" for="team-app">{{ 'agentWallet.team.details.app' | translate }}</label>
+          <rou-searchable-select
+            inputId="team-app"
+            formControlName="appCode"
+            [allowOther]="false"
+            [placeholder]="'agentWallet.team.details.appPlaceholder' | translate">
+            <rou-ss-option *ngFor="let app of apps" [value]="app" [label]="app"></rou-ss-option>
+          </rou-searchable-select>
+          <small class="wk-field__error" *ngIf="form.controls.appCode.touched && form.controls.appCode.invalid">
+            {{ 'agentWallet.team.details.appRequired' | translate }}
+          </small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="team-note">{{ 'agentWallet.team.details.note' | translate }}</label>
+          <textarea id="team-note" class="input" rows="2" formControlName="note" [attr.maxlength]="noteMaxLength"
+                    [placeholder]="'agentWallet.team.details.notePlaceholder' | translate"></textarea>
+        </div>
+
+        <div class="wk-note wk-note--warning" role="alert" *ngIf="errorKey && state === 'ready'">{{ errorKey | translate }}</div>
+
+        <div class="wk-form-actions team-actions">
+          <button type="submit" class="btn-accent team-submit" *rouHasPrivilege="privileges.teamDistribute" [disabled]="!canSubmit">
+            <span class="spinner-border spinner-border-sm" *ngIf="submitting"></span>
+            <i class="bi bi-send" *ngIf="!submitting" aria-hidden="true"></i>
+            {{ (submitting ? 'agentWallet.team.submitting' : 'agentWallet.team.submit') | translate }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="wk-note wk-note--success" role="status" *ngIf="lastJournal">
+    <i class="bi bi-check-circle" aria-hidden="true"></i>
+    {{ 'agentWallet.team.lastShare' | translate: { total: (lastJournal.totalAmount | walletMoney), app: lastJournal.appCode, reference: lastJournal.journalId } }}
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<section class="my-agent">
+  <rou-page-header
+    [kicker]="'customerApp.nav.sections.more' | translate"
+    [title]="'customerApp.myAgent.title' | translate"
+    [subtitle]="'customerApp.myAgent.subtitle' | translate"
+    [loading]="loading">
+  </rou-page-header>
+
+  <form class="my-agent__card" [formGroup]="ratingForm" (ngSubmit)="submitRating()" novalidate>
+    <h2>{{ 'customerApp.myAgent.rateTitle' | translate }}</h2>
+    <p class="my-agent__hint">{{ 'customerApp.myAgent.rateHint' | translate }}</p>
+    <div class="my-agent__stars" role="group" [attr.aria-label]="'customerApp.myAgent.rateTitle' | translate">
+      <button
+        *ngFor="let s of scores"
+        type="button"
+        class="my-agent__star"
+        [class.my-agent__star--on]="s <= ratingForm.controls.score.value"
+        [attr.aria-pressed]="s === ratingForm.controls.score.value"
+        [attr.aria-label]="s + ' / 5'"
+        (click)="chooseScore(s)">
+        <i class="bi" [ngClass]="s <= ratingForm.controls.score.value ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p class="field-error" *ngIf="ratingForm.touched && ratingForm.controls.score.invalid">{{ 'customerApp.myAgent.chooseScore' | translate }}</p>
+    <div class="my-agent__field">
+      <label for="ma-comment">{{ 'customerApp.myAgent.comment' | translate }}</label>
+      <textarea id="ma-comment" class="form-control" rows="3" formControlName="comment" [attr.maxlength]="commentMax"></textarea>
+    </div>
+    <div class="my-agent__actions">
+      <button type="submit" class="btn-primary" [disabled]="rating">{{ 'customerApp.myAgent.rate' | translate }}</button>
+    </div>
+  </form>
+
+  <form class="my-agent__card" [formGroup]="complaintForm" (ngSubmit)="submitComplaint()" novalidate>
+    <h2>{{ 'customerApp.myAgent.complainTitle' | translate }}</h2>
+    <p class="my-agent__hint">{{ 'customerApp.myAgent.complainHint' | translate }}</p>
+    <div class="my-agent__field">
+      <label for="ma-category">{{ 'customerApp.myAgent.category' | translate }} *</label>
+      <select id="ma-category" class="form-select" formControlName="category" required>
+        <option value="" disabled>{{ 'customerApp.profile.choose' | translate }}</option>
+        <option *ngFor="let c of categories" [value]="c">{{ 'customerApp.myAgent.categories.' + c | translate }}</option>
+      </select>
+      <p class="field-error" *ngIf="complaintForm.controls.category.touched && complaintForm.controls.category.invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+    </div>
+    <div class="my-agent__field">
+      <label for="ma-message">{{ 'customerApp.myAgent.message' | translate }} *</label>
+      <textarea id="ma-message" class="form-control" rows="5" formControlName="message" [attr.maxlength]="messageMax" required></textarea>
+      <p class="field-error" *ngIf="complaintForm.controls.message.touched && complaintForm.controls.message.invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+    </div>
+    <div class="my-agent__actions">
+      <button type="submit" class="btn-primary" [disabled]="complaining">{{ 'customerApp.myAgent.complain' | translate }}</button>
+    </div>
+  </form>
+
+  <div class="my-agent__card">
+    <h2>{{ 'customerApp.myAgent.mineTitle' | translate }}</h2>
+    <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+      <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+      <span>{{ 'customerApp.myAgent.errors.load' | translate }}</span>
+      <button type="button" class="cu-alert__btn" (click)="loadComplaints()">{{ 'customerApp.connections.retry' | translate }}</button>
+    </div>
+    <p class="my-agent__hint" *ngIf="!loading && !failed && complaints.length === 0">{{ 'customerApp.myAgent.none' | translate }}</p>
+    <article class="my-agent__complaint" *ngFor="let c of complaints; trackBy: trackComplaint">
+      <header>
+        <strong>{{ 'customerApp.myAgent.categories.' + c.category | translate }}</strong>
+        <span class="my-agent__status" [ngClass]="'my-agent__status--' + tones[c.status]">{{ 'customerApp.myAgent.statuses.' + c.status | translate }}</span>
+      </header>
+      <p>{{ c.message }}</p>
+      <p class="my-agent__resolution" *ngIf="c.resolution"><i class="bi bi-check2-circle" aria-hidden="true"></i> {{ c.resolution }}</p>
+      <span class="my-agent__date">{{ c.createdAt | date: 'mediumDate' }}</span>
+    </article>
+  </div>
+</section>

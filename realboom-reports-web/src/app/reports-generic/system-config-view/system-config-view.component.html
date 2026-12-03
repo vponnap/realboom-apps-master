@@ -1,0 +1,176 @@
+<div class="rpt-system-config-view">
+  <app-loader *ngIf="isLoading"></app-loader>
+  <div class="scv-header">
+    <p class="scv-title">{{ 'reports.systemConfig.view.title' | translate }}</p>
+    <button type="button" class="scv-close" (click)="cancel()"
+      [attr.aria-label]="'reports.systemConfig.buttons.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <div class="scv-body">
+    <div class="scv-card">
+      <div class="scv-card-head">
+        <div class="icon-box"><i class="bi bi-gear-fill"></i></div>
+        <div>
+          <h6 class="title">{{ 'reports.systemConfig.steps.systemConfig.title' | translate }}</h6>
+          <p class="subtitle">{{ 'reports.systemConfig.steps.systemConfig.subtitle' | translate }}</p>
+        </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col-md-6 mb-3">
+          <label class="label">{{ 'reports.systemConfig.fields.productName' | translate }}</label>
+          <p class="value" [title]="config.productName">{{ applicationName }}</p>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="label">{{ 'reports.systemConfig.fields.aesKey' | translate }}</label>
+          <p class="value password ellipsis-text">{{config.aesKey | maskSecret }}</p>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="label">{{ 'reports.systemConfig.fields.description' | translate }}</label>
+          <p class="value">{{config.description}}</p>
+        </div>
+      </div>
+    </div>
+    <div class="scv-card">
+      <div class="scv-card-head">
+        <div class="icon-box"><i class="bi bi-database-fill"></i></div>
+        <div>
+          <h6 class="title">{{ 'reports.systemConfig.steps.dataSource.title' | translate }}</h6>
+          <p class="subtitle">{{config.databaseProvider}}</p>
+        </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col-md-6 mb-3">
+          <label class="label">{{ 'reports.systemConfig.review.keystorePassword' | translate }}</label>
+          <p class="value ellipsis-text">{{config.databaseConfig.keyStorePassword | maskSecret }}</p>
+        </div>
+        <div class="col-md-12 mb-2">
+          <label class="label">{{ 'reports.systemConfig.review.connectionUri' | translate }}</label>
+          <div class="connection-box">
+            <span class="connection-text">{{config.databaseConfig.databaseUri}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scv-card">
+      <div class="scv-card-head">
+        <div class="icon-box"><i class="bi bi-hdd-fill"></i></div>
+        <div>
+          <h6 class="title">{{ 'reports.systemConfig.steps.storage.title' | translate }}</h6>
+          <p class="subtitle">{{ 'reports.systemConfig.review.providersConfigured' | translate: { count: selectedFileStorageProviders.length } }}</p>
+        </div>
+      </div>
+      <div class="scv-provider" *ngIf="hasProvider('CLOUD')">
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-hdd-network me-2"></i>
+          <h6 class="scv-provider-title mb-0">{{ 'reports.systemConfig.storage.providers.CLOUD.title' | translate }}</h6>
+        </div>
+        <div class="row mt-3">
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.review.accessKeyId' | translate }}</label>
+            <p class="value ellipsis-text">{{cloud.accessKeyId | maskSecret }}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.fields.secretKey' | translate }}</label>
+            <p class="value ellipsis-text">{{cloud.secretKey | maskSecret }}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.fields.bucketName' | translate }}</label>
+            <p class="value">{{cloud.bucketName}}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.fields.bucketPath' | translate }}</label>
+            <p class="value">{{cloud.bucketPath}}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.fields.region' | translate }}</label>
+            <p class="value">{{cloud.region}}</p>
+          </div>
+        </div>
+      </div>
+      <div class="scv-provider" *ngIf="hasProvider('LOCAL')">
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-hdd-network me-2"></i>
+          <h6 class="scv-provider-title mb-0">{{ 'reports.systemConfig.review.localStorage' | translate }}</h6>
+        </div>
+        <div class="mt-2">
+          <label class="label">{{ 'reports.systemConfig.fields.baseDirectory' | translate }}</label>
+          <p class="value mb-0">{{mount?.mountPath}}</p>
+        </div>
+      </div>
+      <div class="scv-provider" *ngIf="hasProvider('SFTP')">
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-hdd-network me-2"></i>
+          <h6 class="scv-provider-title mb-0">{{ 'reports.systemConfig.storage.sftpTitle' | translate }}</h6>
+        </div>
+        <div class="row mt-3">
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.fields.host' | translate }}</label>
+            <p class="value">{{sftp.sftpHost}}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.fields.port' | translate }}</label>
+            <p class="value">{{sftp.sftpPort}}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.review.user' | translate }}</label>
+            <p class="value">{{sftp.sftpUser}}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.fields.password' | translate }}</label>
+            <p class="value ellipsis-text">{{sftp.sftpPassword | maskSecret }}</p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="label">{{ 'reports.systemConfig.fields.remoteDirectory' | translate }}</label>
+            <p class="value">{{sftp.remoteDir}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scv-card">
+      <div class="scv-card-head">
+        <div class="icon-box"><i class="bi bi-envelope-fill"></i></div>
+        <div>
+          <h6 class="title">{{ 'reports.systemConfig.view.emailTitle' | translate }}</h6>
+          <p class="subtitle">{{ 'reports.systemConfig.view.using' | translate: { provider: config.mailProvider } }}</p>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-md-6 mb-3" *ngIf="config.mailConfig.host">
+          <label class="label">{{ 'reports.systemConfig.view.smtpHost' | translate }}</label>
+          <p class="value">{{config.mailConfig.host}}</p>
+        </div>
+        <div class="col-md-6 mb-3" *ngIf="config.mailConfig.port">
+          <label class="label">{{ 'reports.systemConfig.fields.port' | translate }}</label>
+          <p class="value">{{config.mailConfig.port}}</p>
+        </div>
+        <div class="col-md-6 mb-3" *ngIf="config.mailConfig.url">
+          <label class="label">{{ 'reports.systemConfig.view.url' | translate }}</label>
+          <p class="value">{{config.mailConfig.url}}</p>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="label">{{ 'reports.systemConfig.view.fromEmail' | translate }}</label>
+          <p class="value">{{config.mailConfig.fromEmail}}</p>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="label">{{ 'reports.systemConfig.view.userName' | translate }}</label>
+          <p class="value">{{config.mailConfig.username |emailMask:true}}</p>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="label">{{ 'reports.systemConfig.fields.password' | translate }}</label>
+          <p class="value ellipsis-text">{{config.mailConfig.password | maskSecret }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scv-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">
+      <i class="bi bi-x-circle me-1"></i> {{ 'reports.systemConfig.buttons.cancel' | translate }}
+    </button>
+    <ng-container *rouHasPrivilege="privileges.systemConfigSave">
+      <button class="btn btn-primary" type="button" (click)="edit()">
+        <i class="bi bi-pen me-1"></i> {{ 'reports.systemConfig.buttons.edit' | translate }}
+      </button>
+    </ng-container>
+  </div>
+</div>

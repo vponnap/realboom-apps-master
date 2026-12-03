@@ -1,0 +1,17 @@
+@use './styles/ops-theme' as ops;
+
+/* Standalone (local development): the shared library's theme (angular.json "styles") supplies the Material theme
+   and the [data-theme] design tokens on <html>; <html class="pkm-ops-host"> is the scope root of the portal's own
+   rules. In Rider_Web the remote's own stylesheet does this for its shell instead (see matrimony-shell.scss). */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+:where(.pkm-ops-host) {
+  @include ops.ops-styles;
+}

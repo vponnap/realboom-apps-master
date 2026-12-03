@@ -1,0 +1,155 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminTrainCommissions.kicker' | translate"
+    [title]="'adminTrainCommissions.title' | translate"
+    [subtitle]="'adminTrainCommissions.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+      <ng-container *rouHasPrivilege="'TRAIN_ADMIN_COMMISSION_CREATE'">
+        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" *ngIf="canManage && !formOpen" (click)="openCreate()">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'adminTrainCommissions.add' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminTrainCommissions"></rou-screen-help>
+
+  <!-- List -->
+  <ng-container *ngIf="!formOpen">
+    <rou-stat-cards *ngIf="rows.length" [stats]="statCards"></rou-stat-cards>
+
+    <div class="wk-note wk-note--danger" role="alert" aria-live="assertive" *ngIf="pendingDelete as pd">
+      <i class="bi bi-trash" aria-hidden="true"></i>
+      <strong>{{ 'adminTrainCommissions.delete.title' | translate }}</strong>
+      <span>{{ 'adminTrainCommissions.delete.message' | translate: { code: pd.class_code } }}</span>
+      <span class="wk-actions ms-auto">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelRemove()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+        <button type="button" class="btn btn-danger btn-sm" (click)="confirmRemove()">{{ 'adminShared.buttons.delete' | translate }}</button>
+      </span>
+    </div>
+
+    <div class="table-surface">
+      <div class="table-surface__header">
+        <h3 class="wk-panel__title">
+          {{ 'adminTrainCommissions.title' | translate }}
+          <span class="wk-chip wk-chip--brand" *ngIf="rows.length">{{ 'adminTrainCommissions.count' | translate: { count: rows.length } }}</span>
+        </h3>
+      </div>
+      <div class="table-surface__body">
+        <app-loading-state *ngIf="loading && !rows.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+        <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+        <rou-common-table *ngIf="!errorMessage" [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+          [emptyMessage]="'adminTrainCommissions.empty' | translate" [showActionsColumn]="showActions"
+          [actionsLabel]="'adminShared.table.actions' | translate">
+          <ng-template #rowActions let-row>
+            <ng-container *ngIf="canManage">
+              <div class="wk-actions wk-nowrap">
+                <ng-container *rouHasPrivilege="'TRAIN_ADMIN_COMMISSION_UPDATE'">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="openEdit(row)"
+                    [attr.aria-label]="'adminShared.buttons.edit' | translate">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                  </button>
+                </ng-container>
+                <ng-container *rouHasPrivilege="'TRAIN_ADMIN_COMMISSION_DELETE'">
+                  <button type="button" class="btn btn-danger btn-sm" (click)="requestRemove(row)"
+                    [attr.aria-label]="'adminShared.buttons.delete' | translate">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                  </button>
+                </ng-container>
+              </div>
+            </ng-container>
+          </ng-template>
+        </rou-common-table>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Add / edit section -->
+  <section class="wk-panel" *ngIf="formOpen">
+    <header class="wk-panel__head">
+      <h3 class="wk-panel__title" #formHeading tabindex="-1">
+        <i class="bi bi-percent" aria-hidden="true"></i>
+        {{ (isEdit ? 'adminTrainCommissions.form.editTitle' : 'adminTrainCommissions.form.addTitle') | translate }}
+        <span class="wk-chip wk-chip--brand" *ngIf="editing">{{ editing.class_code }}</span>
+      </h3>
+      <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="closeForm()" [disabled]="saving">
+        <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminTrainCommissions.backToList' | translate }}
+      </button>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" id="commission-form" novalidate class="commission-form">
+      <div class="wk-form-field">
+        <label class="form-label" for="cc-code">{{ 'adminTrainCommissions.form.classCode' | translate }}</label>
+        <input id="cc-code" class="form-control" formControlName="class_code" [maxlength]="classCodeMax" autocomplete="off" />
+        <small class="wk-field__error" *ngIf="form.controls.class_code.touched && form.controls.class_code.errors as err">
+          <ng-container *ngIf="err['required']">{{ 'adminShared.validation.required' | translate: { field: ('adminTrainCommissions.form.classCode' | translate) } }}</ng-container>
+          <ng-container *ngIf="err['maxlength']">{{ 'adminShared.validation.maxLength' | translate: { field: ('adminTrainCommissions.form.classCode' | translate), max: classCodeMax } }}</ng-container>
+        </small>
+      </div>
+
+      <div class="wk-form-field">
+        <label class="form-label" for="cc-type">{{ 'adminTrainCommissions.form.type' | translate }}</label>
+        <rou-searchable-select inputId="cc-type" formControlName="commission_type" [allowOther]="false">
+          <rou-ss-option *ngFor="let t of types" [value]="t" [label]="typeLabel(t)"></rou-ss-option>
+        </rou-searchable-select>
+      </div>
+
+      <div class="wk-form-field">
+        <label class="form-label" for="cc-value">
+          {{ (form.controls.commission_type.value === 'percentage' ? 'adminTrainCommissions.form.valuePercent' : 'adminTrainCommissions.form.valueFlat') | translate }}
+        </label>
+        <input *ngIf="form.controls.commission_type.value === 'percentage'; else flatAmount" id="cc-value" type="number" min="0" step="0.01"
+          class="form-control" formControlName="commission_value" />
+        <ng-template #flatAmount>
+          <rou-amount-input valueMode="amount" inputId="cc-value" [showLabel]="false" [currency]="commissionCurrency"
+            [label]="'adminTrainCommissions.form.valueFlat' | translate" formControlName="commission_amount"></rou-amount-input>
+        </ng-template>
+        <small class="wk-hint" *ngIf="maxValue !== null">{{ 'adminTrainCommissions.form.maxHint' | translate: { max: maxValue } }}</small>
+        <small class="wk-field__error" *ngIf="valueControl.touched && valueControl.errors as err">
+          <ng-container *ngIf="err['required']">{{ 'adminShared.validation.required' | translate: { field: ('adminTrainCommissions.form.value' | translate) } }}</ng-container>
+          <ng-container *ngIf="err['min']">{{ 'adminShared.validation.min' | translate: { field: ('adminTrainCommissions.form.value' | translate), min: 0 } }}</ng-container>
+          <ng-container *ngIf="err['maxValue']">{{ 'adminShared.validation.max' | translate: { field: ('adminTrainCommissions.form.value' | translate), max: err['maxValue'].max } }}</ng-container>
+        </small>
+      </div>
+
+      <div class="wk-form-field">
+        <label class="form-label" for="cc-desc">{{ 'adminTrainCommissions.form.description' | translate }}</label>
+        <textarea id="cc-desc" rows="3" class="form-control" formControlName="description" [maxlength]="descriptionMax"></textarea>
+        <small class="wk-field__error" *ngIf="form.controls.description.touched && form.controls.description.errors?.['maxlength']">
+          {{ 'adminShared.validation.maxLength' | translate: { field: ('adminTrainCommissions.form.description' | translate), max: descriptionMax } }}
+        </small>
+      </div>
+
+      <div class="wk-note wk-note--danger" role="alert" *ngIf="formError"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ formError }}</div>
+
+      <!-- Inline confirmation (replaces the former reason dialog) -->
+      <div class="wk-note wk-note--warning commission-confirm" role="alert" aria-live="assertive" *ngIf="pendingEdit as pe">
+        <div class="commission-confirm__text">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <strong>{{ 'adminTrainCommissions.edit.confirmTitle' | translate }}</strong>
+          <span>{{ 'adminTrainCommissions.edit.confirmMessage' | translate: { code: pe.original.class_code } }}</span>
+        </div>
+        <label class="form-label" for="cc-reason">{{ 'adminShared.fields.reason' | translate }}</label>
+        <textarea id="cc-reason" rows="2" class="form-control" [formControl]="reason" [maxlength]="reasonMax"
+          (blur)="reasonTouched = true"></textarea>
+        <small class="wk-field__error" *ngIf="reasonMissing">
+          {{ 'adminShared.validation.required' | translate: { field: ('adminShared.fields.reason' | translate) } }}
+        </small>
+        <div class="wk-actions">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelEditConfirm()" [disabled]="saving">{{ 'adminShared.buttons.cancel' | translate }}</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="confirmEdit()" [disabled]="saving">{{ 'adminShared.buttons.save' | translate }}</button>
+        </div>
+      </div>
+
+      <div class="wk-actions" *ngIf="!pendingEdit">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeForm()" [disabled]="saving">{{ 'adminShared.buttons.cancel' | translate }}</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">{{ 'adminShared.buttons.save' | translate }}</button>
+      </div>
+    </form>
+  </section>
+</div>

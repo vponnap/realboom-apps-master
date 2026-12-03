@@ -1,0 +1,130 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminTrainRefunds.kicker' | translate"
+    [title]="'adminTrainRefunds.title' | translate"
+    [subtitle]="'adminTrainRefunds.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <ng-container *rouHasPrivilege="'TRAIN_ADMIN_REFUND_SYNC_ALL_CREATE'">
+        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" *ngIf="canManage" (click)="syncAll()" [disabled]="syncingAll">
+          <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+          {{ (syncingAll ? 'adminTrainRefunds.actions.syncingAll' : 'adminTrainRefunds.actions.syncAll') | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminTrainRefunds"></rou-screen-help>
+
+  <app-inline-confirm *ngIf="pendingRefund" variant="danger" [title]="refundText.title" [message]="refundText.message"
+    [confirmLabel]="'adminTrainRefunds.actions.refundConfirm' | translate" [busy]="busyId !== ''"
+    (confirmed)="runRefund()" (cancelled)="pendingRefund = null"></app-inline-confirm>
+
+  <div [hidden]="!!selected">
+  <!-- Stat cards: counted over the loaded rows -->
+  <rou-stat-cards *ngIf="all.length" [stats]="statCards"></rou-stat-cards>
+
+  <div class="wk-note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ 'adminTrainRefunds.banner' | translate }}</div>
+
+  <!-- Toolbar: search, filters, results count -->
+  <div class="wk-toolbar wk-toolbar--filters">
+    <div class="wk-search">
+      <i class="bi bi-search wk-search__icon" aria-hidden="true"></i>
+      <input type="search" class="form-control form-control-sm wk-search__input" [maxLength]="searchMax"
+        [attr.aria-label]="'adminShared.fields.search' | translate"
+        [placeholder]="'adminTrainRefunds.search.placeholder' | translate" [(ngModel)]="query" />
+    </div>
+    <label class="wk-toolbar__field">
+      <span class="wk-field__label">{{ 'adminTrainRefunds.filters.refundStatus' | translate }}</span>
+      <rou-searchable-select
+       
+        [(ngModel)]="filter.refundStatus"
+        (ngModelChange)="load()"
+        [allowOther]="false"
+        [placeholder]="'adminShared.fields.all' | translate">
+        <rou-ss-option *ngFor="let s of statusFilters" [value]="s" [label]="refundLabel(s)"></rou-ss-option>
+      </rou-searchable-select>
+    </label>
+    <label class="wk-toolbar__field wk-toolbar__field--check">
+      <input type="checkbox" class="form-check-input mt-0" [(ngModel)]="filter.flagged" (ngModelChange)="load()" />
+      <span class="wk-field__label">{{ 'adminTrainRefunds.filters.flagged' | translate }}</span>
+    </label>
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="hasFilters" (click)="clearFilters()">
+      <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ 'adminShared.buttons.reset' | translate }}
+    </button>
+    <span class="wk-toolbar__count" *ngIf="!loading && !loadError" aria-live="polite">{{ 'adminTrainRefunds.list.count' | translate: { count: rows.length } }}</span>
+  </div>
+
+  <!-- Refunds list -->
+  <section class="wk-list">
+    <header class="wk-list__head">
+      <h2 class="wk-list__title">{{ 'adminTrainRefunds.list.title' | translate }}</h2>
+      <span class="wk-chip wk-chip--brand">{{ rows.length | number }}</span>
+    </header>
+    <div class="wk-list__state" *ngIf="(loading && !all.length) || loadError">
+      <app-loading-state *ngIf="loading && !all.length"></app-loading-state>
+      <app-error-state *ngIf="loadError" [message]="loadError" (retry)="load()"></app-error-state>
+    </div>
+
+    <rou-common-table *ngIf="!loadError" [columns]="columns" [rows]="rows" [isLoading]="loading && !all.length" [hasError]="false"
+      [emptyMessage]="emptyKey | translate" [showActionsColumn]="true" [actionsLabel]="'adminShared.table.actions' | translate"
+      [clickableRows]="true" (rowClick)="open($event)">
+      <ng-template #rowActions let-row>
+        <div class="wk-actions wk-nowrap rf-actions" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="canManage">
+            <ng-container *rouHasPrivilege="'TRAIN_ADMIN_REFUND_BOOKING_SYNC_CREATE'">
+              <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="canSync(row)" [disabled]="busyId !== ''" (click)="syncOne(row)">
+                {{ 'adminTrainRefunds.actions.sync' | translate }}
+              </button>
+            </ng-container>
+            <ng-container *rouHasPrivilege="'TRAIN_ADMIN_REFUND_CANCELLATION_CREATE'">
+              <button type="button" class="btn btn-primary btn-sm" *ngIf="canRefund(row)" [disabled]="busyId !== ''" (click)="refund(row)">
+                {{ 'adminTrainRefunds.actions.refund' | translate }}
+              </button>
+            </ng-container>
+          </ng-container>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="open(row)"
+            [attr.aria-label]="('adminShared.buttons.view' | translate) + ' ' + (row.pnr || row.id)">
+            <i class="bi bi-chevron-right wk-dir-icon" aria-hidden="true"></i>
+          </button>
+        </div>
+      </ng-template>
+    </rou-common-table>
+    <p class="wk-hint wk-list__note" *ngIf="capped">{{ 'adminTrainRefunds.capped' | translate: { limit: limit } }}</p>
+  </section>
+  </div>
+
+  <section class="wk-panel" *ngIf="selected as b" aria-labelledby="refund-detail-title">
+    <div class="wk-panel__head wk-detail-head">
+      <div class="wk-detail-head__lead">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeDetail()">
+          <i class="bi bi-arrow-left wk-dir-icon me-1" aria-hidden="true"></i>{{ 'adminShared.buttons.backToList' | translate }}
+        </button>
+        <div>
+          <h3 id="refund-detail-title" #heading tabindex="-1" class="wk-panel__title">{{ detailTitle }}</h3>
+          <span class="wk-hint wk-mono">{{ b.id }}</span>
+        </div>
+      </div>
+      <div class="wk-actions" *ngIf="canManage">
+        <ng-container *rouHasPrivilege="'TRAIN_ADMIN_REFUND_BOOKING_SYNC_CREATE'">
+          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="canSync(b)" [disabled]="busyId !== ''" (click)="syncOne(b)">
+            {{ 'adminTrainRefunds.actions.sync' | translate }}
+          </button>
+        </ng-container>
+        <ng-container *rouHasPrivilege="'TRAIN_ADMIN_REFUND_CANCELLATION_CREATE'">
+          <button type="button" class="btn btn-primary btn-sm" [disabled]="busyId !== '' || !canRefund(b)" (click)="refund(b)">
+            {{ (canRefund(b) ? 'adminTrainRefunds.actions.refund' : 'adminTrainRefunds.actions.refunded') | translate }}
+          </button>
+        </ng-container>
+      </div>
+    </div>
+    <div class="wk-cards">
+      <section class="wk-card" *ngFor="let sec of detailSections">
+        <h4 class="wk-section__title"><i class="bi" [ngClass]="sec.icon" aria-hidden="true"></i>{{ sec.titleKey | translate }}</h4>
+        <app-key-value-list [items]="sec.rows"></app-key-value-list>
+      </section>
+    </div>
+  </section>
+</div>

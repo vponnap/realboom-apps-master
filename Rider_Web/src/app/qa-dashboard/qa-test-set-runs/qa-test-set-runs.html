@@ -1,0 +1,57 @@
+<app-qa-header [title]="'qaDashboard.testSetRuns.title' | translate" [subtitle]="'qaDashboard.testSetRuns.subtitle' | translate"
+               [workspace]="workspace" [loading]="isLoading" (workspaceChange)="setWorkspace($event)" (refresh)="reload()">
+</app-qa-header>
+
+<ng-container *rouHasPrivilege="privileges.executionList">
+  <p class="qa-state qa-state--error" role="alert" *ngIf="hasError">{{ 'qaDashboard.loadFailed' | translate }}</p>
+  <p class="qa-state" *ngIf="isLoading && !loaded && !hasError">{{ 'qaDashboard.loading' | translate }}</p>
+  <p class="qa-state qa-empty" *ngIf="!isLoading && !hasError && loaded && executions.length === 0">{{ 'qaDashboard.testSetRuns.empty' | translate }}</p>
+
+  <div class="table-surface" *ngIf="executions.length > 0">
+    <div class="table-surface__body">
+      <div class="qa-table-wrap">
+        <table class="common-table qa-table qa-sets">
+          <thead>
+            <tr>
+              <th>{{ 'qaDashboard.columns.testSet' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.suite' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.release' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.environment' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.status' | translate }}</th>
+              <th class="qa-num">{{ 'qaDashboard.status.PASSED' | translate }}</th>
+              <th class="qa-num">{{ 'qaDashboard.status.FAILED' | translate }}</th>
+              <th class="qa-num">{{ 'qaDashboard.status.SKIPPED' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.duration' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.date' | translate }}</th>
+              <th>{{ 'qaDashboard.columns.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of executions; trackBy: trackBySet" class="qa-set-row">
+              <td class="qa-name">{{ e.name }}</td>
+              <td>{{ suiteLabel(e.suite) }}</td>
+              <ng-container *ngIf="e.lastRun as run; else neverRun">
+                <td class="qa-mono">{{ run.release || '—' }}</td>
+                <td>{{ environmentLabel(run.environment) }}</td>
+                <td><span class="qa-pill" [ngClass]="'qa-pill--' + statusTone(run.status)">{{ statusLabel(run.status) }}</span></td>
+                <td class="qa-num">{{ run.passed }}</td>
+                <td class="qa-num">{{ run.failed }}</td>
+                <td class="qa-num">{{ run.skipped }}</td>
+                <td>{{ durationText(run.durationMs) }}</td>
+                <td>{{ run.startedAt | rouDate:'medium' }}</td>
+                <td>
+                  <a *ngIf="reportLink(run.reportUrl) as link" class="btn-secondary qa-report" [href]="link" target="_blank" [attr.rel]="linkRel">
+                    <i class="bi bi-box-arrow-up-right"></i> {{ 'qaDashboard.openReport' | translate }}
+                  </a>
+                </td>
+              </ng-container>
+              <ng-template #neverRun>
+                <td colspan="9" class="qa-muted">{{ 'qaDashboard.testSetRuns.neverRun' | translate }}</td>
+              </ng-template>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ng-container>

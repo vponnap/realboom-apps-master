@@ -1,0 +1,148 @@
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network, databases realboom_prod_*,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'realboom-prod-registry-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-prod-registry-container'
+        HOST_PORT = '9100'
+        CONTAINER_PORT = '8761'
+        DOCKER_NETWORK = 'realboom-prod-network'
+        // Distributed tracing -> the shared Jaeger collector (UI: http://<host>:16687). Spans go
+        // over the Docker network to OTLP/HTTP :4318, which is not published on the host.
+        // 'Ensure Jaeger' starts the collector if no pipeline has yet.
+        JAEGER_CONTAINER_NAME = 'realboom-prod-jaeger-container'
+        OTLP_TRACING_ENDPOINT = 'http://realboom-prod-jaeger-container:4318/v1/traces'
+        TRACING_SAMPLING_PROBABILITY = '0.1'
+        // Per-service resource limits
+        // Every service polls this one every 5-30s; at 0.5 CPU it starves under load and clients time out
+        // ("task supervisor timed out", "Cannot execute request on any known server").
+        MEM_LIMIT = '640m'
+        CPU_LIMIT = '1.5'
+        // JVM flags (heap %, metaspace/code-cache/direct-memory caps, SerialGC, ExitOnOutOfMemoryError)
+        // live in the service's Dockerfile. Don't pass -e JAVA_TOOL_OPTIONS here: it would replace
+        // the image's value entirely and silently drop those caps.
+
+        // Jenkins "Username with password" credential, sourced from Vault -- create it once in
+        // Jenkins (Manage Jenkins > Credentials) with this ID. Exposes EUREKA_CREDS_USR/_PSW.
+        // Every other realboom service that connects to this registry (ApiGateway/UAM/DMS/NMS/
+        // SearchAPI) must use the SAME credential ID so their EUREKA_URL matches what's set here.
+        EUREKA_CREDS = credentials('realboom_prod_eureka_creds')
+        // Keep Gradle from eating host memory during builds
+        GRADLE_OPTS = '-Xmx768m -Dorg.gradle.daemon=false'
+    }
+
+    stages {
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        sparseCheckoutPaths: [[path: 'Rider_ServiceRegistry']]
+                    ]]
+                ])
+            }
+        }
+
+        // Multi-stage Dockerfile builds the jar inside the image, so no separate Gradle build stage.
+        stage('Docker Build') {
+            steps {
+                dir('Rider_ServiceRegistry') {
+                    sh """
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        // Shared, idempotent (same pattern as Ensure Postgres/Redis/Kafka): whichever of the
+        // traced services deploys first starts it. In-memory storage, capped, so traces are
+        // lost on restart -- fine for UAT debugging. Only the UI port is published.
+        stage('Ensure Jaeger') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    if [ -z "\$(docker ps -q -f name=^${JAEGER_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${JAEGER_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${JAEGER_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p 16687:16686 \
+                            --memory=768m --memory-swap=768m \
+                            --restart unless-stopped \
+                            -e COLLECTOR_OTLP_ENABLED=true \
+                            -e MEMORY_MAX_TRACES=20000 \
+                            jaegertracing/all-in-one:1.62.0 || docker start ${JAEGER_CONTAINER_NAME}
+                    else
+                        # Already running (possibly started before this stage existed): enforce the cap anyway.
+                        docker update --memory=768m --memory-swap=768m ${JAEGER_CONTAINER_NAME}
+                    fi
+                """
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        -e TRACING_SAMPLING_PROBABILITY=${TRACING_SAMPLING_PROBABILITY} \
+                        -e OTLP_TRACING_ENDPOINT=${OTLP_TRACING_ENDPOINT} \
+                        --restart unless-stopped \
+                        -e MANAGEMENT_OTLP_METRICS_EXPORT_URL=http://realboom-prod-otel-collector:4318/v1/metrics \
+                        -e MANAGEMENT_OTLP_METRICS_EXPORT_BASE_TIME_UNIT=seconds \
+                        -e SPRING_APPLICATION_JSON='{"management":{"metrics":{"distribution":{"percentiles-histogram":{"http.server.requests":true}}}}}' \
+                        -e LOGGING_FILE_NAME= \
+                        -e REGISTRY_PORT=${CONTAINER_PORT} \
+                        -e EUREKA_USERNAME=${EUREKA_CREDS_USR} \
+                        -e EUREKA_PASSWORD=${EUREKA_CREDS_PSW} \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

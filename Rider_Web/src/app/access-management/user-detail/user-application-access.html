@@ -1,0 +1,36 @@
+<div class="table-surface__body">
+  <p class="hint">{{ 'accessManagement.userDetail.applications.hint' | translate }}</p>
+
+  <ng-container *rouHasPrivilege="privileges.grant">
+    <div class="table-surface__header">
+      <rou-searchable-select
+        [(ngModel)]="chosen"
+        name="userApplication"
+        [ariaLabel]="'accessManagement.userDetail.applications.choose' | translate"
+        [allowOther]="false"
+        [placeholder]="'accessManagement.userDetail.applications.choose' | translate">
+        <rou-ss-option *ngFor="let application of choices" [value]="application.code" [label]="application.name"></rou-ss-option>
+      </rou-searchable-select>
+      <button type="button" class="table-create-btn" [disabled]="!chosen || saving" (click)="grant()">
+        <i class="bi bi-plus-lg"></i> {{ 'applicationAccess.grant.action' | translate }}
+      </button>
+    </div>
+  </ng-container>
+
+  <p *ngIf="isLoading">{{ 'applicationAccess.loading' | translate }}</p>
+  <p *ngIf="!isLoading && unavailable">{{ 'applicationAccess.unavailable' | translate }}</p>
+  <div class="empty-state" *ngIf="!isLoading && !unavailable && grants.length === 0">
+    <p>{{ 'accessManagement.userDetail.applications.empty' | translate }}</p>
+  </div>
+
+  <rou-common-table *ngIf="grants.length > 0" [columns]="columns" [rows]="grants">
+    <ng-template rouCell="applicationCode" let-grant>{{ nameOf(grant.applicationCode) }}</ng-template>
+    <ng-template #rowActions let-grant>
+      <ng-container *rouHasPrivilege="privileges.revoke">
+        <button type="button" class="row-action-btn danger" [title]="'applicationAccess.revoke.action' | translate" (click)="confirmRevoke(grant)">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </ng-container>
+    </ng-template>
+  </rou-common-table>
+</div>

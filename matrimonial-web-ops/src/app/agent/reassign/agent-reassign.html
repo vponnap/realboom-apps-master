@@ -1,0 +1,51 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.agent.reassign.kicker' | translate"
+  [title]="'matrimonyOps.agent.reassign.title' | translate"
+  [subtitle]="'matrimonyOps.agent.reassign.subtitle' | translate"
+>
+</rou-page-header>
+
+<div class="card" *rouHasPrivilege="privileges.oneCustomer">
+  <h4><i class="bi bi-person-check"></i> {{ 'matrimonyOps.agent.reassign.oneTitle' | translate }}</h4>
+  <form [formGroup]="oneForm" (ngSubmit)="moveOne()">
+    <div class="form-group">
+      <label for="re-customer">{{ 'matrimonyOps.agent.reassign.customer' | translate }}</label>
+      <input id="re-customer" type="text" class="form-control" maxlength="255" formControlName="customerUserId" />
+    </div>
+    <div class="form-group">
+      <label for="re-agent">{{ 'matrimonyOps.agent.reassign.newAgent' | translate }}</label>
+      <input id="re-agent" type="text" class="form-control" maxlength="255" formControlName="agentUserId" />
+      <span class="stat-hint">{{ 'matrimonyOps.agent.reassign.newAgentHint' | translate }}</span>
+    </div>
+    <div class="form-group">
+      <label for="re-reason">{{ 'matrimonyOps.agent.reassign.reason' | translate }}</label>
+      <input id="re-reason" type="text" class="form-control" maxlength="100" formControlName="reason" />
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn-primary" [disabled]="saving">{{ 'matrimonyOps.agent.reassign.move' | translate }}</button>
+    </div>
+  </form>
+</div>
+
+<div class="card" *rouHasPrivilege="privileges.allCustomers">
+  <h4><i class="bi bi-people"></i> {{ 'matrimonyOps.agent.reassign.bulkTitle' | translate }}</h4>
+  <p class="stat-hint">{{ 'matrimonyOps.agent.reassign.bulkHint' | translate }}</p>
+  <form [formGroup]="bulkForm" (ngSubmit)="moveAll()">
+    <div class="form-group">
+      <label for="rb-from">{{ 'matrimonyOps.agent.reassign.fromAgent' | translate }}</label>
+      <input id="rb-from" type="text" class="form-control" maxlength="255" formControlName="fromAgentUserId" />
+    </div>
+    <div class="form-group">
+      <label for="rb-agent">{{ 'matrimonyOps.agent.reassign.newAgent' | translate }}</label>
+      <input id="rb-agent" type="text" class="form-control" maxlength="255" formControlName="agentUserId" />
+      <span class="stat-hint">{{ 'matrimonyOps.agent.reassign.newAgentHint' | translate }}</span>
+    </div>
+    <div class="form-group">
+      <label for="rb-reason">{{ 'matrimonyOps.agent.reassign.reason' | translate }}</label>
+      <input id="rb-reason" type="text" class="form-control" maxlength="100" formControlName="reason" />
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn-primary" [disabled]="saving">{{ 'matrimonyOps.agent.reassign.moveAll' | translate }}</button>
+    </div>
+  </form>
+</div>

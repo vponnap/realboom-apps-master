@@ -1,0 +1,238 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.systemAccounts.title' | translate"
+    [subtitle]="'adminWallet.systemAccounts.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'walletAdminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate: 'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminSystemAccounts"></app-screen-help>
+  <app-wallet-scope-note (changed)="load()"></app-wallet-scope-note>
+
+  <div class="wk-note wk-note--info">
+    <i class="bi bi-info-circle" aria-hidden="true"></i> {{ 'adminWallet.help.systemAccounts' | translate }}
+  </div>
+
+  <div class="wk-note" *ngIf="!canSeeEntries"><i class="bi bi-lock" aria-hidden="true"></i> {{ 'adminWallet.entries.noPrivilege' | translate }}</div>
+
+  <div class="tab-toggle" role="tablist" [attr.aria-label]="'adminWallet.systemAccounts.tabs.label' | translate" data-testid="system-accounts-tabs">
+    <button type="button" role="tab" class="tab-btn" [class.active]="activeTab === 'accounts'" [attr.aria-selected]="activeTab === 'accounts'" (click)="selectTab('accounts')">
+      <i class="bi bi-bank" aria-hidden="true"></i> {{ 'adminWallet.systemAccounts.tabs.accounts' | translate }}
+      <span class="wk-chip wk-chip--neutral">{{ total | number }}</span>
+    </button>
+    <button type="button" role="tab" class="tab-btn" [class.active]="activeTab === 'cash'" [attr.aria-selected]="activeTab === 'cash'" (click)="selectTab('cash')">
+      <i class="bi bi-cash-stack" aria-hidden="true"></i> {{ 'adminWallet.systemAccounts.tabs.cash' | translate }}
+      <span class="wk-chip wk-chip--neutral">{{ cashCount | number }}</span>
+    </button>
+  </div>
+
+  <ng-container *ngIf="activeTab === 'accounts'">
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading"><h2>{{ 'adminWallet.systemAccounts.tableTitle' | translate }}</h2></div>
+      <span class="wk-chip wk-chip--neutral">{{ total | number }}</span>
+    </div>
+    <div class="table-surface__body">
+      <div class="list-filters">
+        <rou-searchable-select
+          *ngIf="appOptions.length; else appText"
+          [(ngModel)]="appCode"
+          (ngModelChange)="onFilter()"
+          [ariaLabel]="'adminWallet.systemAccounts.appFilterLabel' | translate"
+          [allowOther]="false"
+          [placeholder]="('adminWallet.fields.app' | translate) + ': ' + ('adminWallet.entries.allApps' | translate)">
+          <rou-ss-option *ngFor="let a of appOptions" [value]="a.appCode" [label]="a.displayName + ' (' + a.appCode + ')'"></rou-ss-option>
+        </rou-searchable-select>
+        <ng-template #appText>
+          <input class="input wk-mono" list="sysAccApps" [(ngModel)]="appCode" (change)="onFilter()" autocomplete="off"
+                 [placeholder]="'adminWallet.fields.app' | translate" [attr.aria-label]="'adminWallet.fields.app' | translate" />
+          <datalist id="sysAccApps"><option *ngFor="let c of appCodes" [value]="c"></option></datalist>
+        </ng-template>
+        <rou-searchable-select
+          [(ngModel)]="type"
+          (ngModelChange)="onFilter()"
+          [ariaLabel]="'adminWallet.fields.accountType' | translate"
+          [allowOther]="false"
+          [placeholder]="('adminWallet.fields.accountType' | translate) + ': ' + ('walletAdminShared.fields.all' | translate)">
+          <rou-ss-option *ngFor="let t of types" [value]="t" [label]="t | walletLabel: 'accountType' | translate"></rou-ss-option>
+        </rou-searchable-select>
+        <button type="button" class="btn-secondary" (click)="reset()">{{ 'walletAdminShared.buttons.reset' | translate }}</button>
+      </div>
+
+      <app-loading-state *ngIf="loading && !rows.length"></app-loading-state>
+      <rou-common-table
+        [columns]="columns"
+        [rows]="rows"
+        [isLoading]="loading"
+        [hasError]="!!errorMessage"
+        [errorMessage]="errorMessage"
+        [emptyMessage]="'adminWallet.systemAccounts.empty' | translate"
+        [showActionsColumn]="false"
+        [clickableRows]="canSeeEntries"
+        [highlightIndex]="selectedIndex"
+        (rowClick)="select($event)">
+        <ng-template rouCell="appCode" let-a>
+          <strong class="wk-mono">{{ a.appCode || ('adminWallet.systemAccounts.platformWide' | translate) }}</strong>
+        </ng-template>
+        <ng-template rouCell="accountType" let-a>{{ a.accountType | walletLabel: 'accountType' | translate }}</ng-template>
+        <ng-template rouCell="accountNo" let-a><span class="wk-mono">{{ a.accountNo }}</span></ng-template>
+        <ng-template rouCell="normalSide" let-a>{{ a.normalSide | walletLabel: 'direction' | translate }}</ng-template>
+        <ng-template rouCell="balance" let-a>{{ a.balance | walletMoney }}</ng-template>
+        <ng-template rouCell="status" let-a>
+          <app-status-badge [tone]="a.status | walletTone: statusTones" [label]="a.status | walletLabel: 'accountStatus' | translate"></app-status-badge>
+        </ng-template>
+        <ng-template rouCell="updatedAt" let-a>{{ a.updatedAt | rouDate: 'medium' }}</ng-template>
+      </rou-common-table>
+
+      <rou-table-footer
+        [page]="page - 1"
+        [size]="pageSize"
+        [itemCount]="rows.length"
+        *ngIf="total > pageSize"
+        [hasMore]="page * pageSize < total"
+        [totalItems]="total"
+        [loading]="loading"
+        [sizeOptions]="[pageSize]"
+        (pageChange)="onPage($event + 1)">
+      </rou-table-footer>
+    </div>
+  </div>
+
+  </ng-container>
+
+  <ng-container *ngIf="activeTab === 'cash'">
+  <div class="table-surface" *ngIf="requests.length">
+    <div class="table-surface__header">
+      <div class="table-heading"><h2>{{ 'adminWallet.cash.requestsTitle' | translate }}</h2></div>
+      <span class="wk-chip wk-chip--neutral">{{ requests.length }}</span>
+    </div>
+    <div class="table-surface__body">
+      <p class="wk-hint">{{ 'adminWallet.cash.requestsHint' | translate }}</p>
+      <rou-common-table
+        [columns]="requestColumns"
+        [rows]="requests"
+        [isRowExpanded]="isConfirming">
+        <ng-template rouCell="collectorUserId" let-r><span class="wk-mono">{{ r.collectorUserId | personName }}</span></ng-template>
+        <ng-template rouCell="amount" let-r>{{ r.amount | walletMoney }}</ng-template>
+        <ng-template rouCell="note" let-r>{{ r.note || '—' }}</ng-template>
+        <ng-template rouCell="requestedAt" let-r>{{ r.requestedAt | rouDate: 'medium' }}</ng-template>
+        <ng-template #rowActions let-r>
+          <div class="wk-actions wk-nowrap justify-content-end">
+                  <ng-container *rouHasPrivilege="'WALLET_ADMIN_CASH_HANDOVER_CONFIRM'">
+                    <button type="button" class="btn btn-primary btn-sm" (click)="startConfirm(r)" [disabled]="settleBusy">{{ 'adminWallet.cash.confirm' | translate }}</button>
+                  </ng-container>
+                  <ng-container *rouHasPrivilege="'WALLET_ADMIN_CASH_HANDOVER_REJECT'">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="rejectRequest(r)" [disabled]="settleBusy">{{ 'adminWallet.cash.reject' | translate }}</button>
+                  </ng-container>
+                  </div>
+        </ng-template>
+        <ng-template #rowDetail let-r>
+          <ng-container *ngIf="confirming as cf">
+          <form class="wk-form-grid wk-form-grid--end" (ngSubmit)="confirmRequest()">
+                    <div>
+                      <label class="form-label" for="req-app">{{ 'adminWallet.fields.app' | translate }}</label>
+                      <rou-searchable-select
+                       
+                        inputId="req-app"
+                        name="reqApp"
+                        [(ngModel)]="cf.appCode"
+                        [disabled]="settleBusy"
+                        [allowOther]="false"
+                        [placeholder]="'adminWallet.cash.chooseApp' | translate">
+                        <rou-ss-option *ngFor="let a of apps" [value]="a.appCode" [label]="a.displayName + ' (' + a.appCode + ')'"></rou-ss-option>
+                      </rou-searchable-select>
+                    </div>
+                    <div>
+                      <label class="form-label" for="req-note">{{ 'adminWallet.cash.note' | translate }}</label>
+                      <input id="req-note" name="reqNote" class="form-control form-control-sm" maxlength="500" [(ngModel)]="cf.note" [disabled]="settleBusy" />
+                    </div>
+                    <div class="wk-form-actions">
+                      <button type="submit" class="btn btn-primary btn-sm" [disabled]="!cf.appCode || settleBusy">{{ 'adminWallet.cash.confirmReceived' | translate }}</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelConfirm()" [disabled]="settleBusy">{{ 'walletAdminShared.buttons.cancel' | translate }}</button>
+                    </div>
+                  </form>
+          </ng-container>
+        </ng-template>
+      </rou-common-table>
+    </div>
+  </div>
+
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading"><h2>{{ 'adminWallet.cash.title' | translate }}</h2></div>
+      <span class="wk-chip wk-chip--neutral">{{ collectors.length }}</span>
+    </div>
+    <div class="table-surface__body">
+      <p class="wk-hint">{{ 'adminWallet.cash.hint' | translate }}</p>
+      <app-empty-state *ngIf="!collectors.length" [message]="'adminWallet.cash.none' | translate"></app-empty-state>
+      <rou-common-table
+        *ngIf="collectors.length"
+        [columns]="collectorColumns"
+        [rows]="collectors"
+        [isRowExpanded]="isSettling">
+        <ng-template rouCell="ownerId" let-c><span class="wk-mono">{{ c.ownerId | personName }}</span></ng-template>
+        <ng-template rouCell="appCode" let-c><span class="wk-mono">{{ c.appCode || ('adminWallet.systemAccounts.platformWide' | translate) }}</span></ng-template>
+        <ng-template rouCell="balance" let-c>{{ c.balance | walletMoney }}</ng-template>
+        <ng-template #rowActions let-c>
+          <ng-container *rouHasPrivilege="'WALLET_ADMIN_CASH_SETTLEMENT_CREATE'">
+                    <button type="button" class="btn btn-outline-primary btn-sm" (click)="startSettle(c)" [disabled]="settleBusy">
+                      <i class="bi bi-cash-coin" aria-hidden="true"></i> {{ 'adminWallet.cash.receive' | translate }}
+                    </button>
+                  </ng-container>
+        </ng-template>
+        <ng-template #rowDetail let-c>
+          <ng-container *ngIf="settling as st">
+          <form class="wk-form-grid wk-form-grid--end" (ngSubmit)="confirmSettle()">
+                    <div>
+                      <label class="form-label" for="cash-app">{{ 'adminWallet.fields.app' | translate }}</label>
+                      <rou-searchable-select
+                       
+                        inputId="cash-app"
+                        name="app"
+                        [(ngModel)]="st.appCode"
+                        [disabled]="settleBusy"
+                        [allowOther]="false"
+                        [placeholder]="'adminWallet.cash.chooseApp' | translate">
+                        <rou-ss-option *ngFor="let a of apps" [value]="a.appCode" [label]="a.displayName + ' (' + a.appCode + ')'"></rou-ss-option>
+                      </rou-searchable-select>
+                    </div>
+                    <div>
+                      <label class="form-label" for="cash-amount">{{ 'adminWallet.cash.amount' | translate }}</label>
+                      <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="cash-amount" name="amount" class="form-control form-control-sm text-end" inputmode="decimal" [(ngModel)]="st.amount" [disabled]="settleBusy" /></div>
+                    </div>
+                    <div>
+                      <label class="form-label" for="cash-note">{{ 'adminWallet.cash.note' | translate }}</label>
+                      <input id="cash-note" name="note" class="form-control form-control-sm" [(ngModel)]="st.note" maxlength="500" [disabled]="settleBusy"
+                             [placeholder]="'adminWallet.cash.notePlaceholder' | translate" />
+                    </div>
+                    <div class="wk-form-actions">
+                      <button type="submit" class="btn btn-primary btn-sm" [disabled]="!canConfirmSettle">{{ 'adminWallet.cash.confirm' | translate }}</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelSettle()" [disabled]="settleBusy">{{ 'walletAdminShared.buttons.cancel' | translate }}</button>
+                    </div>
+                  </form>
+          </ng-container>
+        </ng-template>
+      </rou-common-table>
+    </div>
+  </div>
+
+  </ng-container>
+
+  <!-- The ledger of the chosen account opens in a popup instead of at the bottom of the page. -->
+  <app-side-drawer
+    [open]="!!selected && canSeeEntries"
+    [title]="'adminWallet.entries.title' | translate"
+    [subtitle]="selected?.accountNo ?? ''"
+    [width]="ledgerWidth"
+    (closed)="closeLedger()">
+    <app-wallet-account-entries *ngIf="selected && canSeeEntries" [account]="selected" [accountApp]="appLabelFor(selected)" [showAccountApp]="true" journalsLink="../journals"></app-wallet-account-entries>
+  </app-side-drawer>
+</div>

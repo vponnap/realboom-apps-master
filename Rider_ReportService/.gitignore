@@ -1,0 +1,51 @@
+# Compiled output
+build/
+/out/
+target/
+
+# Gradle
+.gradle/
+.gradle-*/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+
+# IDE
+.idea/
+*.iml
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+*.code-workspace
+
+# Logs
+logs/
+*.log
+
+# Environment secrets
+.env
+.env.*
+*.env
+application-local.properties
+application-*.local.properties
+
+# Key material and keystores -- never commit these (the original Report Hub repository did; see
+# docs/SECRETS_TO_ROTATE.md). Supply them at runtime (mounted secret + REPORTS_*_KEYSTORE_PATH variables).
+*.pkcs12
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+*.crt
+keystores/
+
+# Generated report files written by local runs
+/reports/
+/uploads/
+
+# OS
+.DS_Store
+Thumbs.db

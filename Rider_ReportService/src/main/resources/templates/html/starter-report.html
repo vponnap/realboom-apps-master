@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{reportName}}</title>
+  <style>
+    /* Page: size, margins, running header and footer with page numbers. */
+    @page {
+      size: A4 portrait;
+      margin: 24mm 12mm 18mm 12mm;
+      @top-center { content: element(pageHeader); }
+      @bottom-center { content: element(pageFooter); }
+    }
+    /* Bundled fonts: Latin first, then Indian scripts and Arabic as fallbacks. */
+    body {
+      font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil',
+                   'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Arabic';
+      font-size: 9pt;
+      color: #1f2933;
+    }
+    .page-header { position: running(pageHeader); border-bottom: 1px solid #c7d0d9; padding-bottom: 3px;
+                   font-size: 8pt; color: #52606d; }
+    .page-footer { position: running(pageFooter); font-size: 7.5pt; color: #7b8794; text-align: center; }
+    .page-number::after { content: counter(page) " / " counter(pages); }
+    h1 { font-size: 15pt; margin: 0 0 4px 0; }
+    .meta { margin: 0 0 10px 0; color: #52606d; }
+    table.params { margin-bottom: 10px; border-collapse: collapse; }
+    table.params td { padding: 1px 10px 1px 0; }
+    table.data { width: 100%; border-collapse: collapse; -fs-table-paginate: paginate; }
+    table.data thead { display: table-header-group; }
+    table.data th { background: #e4e7eb; text-align: left; padding: 4px 5px; border: 1px solid #c7d0d9; }
+    table.data td { padding: 3px 5px; border: 1px solid #d9e2ec; }
+    table.data tr { page-break-inside: avoid; }
+    table.data tr.striped td { background: #f5f7fa; }
+    table.summary { margin-top: 10px; border-collapse: collapse; }
+    table.summary td { padding: 2px 12px 2px 0; }
+    .empty { padding: 16px; text-align: center; color: #7b8794; border: 1px dashed #c7d0d9; }
+  </style>
+</head>
+<body>
+  <div class="page-header">{{applicationName}} | {{reportName}}</div>
+  <div class="page-footer">Generated {{generatedAt}} ({{timeZone}}) | Page <span class="page-number"></span></div>
+
+  <h1>{{reportName}}</h1>
+  <p class="meta">{{#fromDate}}Period: {{fromDate}} to {{toDate}} | {{/fromDate}}{{#frequency}}Frequency: {{frequency}} | {{/frequency}}Records: {{totalCount}}</p>
+
+  {{#hasParameters}}
+  <table class="params">
+    {{#parameters}}<tr><td><b>{{name}}</b></td><td>{{operator}} {{value}}</td></tr>{{/parameters}}
+  </table>
+  {{/hasParameters}}
+
+  {{#hasRows}}
+  <table class="data">
+    <thead>
+      <tr><th>#</th>{{#columns}}<th>{{label}}</th>{{/columns}}</tr>
+    </thead>
+    <tbody>
+      {{#rows}}<tr class="{{#even}}striped{{/even}}"><td>{{number}}</td>{{#cells}}<td>{{.}}</td>{{/cells}}</tr>
+      {{/rows}}
+    </tbody>
+  </table>
+  {{/hasRows}}
+  {{^hasRows}}<div class="empty">No data for the selected period.</div>{{/hasRows}}
+
+  <table class="summary">
+    <tr><td><b>Total records</b></td><td>{{totalCount}}</td></tr>
+    {{#hasTotalAmount}}<tr><td><b>Total amount</b></td><td>{{totalAmount}}</td></tr>{{/hasTotalAmount}}
+  </table>
+</body>
+</html>

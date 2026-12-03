@@ -1,0 +1,96 @@
+.inapp-page { max-width: 860px; }
+
+.fn-secondary-btn {
+  background: transparent; color: var(--edu-ink);
+  border: 1.5px solid var(--workspace-border);
+  padding: .625rem 1.25rem; border-radius: 10px;
+  font-size: .875rem; font-weight: 600; font-family: 'Outfit', 'Poppins', sans-serif;
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  transition: border-color .15s, background .15s;
+  &:hover:not(:disabled) { border-color: color-mix(in srgb, var(--rou-primary) 35%, transparent); background: #eff6ff; color: var(--rou-link); }
+  &:disabled { opacity: .55; cursor: not-allowed; }
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  font-size: .68rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--rou-primary) 12%, transparent);
+  color: var(--rou-link);
+
+  &--warn {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+}
+
+// ── In-app notification cards ────────────────────────────────────────────
+.inapp-card {
+  display: flex; align-items: flex-start; gap: 1rem;
+  background: var(--workspace-panel); border: 1px solid var(--workspace-border);
+  border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: .75rem;
+  cursor: pointer; transition: box-shadow .15s, transform .12s;
+  position: relative;
+  &:hover { box-shadow: 0 4px 16px color-mix(in srgb, var(--rou-primary) 10%, transparent); transform: translateY(-1px); }
+  &--unread {
+    border-left: 3px solid var(--rou-primary);
+    background: color-mix(in srgb, var(--workspace-panel) 96%, var(--rou-primary) 4%);
+  }
+}
+
+.inapp-icon {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 1rem;
+
+  &.icon-green { background: #dcfce7; color: #16a34a; }
+  &.icon-red   { background: #fee2e2; color: #dc2626; }
+  &.icon-amber { background: #fef3c7; color: #d97706; }
+  &.icon-blue  { background: #dbeafe; color: #2563eb; }
+}
+
+.inapp-body { flex: 1; min-width: 0; }
+
+.inapp-top {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .375rem; margin-bottom: .25rem;
+}
+
+.inapp-title {
+  font-size: .875rem; font-weight: 700; color: var(--edu-ink);
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.inapp-message {
+  font-size: .8125rem; color: var(--edu-muted); margin: 0 0 .375rem; line-height: 1.5;
+}
+
+.inapp-meta {
+  font-size: .7rem; color: var(--edu-muted); display: flex; align-items: center; flex-wrap: wrap; gap: .25rem;
+}
+
+.inapp-chevron { color: var(--edu-muted); font-size: .8rem; align-self: center; flex-shrink: 0; }
+
+.status-pill--new {
+  background: #dbeafe; color: #1d4ed8; font-size: .65rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px; text-transform: uppercase; letter-spacing: .06em;
+}
+
+// ── Skeleton cards ─────────────────────────────────────────────────────────
+.inapp-skeleton-card {
+  display: flex; align-items: flex-start; gap: 1rem;
+  background: var(--workspace-panel); border: 1px solid var(--workspace-border);
+  border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: .75rem;
+  .sk-icon { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; background: var(--theme-soft-surface); animation: shimmer 1.4s ease infinite; }
+  .sk-body { flex: 1; }
+  .sk-line { height: 12px; border-radius: 6px; background: var(--theme-soft-surface); animation: shimmer 1.4s ease infinite; margin-bottom: .5rem; }
+  .sk-line--title { width: 55%; }
+  .sk-line--msg   { width: 85%; }
+  .sk-line--time  { width: 35%; }
+}
+
+.text-primary-custom { color: var(--rou-link) !important; }

@@ -1,0 +1,85 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminTrainTravelUsers.kicker' | translate"
+    [title]="'adminTrainTravelUsers.title' | translate"
+    [subtitle]="'adminTrainTravelUsers.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminTrainTravelUsers"></rou-screen-help>
+
+  <!-- List -->
+  <ng-container *ngIf="!selected">
+    <rou-stat-cards *ngIf="total > 0 || rows.length" [stats]="statCards"></rou-stat-cards>
+
+    <div class="wk-toolbar">
+      <div class="wk-search">
+        <i class="bi bi-search wk-search__icon" aria-hidden="true"></i>
+        <input type="search" class="form-control form-control-sm wk-search__input" [(ngModel)]="query" (ngModelChange)="onQueryChange()"
+          [placeholder]="'adminTrainTravelUsers.searchPlaceholder' | translate" [attr.aria-label]="'adminShared.fields.search' | translate" />
+      </div>
+      <div class="wk-toolbar__end">
+        <rou-searchable-select
+          class="wk-select"
+          [(ngModel)]="gender"
+          (ngModelChange)="load(1)"
+          [ariaLabel]="'adminTrainTravelUsers.cols.gender' | translate"
+          [allowOther]="false">
+          <rou-ss-option *ngFor="let g of genders" [value]="g.value" [label]="g.labelKey | translate"></rou-ss-option>
+        </rou-searchable-select>
+        <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="hasFilters" (click)="clearFilters()">
+          <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ 'adminShared.buttons.reset' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div class="table-surface">
+      <div class="table-surface__header">
+        <h3 class="wk-panel__title">
+          {{ 'adminTrainTravelUsers.title' | translate }}
+          <span class="wk-chip wk-chip--brand">{{ 'adminTrainTravelUsers.count' | translate: { count: total } }}</span>
+        </h3>
+      </div>
+      <div class="table-surface__body">
+        <app-loading-state *ngIf="loading && !rows.length" [label]="'adminShared.states.loading' | translate"></app-loading-state>
+        <app-error-state *ngIf="errorMessage && !loading" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+        <ng-container *ngIf="!errorMessage">
+          <rou-common-table [columns]="columns" [rows]="rows" [isLoading]="loading && !rows.length" [hasError]="false"
+            [emptyMessage]="'adminTrainTravelUsers.empty' | translate" [showActionsColumn]="true"
+            [actionsLabel]="'adminShared.table.actions' | translate" [clickableRows]="true" (rowClick)="open($event)">
+            <ng-template #rowActions let-row>
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="open(row); $event.stopPropagation()">
+                {{ 'adminShared.buttons.view' | translate }}
+              </button>
+            </ng-template>
+          </rou-common-table>
+          <rou-table-footer [page]="page - 1" [size]="pageSize" [itemCount]="rows.length" [hasMore]="hasMore" [totalItems]="total"
+            [loading]="loading" [sizeOptions]="pageSizeOptions" (pageChange)="load($event + 1)" (sizeChange)="setPageSize($event)"></rou-table-footer>
+        </ng-container>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Detail section (replaces the former drawer) -->
+  <section class="wk-panel" *ngIf="selected as s">
+    <header class="wk-panel__head">
+      <h3 class="wk-panel__title" #detailHeading tabindex="-1">
+        <i class="bi bi-person-vcard" aria-hidden="true"></i>
+        {{ s.fullName }}
+        <span class="wk-hint">{{ 'adminTrainTravelUsers.detail.title' | translate }}</span>
+      </h3>
+      <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" (click)="close()">
+        <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminTrainTravelUsers.backToList' | translate }}
+      </button>
+    </header>
+    <div class="detail-list">
+      <app-key-value-list [items]="details"></app-key-value-list>
+    </div>
+  </section>
+</div>

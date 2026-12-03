@@ -1,0 +1,16 @@
+# Flutter's official gen-l10n config. Running `flutter gen-l10n` (or just
+# `flutter run`/`flutter build`, which triggers it automatically) regenerates
+# lib/l10n/generated/app_localizations*.dart from the ARB files below.
+#
+# app_en.arb is the template: every key must exist there first, with an
+# @-metadata description, before it's translated in the other ARB files.
+# Adding a new language later is just "drop in a new arb-dir/app_<code>.arb
+# file with the same keys" — no Dart code changes required beyond adding the
+# Locale to supportedLocales in app_router/main and the picker list in
+# LanguageSettingsScreen.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

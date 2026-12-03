@@ -1,0 +1,6 @@
+@use '../../styles/workspace-ui' as wk;
+
+:host { display: block; }
+
+@include wk.state;
+@include wk.touch;

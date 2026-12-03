@@ -1,0 +1,102 @@
+// Item Master List Styles
+// Primary: #003580 | Accent: #FF6600 | Font: Outfit, Poppins
+
+.items-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+// ── Stat cards ─────────────────────────────────────────────────────────────
+.items-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.items-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: #fff;
+  background: linear-gradient(135deg, #003580, #002e6f);
+}
+
+.items-stat-label {
+  font-size: 0.7rem;
+  color: var(--edu-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.items-stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--edu-ink);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+// ── Table cell content ───────────────────────────────────────────────────
+.item-sku {
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--edu-ink);
+}
+
+.item-description {
+  color: var(--edu-ink);
+}
+
+.item-row {
+  transition: background-color 0.15s ease;
+}
+
+// ── Status badges ──────────────────────────────────────────────────────────
+// .badge-status is not defined by the shared theme yet (only .status-pill's color
+// variants are); this local variant set mirrors Fleet's per-status color convention.
+.badge-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.badge-draft {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.badge-pending {
+  background-color: #fef9c3;
+  color: #854d0e;
+}
+
+.badge-active {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-restricted {
+  background-color: #fff2e0;
+  color: #cc5200;
+}
+
+.badge-discontinued {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-obsolete {
+  background-color: #e2e8f0;
+  color: #334155;
+}

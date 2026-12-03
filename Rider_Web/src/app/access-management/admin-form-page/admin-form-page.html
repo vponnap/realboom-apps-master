@@ -1,0 +1,185 @@
+<div class="afp">
+  <div class="afp__header">
+    <button type="button" class="afp__back" [title]="'shared.adminCrud.backToList' | translate" (click)="cancel()">
+      <i class="bi bi-arrow-left-short"></i>
+    </button>
+    <div class="afp__heading">
+      <h1>{{ title }}</h1>
+      <nav class="afp__crumbs">
+        <span>{{ 'nav.sections.accessManagement' | translate }}</span>
+        <i class="bi bi-chevron-right"></i>
+        <a (click)="cancel()">{{ page.listLabel | translate }}</a>
+        <i class="bi bi-chevron-right"></i>
+        <span class="afp__crumbs-current">{{ title }}</span>
+      </nav>
+    </div>
+    <span class="afp__dirty" *ngIf="hasPendingChanges()">{{ 'shared.adminCrud.unsavedChanges' | translate }}</span>
+  </div>
+
+  <section class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'shared.adminCrud.details' | translate: { entity: entityName } }}</span>
+      </div>
+    </div>
+
+    <div class="table-surface__body">
+      <p class="afp__muted" *ngIf="isLoading">{{ 'shared.adminCrud.loadingEntity' | translate: { entity: entityName.toLowerCase() } }}</p>
+
+      <form class="afp__grid" *ngIf="!isLoading" (ngSubmit)="submit()" autocomplete="off">
+        <div class="afp__field" *ngFor="let field of visibleFields"
+             [class.afp__field--wide]="field.type === 'textarea' || field.type === 'multiselect' || field.type === 'entity-picker'">
+          <label [attr.for]="'f-' + field.key">
+            {{ field.label | translate }}<em *ngIf="isRequired(field)" class="afp__req">*</em>
+          </label>
+
+          <input *ngIf="isReadOnly(field); else editable" class="input" type="text" readonly [id]="'f-' + field.key" [name]="field.key"
+                 [value]="displayOf(field)" />
+
+          <ng-template #editable>
+          <ng-container [ngSwitch]="field.type">
+            <textarea *ngSwitchCase="'textarea'" class="input" rows="3" [id]="'f-' + field.key" [name]="field.key"
+                      [attr.maxlength]="field.maxLength ?? null" [(ngModel)]="values[field.key]"></textarea>
+
+            <input *ngSwitchCase="'number'" class="input" type="number" [id]="'f-' + field.key" [name]="field.key"
+                   [(ngModel)]="values[field.key]" />
+
+            <label *ngSwitchCase="'checkbox'" class="afp__check">
+              <input type="checkbox" [id]="'f-' + field.key" [name]="field.key" [(ngModel)]="values[field.key]" />
+              <span>{{ 'shared.adminCrud.enabled' | translate }}</span>
+            </label>
+
+            <ng-container *ngSwitchCase="'select'">
+              <rou-searchable-select *ngIf="field.searchable; else nativeSelect" [inputId]="'f-' + field.key" [name]="field.key"
+                                     [items]="allOptionsOf(field)" [allowOther]="false" [placeholder]="'shared.adminCrud.select' | translate"
+                                     [ariaLabel]="field.label | translate" [(ngModel)]="values[field.key]" (ngModelChange)="onSelect(field, $event)">
+              </rou-searchable-select>
+              <ng-template #nativeSelect>
+                <select class="input" [id]="'f-' + field.key" [name]="field.key" [(ngModel)]="values[field.key]"
+                        (ngModelChange)="onSelect(field, $event)">
+                  <option value="">{{ 'shared.adminCrud.select' | translate }}</option>
+                  <option *ngFor="let option of optionsOf(field)" [value]="option.value" [disabled]="option.disabled">
+                    {{ option.label }}<ng-container *ngIf="option.disabled && field.disabledOptionHint"> · {{ field.disabledOptionHint | translate }}</ng-container>
+                  </option>
+                </select>
+              </ng-template>
+            </ng-container>
+
+            <div *ngSwitchCase="'multiselect'" class="afp__multi">
+              <ng-container *ngTemplateOutlet="multi; context: { field: field }"></ng-container>
+            </div>
+            <div *ngSwitchCase="'entity-picker'" class="afp__multi">
+              <ng-container *ngTemplateOutlet="multi; context: { field: field }"></ng-container>
+            </div>
+
+            <input *ngSwitchCase="'tags'" class="input" type="text" [id]="'f-' + field.key" [name]="field.key"
+                   [placeholder]="'shared.adminCrud.tagsPlaceholder' | translate" [(ngModel)]="values[field.key]" />
+
+            <input *ngSwitchCase="'password'" class="input" type="password" [id]="'f-' + field.key" [name]="field.key"
+                   autocomplete="new-password" [attr.maxlength]="field.maxLength ?? null" [(ngModel)]="values[field.key]" />
+
+            <rou-phone-number-input *ngSwitchCase="'phone'" [showLabel]="false" [name]="field.key"
+                                    [(ngModel)]="values[field.key]"></rou-phone-number-input>
+
+            <input *ngSwitchDefault class="input" type="text" [id]="'f-' + field.key" [name]="field.key"
+                   [attr.maxlength]="field.maxLength ?? null" [(ngModel)]="values[field.key]" />
+          </ng-container>
+          </ng-template>
+
+          <small class="afp__hint" *ngIf="field.maxLength && !isReadOnly(field) && (field.type === 'textarea' || field.type === 'text')">
+            {{ lengthOf(field) }} / {{ field.maxLength }}
+          </small>
+          <small class="afp__error" *ngIf="errorOf(field) as errorKey">{{ errorKey | translate }}</small>
+          <small class="afp__error" role="alert" *ngIf="noOptionsMessage(field) as emptyKey">{{ emptyKey | translate }}</small>
+          <small class="afp__hint" *ngIf="allDisabledMessage(field) as allKey">{{ allKey | translate }}</small>
+          <small class="afp__hint" *ngIf="field.hint">{{ field.hint | translate }}</small>
+
+          <div class="afp__codebox" *ngIf="field.codeBox && codeOf(field) as code">
+            <span class="afp__codebox-label" [id]="'cb-' + field.key">{{ field.codeBox.label | translate }}</span>
+            <div class="afp__codebox-row">
+              <code class="afp__codebox-value" [attr.aria-labelledby]="'cb-' + field.key">{{ code }}</code>
+              <button type="button" class="btn-secondary afp__codebox-copy" (click)="copyCode(field)"
+                      [attr.aria-label]="field.codeBox.copyLabel | translate: { code: code }"
+                      [title]="field.codeBox.copyLabel | translate: { code: code }">
+                <i class="bi bi-clipboard" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <section class="afp__panel" *ngFor="let field of panelFields" [attr.aria-labelledby]="'panel-' + field.key">
+          <h2 class="afp__panel-title" [id]="'panel-' + field.key">{{ field.optionPanel!.title | translate }}</h2>
+          <p class="afp__muted">{{ field.optionPanel!.note | translate }}</p>
+          <p class="afp__error" role="alert" *ngIf="panelEntries(field).length === 0">{{ field.optionPanel!.empty | translate }}</p>
+          <ul class="afp__panel-list" *ngIf="panelEntries(field).length > 0">
+            <li class="afp__panel-item" *ngFor="let entry of panelEntries(field)">
+              <div class="afp__panel-head">
+                <code class="afp__panel-code">{{ entry.value }}</code>
+                <strong>{{ entry.detail!.name }}</strong>
+                <span class="afp__panel-badge" *ngIf="entry.detail!.flagged">{{ field.optionPanel!.flaggedBadge | translate }}</span>
+              </div>
+              <p class="afp__panel-desc" *ngIf="entry.detail!.description">{{ entry.detail!.description }}</p>
+              <small class="afp__muted" *ngIf="entry.detail!.category">{{ field.optionPanel!.categoryLabel | translate }}: {{ entry.detail!.category }}</small>
+            </li>
+          </ul>
+        </section>
+      </form>
+
+      <div class="afp__admin" *ngIf="!isLoading && offersAdmin">
+        <ng-container *rouHasPrivilege="'ORGANIZATION_ADMIN_CREATE'">
+          <h2 class="afp__admin-title">{{ 'shared.adminCrud.orgAdmin.title' | translate }}</h2>
+          <p class="afp__muted">{{ 'shared.adminCrud.orgAdmin.hint' | translate }}</p>
+          <div class="afp__grid">
+            <div class="afp__field">
+              <label for="admin-name">{{ 'shared.adminCrud.orgAdmin.name' | translate }}</label>
+              <input id="admin-name" class="input" type="text" name="adminName" autocomplete="off" [(ngModel)]="admin.name" />
+            </div>
+            <div class="afp__field">
+              <label for="admin-email">{{ 'shared.adminCrud.orgAdmin.email' | translate }}</label>
+              <input id="admin-email" class="input" type="email" name="adminEmail" autocomplete="off" [(ngModel)]="admin.email" />
+            </div>
+            <div class="afp__field">
+              <label>{{ 'shared.adminCrud.orgAdmin.mobile' | translate }}</label>
+              <rou-phone-number-input [showLabel]="false" name="adminMobile" [(ngModel)]="admin.mobile"></rou-phone-number-input>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="afp__actions" *ngIf="!isLoading">
+        <button type="button" class="btn-secondary" (click)="cancel()">{{ 'shared.adminCrud.cancel' | translate }}</button>
+        <ng-container *rouHasPrivilege="savePrivileges">
+          <button type="button" class="btn-accent" [disabled]="!canSubmit" (click)="submit()">
+            <i class="bi bi-check-lg"></i>
+            {{ (isSaving ? 'shared.adminCrud.saving' : (isEdit ? 'shared.adminCrud.update' : 'shared.adminCrud.save')) | translate }}
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </section>
+
+  <!-- Whether the organization runs its sales itself or through franchises, switched from a chosen date. -->
+  <app-organization-operating-model *ngIf="page.path === 'organizations' && id" [tenantId]="id"></app-organization-operating-model>
+
+  <!-- An organization also has the applications it may use (step one of making UAM multi-tenant). -->
+  <app-organization-applications *ngIf="page.path === 'organizations' && id" [tenantId]="id"></app-organization-applications>
+
+  <!-- And the people who belong to it: one account can belong to several organizations. -->
+  <app-organization-members *ngIf="page.path === 'organizations' && id" [tenantId]="id"></app-organization-members>
+</div>
+
+<!-- A filterable checkbox list: plain and visible, instead of a drop-down inside a pop-up. -->
+<ng-template #multi let-field="field">
+  <input class="input afp__multi-filter" type="text" [name]="'filter-' + field.key"
+         [placeholder]="'shared.adminCrud.search' | translate: { label: (field.label | translate) }"
+         [(ngModel)]="filters[field.key]" />
+  <div class="afp__multi-list" role="group" [attr.aria-label]="'shared.adminCrud.selectionAriaLabel' | translate: { label: (field.label | translate) }">
+    <label class="afp__multi-item" *ngFor="let option of optionsOf(field)">
+      <input type="checkbox" [checked]="isChecked(field, option.value)" (change)="toggle(field, option.value)" />
+      <span>{{ option.label }}</span>
+    </label>
+    <p class="afp__muted" *ngIf="optionsOf(field).length === 0">
+      {{ (filters[field.key] ? 'shared.adminCrud.noMatching' : 'shared.adminCrud.noOptions') | translate: { label: (field.label | translate) } }}
+    </p>
+  </div>
+</ng-template>

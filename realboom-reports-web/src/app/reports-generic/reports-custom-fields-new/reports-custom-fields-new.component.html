@@ -1,0 +1,252 @@
+<div class="page-container cf-page">
+  <app-loader *ngIf="isLoading"></app-loader>
+  <rou-page-header [title]="'reports.customFields.title' | translate"
+    [subtitle]="'reports.customFields.subtitle' | translate" [showBack]="true"
+    [backLabel]="'reports.customFields.buttons.back' | translate" (backClick)="cancel()"></rou-page-header>
+  <form #configForm="ngForm" autocomplete="off" (keydown.enter)="$event.preventDefault()">
+    <section class="card main-card">
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4" *ngIf="!isEditMode">
+            <label class="form-label required-label" for="cf-prodName">{{ 'reports.customFields.labels.productName' | translate }}</label>
+            <select id="cf-prodName" class="form-select" [(ngModel)]="customfieldsConfig.productName" name="prodName"
+              required #prodName="ngModel" [class.is-invalid]="prodName.invalid && prodName.touched"
+              (ngModelChange)="getsourceCollections($event)">
+              <option [ngValue]="undefined" disabled hidden>{{ 'reports.customFields.placeholders.selectProduct' | translate }}</option>
+              <option *ngFor="let product of productNames" [ngValue]="product.productName">
+                {{ product.productName }}
+              </option>
+            </select>
+            <div class="invalid-feedback d-block" *ngIf="prodName.touched && prodName.errors?.['required']">
+              <i class="bi bi-info-circle ms-1 small"></i>
+              {{ 'reports.customFields.errors.productRequired' | translate }}
+            </div>
+          </div>
+          <div class="col-md-4" *ngIf="isEditMode">
+            <label class="form-label required-label" for="cf-modName">{{ 'reports.customFields.labels.productName' | translate }}</label>
+            <input id="cf-modName" class="form-control" name="modName" [(ngModel)]="customfieldsConfig.productName"
+              #modName="ngModel" [placeholder]="'reports.customFields.placeholders.productExample' | translate" readonly />
+          </div>
+          <div class="col-md-8">
+            <div class="selected-product-wrapper" *ngIf="customfieldsConfig.productName">
+              <div class="selected-product-card">
+                <div class="left">
+                  <div class="card-icon text-center"><lucide-icon name="package"></lucide-icon>
+                  </div>
+                  <div class="text">
+                    <p class="font-md text-subheader2 weight-regular">{{ 'reports.customFields.labels.selectedProduct' | translate }}</p>
+                    <p class="font-lg text-title weight-semibold">{{ customfieldsConfig.productName }}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="reset-wrapper" *ngIf="!isEditMode">
+                <button type="button" class="btn btn-outline-secondary reset-btn" (click)="resetProduct()">
+                  <i class="bi bi-x-lg me-1"></i>
+                  {{ 'reports.customFields.buttons.reset' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card mapping-card">
+      <div class="card-body">
+        <div class="mapping-header">
+          <div class="left-side">
+            <p class="font-lg weight-regular text-title">{{ 'reports.customFields.labels.mappings' | translate }}</p>
+            <p class="font-md text-subheader2 weight-regular">{{ 'reports.customFields.labels.collectionsConfigured' | translate: { count: CollectionDataSource?.length || 0 } }}</p>
+          </div>
+        </div>
+        <div class="invalid-feedback d-block" *ngIf="duplicateEntrySourceCollections">{{ 'reports.customFields.errors.duplicateCollections' | translate }}</div>
+        <div class="mapping-table rounded-4 p-3">
+          <div class="collection-block mb-4" *ngFor="let item of CollectionDataSource; let i = index">
+            <div class="row table-row rounded-4 py-3 px-2 align-items-center mb-2">
+              <div class="col-1">
+                <div class="index-pill">{{ i + 1 }}</div>
+              </div>
+              <div class="col-7" *ngIf="editIndex !== i">
+                <span class="chip chip-purple">
+                  <i class="bi bi-database"></i>
+                  {{ CollectionDataSource[i]?.sourceCollection }}
+                </span>
+              </div>
+              <div class="col-7" *ngIf="editIndex === i">
+                <label class="form-label text-label required-label" [for]="'cf-sourceCollection-' + i">{{ 'reports.customFields.labels.collection' | translate }}</label>
+                <input [id]="'cf-sourceCollection-' + i" class="form-control"
+                  [placeholder]="'reports.customFields.placeholders.selectCollection' | translate"
+                  name="sourceCollection_{{i}}" [(ngModel)]="CollectionDataSource[i].sourceCollection"
+                  #sourceCollection="ngModel" readonly [attr.list]="'cf-collections-' + i"
+                  [class.is-invalid]="sourceCollection.invalid && sourceCollection.touched"
+                  (blur)="validateCollection(i, sourceCollection)"
+                  (input)="filterCollections(CollectionDataSource[i].sourceCollection,i)"
+                  (change)="getFieldNames(CollectionDataSource[i].sourceCollection,customfieldsConfig.productName, i)" />
+                <datalist [id]="'cf-collections-' + i">
+                  <option *ngFor="let option of filteredCollections[i]" [value]="option"></option>
+                </datalist>
+                <div class="invalid-feedback d-block"
+                  *ngIf="sourceCollection.touched && sourceCollection.errors?.['invalidCollection']">
+                  <i class="bi bi-info-circle ms-1 small"></i>
+                  {{ 'reports.customFields.errors.invalidCollection' | translate }}
+                </div>
+                <div class="invalid-feedback d-block" *ngIf="sourceCollection.touched && sourceCollection.errors?.['required']">
+                  <i class="bi bi-info-circle ms-1 small"></i>
+                  {{ 'reports.customFields.errors.collectionRequired' | translate }}
+                </div>
+              </div>
+              <div class="col-4 d-flex justify-content-end gap-2">
+                <ng-container *ngIf="editIndex !== i">
+                  <button type="button" class="row-action-btn edit-collection-btn" (click)="startEdit(i)"
+                    [attr.aria-label]="'reports.customFields.buttons.edit' | translate"
+                    [title]="'reports.customFields.buttons.edit' | translate"
+                    [disabled]="configForm.form?.invalid || duplicateEntrySourceCollections || duplicateEntryFieldNames[i]">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="row-action-btn danger" (click)="deletecollection(i)"
+                    *ngIf="(CollectionDataSource?.length || 0) > 1"
+                    [attr.aria-label]="'reports.customFields.buttons.delete' | translate"
+                    [title]="'reports.customFields.buttons.delete' | translate"
+                    [disabled]="configForm.form?.invalid || duplicateEntrySourceCollections || duplicateEntryFieldNames[i]">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </ng-container>
+                <ng-container *ngIf="editIndex === i">
+                  <button type="button" class="btn btn-outline-secondary cancel-btn" (click)="cancelEdit()" *rouHasPrivilege="savePrivilege"
+                    [disabled]="configForm.form?.invalid || duplicateEntrySourceCollections || duplicateEntryFieldNames[i]">
+                    <i class="bi bi-save me-2"></i> {{ 'reports.customFields.buttons.save' | translate }}
+                  </button>
+                </ng-container>
+              </div>
+            </div>
+            <div class="inner-table">
+              <div class="row inner-header py-2 px-2 fw-semibold small">
+                <span class="col-2">{{ 'reports.customFields.labels.fieldName' | translate }}</span>
+                <span class="col-3 required-label">{{ 'reports.customFields.labels.headerName' | translate }}</span>
+                <span class="col-2">{{ 'reports.customFields.labels.dataType' | translate }}</span>
+                <span class="col-1">{{ 'reports.customFields.labels.sensitive' | translate }}</span>
+                <span class="col-1">{{ 'reports.customFields.labels.amountGroup' | translate }}</span>
+                <span class="col-1">{{ 'reports.customFields.labels.dateGroup' | translate }}</span>
+                <span class="col-2 text-end">{{ 'reports.customFields.labels.actions' | translate }}</span>
+              </div>
+              <ng-container *ngIf="editIndex !== i">
+                <div class="row inner-row py-2 px-2 mb-1 align-items-center"
+                  *ngFor="let f of FieldsDataSource[i]; let j = index">
+                  <div class="col-2">
+                    <span class="chip chip-green">
+                      <i class="bi bi-tag"></i>
+                      {{ f.key }}
+                    </span>
+                  </div>
+                  <div class="col-3 weight-medium font-md text-title">
+                    {{ f.value }}
+                  </div>
+                  <div class="col-2 weight-medium font-md text-title">
+                    {{ f.dataType }}
+                  </div>
+                  <div class="col-1 weight-medium font-md text-title">
+                    {{ f.sensitive }}
+                  </div>
+                  <div class="col-1 weight-medium font-md text-title">
+                    {{ f.amountGroup }}
+                  </div>
+                  <div class="col-1 weight-medium font-md text-title">
+                    {{ f.dateGroup }}
+                  </div>
+                  <div class="col-2 text-end">
+                    <button type="button" class="row-action-btn danger" (click)="deleteFields(i, j)"
+                      [attr.aria-label]="'reports.customFields.buttons.delete' | translate"
+                      [title]="'reports.customFields.buttons.delete' | translate"
+                      [disabled]="configForm.form?.invalid || duplicateEntrySourceCollections || duplicateEntryFieldNames[i]"
+                      *ngIf="(FieldsDataSource[i]?.length || 0) > 1">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </ng-container>
+              <ng-container *ngIf="editIndex === i">
+                <div class="invalid-feedback d-block" *ngIf="duplicateEntryFieldNames[i]">{{ 'reports.customFields.errors.duplicateFieldNames' | translate }}</div>
+                <div class="row inner-row py-2 px-2 mb-1 align-items-start"
+                  *ngFor="let f of FieldsDataSource[i]; let j = index">
+                  <div class="col-2">
+                    <input class="form-control form-control-sm" [(ngModel)]="f.key" name="rsnkey_{{j}}" #rsnkey="ngModel"
+                      maxlength="64" readonly [attr.list]="'cf-fields-' + i + '-' + j"
+                      [attr.aria-label]="'reports.customFields.labels.fieldName' | translate"
+                      [class.is-invalid]="rsnkey.invalid && rsnkey.touched"
+                      (input)="filterFields(f.key, i, j)" (blur)="validateFieldName(i, rsnkey)"
+                      (ngModelChange)="checkDupFieldNames(i)" />
+                    <datalist [id]="'cf-fields-' + i + '-' + j">
+                      <option *ngFor="let field of filteredFieldNames[i]" [value]="field"></option>
+                    </datalist>
+                    <div class="invalid-feedback d-block" *ngIf="rsnkey.touched && rsnkey.errors?.['required']">
+                      <i class="bi bi-info-circle ms-1 small"></i>
+                      {{ 'reports.customFields.errors.valueRequired' | translate }}
+                    </div>
+                    <div class="invalid-feedback d-block" *ngIf="rsnkey.touched && rsnkey.errors?.['invalidField']">
+                      <i class="bi bi-info-circle ms-1 small"></i>
+                      {{ 'reports.customFields.errors.invalidKey' | translate }}
+                    </div>
+                  </div>
+                  <div class="col-3">
+                    <input class="form-control form-control-sm" [(ngModel)]="f.value" name="rsnval_{{j}}" #rsnval="ngModel"
+                      maxlength="64" required [attr.aria-label]="'reports.customFields.labels.headerName' | translate"
+                      [class.is-invalid]="rsnval.invalid && rsnval.touched">
+                    <div class="invalid-feedback d-block" *ngIf="rsnval.touched && rsnval.errors?.['required']"><i
+                        class="bi bi-info-circle ms-1 small"></i> {{ 'reports.customFields.errors.valueRequired' | translate }}</div>
+                  </div>
+                  <div class="col-2">
+                    <input class="form-control form-control-sm" [(ngModel)]="f.dataType" name="dataType_{{j}}"
+                      #dataType="ngModel" maxlength="64" readonly
+                      [attr.aria-label]="'reports.customFields.labels.dataType' | translate">
+                  </div>
+                  <div class="col-1">
+                    {{f.sensitive}}
+                  </div>
+                  <div class="col-1">
+                    {{f.filterable}}
+                  </div>
+                  <div class="col-2 text-end">
+                    <button type="button" class="row-action-btn danger" (click)="deleteFields(i, j)"
+                      [attr.aria-label]="'reports.customFields.buttons.delete' | translate"
+                      [title]="'reports.customFields.buttons.delete' | translate"
+                      *ngIf="(FieldsDataSource[i]?.length || 0) > 1">
+                      <lucide-icon name="Trash2" [size]="16"></lucide-icon>
+                    </button>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="mapping-empty-state" *ngIf="!CollectionDataSource">
+          <lucide-icon name="info"></lucide-icon>
+          <p class="text-subheader2 font-lg weight-regular">{{ 'reports.customFields.labels.emptyTitle' | translate }}</p>
+          <p class="text-subheader5 font-md weight-regular">{{ 'reports.customFields.labels.emptyHint' | translate }}
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="card save-card">
+      <div class="card-body save-section">
+        <div class="save-status">
+          <div class="card-icon text-center"><lucide-icon name="info"></lucide-icon>
+          </div>
+          <div class="save-text">
+            <p class="font-md weight-regular text-subheader2">{{ 'reports.customFields.labels.readyToSave' | translate }}</p>
+            <p class="font-sm weight-regular">{{ 'reports.customFields.labels.willBeSavedFor' | translate: { count: CollectionDataSource?.length || 0 } }} <span
+                class="highlight">{{customfieldsConfig.productName}}</span></p>
+          </div>
+        </div>
+        <div class="save-buttons">
+          <button type="button" class="btn btn-outline-secondary cancel-btn" (click)="cancel()">
+            <i class="bi bi-x-lg me-2"></i> {{ 'reports.customFields.buttons.cancel' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary" *rouHasPrivilege="savePrivilege"
+            [disabled]="configForm.form?.invalid || duplicateEntrySourceCollections || duplicateEntryFieldNames[editIndex]"
+            (click)="save(true)">
+            <i class="bi bi-save me-2"></i> {{ 'reports.customFields.buttons.saveConfiguration' | translate }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </form>
+</div>

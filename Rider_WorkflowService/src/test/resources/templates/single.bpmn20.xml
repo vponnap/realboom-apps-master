@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:rider="http://rider.com/workflow/extensions"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      One review step: Submitted -> "Review" -> Approved or Rejected.
+      The step is completed with the variable "decision" = APPROVED or REJECTED (and an optional "reason").
+    -->
+    <process id="tpl-single" name="Template single" isExecutable="true">
+        <startEvent id="startEvent" name="Submitted"/>
+        <userTask id="review" name="Review"/>
+        <exclusiveGateway id="decision" name="Approved?"/>
+        <endEvent id="endApproved" name="Approved"><extensionElements><flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/></extensionElements></endEvent>
+        <endEvent id="endRejected" name="Rejected"><extensionElements><flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/></extensionElements></endEvent>
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="review"/>
+        <sequenceFlow id="flowReviewed" sourceRef="review" targetRef="decision"/>
+        <sequenceFlow id="flowApproved" name="Approved" sourceRef="decision" targetRef="endApproved"><conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'APPROVED'}]]></conditionExpression></sequenceFlow>
+        <sequenceFlow id="flowRejected" name="Rejected" sourceRef="decision" targetRef="endRejected"><conditionExpression xsi:type="tFormalExpression"><![CDATA[${decision == 'REJECTED'}]]></conditionExpression></sequenceFlow>
+    </process>
+</definitions>

@@ -1,0 +1,153 @@
+<div class="broadcast-dialog">
+
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-send-fill dialog-icon"></i>
+      <h2 class="dialog-title mb-0">{{ 'adminNotifications.broadcast.title' | translate }}</h2>
+    </div>
+    <button class="btn btn-link close-btn p-0" type="button" (click)="cancel()" [title]="'adminNotifications.common.close' | translate" [attr.aria-label]="'adminNotifications.broadcast.closeAria' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="form" (ngSubmit)="submit()" class="dialog-body">
+
+    <!-- Error alert -->
+    <div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center gap-2 mb-4 py-2">
+      <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+      <span class="small">{{ errorMessage }}</span>
+    </div>
+
+    <!-- Title -->
+    <div class="mb-3">
+      <label class="form-label required-label">{{ 'adminNotifications.broadcast.messageTitle' | translate }}</label>
+      <input
+        type="text"
+        class="form-control"
+        [class.is-invalid]="hasError('title', 'required')"
+        [placeholder]="'adminNotifications.broadcast.titlePlaceholder' | translate"
+        formControlName="title"
+      />
+      <div *ngIf="hasError('title', 'required')" class="invalid-feedback">
+        {{ 'adminNotifications.broadcast.titleRequired' | translate }}
+      </div>
+      <div class="field-helper d-flex justify-content-between">
+        <span>{{ 'adminNotifications.broadcast.titleHelper' | translate }}</span>
+        <span>{{ 'adminNotifications.broadcast.remaining' | translate: { count: titleRemaining } }}</span>
+      </div>
+    </div>
+
+    <!-- Message body -->
+    <div class="mb-3">
+      <label class="form-label required-label">{{ 'adminNotifications.broadcast.messageBody' | translate }}</label>
+      <textarea
+        class="form-control message-textarea"
+        [class.is-invalid]="hasError('message', 'required')"
+        [placeholder]="'adminNotifications.broadcast.bodyPlaceholder' | translate"
+        formControlName="message"
+        rows="4"
+      ></textarea>
+      <div *ngIf="hasError('message', 'required')" class="invalid-feedback">
+        {{ 'adminNotifications.broadcast.bodyRequired' | translate }}
+      </div>
+      <div class="field-helper d-flex justify-content-between">
+        <span>{{ 'adminNotifications.broadcast.bodyHelper' | translate }}</span>
+        <span>{{ 'adminNotifications.broadcast.remaining' | translate: { count: messageRemaining } }}</span>
+      </div>
+    </div>
+
+    <!-- Target audience + city -->
+    <div class="row mb-3">
+      <div class="col-6">
+        <label class="form-label required-label">{{ 'adminNotifications.broadcast.targetAudience' | translate }}</label>
+        <rou-searchable-select formControlName="target_audience" [allowOther]="false">
+          <rou-ss-option *ngFor="let opt of audienceOptions" [value]="opt.value" [label]="opt.labelKey | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </div>
+      <div class="col-6">
+        <label class="form-label">
+          {{ 'adminNotifications.broadcast.targetCity' | translate }} <span class="optional-label">{{ 'adminNotifications.broadcast.optional' | translate }}</span>
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [placeholder]="'adminNotifications.broadcast.cityPlaceholder' | translate"
+          formControlName="target_city"
+        />
+        <div class="field-helper">{{ 'adminNotifications.broadcast.cityHelper' | translate }}</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">
+        {{ 'adminNotifications.broadcast.lastActive' | translate }} <span class="optional-label">{{ 'adminNotifications.broadcast.optional' | translate }}</span>
+      </label>
+      <div class="input-group">
+        <input
+          type="number"
+          min="1"
+          class="form-control"
+          [placeholder]="'adminNotifications.broadcast.daysPlaceholder' | translate"
+          formControlName="last_active_days"
+        />
+        <span class="input-group-text">{{ 'adminNotifications.broadcast.days' | translate }}</span>
+      </div>
+      <div class="field-helper">{{ 'adminNotifications.broadcast.lastActiveHelper' | translate }}</div>
+    </div>
+
+    <!-- Delivery channels -->
+    <div class="mb-3">
+      <label class="form-label required-label">{{ 'adminNotifications.broadcast.deliveryChannels' | translate }}</label>
+      <div class="channels-group">
+        <label
+          *ngFor="let key of channelKeys"
+          class="channel-option"
+          [class.channel-selected]="isChannelSelected(key)"
+        >
+          <input
+            type="checkbox"
+            class="form-check-input me-2"
+            [checked]="isChannelSelected(key)"
+            (change)="toggleChannel(key)"
+          />
+          <span class="channel-label">{{ formatChannelLabel(key) }}</span>
+        </label>
+      </div>
+      <div class="field-error" *ngIf="selectedChannelKeys.length === 0">
+        {{ 'adminNotifications.broadcast.channelRequired' | translate }}
+      </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="mb-4">
+      <label class="form-label">
+        {{ 'adminNotifications.broadcast.scheduleFor' | translate }} <span class="optional-label">{{ 'adminNotifications.broadcast.optional' | translate }}</span>
+      </label>
+      <input
+        type="datetime-local"
+        class="form-control"
+        [min]="minScheduleDateTime"
+        formControlName="scheduled_at"
+      />
+      <div class="form-text text-muted">{{ 'adminNotifications.broadcast.scheduleHelper' | translate }}</div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-3 pt-3 border-top align-items-center">
+      <span class="tf-dirty-pill" *ngIf="hasChanges">
+        <i class="bi bi-dot"></i> {{ 'adminNotifications.broadcast.unsaved' | translate }}
+      </span>
+      <button type="button" class="btn btn-secondary-custom flex-fill" [disabled]="isSubmitting" (click)="cancel()">
+        {{ 'adminNotifications.common.cancel' | translate }}
+      </button>
+      <button type="submit" class="btn btn-primary-custom flex-fill d-flex align-items-center justify-content-center gap-2" [disabled]="!canSubmit">
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!isSubmitting" class="bi bi-send-fill"></i>
+        {{ (isSubmitting ? 'adminNotifications.broadcast.sending' : (isScheduled ? 'adminNotifications.broadcast.scheduleBroadcast' : 'adminNotifications.broadcast.sendNow')) | translate }}
+      </button>
+    </div>
+
+  </form>
+</div>

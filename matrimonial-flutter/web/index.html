@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Pasupu Kumkuma Matrimony - customer app">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Pasupu Kumkuma Matrimony">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Pasupu Kumkuma Matrimony</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!--
+    Payment gateway checkout, web side. The Dart half lives in
+    lib/core/payment/razorpay_launcher_web.dart and form_post_launcher_web.dart;
+    these two globals are the only surface they talk to.
+  -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    // CLIENT_SDK checkout (Razorpay). onError's first argument is the *kind*
+    // of non-success - 'dismissed' when the customer closed the sheet, 'failed'
+    // when the gateway rejected the payment. The Dart side routes those
+    // differently: a rejection is worth showing a receipt for, a dismissal
+    // means the customer is still shopping.
+    window._openRazorpay = function (optionsJson, onSuccess, onError) {
+      try {
+        var options = JSON.parse(optionsJson);
+        options.handler = function (response) {
+          onSuccess(
+            response.razorpay_payment_id || '',
+            response.razorpay_order_id || '',
+            response.razorpay_signature || ''
+          );
+        };
+        options.modal = {
+          ondismiss: function () {
+            onError('dismissed', 'Payment cancelled.');
+          }
+        };
+        var rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (response) {
+          onError(
+            'failed',
+            (response.error && response.error.description) || 'Payment failed.'
+          );
+        });
+        rzp.open();
+      } catch (e) {
+        onError('failed', e.message || 'Could not open the payment window.');
+      }
+    };
+
+    // FORM_POST checkout (PayU): the gateway wants the fields POSTed, so this
+    // builds a throwaway form and submits it into a new tab. Returns null on
+    // success, or a message string - a blocked popup is the expected failure.
+    window._postCheckoutForm = function (action, fieldsJson) {
+      try {
+        var target = 'pkm_checkout_' + Date.now();
+        var opened = window.open('', target);
+        if (!opened) {
+          return 'Your browser blocked the payment window. Allow pop-ups for this site and try again.';
+        }
+        var fields = JSON.parse(fieldsJson);
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = action;
+        form.target = target;
+        form.style.display = 'none';
+        Object.keys(fields).forEach(function (name) {
+          var input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = name;
+          input.value = fields[name];
+          form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+        return null;
+      } catch (e) {
+        return e.message || 'Could not open the payment window.';
+      }
+    };
+  </script>
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

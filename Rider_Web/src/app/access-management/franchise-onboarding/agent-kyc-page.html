@@ -1,0 +1,67 @@
+<div class="ffp">
+  <rou-page-header
+    [kicker]="'nav.sections.accessManagement' | translate"
+    [title]="'agentKyc.title' | translate"
+    [subtitle]="'agentKyc.subtitle' | translate">
+  </rou-page-header>
+
+  <p *ngIf="isLoading" role="status">{{ 'agentKyc.loading' | translate }}</p>
+  <p *ngIf="loadFailed" class="ffp__error" role="alert">{{ 'agentKyc.loadFailed' | translate }}</p>
+
+  <section class="table-surface" *ngIf="data">
+    <div class="table-surface__header">
+      <div class="table-heading">
+        <span class="table-kicker">{{ 'agentKyc.documents' | translate }}</span>
+        <p class="ffp__hint">{{ 'agentKyc.rule' | translate }}</p>
+      </div>
+      <span class="ob-chip" [attr.data-tone]="tone(data.status)" data-testid="agent-kyc-status">{{ 'agentKyc.status.' + data.status | translate }}</span>
+    </div>
+    <div class="table-surface__body">
+      <p class="ffp__muted" *ngIf="!data.documents.length">{{ 'franchiseOnboarding.kyc.none' | translate }}</p>
+      <div class="ob-docs" *ngIf="data.documents.length">
+        <div class="ob-doc" *ngFor="let doc of data.documents" data-testid="agent-kyc-document">
+          <div class="ob-doc__main">
+            <strong>{{ 'franchiseOnboarding.documentTypes.' + doc.type | translate }}</strong>
+            <span class="ffp__hint" *ngIf="doc.number">{{ doc.number }}</span>
+            <a class="ob-link" (click)="viewFile(doc.dmsDocumentId, doc.fileName)"><i class="bi bi-file-earmark"></i> {{ doc.fileName }}</a>
+            <span class="ffp__error" *ngIf="doc.status === 'REJECTED' && doc.rejectReason">{{ doc.rejectReason }}</span>
+          </div>
+          <span class="ob-chip" [attr.data-tone]="doc.status === 'VERIFIED' ? 'ok' : doc.status === 'REJECTED' ? 'bad' : 'pending'">{{ 'franchiseOnboarding.state.' + doc.status | translate }}</span>
+          <div class="ob-doc__actions" *ngIf="canReview">
+            <button *ngIf="doc.status !== 'VERIFIED'" type="button" class="btn-secondary" data-testid="verify-agent-document" [disabled]="busy" (click)="reviewDocument(doc, 'VERIFY')">{{ 'franchiseOnboarding.review.verify' | translate }}</button>
+            <button *ngIf="doc.status !== 'REJECTED'" type="button" class="btn-secondary" data-testid="reject-agent-document" [disabled]="busy" (click)="reviewDocument(doc, 'REJECT')">{{ 'franchiseOnboarding.review.reject' | translate }}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ob-add" *ngIf="canAdd">
+        <h3 class="ob-subtitle">{{ 'franchiseOnboarding.kyc.add' | translate }}</h3>
+        <div class="ffp__grid">
+          <div class="ffp__field">
+            <label for="agent-doc-type">{{ 'franchiseOnboarding.kyc.type' | translate }}</label>
+            <select id="agent-doc-type" class="input" [(ngModel)]="documentForm.type" name="agentDocType">
+              <option *ngFor="let type of documentTypes" [value]="type">{{ 'franchiseOnboarding.documentTypes.' + type | translate }}</option>
+            </select>
+          </div>
+          <div class="ffp__field">
+            <label for="agent-doc-number">{{ 'franchiseOnboarding.kyc.number' | translate }}</label>
+            <input id="agent-doc-number" class="input" type="text" [maxlength]="limits.documentNumber" [(ngModel)]="documentForm.number" name="agentDocNumber" />
+          </div>
+          <div class="ffp__field ffp__field--wide">
+            <rou-doc-upload [label]="'franchiseOnboarding.kyc.file' | translate" [category]="dmsCategory" [documentType]="dmsDocumentType" [ownerId]="memberId"
+                            inputId="agent-kyc-file" [value]="documentForm.file" (uploaded)="onUploaded($event)" (removed)="onRemoved()"></rou-doc-upload>
+          </div>
+        </div>
+        <div class="ffp__actions">
+          <button type="button" class="btn-accent" data-testid="add-agent-document" [disabled]="busy || !documentForm.file" (click)="addDocument()">
+            {{ 'franchiseOnboarding.kyc.submit' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ffp__actions">
+    <button type="button" class="btn-secondary" (click)="back()">{{ 'agentKyc.back' | translate }}</button>
+  </div>
+</div>

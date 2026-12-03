@@ -1,0 +1,61 @@
+@use '../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+// Task cards grouped by area, on the same panel surface and gaps as the rest of the portal.
+.wh-section {
+  margin-block-end: wk.$section-gap;
+
+  &:last-child { margin-block-end: 0; }
+}
+
+.wh-card {
+  display: flex;
+  align-items: center;
+  gap: wk.$space-4;
+  min-width: 0;
+  min-height: wk.$touch-target;
+  padding: wk.$space-4 wk.$card-pad-block;
+  color: wk.$ink;
+  text-decoration: none;
+  @include wk.panel-surface;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+
+  &:hover {
+    border-color: color-mix(in srgb, #{wk.$brand} 35%, transparent);
+    box-shadow: wk.$card-shadow-hover;
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible { @include wk.focus-ring; }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover { transform: none; }
+  }
+}
+
+.wh-card__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.6rem;
+  height: 2.6rem;
+  border-radius: 12px;
+  font-size: 1.25rem;
+  color: wk.$brand;
+  background: wk.$highlight;
+}
+
+.wh-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  small { color: wk.$muted; }
+}
+
+.wh-card__go {
+  color: wk.$muted;
+}

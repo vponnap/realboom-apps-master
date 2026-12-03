@@ -1,0 +1,61 @@
+<aside
+  class="sidebar"
+  [class.collapsed]="rail"
+  [class.mobile-open]="mobileOpen"
+  [attr.aria-label]="i18n.sidebarAriaLabel | translate: { appName: branding.appName }"
+>
+  <div class="brand">
+    <button
+      *ngIf="rail; else fullBrand"
+      type="button"
+      class="brand-rail-btn"
+      [attr.aria-label]="i18n.expand | translate"
+      [title]="i18n.expand | translate"
+      (click)="toggleCollapse.emit()"
+    >
+      <span class="brand-logo-pill"><img [src]="branding.logoImagePath" alt="" /></span>
+    </button>
+    <ng-template #fullBrand>
+      <div class="brand-logo-wrap">
+        <img [src]="branding.logoImagePath" [alt]="branding.appName" class="brand-logo-img" />
+        <span class="brand-name">{{ branding.appName }}</span>
+      </div>
+      <button
+        type="button"
+        class="icon-btn collapse-btn--desktop"
+        [attr.aria-label]="i18n.collapse | translate"
+        [title]="i18n.collapse | translate"
+        (click)="toggleCollapse.emit()"
+      >
+        <i class="bi bi-chevron-left flip-rtl" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="icon-btn mobile-close-btn" [attr.aria-label]="i18n.close | translate" (click)="closeMobile.emit()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </ng-template>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section" *ngFor="let section of sections; trackBy: trackSection" [attr.data-section]="section.id">
+      <div class="nav-section-label" *ngIf="!rail" [id]="'nav-section-' + section.id">{{ section.labelKey | translate }}</div>
+      <hr class="nav-section-rule" *ngIf="rail" aria-hidden="true" />
+      <ul class="nav-list" [attr.aria-labelledby]="rail ? null : 'nav-section-' + section.id">
+        <li *ngFor="let item of section.items; trackBy: trackItem">
+          <a
+            class="nav-item"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            [attr.title]="rail ? (item.labelKey | translate) : null"
+            [attr.aria-label]="rail ? (item.labelKey | translate) : null"
+            (click)="closeMobile.emit()"
+          >
+            <i class="bi" [ngClass]="item.icon" aria-hidden="true"></i>
+            <span class="nav-label" *ngIf="!rail">{{ item.labelKey | translate }}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</aside>

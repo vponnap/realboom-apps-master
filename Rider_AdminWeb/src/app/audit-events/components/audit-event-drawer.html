@@ -1,0 +1,167 @@
+<section *ngIf="event" class="wk-panel ae-detail" aria-labelledby="ae-detail-title">
+  <div class="wk-panel__head ae-detail__head">
+    <div class="ae-detail__heading">
+      <button type="button" class="btn btn-outline-secondary btn-sm ae-back" (click)="closed.emit()">
+        <i class="bi bi-arrow-left wk-dir-icon me-1" aria-hidden="true"></i>{{ 'adminShared.buttons.backToList' | translate }}
+      </button>
+      <div>
+        <h3 id="ae-detail-title" #heading tabindex="-1" class="wk-panel__title">
+          <ng-container *ngIf="labelKey(eventTypeKeys, event.eventType) as k; else rawType">{{ k | translate }}</ng-container>
+          <ng-template #rawType>{{ event.eventType }}</ng-template>
+          <span class="wk-chip" *ngIf="event.outcome" [ngClass]="outcomeBadge[event.outcome] || ''">
+            <ng-container *ngIf="labelKey(outcomeKeys, event.outcome) as k; else rawHeadOutcome">{{ k | translate }}</ng-container>
+            <ng-template #rawHeadOutcome>{{ event.outcome }}</ng-template>
+          </span>
+        </h3>
+        <span class="wk-hint">{{ event.occurredAt | rouDate: 'medium' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ae-detail__body">
+    <!-- Detail cards, grouped by event type -->
+    <div class="wk-cards ae-cards">
+      <section class="wk-card" *ngFor="let card of cards; trackBy: trackCard">
+        <p class="wk-section__title"><i class="bi" [ngClass]="card.icon" aria-hidden="true"></i>{{ card.titleKey | translate }}</p>
+
+        <div class="wk-note wk-note--danger ae-failure" *ngIf="card.note as n" role="alert">
+          <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+          <div class="ae-failure__body">
+            <strong>{{ n.headingKey | translate }}</strong>
+            <div class="ae-failure__item" *ngFor="let item of n.items; trackBy: trackDetail">
+              <span class="ae-failure__label">{{ item.labelKey ? (item.labelKey | translate) : item.label }}</span>
+              <span class="ae-failure__value" [class.wk-mono]="item.type === 'mono'">{{ item.value }}</span>
+            </div>
+          </div>
+        </div>
+
+        <dl class="ae-kv">
+          <div class="ae-kv__row" *ngFor="let row of card.rows; trackBy: trackDetail">
+            <dt>{{ row.labelKey ? (row.labelKey | translate) : row.label }}</dt>
+            <dd [class.wk-mono]="row.type === 'mono'">
+              <ng-container [ngSwitch]="row.type">
+                <ng-container *ngSwitchCase="'time'">{{ row.value | rouDate: 'medium' }}</ng-container>
+                <ng-container *ngSwitchCase="'duration'">{{ row.value }} {{ 'adminAuditEvents.common.ms' | translate }}</ng-container>
+                <span class="wk-chip" *ngSwitchCase="'outcome'" [ngClass]="row.chipClass">{{ row.valueKey ? (row.valueKey | translate) : row.value }}</span>
+                <span class="wk-chip" *ngSwitchCase="'status'" [ngClass]="row.chipClass">{{ row.value }}</span>
+                <ng-container *ngSwitchCase="'userType'">{{ row.valueKey ? (row.valueKey | translate) : row.value }}</ng-container>
+                <ng-container *ngSwitchCase="'bool'">{{ row.valueKey ? (row.valueKey | translate) : row.value }}</ng-container>
+                <ng-container *ngSwitchDefault>{{ row.value }}</ng-container>
+              </ng-container>
+              <button *ngIf="row.action === 'related'" type="button" class="btn btn-outline-secondary btn-sm ae-kv__action" (click)="showRelated()">
+                <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>{{ 'adminAuditEvents.detail.viewRelated' | translate }}
+              </button>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <!-- Related events -->
+    <section class="wk-card" *ngIf="event.correlationId && relatedState !== 'hidden'">
+      <p class="wk-section__title">
+        <i class="bi bi-diagram-3" aria-hidden="true"></i>
+        {{ (isTimeline ? 'adminAuditEvents.drawer.timelineSection' : 'adminAuditEvents.drawer.relatedSection') | translate }}
+      </p>
+      <div *ngIf="relatedState === 'loading'" class="wk-hint" role="status">{{ 'adminAuditEvents.common.loading' | translate }}</div>
+      <div *ngIf="relatedState === 'error'" class="wk-error" role="alert">
+        {{ 'adminAuditEvents.drawer.relatedError' | translate }}
+        <button type="button" class="btn btn-link btn-sm p-0 ms-2" (click)="retryRelated()">{{ 'adminAuditEvents.common.retry' | translate }}</button>
+      </div>
+      <div *ngIf="relatedState === 'ready' && related.length === 0" class="wk-hint">{{ 'adminAuditEvents.drawer.relatedEmpty' | translate }}</div>
+      <ol class="ae-timeline" *ngIf="relatedState === 'ready' && related.length">
+        <li *ngFor="let r of related; trackBy: trackRow" class="ae-timeline__item" [class.ae-timeline__item--current]="r.current">
+          <button type="button" class="ae-timeline__btn" (click)="selectEvent.emit(r.event)" [disabled]="r.current">
+            <span class="ae-timeline__time">{{ r.event.occurredAt | rouDate: 'mediumTime' }}</span>
+            <span class="ae-timeline__type">
+              <ng-container *ngIf="labelKey(eventTypeKeys, r.event.eventType) as k; else rawRT">{{ k | translate }}</ng-container>
+              <ng-template #rawRT>{{ r.event.eventType }}</ng-template>
+            </span>
+            <span class="ae-timeline__route wk-mono" *ngIf="isTimeline">{{ r.origin || '—' }} <i class="bi bi-arrow-right wk-dir-icon" aria-hidden="true"></i> {{ r.destination || '—' }}</span>
+            <span class="ae-timeline__route wk-mono" *ngIf="!isTimeline">{{ r.event.method }} {{ r.event.path || r.event.screenKey }}</span>
+            <span class="wk-chip" *ngIf="r.event.outcome" [ngClass]="outcomeBadge[r.event.outcome] || ''">
+              <ng-container *ngIf="labelKey(outcomeKeys, r.event.outcome) as k; else rawRO">{{ k | translate }}</ng-container>
+              <ng-template #rawRO>{{ r.event.outcome }}</ng-template>
+            </span>
+          </button>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Payload: only for users holding the payload privilege. Only gateway access events store one. -->
+    <ng-container *rouHasPrivilege="'AUDIT_EVENT_PAYLOAD_READ'">
+      <section class="wk-card" *ngIf="canViewPayload && payloadState !== 'hidden'">
+        <p class="wk-section__title"><i class="bi bi-file-earmark-code" aria-hidden="true"></i>{{ 'adminAuditEvents.drawer.payloadSection' | translate }}</p>
+
+        <div *ngIf="payloadState === 'loading'" class="wk-hint" role="status">{{ 'adminAuditEvents.common.loading' | translate }}</div>
+
+        <div *ngIf="payloadState === 'notCaptured'" class="wk-note ae-note-flush" role="status">
+          <i class="bi bi-info-circle-fill" aria-hidden="true"></i>{{ 'adminAuditEvents.payload.notCaptured' | translate }}
+        </div>
+        <div *ngIf="payloadState === 'missing'" class="wk-note ae-note-flush" role="status">
+          <i class="bi bi-info-circle-fill" aria-hidden="true"></i>{{ 'adminAuditEvents.payload.missing' | translate }}
+        </div>
+        <div *ngIf="payloadState === 'forbidden'" class="wk-note wk-note--warning ae-note-flush" role="status">
+          <i class="bi bi-lock-fill" aria-hidden="true"></i>{{ 'adminAuditEvents.payload.forbidden' | translate }}
+        </div>
+        <div *ngIf="payloadState === 'error'" class="wk-note wk-note--danger ae-note-flush" role="alert">
+          <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>{{ 'adminAuditEvents.drawer.payloadError' | translate }}
+          <button type="button" class="btn btn-outline-secondary btn-sm ms-auto" (click)="retryPayload()">
+            <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>{{ 'adminAuditEvents.common.retry' | translate }}
+          </button>
+        </div>
+
+        <ng-container *ngIf="payloadState === 'ready' && payload as p">
+          <div class="wk-note wk-note--warning"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>{{ 'adminAuditEvents.drawer.payloadWarning' | translate }}</div>
+          <p class="wk-hint ae-payload__type" *ngIf="p.contentType">{{ 'adminAuditEvents.drawer.contentType' | translate }}: <span class="wk-mono">{{ p.contentType }}</span></p>
+
+          <div class="ae-payload-grid">
+            <ng-container *ngTemplateOutlet="headersBlock; context: { titleKey: 'adminAuditEvents.drawer.requestHeaders', entries: p.requestHeaders }"></ng-container>
+            <ng-container *ngTemplateOutlet="headersBlock; context: { titleKey: 'adminAuditEvents.drawer.responseHeaders', entries: p.responseHeaders }"></ng-container>
+            <ng-container *ngTemplateOutlet="bodyBlock; context: { titleKey: 'adminAuditEvents.drawer.requestBody', body: p.requestBody }"></ng-container>
+            <ng-container *ngTemplateOutlet="bodyBlock; context: { titleKey: 'adminAuditEvents.drawer.responseBody', body: p.responseBody }"></ng-container>
+          </div>
+        </ng-container>
+      </section>
+    </ng-container>
+  </div>
+</section>
+
+<!-- Key/value table of stored headers -->
+<ng-template #headersBlock let-titleKey="titleKey" let-entries="entries">
+  <div class="ae-payload">
+    <p class="ae-payload__label">{{ titleKey | translate }}<span class="wk-chip wk-chip--neutral">{{ entries.length }}</span></p>
+    <div class="ae-headers" *ngIf="entries.length; else noHeaders" tabindex="0">
+      <table class="ae-headers__table">
+        <tbody>
+          <tr *ngFor="let h of entries">
+            <th scope="row">{{ h[0] }}</th>
+            <td>{{ h[1] }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noHeaders><p class="wk-hint">{{ 'adminAuditEvents.drawer.none' | translate }}</p></ng-template>
+  </div>
+</ng-template>
+
+<!-- Pretty-printed body: copy, truncated flag, collapsible when long -->
+<ng-template #bodyBlock let-titleKey="titleKey" let-body="body">
+  <div class="ae-payload">
+    <p class="ae-payload__label">
+      {{ titleKey | translate }}
+      <span class="wk-chip wk-chip--warning" *ngIf="body.truncated">{{ 'adminAuditEvents.drawer.truncated' | translate: { size: body.size ?? '?' } }}</span>
+      <span class="wk-chip wk-chip--neutral" *ngIf="!body.truncated && body.size">{{ 'adminAuditEvents.payload.size' | translate: { size: body.size } }}</span>
+      <button *ngIf="body.text" type="button" class="btn btn-outline-secondary btn-sm ae-payload__copy" (click)="copyBody(body)">
+        <i class="bi me-1" [ngClass]="body.copied ? 'bi-check2' : 'bi-clipboard'" aria-hidden="true"></i>{{ (body.copied ? 'adminAuditEvents.payload.copied' : 'adminAuditEvents.payload.copy') | translate }}
+      </button>
+    </p>
+    <ng-container *ngIf="body.text; else noBody">
+      <pre class="wk-pre ae-pre" [class.ae-pre--collapsed]="body.long && !body.expanded" tabindex="0">{{ body.text }}</pre>
+      <button *ngIf="body.long" type="button" class="btn btn-link btn-sm p-0 mt-1" (click)="toggleBody(body)" [attr.aria-expanded]="body.expanded">
+        {{ (body.expanded ? 'adminAuditEvents.payload.showLess' : 'adminAuditEvents.payload.showAll') | translate }}
+      </button>
+    </ng-container>
+    <ng-template #noBody><p class="wk-hint">{{ 'adminAuditEvents.drawer.none' | translate }}</p></ng-template>
+  </div>
+</ng-template>

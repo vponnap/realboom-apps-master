@@ -1,0 +1,18 @@
+.qa-mode {
+  display: inline-flex;
+  border: 1px solid var(--qa-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-block-end: 0.75rem;
+
+  &__option {
+    padding: 0.35rem 1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-weight: 600;
+
+    &--active { background: var(--theme-soft-surface, #eef2f7); box-shadow: inset 0 -2px 0 var(--button-accent-end, #0b6e4f); }
+  }
+}

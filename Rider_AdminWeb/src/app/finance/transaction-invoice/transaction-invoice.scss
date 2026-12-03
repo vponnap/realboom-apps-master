@@ -1,0 +1,141 @@
+// View encapsulation is off for this component (see the .ts), so every rule is scoped to
+// .txn-invoice-page or to the print body class.
+
+.txn-invoice-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+
+  .txn-invoice-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--edu-muted);
+
+    &--error { color: #991b1b; }
+  }
+
+  .txn-invoice-sheet {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem 2.25rem;
+    background: var(--workspace-panel, #fff);
+    border: 1px solid var(--workspace-border);
+    border-radius: 14px;
+    color: var(--edu-ink);
+  }
+
+  .txn-invoice-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--workspace-border);
+
+    &__side { text-align: right; display: flex; flex-direction: column; gap: .35rem; align-items: flex-end; }
+  }
+
+  .txn-invoice-title { font-size: 1.5rem; font-weight: 800; margin: 0 0 .25rem; }
+  .txn-invoice-number, .txn-invoice-muted { font-size: .8125rem; color: var(--edu-muted); }
+
+  .txn-invoice-notice {
+    margin: 1rem 0 0;
+    padding: .6rem .85rem;
+    border-radius: 10px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    font-size: .8375rem;
+  }
+
+  .txn-invoice-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 1.25rem 0;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    background: var(--theme-soft-surface, #f8fafc);
+
+    span { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--edu-muted); }
+    strong { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; }
+    small { font-size: .8rem; font-weight: 600; color: var(--edu-muted); }
+  }
+
+  .txn-invoice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    @media (max-width: 767px) { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  h2 {
+    margin: 0 0 .5rem;
+    font-size: .68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--edu-muted);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: .35rem .75rem;
+    margin: 0 0 1.25rem;
+    font-size: .8375rem;
+
+    dt { font-weight: 700; color: var(--edu-muted); }
+    dd { margin: 0; font-weight: 600; word-break: break-all; }
+  }
+
+  .txn-invoice-error { color: #991b1b; p { margin: 0; font-size: .8375rem; } }
+
+  .txn-invoice-steps {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .8125rem;
+
+    td { padding: .35rem .5rem .35rem 0; border-bottom: 1px solid var(--workspace-border); }
+  }
+
+  .txn-invoice-foot {
+    margin-top: 1.5rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--workspace-border);
+    font-size: .75rem;
+    color: var(--edu-muted);
+    text-align: center;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: .73rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .badge-pending { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+  .badge-failed { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .badge-refunded { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-default { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+}
+
+// Print only the invoice sheet: hide the whole app shell, then show the sheet at full width.
+@media print {
+  body.printing-txn-invoice * { visibility: hidden !important; }
+
+  body.printing-txn-invoice .txn-invoice-sheet,
+  body.printing-txn-invoice .txn-invoice-sheet * { visibility: visible !important; }
+
+  body.printing-txn-invoice .txn-invoice-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+  }
+}

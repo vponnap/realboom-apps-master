@@ -1,0 +1,153 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'walletNav.sections.agent' | translate"
+    [title]="'agentWallet.load.title' | translate"
+    [subtitle]="'agentWallet.load.subtitle' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <a class="btn-secondary" [routerLink]="routes.overview">
+        <i class="bi bi-wallet2" aria-hidden="true"></i> {{ 'agentWallet.load.backToWallet' | translate }}
+      </a>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="agentLoad"></app-screen-help>
+
+  <div class="wk-note wk-note--info" role="note" *rouHasPrivilege="adminHint.privilege">
+    <i class="bi bi-person-gear" aria-hidden="true"></i>
+    <span>{{ 'agentWallet.adminHint.text' | translate }}</span>
+    <a class="btn-secondary btn-sm" [routerLink]="adminHint.link">{{ 'agentWallet.adminHint.open' | translate }}</a>
+  </div>
+
+  <div class="wk-panel wk-balance" *ngIf="summary && fromFloat">
+    <span class="wk-field__label">{{ 'agentWallet.load.availableToLoad' | translate }}</span>
+    <strong class="wk-balance__value">{{ summary.available | walletMoney }}</strong>
+  </div>
+
+  <div class="wk-panel-grid">
+    <!-- Step 1: find the customer -->
+    <section class="wk-panel load-card">
+      <header class="wk-panel__head"><h3 class="wk-panel__title"><span class="wk-step-badge" aria-hidden="true">1</span> {{ 'agentWallet.load.customer.title' | translate }}</h3></header>
+
+      <ng-container *ngIf="!selectedCustomer; else chosen">
+        <form [formGroup]="lookupForm" (ngSubmit)="lookup()" class="lookup-row">
+          <label class="visually-hidden" for="wallet-lookup">{{ 'agentWallet.load.customer.queryLabel' | translate }}</label>
+          <input
+            id="wallet-lookup"
+            class="input"
+            type="text"
+            formControlName="query"
+            autocomplete="off"
+            [placeholder]="'agentWallet.load.customer.queryPlaceholder' | translate"
+            [attr.aria-label]="'agentWallet.load.customer.queryLabel' | translate" />
+          <button type="submit" class="btn-accent" *rouHasPrivilege="privileges.lookup" [disabled]="lookupLoading">
+            <span class="spinner-border spinner-border-sm" *ngIf="lookupLoading"></span>
+            <i class="bi bi-search" *ngIf="!lookupLoading"></i>
+            {{ 'agentWallet.load.customer.search' | translate }}
+          </button>
+        </form>
+        <small class="wk-field__error" role="alert" *ngIf="lookupForm.controls.query.touched && lookupForm.controls.query.invalid">
+          {{ 'agentWallet.load.customer.queryMinLength' | translate: { min: lookupMinLength } }}
+        </small>
+        <div class="wk-note wk-note--warning lookup-message" role="alert" *ngIf="lookupErrorKey">{{ lookupErrorKey | translate }}</div>
+        <p class="wk-hint lookup-message" *ngIf="lookupSearched && !lookupLoading && !lookupErrorKey && lookupResults.length === 0">
+          {{ 'agentWallet.load.customer.noResults' | translate }}
+        </p>
+        <ul class="lookup-results" *ngIf="lookupResults.length > 1">
+          <li *ngFor="let result of lookupResults">
+            <button type="button" class="lookup-result" (click)="selectCustomer(result)">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="lookup-result__text">
+                <strong>{{ customerLabel(result) }}</strong>
+                <small>{{ customerContact(result) }}</small>
+              </span>
+              <i class="bi bi-chevron-right wk-dir-icon" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+      </ng-container>
+
+      <ng-template #chosen>
+        <div class="chosen-customer" *ngIf="selectedCustomer as customer">
+          <i class="bi bi-person-check-fill" aria-hidden="true"></i>
+          <div class="chosen-customer__text">
+            <strong>{{ customerLabel(customer) }}</strong>
+            <small>{{ customerContact(customer) }}</small>
+            <small class="wk-muted">{{ 'agentWallet.load.customer.userId' | translate: { id: customer.userId } }}</small>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" (click)="clearCustomer()">
+            {{ 'agentWallet.load.customer.change' | translate }}
+          </button>
+        </div>
+      </ng-template>
+    </section>
+
+    <!-- Step 2: amount, app, note -->
+    <section class="wk-panel load-card">
+      <header class="wk-panel__head"><h3 class="wk-panel__title"><span class="wk-step-badge" aria-hidden="true">2</span> {{ 'agentWallet.load.details.title' | translate }}</h3></header>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <fieldset class="mb-3 funding-source">
+          <legend class="form-label">{{ 'agentWallet.load.details.fundingSource' | translate }}</legend>
+          <label class="funding-option" *ngFor="let source of fundingSources">
+            <input type="radio" formControlName="fundingSource" [value]="source" />
+            <span class="funding-option__text">
+              <strong>{{ 'agentWallet.load.details.funding.' + source | translate }}</strong>
+              <small class="wk-muted">{{ 'agentWallet.load.details.funding.' + source + 'Hint' | translate }}</small>
+            </span>
+          </label>
+        </fieldset>
+
+        <div class="mb-3">
+          <label class="form-label" for="wallet-amount">{{ 'agentWallet.load.details.amount' | translate }}</label>
+          <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="wallet-amount" class="input" type="text" inputmode="decimal" formControlName="amount"
+                 [placeholder]="'agentWallet.load.details.amountPlaceholder' | translate" /></div>
+          <small class="wk-field__error" *ngIf="form.controls.amount.touched && form.controls.amount.invalid">
+            {{ 'agentWallet.load.details.amountInvalid' | translate }}
+          </small>
+          <small class="wk-warning-text" *ngIf="exceedsAvailable">
+            {{ 'agentWallet.load.details.exceedsAvailable' | translate }}
+          </small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="wallet-app">{{ 'agentWallet.load.details.app' | translate }}</label>
+          <rou-searchable-select
+            inputId="wallet-app"
+            formControlName="appCode"
+            [allowOther]="false"
+            [placeholder]="'agentWallet.load.details.appPlaceholder' | translate">
+            <rou-ss-option *ngFor="let app of appOptions" [value]="app.appCode" [label]="app.displayName + ' (' + app.appCode + ')'"></rou-ss-option>
+          </rou-searchable-select>
+          <small class="wk-field__error" *ngIf="form.controls.appCode.touched && form.controls.appCode.invalid">
+            {{ 'agentWallet.load.details.appRequired' | translate }}
+          </small>
+          <div class="wk-hint no-apps" role="status" *ngIf="appsState === 'loaded' && appOptions.length === 0">
+            <small class="d-block">{{ 'agentWallet.load.details.noApps' | translate }}</small>
+            <small class="d-block">{{ 'agentWallet.load.details.noAppsHint' | translate }}</small>
+          </div>
+          <small class="wk-field__error apps-failed" role="alert" *ngIf="appsState === 'failed'">{{ 'agentWallet.load.details.appsLoadFailed' | translate }}</small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="wallet-note">{{ 'agentWallet.load.details.note' | translate }}</label>
+          <textarea id="wallet-note" class="input" rows="2" formControlName="note" [attr.maxlength]="noteMaxLength"
+                    [placeholder]="'agentWallet.load.details.notePlaceholder' | translate"></textarea>
+        </div>
+
+        <div class="wk-note wk-note--warning" role="alert" *ngIf="errorKey">{{ errorKey | translate }}</div>
+
+        <div class="wk-form-actions load-actions">
+          <button type="submit" class="btn-accent load-submit" *rouHasPrivilege="privileges.load" [disabled]="!canSubmit">
+            <span class="spinner-border spinner-border-sm" *ngIf="submitting"></span>
+            <i class="bi bi-send-plus" *ngIf="!submitting"></i>
+            {{ (submitting ? 'agentWallet.load.submitting' : 'agentWallet.load.submit') | translate }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="wk-note wk-note--success" role="status" *ngIf="lastJournal">
+    <i class="bi bi-check-circle" aria-hidden="true"></i>
+    {{ 'agentWallet.load.lastLoad' | translate: { amount: (lastJournal.totalAmount | walletMoney), app: lastJournal.appCode, reference: lastJournal.journalId } }}
+  </div>
+</div>

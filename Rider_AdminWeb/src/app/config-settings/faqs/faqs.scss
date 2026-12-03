@@ -1,0 +1,10 @@
+@use '../../shared/styles/workspace-ui' as wk;
+@use '../config-ui' as cfg;
+
+@include wk.kit;
+@include cfg.cfg;
+
+.cfg-question {
+  max-width: 480px;
+  overflow-wrap: anywhere;
+}

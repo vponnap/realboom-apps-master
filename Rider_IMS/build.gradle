@@ -1,0 +1,58 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.railcab'
+version = '0.0.1'
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-mysql'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    // Distributed tracing, matching the platform-wide convention (NFR-034: a movement must be
+    // traceable from scan to ledger row by correlation id).
+    implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
+    // API docs -- matches the platform's existing springdoc setup, /swagger-ui.html + /v3/api-docs.
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.1'
+    // Service discovery -- registers with railcab-service-registry (Eureka) so the ApiGateway can
+    // route by service ID instead of a hardcoded URL. Spring Cloud 2025.1.0's CompatibilityVerifier
+    // hard-fails on Boot 4.1.0 (see spring.cloud.compatibility-verifier.enabled=false below).
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+    // Secrets management -- pulls railcab.ims.* secrets from the local dev Vault instance
+    // (docker-compose.vault.yml) via `spring.config.import=vault://` below; see
+    // docs/design/Platform/SecretsManagement.md in the repo root.
+    implementation 'org.springframework.cloud:spring-cloud-starter-vault-config'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'de.flapdoodle.embed:de.flapdoodle.embed.mongo.spring4x:4.24.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'com.h2database:h2'
+}
+
+dependencyManagement {
+    imports {
+        mavenBom 'org.springframework.cloud:spring-cloud-dependencies:2025.1.0'
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+tasks.named('jar') { enabled = false }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += '-parameters' }

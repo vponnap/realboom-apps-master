@@ -1,0 +1,304 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminFranchise.kicker' | translate"
+    [title]="'adminFranchise.driverSubscriptions.title' | translate"
+    [subtitle]="'adminFranchise.driverSubscriptions.subtitle' | translate"
+    [loading]="plansLoading() || subscriptionsLoading()"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <ng-container *ngIf="tab() === 'plans'">
+        <button type="button" class="btn btn-primary" data-testid="new-plan" *rouHasPrivilege="privileges.planCreate" (click)="openCreate()">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'adminFranchise.driverSubscriptions.plans.add' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </rou-page-header>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation" *rouHasPrivilege="privileges.planList">
+      <button type="button" class="nav-link" role="tab" data-testid="tab-plans" [class.active]="tab() === 'plans'"
+              [attr.aria-selected]="tab() === 'plans'" (click)="selectTab('plans')">{{ 'adminFranchise.driverSubscriptions.tabs.plans' | translate }}</button>
+    </li>
+    <li class="nav-item" role="presentation" *rouHasPrivilege="privileges.subscriptionList">
+      <button type="button" class="nav-link" role="tab" data-testid="tab-subscriptions" [class.active]="tab() === 'subscriptions'"
+              [attr.aria-selected]="tab() === 'subscriptions'" (click)="selectTab('subscriptions')">{{ 'adminFranchise.driverSubscriptions.tabs.subscriptions' | translate }}</button>
+    </li>
+  </ul>
+
+  <!-- Plans -->
+  <ng-container *ngIf="tab() === 'plans'">
+    <ng-container *rouHasPrivilege="privileges.planList">
+      <p class="fa-intro">{{ 'adminFranchise.driverSubscriptions.plans.intro' | translate }}</p>
+
+      <section class="table-surface mb-3" *ngIf="formOpen()" aria-labelledby="ds-plan-form-title" data-testid="plan-form">
+        <div class="table-surface__header">
+          <div class="table-heading">
+            <h2 id="ds-plan-form-title">{{ (editing() ? 'adminFranchise.driverSubscriptions.plans.editTitle' : 'adminFranchise.driverSubscriptions.plans.addTitle') | translate }}</h2>
+          </div>
+        </div>
+        <form class="table-surface__body" [formGroup]="planForm" (ngSubmit)="savePlan()" novalidate>
+          <div class="wk-filter-row">
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminFranchise.fields.franchise' | translate }}</span>
+              <app-franchise-picker formControlName="franchiseId" inputId="ds-plan-franchise"
+                                    [placeholder]="'adminFranchise.driverSubscriptions.fields.wholeOrganization' | translate"
+                                    [ariaLabel]="'adminFranchise.fields.franchise' | translate"></app-franchise-picker>
+            </label>
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminFranchise.driverSubscriptions.fields.name' | translate }}</span>
+              <input class="form-control" formControlName="name" [maxlength]="nameMax" [class.is-invalid]="invalid('name')" />
+              <span class="invalid-feedback d-block" *ngIf="invalid('name')">{{ 'adminFranchise.driverSubscriptions.validation.name' | translate: { max: nameMax } }}</span>
+            </label>
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminFranchise.driverSubscriptions.fields.period' | translate }}</span>
+              <select class="form-select" formControlName="period" [attr.aria-label]="'adminFranchise.driverSubscriptions.fields.period' | translate">
+                <option *ngFor="let period of periods" [ngValue]="period">{{ enumLabel(periodKeys, period) }}</option>
+              </select>
+            </label>
+          </div>
+          <div class="wk-filter-row">
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminFranchise.driverSubscriptions.fields.price' | translate }}</span>
+              <input class="form-control" formControlName="price" inputmode="decimal" [class.is-invalid]="invalid('price')" />
+              <span class="invalid-feedback d-block" *ngIf="invalid('price')">{{ 'adminFranchise.driverSubscriptions.validation.price' | translate }}</span>
+            </label>
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminFranchise.fields.currency' | translate }}</span>
+              <input class="form-control" formControlName="currency" maxlength="3" [class.is-invalid]="invalid('currency')" />
+              <span class="invalid-feedback d-block" *ngIf="invalid('currency')">{{ 'adminFranchise.driverSubscriptions.validation.currency' | translate }}</span>
+            </label>
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminFranchise.driverSubscriptions.fields.cashbackPercent' | translate }}</span>
+              <input class="form-control" type="number" min="0" [max]="cashbackMax" formControlName="cashbackPercent" [class.is-invalid]="invalid('cashbackPercent')" />
+              <span class="invalid-feedback d-block" *ngIf="invalid('cashbackPercent')">{{ 'adminFranchise.driverSubscriptions.validation.cashbackPercent' | translate: { max: cashbackMax } }}</span>
+            </label>
+          </div>
+          <div class="wk-filter-row">
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminFranchise.fields.effectiveFrom' | translate }}</span>
+              <input class="form-control" type="date" formControlName="effectiveFrom" />
+            </label>
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminFranchise.fields.effectiveTo' | translate }}</span>
+              <input class="form-control" type="date" formControlName="effectiveTo" />
+            </label>
+            <label class="wk-field form-check mt-4">
+              <input class="form-check-input" type="checkbox" formControlName="active" />
+              <span class="form-check-label">{{ 'adminFranchise.fields.active' | translate }}</span>
+            </label>
+          </div>
+          <p class="invalid-feedback d-block" *ngIf="planForm.errors?.['periodOrder']" data-testid="period-order">
+            {{ 'adminFranchise.driverSubscriptions.validation.periodOrder' | translate }}
+          </p>
+          <p class="wk-hint">{{ 'adminFranchise.driverSubscriptions.plans.formHint' | translate }}</p>
+          <div class="wk-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ 'adminShared.buttons.save' | translate }}</button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="closeForm()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+          </div>
+        </form>
+      </section>
+
+      <app-loading-state *ngIf="plansLoading() && !hasPlans()"></app-loading-state>
+      <app-error-state *ngIf="plansError() && !plansLoading()" [message]="plansError()" (retry)="loadPlans()"></app-error-state>
+
+      <div class="table-surface" *ngIf="!plansError()">
+        <div class="table-surface__body">
+          <form class="wk-filters" [formGroup]="planFilter" (ngSubmit)="loadPlans()">
+            <div class="wk-filter-row">
+              <label class="wk-field">
+                <span class="wk-field__label">{{ 'adminFranchise.fields.franchise' | translate }}</span>
+                <app-franchise-picker formControlName="franchiseId" inputId="ds-plan-filter-franchise"
+                                      [placeholder]="'adminShared.fields.all' | translate" [ariaLabel]="'adminFranchise.fields.franchise' | translate"></app-franchise-picker>
+              </label>
+              <label class="wk-field form-check mt-4">
+                <input class="form-check-input" type="checkbox" formControlName="includeInactive" />
+                <span class="form-check-label">{{ 'adminFranchise.driverSubscriptions.plans.includeInactive' | translate }}</span>
+              </label>
+              <div class="fa-filter-actions">
+                <button type="submit" class="btn btn-primary" [disabled]="plansLoading()">{{ 'adminShared.buttons.apply' | translate }}</button>
+                <button type="button" class="btn btn-outline-secondary" [disabled]="plansLoading()" (click)="resetPlanFilter()">{{ 'adminShared.buttons.reset' | translate }}</button>
+              </div>
+            </div>
+          </form>
+          <div class="fa-empty" *ngIf="!plansLoading() && !hasPlans()">
+            <i class="bi bi-inbox" aria-hidden="true"></i>
+            <strong>{{ 'adminFranchise.driverSubscriptions.plans.empty' | translate }}</strong>
+            <p>{{ 'adminFranchise.common.emptyHint' | translate }}</p>
+          </div>
+          <div class="fa-table-wrap" *ngIf="hasPlans()">
+            <table class="fa-table" data-testid="plans-table">
+              <thead>
+                <tr>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.name' | translate }}</th>
+                  <th>{{ 'adminFranchise.fields.appliesTo' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.period' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.price' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.cashbackPercent' | translate }}</th>
+                  <th>{{ 'adminFranchise.fields.period' | translate }}</th>
+                  <th>{{ 'adminShared.fields.status' | translate }}</th>
+                  <th>{{ 'adminShared.table.actions' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let plan of plans()">
+                  <td>{{ plan.name }}</td>
+                  <td>
+                    <span class="wk-mono" *ngIf="plan.franchiseId; else wholeOrganization">{{ plan.franchiseId | franchiseCode }}</span>
+                    <ng-template #wholeOrganization>{{ 'adminFranchise.driverSubscriptions.fields.wholeOrganization' | translate }}</ng-template>
+                  </td>
+                  <td>{{ enumLabel(periodKeys, plan.period) }}</td>
+                  <td class="wk-num">{{ plan.price | franchiseMoney }}</td>
+                  <td class="wk-num">{{ 'adminFranchise.driverSubscriptions.plans.cashback' | translate: { percent: plan.cashbackPercent } }}</td>
+                  <td>{{ plan.effectiveFrom }} → {{ plan.effectiveTo || '…' }}</td>
+                  <td>
+                    <app-status-badge [tone]="plan.active ? 'success' : 'neutral'"
+                                      [label]="(plan.active ? 'adminFranchise.driverSubscriptions.plans.active' : 'adminFranchise.driverSubscriptions.plans.inactive') | translate"></app-status-badge>
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-outline-primary" *rouHasPrivilege="privileges.planUpdate" (click)="openEdit(plan)">
+                      {{ 'adminShared.buttons.edit' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- Drivers' subscriptions -->
+  <ng-container *ngIf="tab() === 'subscriptions'">
+    <ng-container *rouHasPrivilege="privileges.subscriptionList">
+      <app-loading-state *ngIf="subscriptionsLoading() && !hasSubscriptions()"></app-loading-state>
+      <app-error-state *ngIf="subscriptionsError() && !subscriptionsLoading()" [message]="subscriptionsError()" (retry)="loadSubscriptions()"></app-error-state>
+
+      <div class="table-surface" *ngIf="!subscriptionsError()">
+        <div class="table-surface__body">
+          <form class="wk-filters" [formGroup]="subscriptionFilter" (ngSubmit)="applySubscriptionFilter()">
+            <div class="wk-filter-row">
+              <label class="wk-field">
+                <span class="wk-field__label">{{ 'adminShared.fields.status' | translate }}</span>
+                <rou-searchable-select formControlName="status" [allowOther]="false" [placeholder]="'adminShared.fields.all' | translate">
+                  <rou-ss-option *ngFor="let status of statuses" [value]="status" [label]="statusKeys[status] | translate"></rou-ss-option>
+                </rou-searchable-select>
+              </label>
+              <label class="wk-field">
+                <span class="wk-field__label">{{ 'adminFranchise.fields.franchise' | translate }}</span>
+                <app-franchise-picker formControlName="franchiseId" inputId="ds-sub-franchise"
+                                      [placeholder]="'adminShared.fields.all' | translate" [ariaLabel]="'adminFranchise.fields.franchise' | translate"></app-franchise-picker>
+              </label>
+              <label class="wk-field">
+                <span class="wk-field__label">{{ 'adminFranchise.driverSubscriptions.fields.driverUserId' | translate }}</span>
+                <input class="form-control" formControlName="driverUserId" />
+              </label>
+              <div class="fa-filter-actions">
+                <button type="submit" class="btn btn-primary" [disabled]="subscriptionsLoading()">{{ 'adminShared.buttons.apply' | translate }}</button>
+                <button type="button" class="btn btn-outline-secondary" [disabled]="subscriptionsLoading()" (click)="resetSubscriptionFilter()">{{ 'adminShared.buttons.reset' | translate }}</button>
+              </div>
+            </div>
+          </form>
+          <div class="fa-empty" *ngIf="!subscriptionsLoading() && !hasSubscriptions()">
+            <i class="bi bi-inbox" aria-hidden="true"></i>
+            <strong>{{ 'adminFranchise.driverSubscriptions.subscriptions.empty' | translate }}</strong>
+            <p>{{ 'adminFranchise.common.emptyHint' | translate }}</p>
+          </div>
+          <div class="fa-table-wrap" *ngIf="hasSubscriptions()">
+            <table class="fa-table" data-testid="subscriptions-table">
+              <thead>
+                <tr>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.driverUserId' | translate }}</th>
+                  <th>{{ 'adminFranchise.fields.franchise' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.plan' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.price' | translate }}</th>
+                  <th>{{ 'adminShared.fields.status' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.validUntil' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.autoRenew' | translate }}</th>
+                  <th>{{ 'adminShared.table.actions' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let sub of subscriptions()" [class.table-active]="selected()?.id === sub.id">
+                  <td class="wk-mono">{{ sub.driverUserId }}</td>
+                  <td>
+                    <span class="wk-mono" *ngIf="sub.franchiseId; else companyRun">{{ sub.franchiseId | franchiseCode }}</span>
+                    <ng-template #companyRun>{{ 'adminFranchise.driverSubscriptions.fields.companyRun' | translate }}</ng-template>
+                  </td>
+                  <td>
+                    {{ sub.planName || sub.planId }}
+                    <span class="wk-sub">{{ enumLabel(periodKeys, sub.period) }}</span>
+                    <span class="wk-sub" *ngIf="sub.nextPlanId && sub.nextPlanId !== sub.planId">{{ 'adminFranchise.driverSubscriptions.subscriptions.planChangePending' | translate }}</span>
+                  </td>
+                  <td class="wk-num">{{ sub.price | franchiseMoney }}</td>
+                  <td>
+                    <app-status-badge [tone]="statusTones[sub.status] || 'neutral'" [label]="enumLabel(statusKeys, sub.status)"></app-status-badge>
+                    <span class="wk-sub" *ngIf="sub.blockedReason">{{ enumLabel(reasonKeys, sub.blockedReason) }}</span>
+                  </td>
+                  <td>{{ sub.validUntil ? (sub.validUntil | rouDate:'medium') : ('adminShared.fields.none' | translate) }}</td>
+                  <td>{{ (sub.autoRenew ? 'adminShared.fields.yes' : 'adminShared.fields.no') | translate }}</td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-outline-primary" *rouHasPrivilege="privileges.chargeList" (click)="openCharges(sub)">
+                      {{ 'adminFranchise.driverSubscriptions.charges.open' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <app-data-pager [page]="subscriptionsPage()" [pageSize]="subscriptionsPageSize()" [total]="subscriptionsTotal()" [disabled]="subscriptionsLoading()"
+                          (pageChange)="goToSubscriptionsPage($event)" (pageSizeChange)="changeSubscriptionsPageSize($event)"></app-data-pager>
+        </div>
+      </div>
+
+      <section class="table-surface mt-3" *ngIf="selected() as sub" aria-labelledby="ds-charges-title" data-testid="charges">
+        <div class="table-surface__header">
+          <div class="table-heading">
+            <h2 id="ds-charges-title">{{ 'adminFranchise.driverSubscriptions.charges.title' | translate: { driver: sub.driverUserId } }}</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="closeCharges()">{{ 'adminShared.buttons.close' | translate }}</button>
+        </div>
+        <div class="table-surface__body">
+          <p class="wk-hint">{{ 'adminFranchise.driverSubscriptions.charges.hint' | translate }}</p>
+          <app-loading-state *ngIf="chargesLoading() && charges().length === 0"></app-loading-state>
+          <app-error-state *ngIf="chargesError() && !chargesLoading()" [message]="chargesError()" (retry)="loadCharges()"></app-error-state>
+          <div class="fa-empty" *ngIf="!chargesLoading() && !chargesError() && charges().length === 0">
+            <strong>{{ 'adminFranchise.driverSubscriptions.charges.empty' | translate }}</strong>
+          </div>
+          <div class="fa-table-wrap" *ngIf="charges().length > 0">
+            <table class="fa-table" data-testid="charges-table">
+              <thead>
+                <tr>
+                  <th>{{ 'adminFranchise.fields.period' | translate }}</th>
+                  <th>{{ 'adminFranchise.fields.amount' | translate }}</th>
+                  <th>{{ 'adminShared.fields.status' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.cashback' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.cashbackDueOn' | translate }}</th>
+                  <th>{{ 'adminFranchise.driverSubscriptions.fields.cashbackStatus' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let charge of charges()">
+                  <td>{{ charge.periodStart }} → {{ charge.periodEnd }}</td>
+                  <td class="wk-num">
+                    {{ charge.amount | franchiseMoney }}
+                    <span class="wk-sub" *ngIf="charge.chargedAt">{{ charge.chargedAt | rouDate:'medium' }}</span>
+                  </td>
+                  <td><app-status-badge [tone]="chargeTones[charge.status] || 'neutral'" [label]="enumLabel(chargeKeys, charge.status)"></app-status-badge></td>
+                  <td class="wk-num">{{ charge.cashbackAmount | franchiseMoney }}</td>
+                  <td>{{ charge.cashbackDueOn || ('adminShared.fields.none' | translate) }}</td>
+                  <td>
+                    <app-status-badge [tone]="cashbackTones[charge.cashbackStatus] || 'neutral'" [label]="enumLabel(cashbackKeys, charge.cashbackStatus)"></app-status-badge>
+                    <span class="wk-sub" *ngIf="charge.cashbackCreditedAt">{{ charge.cashbackCreditedAt | rouDate:'medium' }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <app-data-pager [page]="chargesPage()" [pageSize]="chargesPageSize()" [total]="chargesTotal()" [disabled]="chargesLoading()"
+                          (pageChange)="goToChargesPage($event)" (pageSizeChange)="changeChargesPageSize($event)"></app-data-pager>
+        </div>
+      </section>
+    </ng-container>
+  </ng-container>
+</div>

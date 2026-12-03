@@ -1,0 +1,171 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminFranchise.kicker' | translate"
+    [title]="'adminFranchise.ledger.title' | translate"
+    [subtitle]="'adminFranchise.ledger.subtitle' | translate"
+    [loading]="loading()"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="load()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <p class="fa-intro">{{ 'adminFranchise.ledger.shadowNotice' | translate }}</p>
+
+  <form class="wk-filters" [formGroup]="filter" (ngSubmit)="apply()" novalidate>
+    <div class="wk-filter-row">
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminFranchise.fields.franchise' | translate }}</span>
+        <app-franchise-picker formControlName="franchiseId" inputId="fa-ledger-franchise"
+                              [placeholder]="'adminShared.fields.all' | translate" [ariaLabel]="'adminFranchise.fields.franchise' | translate"></app-franchise-picker>
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminFranchise.fields.party' | translate }}</span>
+        <rou-searchable-select
+         
+          formControlName="party"
+          [allowOther]="false"
+          [placeholder]="'adminShared.fields.all' | translate">
+          <rou-ss-option *ngFor="let party of parties" [value]="party" [label]="partyKeys[party] | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminFranchise.fields.partyRef' | translate }}</span>
+        <input class="form-control" formControlName="partyRef" />
+      </label>
+      <label class="wk-field" *ngIf="tab() === 'entries'">
+        <span class="wk-field__label">{{ 'adminFranchise.fields.eventType' | translate }}</span>
+        <input class="form-control" formControlName="eventType" />
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminShared.fields.from' | translate }}</span>
+        <input class="form-control" type="date" formControlName="from" />
+      </label>
+      <label class="wk-field">
+        <span class="wk-field__label">{{ 'adminShared.fields.to' | translate }}</span>
+        <input class="form-control" type="date" formControlName="to" />
+      </label>
+      <div class="fa-filter-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">{{ 'adminShared.buttons.apply' | translate }}</button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="loading()" (click)="reset()">{{ 'adminShared.buttons.reset' | translate }}</button>
+      </div>
+    </div>
+    <div class="invalid-feedback d-block" *ngIf="filter.errors?.['dateOrder']">{{ 'adminShared.validation.dateOrder' | translate }}</div>
+  </form>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <ng-container *rouHasPrivilege="privileges.ledgerStatement">
+      <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link" role="tab" [class.active]="tab() === 'statement'" [attr.aria-selected]="tab() === 'statement'" (click)="select('statement')">
+          {{ 'adminFranchise.ledger.statementTab' | translate }}
+        </button>
+      </li>
+    </ng-container>
+    <ng-container *rouHasPrivilege="privileges.ledgerEntries">
+      <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link" role="tab" [class.active]="tab() === 'entries'" [attr.aria-selected]="tab() === 'entries'" (click)="select('entries')">
+          {{ 'adminFranchise.ledger.entriesTab' | translate }}
+        </button>
+      </li>
+    </ng-container>
+  </ul>
+
+  <app-loading-state *ngIf="loading()"></app-loading-state>
+  <app-error-state *ngIf="loadError() && !loading()" [message]="loadError()" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="!loadError()">
+    <section class="table-surface" *ngIf="tab() === 'statement'" aria-labelledby="fa-statement-title">
+      <div class="table-surface__header"><div class="table-heading"><h2 id="fa-statement-title">{{ 'adminFranchise.ledger.statementTitle' | translate }}</h2></div></div>
+      <div class="table-surface__body" *ngIf="statement() as st">
+        <div class="fa-empty" *ngIf="st.lines.length === 0 && !loading()">
+          <i class="bi bi-inbox" aria-hidden="true"></i>
+          <strong>{{ 'adminFranchise.ledger.noStatement' | translate }}</strong>
+          <p>{{ 'adminFranchise.common.emptyHint' | translate }}</p>
+        </div>
+        <p class="wk-hint" *ngIf="st.fromDay || st.toDay">{{ st.fromDay }} → {{ st.toDay }}</p>
+        <table class="fa-table" *ngIf="st.summaries.length > 0">
+          <thead>
+            <tr>
+              <th>{{ 'adminFranchise.fields.currency' | translate }}</th>
+              <th class="wk-num">{{ 'adminFranchise.ledger.net' | translate }}</th>
+              <th class="wk-num">{{ 'adminFranchise.ledger.gst' | translate }}</th>
+              <th class="wk-num">{{ 'adminFranchise.ledger.gross' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let summary of st.summaries">
+              <td>{{ summary.gross?.code ?? summary.net?.code }}</td>
+              <td class="wk-num">{{ summary.net | franchiseMoney }}</td>
+              <td class="wk-num">{{ summary.gst | franchiseMoney }}</td>
+              <td class="wk-num">{{ summary.gross | franchiseMoney }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table class="fa-table" *ngIf="st.lines.length > 0">
+          <thead>
+            <tr>
+              <th>{{ 'adminFranchise.fields.party' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.currency' | translate }}</th>
+              <th class="wk-num">{{ 'adminFranchise.fields.amount' | translate }}</th>
+              <th class="wk-num">{{ 'adminFranchise.ledger.entriesCount' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let line of st.lines">
+              <td>{{ enumLabel(partyKeys, line.party) }}</td>
+              <td>{{ line.amount?.code }}</td>
+              <td class="wk-num">{{ line.amount | franchiseMoney }}</td>
+              <td class="wk-num">{{ line.entries }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-surface" *ngIf="tab() === 'entries'" aria-labelledby="fa-entries-title">
+      <div class="table-surface__header"><div class="table-heading"><h2 id="fa-entries-title">{{ 'adminFranchise.ledger.entriesTitle' | translate }}</h2></div></div>
+      <div class="table-surface__body">
+        <div class="fa-empty" *ngIf="!loading() && !hasEntries()">
+          <i class="bi bi-inbox" aria-hidden="true"></i>
+          <strong>{{ 'adminFranchise.ledger.noEntries' | translate }}</strong>
+          <p>{{ 'adminFranchise.common.emptyHint' | translate }}</p>
+        </div>
+        <div class="fa-table-wrap" *ngIf="hasEntries()">
+          <table class="fa-table">
+            <thead>
+              <tr>
+                <th>{{ 'adminFranchise.ledger.postedAt' | translate }}</th>
+                <th>{{ 'adminFranchise.fields.franchise' | translate }}</th>
+                <th>{{ 'adminFranchise.fields.eventType' | translate }}</th>
+                <th>{{ 'adminFranchise.fields.party' | translate }}</th>
+                <th>{{ 'adminFranchise.fields.partyRef' | translate }}</th>
+                <th class="wk-num">{{ 'adminFranchise.fields.amount' | translate }}</th>
+                <th>{{ 'adminFranchise.ledger.plan' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let entry of entries()">
+                <td>{{ entry.postedAt | rouDate:'medium' }}</td>
+                <td class="wk-mono">{{ entry.franchiseId ? (entry.franchiseId | franchiseCode) : ('adminFranchise.ledger.companyRun' | translate) }}</td>
+                <td>{{ entry.eventType }}</td>
+                <td>{{ enumLabel(partyKeys, entry.party) }}</td>
+                <td class="wk-mono">{{ entry.partyRef }}</td>
+                <td class="wk-num">
+                  {{ entry.amount | franchiseMoney }}
+                  <span class="wk-sub" *ngIf="entry.reversesEntryId">{{ 'adminFranchise.ledger.reversal' | translate }}</span>
+                </td>
+                <td>
+                  <span *ngIf="entry.planVersion !== null && entry.planVersion !== undefined">{{ 'adminFranchise.ledger.planVersion' | translate: { version: entry.planVersion } }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <app-data-pager [page]="page()" [pageSize]="pageSize()" [total]="total()" [disabled]="loading()"
+                        (pageChange)="goToPage($event)" (pageSizeChange)="changePageSize($event)"></app-data-pager>
+      </div>
+    </section>
+  </ng-container>
+</div>

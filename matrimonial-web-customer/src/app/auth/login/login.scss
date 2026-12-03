@@ -1,0 +1,583 @@
+// Ported (simplified) from Rider_Web auth/login: hero gradient background with a single sign-in card.
+// Logical properties (inline-start/end) keep it correct in right-to-left languages.
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  // Room at the top for the toran and the top bar, at the bottom for the centred "Powered by" line.
+  padding: clamp(6.5rem, 12vh, 8rem) clamp(1rem, 3vw, 2.5rem) 4rem;
+  overflow: hidden;
+  // Festive layers (shared with the opening page): a toran along the top, a still mandala in the far corner and a faint
+  // scatter of petals over the theme gradient.
+  background:
+    url('/assets/backgrounds/toran.svg') top center / 150px auto repeat-x,
+    url('/assets/backgrounds/mandala.svg') right -14rem bottom -14rem / 34rem auto no-repeat,
+    url('/assets/backgrounds/petals.svg') 0 0 / 220px 220px repeat,
+    radial-gradient(circle at 78% 82%, rgba(212, 160, 23, 0.22) 0%, transparent 32%),
+    radial-gradient(circle at 18% 18%, rgba(3, 53, 34, 0.55) 0%, transparent 36%),
+    linear-gradient(135deg, var(--theme-hero-start, #0b6e4f) 0%, var(--theme-hero-mid, #14936b) 48%, var(--theme-hero-end, #4fbe93) 100%);
+
+  // A warm glow behind the card, like lamplight.
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    width: min(90vw, 900px);
+    aspect-ratio: 1;
+    translate: -50% -45%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 196, 87, 0.28), rgba(255, 196, 87, 0.08) 40%, transparent 68%);
+    pointer-events: none;
+  }
+
+  // A slowly turning mandala behind the card, offset to the opposite corner.
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -16%;
+    inset-inline-start: -16%;
+    width: min(70vw, 820px);
+    aspect-ratio: 1;
+    background: url('/assets/backgrounds/mandala.svg') center / contain no-repeat;
+    opacity: 0.12;
+    animation: login-mandala-spin 140s linear infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes login-mandala-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page::after {
+    animation: none;
+  }
+}
+
+// Home link and language switcher, in one row just under the toran so the garland never covers them.
+.login-topbar {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 5rem;
+  inset-inline: clamp(0.75rem, 3vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 420px);
+  padding: clamp(1.5rem, 3vw, 2.1rem) clamp(1.25rem, 3vw, 1.85rem) clamp(1.25rem, 3vw, 1.85rem);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  // A turmeric-to-kumkum band across the top of the card, then the card surface.
+  background:
+    linear-gradient(90deg, #f4b223, #ef7d16 50%, var(--button-accent-start, #c0392b)) top / 100% 6px no-repeat,
+    rgba(250, 251, 255, 0.97);
+  box-shadow:
+    0 0 0 8px rgba(255, 255, 255, 0.08),
+    0 28px 64px rgba(0, 0, 0, 0.32);
+  color: #101828;
+  animation: login-card-in 0.5s ease both;
+}
+
+@keyframes login-card-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card {
+    animation: none;
+  }
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block-end: 0.85rem;
+  border-block-end: 1px solid rgba(27, 42, 74, 0.12);
+}
+
+.login-logo-box {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(15, 53, 111, 0.14);
+}
+
+.login-logo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.login-brand-text {
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    font-size: 0.78rem;
+    color: #43516c;
+  }
+}
+
+.login-heading {
+  margin: 1rem 0 0.9rem;
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #43516c;
+  }
+}
+
+.login-notice,
+.login-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-block-end: 0.85rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+
+  .bi {
+    flex-shrink: 0;
+    margin-block-start: 0.1rem;
+  }
+}
+
+.login-notice {
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: #eff6ff;
+  color: #1e3a8a;
+
+  &--warning {
+    border-color: rgba(217, 119, 6, 0.35);
+    background: #fffbeb;
+    color: #92400e;
+  }
+}
+
+.login-error {
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.field-group {
+  margin-block-end: 0.75rem;
+}
+
+.label {
+  display: block;
+  margin-block-end: 0.35rem;
+  color: #111827;
+  font-size: 0.78rem;
+  font-weight: 800;
+
+  span {
+    color: var(--danger-text, #b91c1c);
+  }
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  inset-inline-start: 0.8rem;
+  color: #64748b;
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid rgba(17, 42, 82, 0.16);
+  border-radius: 10px;
+  padding: 0.64rem 0.9rem;
+  background: #edf4ff;
+  color: #101828;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+
+  &::placeholder {
+    color: #64748b;
+  }
+
+  &:focus {
+    border-color: color-mix(in srgb, var(--rou-primary) 48%, transparent);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--field-focus-ring, rgba(11, 110, 79, 0.15));
+  }
+
+  &.with-icon {
+    padding-inline-start: 2.35rem;
+  }
+
+  &.with-suffix {
+    padding-inline-end: 2.75rem;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: rgba(220, 38, 38, 0.55);
+  }
+}
+
+.totp-input {
+  letter-spacing: 0.35em;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-suffix-btn {
+  position: absolute;
+  inset-inline-end: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(17, 42, 82, 0.18);
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #64748b;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--sidebar-bg-end, #064b32);
+    border-color: color-mix(in srgb, var(--rou-primary) 35%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sidebar-bg-end, #064b32);
+    outline-offset: 1px;
+  }
+}
+
+.field-error {
+  margin: 0.28rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #dc2626;
+}
+
+.login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 46px;
+  margin-block-start: 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--button-accent-start, #d4a017), var(--button-accent-end, #a67d0e));
+  color: #fff;
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  box-shadow: 0 12px 24px rgba(166, 125, 14, 0.28);
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 28px rgba(166, 125, 14, 0.34);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(166, 125, 14, 0.45);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #111827;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--sidebar-bg-end, #064b32);
+  }
+}
+
+.back-button {
+  margin-block-start: 0.85rem;
+}
+
+:host-context([dir='rtl']) .flip-rtl {
+  transform: scaleX(-1);
+}
+
+.powered-by {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  inset-block-end: clamp(0.75rem, 2vw, 1.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-inline: 1rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  text-align: center;
+
+  // Short fading rules either side of the text.
+  &::before,
+  &::after {
+    content: '';
+    width: clamp(1.5rem, 8vw, 4rem);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6));
+  }
+
+  &::after {
+    transform: scaleX(-1);
+  }
+}
+
+@media (max-width: 620px) {
+  .login-page {
+    place-items: start center;
+    padding: 8rem 1rem 4rem;
+  }
+
+  .login-card {
+    border-radius: 16px;
+  }
+}
+
+.channel-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  // A light tint of the ink colour: the theme's soft surface is dark in some themes and hid the inactive tab's label.
+  background: color-mix(in srgb, var(--edu-ink, #1f2937) 7%, transparent);
+}
+
+.channel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--button-accent-start), var(--button-accent-end));
+  }
+}
+
+.resend-button {
+  margin-top: 0.5rem;
+}
+
+// The step shows its own phone error under the field (it also fires when the code is requested with the field
+// untouched), so the field's built-in message is hidden.
+.login-phone ::ng-deep .phone-number-input__error {
+  display: none;
+}
+
+// "By continuing you agree to the Terms and the Privacy Policy" under the form.
+.consent {
+  margin: 1.1rem 0 0;
+  color: var(--edu-muted, #5a6a7e);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  text-align: center;
+
+  a {
+    color: var(--button-accent-end, #a67d0e);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.forgot-link {
+  display: block;
+  margin: 0.5rem 0 0 auto;
+  font-size: 0.875rem;
+}
+
+// Confirmation shown after a password was saved or reset: an animated tick, then the way on.
+.status-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.25rem 0.5rem 0.5rem;
+  text-align: center;
+
+  h2 {
+    margin: 0.6rem 0 0;
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #14213d;
+  }
+
+  p {
+    margin: 0 0 0.9rem;
+    max-width: 34ch;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #43516c;
+  }
+
+  .login-submit {
+    width: 100%;
+    margin-top: 0.4rem;
+  }
+}
+
+.status-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #166534;
+}
+
+.status-note {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: #6b7a90;
+}
+
+.status-icon {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: 0.6rem;
+  border-radius: 50%;
+  font-size: 2.7rem;
+  animation: status-pop 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+
+  &--success {
+    color: #166534;
+    background: #dcfce7;
+    box-shadow:
+      0 0 0 0.5rem rgba(22, 163, 74, 0.12),
+      0 0 0 1.1rem rgba(22, 163, 74, 0.06);
+  }
+}
+
+@keyframes status-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-icon {
+    animation: none;
+  }
+}
+
+.create-account {
+  margin-block-start: 1rem;
+  font-size: 0.9rem;
+}
+
+// "Back to home": the public opening page, top corner opposite the language switcher.
+.login-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 36px;
+  padding: 0 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.28);
+    outline: none;
+  }
+}
+
+// The shared switcher pins itself to the top-right corner of the screen; in the top bar it sits in the row instead.
+.login-topbar ::ng-deep rou-language-switcher {
+  position: static;
+}

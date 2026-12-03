@@ -1,0 +1,67 @@
+<div class="table-surface">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: definitions.length } }}</span>
+    </div>
+    <button type="button" class="table-create-btn" (click)="load()" [disabled]="isLoading">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'workflow.refresh' | translate }}
+    </button>
+  </div>
+
+  <div class="table-surface__body">
+    <section class="wf-new" *ngIf="canCreate">
+      <h3 class="wf-new__title"><i class="bi bi-plus-circle"></i> {{ 'workflow.definitions.templates.title' | translate }}</h3>
+      <div class="wf-new__grid">
+        <label class="wf-new__field"><span>{{ 'workflow.definitions.templates.template' | translate }}</span>
+          <rou-searchable-select [(ngModel)]="templateId" [allowOther]="false">
+            <rou-ss-option *ngFor="let t of templates" [value]="t.id" [label]="t.titleKey | translate"></rou-ss-option>
+          </rou-searchable-select></label>
+        <label class="wf-new__field"><span>{{ 'workflow.definitions.templates.key' | translate }}</span>
+          <input class="input" type="text" [(ngModel)]="newKey" maxlength="64" placeholder="vendor-onboarding-review" /></label>
+        <label class="wf-new__field"><span>{{ 'workflow.definitions.templates.name' | translate }}</span>
+          <input class="input" type="text" [(ngModel)]="newName" maxlength="100" /></label>
+        <button type="button" class="btn-accent" (click)="createFromTemplate()" [disabled]="!newKey.trim()">
+          <i class="bi bi-diagram-3"></i> {{ 'workflow.definitions.templates.create' | translate }}
+        </button>
+      </div>
+      <p class="wf-new__hint">{{ selectedTemplate.descriptionKey | translate }}</p>
+    </section>
+
+    <p class="wf-state" *ngIf="isLoading && definitions.length === 0">{{ 'workflow.loading' | translate }}</p>
+    <p class="wf-state wf-state--error" *ngIf="hasError">{{ 'workflow.definitions.loadFailed' | translate }}</p>
+    <p class="wf-state" *ngIf="!isLoading && !hasError && definitions.length === 0">{{ 'workflow.definitions.empty' | translate }}</p>
+
+    <div class="wf-table-wrap" *ngIf="definitions.length > 0">
+      <table class="common-table">
+        <thead>
+          <tr>
+            <th>{{ 'workflow.definitions.columns.key' | translate }}</th>
+            <th>{{ 'workflow.definitions.columns.name' | translate }}</th>
+            <th>{{ 'workflow.definitions.columns.version' | translate }}</th>
+            <th>{{ 'workflow.definitions.columns.deployed' | translate }}</th>
+            <th>{{ 'workflow.definitions.columns.status' | translate }}</th>
+            <th class="text-end"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of definitions; trackBy: trackByKey" class="wf-row-click" (click)="open(d)">
+            <td class="wf-mono">{{ d.key }}</td>
+            <td>{{ d.name || '—' }}</td>
+            <td>v{{ d.version }}</td>
+            <td>{{ d.deployedAt ? (d.deployedAt | rouDate:'medium') : '—' }}</td>
+            <td>
+              <span class="wf-pill" [class.wf-pill--off]="d.suspended">
+                {{ (d.suspended ? 'workflow.definitions.suspended' : 'workflow.definitions.active') | translate }}
+              </span>
+            </td>
+            <td class="text-end">
+              <button type="button" class="row-action-btn" [title]="'workflow.definitions.open' | translate" (click)="open(d); $event.stopPropagation()">
+                <i class="bi bi-eye"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

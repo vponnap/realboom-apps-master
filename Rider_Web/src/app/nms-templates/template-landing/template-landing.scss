@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+// Channel tabs: the same pill look as the Profile tabs (rounded, bordered, accent fill when open), so the screen matches the rest of the app.
+.channel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 1.35rem;
+}
+
+.channel-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid var(--workspace-border, rgba(128, 128, 128, 0.25));
+  border-radius: 12px;
+  background: var(--theme-soft-surface, transparent);
+  color: var(--edu-muted, inherit);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+
+  .bi {
+    font-size: 1.05rem;
+  }
+
+  &:hover:not(.active) {
+    background: var(--theme-row-hover, rgba(128, 128, 128, 0.08));
+    color: var(--edu-ink, inherit);
+    border-color: color-mix(in srgb, var(--button-accent-start, #0b6e4f) 30%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--button-accent-start, #0b6e4f);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    background: linear-gradient(135deg, var(--button-accent-start, #0b6e4f), var(--button-accent-end, #14936b));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--button-accent-start, #0b6e4f) 30%, transparent);
+  }
+}
+
+@media (max-width: 576px) {
+  .channel-tab {
+    flex: 1 1 calc(50% - 0.6rem);
+    justify-content: center;
+    padding: 0.65rem 0.8rem;
+  }
+}

@@ -1,0 +1,66 @@
+<div class="page">
+  <div class="page-head">
+    <div class="page-title-row">
+      <span class="page-icon"><mat-icon>monitoring</mat-icon></span>
+      <div><h1>Reports & Analytics</h1><p class="muted">Filtered operational and financial performance</p></div>
+    </div>
+  </div>
+  <div class="card filters">
+    <mat-form-field
+      ><mat-label>Report</mat-label
+      ><mat-select [formControl]="report"
+        ><mat-option value="orders">Orders</mat-option
+        ><mat-option value="payments">Payments</mat-option
+        ><mat-option value="customers">Customers</mat-option
+        ><mat-option value="restaurants">Restaurants</mat-option
+        ><mat-option value="refunds">Refunds</mat-option></mat-select
+      ></mat-form-field
+    ><mat-form-field
+      ><mat-label>Start date</mat-label
+      ><input matInput type="date" [formControl]="start" /></mat-form-field
+    ><mat-form-field
+      ><mat-label>End date</mat-label
+      ><input matInput type="date" [formControl]="end" /></mat-form-field
+    ><button mat-flat-button color="primary" (click)="load()">
+      <mat-icon>play_arrow</mat-icon>Run report
+    </button>
+  </div>
+  <div class="metrics">
+    @for (item of metrics(); track item[0]) {
+      <div class="card">
+        <small>{{ item[0] }}</small>
+        <h2>{{ item[1] }}</h2>
+      </div>
+    }
+  </div>
+  <div class="card">
+    <h2>Trend</h2>
+    @for (point of trend(); track point[0]) {
+      <div class="bar-row">
+        <span>{{ point[0] }}</span>
+        <div class="bar" [style.width.%]="bar(point[1])"></div>
+        <b>{{ point[1] }}</b>
+      </div>
+    }
+  </div>
+  <div class="card table">
+    <table>
+      <thead>
+        <tr>
+          @for (column of columns(); track column.key) {
+            <th>{{ column.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track $index) {
+          <tr>
+            @for (column of columns(); track column.key) {
+              <td>{{ cell(row, column) }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

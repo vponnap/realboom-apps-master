@@ -1,0 +1,59 @@
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+// Wallet spacing scale: the ONE place the portal's gaps, paddings and breakpoints are defined.
+//
+// The values are the ones Rider_Web's own screens use (rou-page-header 1.5rem below, rou-screen-help 1rem below,
+// rou-stat-cards gap 1rem / 1.5rem below, `.table-surface` 1.5rem padding, `.list-filters` gap 0.6rem / 1.25rem below,
+// page gutter 1.5rem, 1rem on phones), so a wallet screen opened inside Rider_Web has the same rhythm as its neighbours.
+//
+// Scoping: this file emits NO css, only Sass variables. Every screen uses them through component styles (Angular's
+// emulated encapsulation scopes those to the component), so nothing here can leak onto Rider_Web's own pages.
+//
+// _workspace-ui.scss forwards this module, so a screen that already has `@use '.../workspace-ui' as wk;` writes
+// `wk.$section-gap`, `wk.$bp-phone` and so on. Never hard-code a gap or a breakpoint in a screen's scss.
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+// ── Base scale (rem, 4px steps at the default 16px root) ────────────────────────────────────────────
+$space-0: 0;
+$space-1: 0.25rem; //  4px
+$space-2: 0.5rem; //   8px
+$space-3: 0.75rem; // 12px
+$space-4: 1rem; //    16px
+$space-5: 1.25rem; // 20px
+$space-6: 1.5rem; //  24px
+$space-8: 2rem; //    32px
+
+// ── Semantic gaps (use these in screens, not the raw steps) ─────────────────────────────────────────
+/// Between top-level blocks of a page: stat cards, panels, table surfaces (same as rou-page-header / rou-stat-cards).
+$section-gap: $space-6;
+/// Below a note / banner (same as rou-screen-help).
+$note-gap: $space-4;
+/// Between cards in a grid (stat cards, home cards, two-step forms).
+$grid-gap: $space-4;
+/// Between controls of an inline filter bar (Rider_Web `.list-filters`).
+$control-gap: 0.6rem;
+/// Below an inline filter bar (Rider_Web `.list-filters`).
+$filter-bar-gap: $space-5;
+/// Between buttons in a row.
+$inline-gap: $space-2;
+/// Between form fields: row gap / column gap.
+$field-row-gap: $space-4;
+$field-col-gap: $space-6;
+/// Label to control, and control to its hint / validation message.
+$field-label-gap: $space-1;
+
+// ── Surfaces ──────────────────────────────────────────────────────────────────────────────────────
+/// Panel / stat-card padding (block inline), and the tighter phone value.
+$card-pad-block: $space-5;
+$card-pad-inline: $space-6;
+$card-pad-phone: $space-4;
+$card-radius: 16px;
+$control-radius: 10px;
+
+// ── Touch and breakpoints ─────────────────────────────────────────────────────────────────────────
+/// Minimum height of a tappable control on phones (WCAG 2.5.5 / platform guidance).
+$touch-target: 44px;
+/// Same breakpoints as Rider_Web's layout (phone gutter at 576px, sidebar collapses at 768px) and the theme's
+/// `.table-surface` stacking at 900px.
+$bp-phone: 576px;
+$bp-tablet: 768px;
+$bp-table-stack: 900px;

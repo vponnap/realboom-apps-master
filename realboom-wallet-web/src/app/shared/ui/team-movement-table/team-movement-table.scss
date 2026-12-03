@@ -1,0 +1,47 @@
+@use '../../styles/workspace-ui' as wk;
+
+// The global `.table-frame` / `.common-table` draw the frame, header and rows (same as every other wallet table);
+// this only adds the numeric columns, the highlighted root row and the notes under the table.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+@include wk.table-utils;
+
+.movement-wrap {
+  display: grid;
+  gap: wk.$space-2;
+  min-width: 0;
+}
+
+.movement-table {
+  th,
+  td {
+    white-space: nowrap;
+  }
+
+  .num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.movement-root > td {
+  background: wk.$highlight;
+  font-weight: 600;
+}
+
+.movement-person {
+  display: inline-flex;
+  align-items: center;
+  gap: wk.$space-2;
+
+  > i { color: wk.$brand; }
+}
+
+.movement-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: wk.$muted;
+}

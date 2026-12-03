@@ -1,0 +1,426 @@
+<div class="container-fluid py-4 profile-page">
+
+  <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+  <div class="profile-hero mb-4">
+    <div class="profile-hero__copy">
+      <span class="eyebrow">{{ 'adminProfile.hero.eyebrow' | translate }}</span>
+      <h1>{{ 'adminProfile.hero.title' | translate }}</h1>
+      <p>{{ 'adminProfile.hero.subtitle' | translate }}</p>
+    </div>
+    <div class="profile-hero__metrics">
+      <article class="hero-metric" *ngFor="let m of heroMetrics">
+        <span class="hero-metric__label">{{ m.labelKey | translate }}</span>
+        <strong class="hero-metric__value">{{ m.valueKey ? (m.valueKey | translate) : m.value }}</strong>
+        <p class="hero-metric__note">{{ m.noteKey! | translate }}</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- ── Shell ──────────────────────────────────────────────────────────── -->
+  <div class="profile-shell">
+
+    <!-- Tabs -->
+    <ul class="nav profile-tabs mb-4" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="myProfile-tab" data-bs-toggle="tab"
+          data-bs-target="#myProfile" type="button" role="tab" aria-selected="true">
+          <i class="bi bi-person-fill"></i><span>{{ 'adminProfile.tabs.myProfile' | translate }}</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="changePassword-tab" data-bs-toggle="tab"
+          data-bs-target="#changePassword" type="button" role="tab" aria-selected="false">
+          <i class="bi bi-key-fill"></i><span>{{ 'adminProfile.tabs.changePassword' | translate }}</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="securityPrefs-tab" data-bs-toggle="tab"
+          data-bs-target="#securityPrefs" type="button" role="tab" aria-selected="false">
+          <i class="bi bi-shield-lock-fill"></i><span>{{ 'adminProfile.tabs.security' | translate }}</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- ═══════════════ TAB: MY PROFILE ═══════════════ -->
+      <div class="tab-pane fade show active" id="myProfile" role="tabpanel">
+        <div class="profile-grid">
+
+          <!-- Sidebar -->
+          <aside class="profile-sidebar">
+
+            <!-- Profile card -->
+            <div class="pf-card pf-card--center">
+
+              <!-- Profile photo: filed in Rider_DMS as profile-photo for the signed-in user
+                   (same category Rider_Web uses), via rou-shared-lib's <rou-doc-upload>. -->
+              <rou-doc-upload
+                class="pf-avatar-upload"
+                inputId="profileAvatar"
+                [label]="'adminProfile.photo.label' | translate"
+                preview="circle"
+                category="profile-photo"
+                accept="image/jpeg,image/png,image/webp"
+                [hints]="'adminProfile.photo.hints' | translate"
+                [maxSizeMB]="2"
+                [autoLoad]="true"
+                [deleteOnRemove]="true"
+                (uploaded)="onAvatarUploaded()"
+                (removed)="onAvatarRemoved()">
+              </rou-doc-upload>
+              <p class="pf-avatar-hint">{{ 'adminProfile.photo.hint' | translate }}</p>
+
+              <span class="pf-role-badge mt-2">{{ userRoleKey ? (userRoleKey | translate) : user?.role }}</span>
+              <h2 class="pf-name">{{ user?.name || ('adminProfile.card.adminUser' | translate) }}</h2>
+              <p class="pf-email">{{ user?.email || '—' }}</p>
+
+              <div class="pf-chips">
+                <span class="pf-chip" [class.pf-chip--danger]="!user?.totpEnabled">
+                  <i class="bi" [class.bi-shield-check-fill]="user?.totpEnabled"
+                    [class.bi-shield-exclamation]="!user?.totpEnabled"></i>
+                  {{ (user?.totpEnabled ? 'adminProfile.card.twoFaEnabled' : 'adminProfile.card.twoFaNotEnabled') | translate }}
+                </span>
+                <span class="pf-chip" [class.pf-chip--danger]="user?.mustChangePassword">
+                  <i class="bi" [class.bi-patch-check-fill]="!user?.mustChangePassword"
+                    [class.bi-patch-exclamation]="user?.mustChangePassword"></i>
+                  {{ (user?.mustChangePassword ? 'adminProfile.card.passwordResetRequired' : 'adminProfile.card.passwordUpToDate') | translate }}
+                </span>
+              </div>
+
+              <div class="pf-meta-list">
+                <div class="pf-meta-item">
+                  <i class="bi bi-calendar3"></i>
+                  <span>{{ 'adminProfile.card.memberSince' | translate: { year: memberSince } }}</span>
+                </div>
+                <div class="pf-meta-item pf-meta-item--mono">
+                  <i class="bi bi-person-badge"></i>
+                  <span>{{ user?.id }}</span>
+                </div>
+              </div>
+
+              <button class="pf-edit-btn" [class.pf-edit-btn--cancel]="isEditing" (click)="toggleEdit()">
+                <i class="bi" [class.bi-pencil-fill]="!isEditing" [class.bi-x-lg]="isEditing"></i>
+                {{ (isEditing ? 'adminShared.buttons.cancel' : 'adminProfile.card.editProfile') | translate }}
+              </button>
+            </div>
+
+            <!-- Permissions card -->
+            <div class="pf-card">
+              <div class="pf-card__header">
+                <span class="section-kicker">{{ 'adminProfile.permissions.kicker' | translate }}</span>
+                <h3>{{ 'adminProfile.permissions.title' | translate }}</h3>
+              </div>
+              <div class="pf-access-list">
+                <div class="pf-access-row" *ngFor="let p of accessPermissions">
+                  <span class="pf-access-label">{{ p.labelKey | translate }}</span>
+                  <span class="pf-access-badge" [class.pf-access-badge--yes]="p.granted">
+                    <i class="bi" [class.bi-check-lg]="p.granted" [class.bi-x-lg]="!p.granted"></i>
+                    {{ (p.granted ? 'adminProfile.permissions.granted' : 'adminProfile.permissions.no') | translate }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main -->
+          <section class="profile-main">
+
+            <!-- Identity card -->
+            <div class="pf-card">
+              <div class="pf-card__header">
+                <span class="section-kicker">{{ 'adminProfile.identity.kicker' | translate }}</span>
+                <h3>{{ 'adminProfile.identity.title' | translate }}</h3>
+              </div>
+
+              <!-- View mode -->
+              <div class="pf-info-grid" *ngIf="!isEditing">
+                <article class="pf-info-item" *ngFor="let d of profileDetails">
+                  <span class="pf-info-label">{{ d.labelKey | translate }}</span>
+                  <strong class="pf-info-value">{{ d.valueKey ? (d.valueKey | translate) : d.value }}</strong>
+                </article>
+              </div>
+
+              <!-- Edit mode -->
+              <form class="pf-edit-form" *ngIf="isEditing" autocomplete="off">
+                <div class="pf-field">
+                  <label for="editName" class="pf-field__label">
+                    {{ 'adminProfile.identity.fullName' | translate }} <span class="required-mark">*</span>
+                  </label>
+                  <input
+                    type="text" class="form-control pf-input" id="editName" name="editName"
+                    [(ngModel)]="editDraft.name" #nameCtrl="ngModel"
+                    required minlength="3" maxlength="60"
+                    pattern="^[A-Za-z][A-Za-z\s'.\-]{2,59}$">
+                  <div class="pf-field__error" *ngIf="nameCtrl.errors?.['required'] && nameCtrl.touched">{{ 'adminProfile.identity.fullNameRequired' | translate }}</div>
+                  <div class="pf-field__error" *ngIf="!nameCtrl.errors?.['required'] && nameCtrl.errors?.['pattern'] && nameCtrl.touched">{{ 'adminProfile.identity.fullNameInvalid' | translate }}</div>
+                </div>
+                <div class="pf-field">
+                  <label class="pf-field__label">{{ 'adminProfile.identity.email' | translate }}</label>
+                  <input type="email" class="form-control pf-input" [value]="user?.email || ''" disabled>
+                  <small class="pf-field__hint">{{ 'adminProfile.identity.emailHint' | translate }}</small>
+                </div>
+                <div class="pf-field">
+                  <label class="pf-field__label">{{ 'adminProfile.identity.role' | translate }}</label>
+                  <input type="text" class="form-control pf-input" [value]="userRoleKey ? (userRoleKey | translate) : (user?.role ?? '')" disabled>
+                  <small class="pf-field__hint">{{ 'adminProfile.identity.roleHint' | translate }}</small>
+                </div>
+              </form>
+
+              <div class="pf-edit-actions" *ngIf="isEditing">
+                <button type="button" class="btn btn-outline-secondary pf-btn-cancel" (click)="cancelEdit()">{{ 'adminShared.buttons.cancel' | translate }}</button>
+                <button type="button" class="pf-btn-save"
+                  [disabled]="!editDraft.name || editDraft.name.length < 3 || isSavingProfile"
+                  (click)="saveProfile()">
+                  <span *ngIf="!isSavingProfile"><i class="bi bi-check-lg me-1"></i>{{ 'adminProfile.identity.saveChanges' | translate }}</span>
+                  <span *ngIf="isSavingProfile"><span class="spinner-border spinner-border-sm me-1"></span>{{ 'adminProfile.identity.saving' | translate }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Activity card -->
+            <div class="pf-card">
+              <div class="pf-card__header">
+                <span class="section-kicker">{{ 'adminProfile.activity.kicker' | translate }}</span>
+                <h3>{{ 'adminProfile.activity.title' | translate }}</h3>
+              </div>
+              <div class="pf-activity-list">
+                <article class="pf-activity-item" *ngFor="let e of activityEvents">
+                  <div class="pf-activity-icon" [ngClass]="e.color">
+                    <i class="bi" [ngClass]="e.icon"></i>
+                  </div>
+                  <div class="pf-activity-body">
+                    <strong>{{ e.titleKey | translate }}</strong>
+                    <span>{{ e.descKey | translate }}</span>
+                  </div>
+                  <span class="pf-activity-time">{{ e.timeKey | translate }}</span>
+                </article>
+                <div class="pf-empty" *ngIf="activityEvents.length === 0">
+                  <i class="bi bi-clock-history"></i>
+                  <span>{{ 'adminProfile.activity.empty' | translate }}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ═══════════════ TAB: CHANGE PASSWORD ═══════════════ -->
+      <div class="tab-pane fade" id="changePassword" role="tabpanel">
+        <div class="pf-card pf-card--narrow">
+          <div class="pf-card__header">
+            <span class="section-kicker">{{ 'adminProfile.password.kicker' | translate }}</span>
+            <h3>{{ 'adminProfile.password.title' | translate }}</h3>
+          </div>
+          <p class="pf-body-copy">{{ 'adminProfile.password.intro' | translate }}</p>
+
+          <form #pwForm="ngForm" (ngSubmit)="submitChangePassword()" autocomplete="off" class="pf-pw-form">
+            <div class="pf-field">
+              <label for="currentPw" class="pf-field__label">{{ 'adminProfile.password.current' | translate }}</label>
+              <div class="pf-pw-wrap">
+                <input [type]="showCurrent ? 'text' : 'password'" class="form-control pf-input"
+                  id="currentPw" name="currentPw" [(ngModel)]="pwDraft.current"
+                  required minlength="8">
+                <button type="button" class="pf-pw-toggle" (click)="showCurrent = !showCurrent">
+                  <i class="bi" [class.bi-eye-slash]="showCurrent" [class.bi-eye]="!showCurrent"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="pf-field">
+              <label for="newPw" class="pf-field__label">{{ 'adminProfile.password.new' | translate }}</label>
+              <div class="pf-pw-wrap">
+                <input [type]="showNew ? 'text' : 'password'" class="form-control pf-input"
+                  id="newPw" name="newPw" [(ngModel)]="pwDraft.new"
+                  required minlength="8" (input)="onPasswordInput()">
+                <button type="button" class="pf-pw-toggle" (click)="showNew = !showNew">
+                  <i class="bi" [class.bi-eye-slash]="showNew" [class.bi-eye]="!showNew"></i>
+                </button>
+              </div>
+            </div>
+
+            <ul class="pf-policy-list" *ngIf="pwDraft.new">
+              <li *ngFor="let rule of passwordRules" [class.valid]="rule.valid">
+                <i class="bi" [class.bi-check-circle-fill]="rule.valid" [class.bi-circle]="!rule.valid"></i>
+                <span>{{ rule.labelKey | translate }}</span>
+              </li>
+            </ul>
+
+            <div class="pf-field">
+              <label for="confirmPw" class="pf-field__label">{{ 'adminProfile.password.confirm' | translate }}</label>
+              <div class="pf-pw-wrap">
+                <input [type]="showConfirm ? 'text' : 'password'" class="form-control pf-input"
+                  id="confirmPw" name="confirmPw" [(ngModel)]="pwDraft.confirm"
+                  required minlength="8">
+                <button type="button" class="pf-pw-toggle" (click)="showConfirm = !showConfirm">
+                  <i class="bi" [class.bi-eye-slash]="showConfirm" [class.bi-eye]="!showConfirm"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="pf-feedback pf-feedback--error"
+              *ngIf="pwDraft.new && pwDraft.confirm && pwDraft.new !== pwDraft.confirm">
+              <i class="bi bi-exclamation-circle-fill"></i>
+              {{ 'adminProfile.password.mismatch' | translate }}
+            </div>
+            <div class="pf-feedback" *ngIf="pwFeedback"
+              [class.pf-feedback--success]="pwFeedbackTone === 'success'"
+              [class.pf-feedback--error]="pwFeedbackTone === 'error'">
+              <i class="bi" [class.bi-check-circle-fill]="pwFeedbackTone==='success'" [class.bi-exclamation-circle-fill]="pwFeedbackTone==='error'"></i>
+              {{ pwFeedback }}
+            </div>
+
+            <button type="submit" class="pf-btn-primary pf-btn-full"
+              [disabled]="pwForm.invalid || isChangingPassword || pwDraft.new !== pwDraft.confirm || !allPasswordRulesPass">
+              <span *ngIf="!isChangingPassword"><i class="bi bi-key-fill me-1"></i>{{ 'adminProfile.password.update' | translate }}</span>
+              <span *ngIf="isChangingPassword"><span class="spinner-border spinner-border-sm me-1"></span>{{ 'adminProfile.password.updating' | translate }}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ═══════════════ TAB: SECURITY & PREFERENCES ═══════════════ -->
+      <div class="tab-pane fade" id="securityPrefs" role="tabpanel">
+        <div class="pf-sec-grid">
+
+          <!-- 2FA -->
+          <div class="pf-card pf-sec-card">
+            <div class="pf-sec-card__head">
+              <div>
+                <span class="section-kicker">{{ 'adminProfile.security.twoFaKicker' | translate }}</span>
+                <h3>{{ 'adminProfile.security.protectionTitle' | translate }}</h3>
+              </div>
+              <span class="pf-status-pill" [class.pf-status-pill--ok]="user?.totpEnabled">
+                <i class="bi" [class.bi-shield-check]="user?.totpEnabled"
+                  [class.bi-shield-exclamation]="!user?.totpEnabled"></i>
+                {{ (user?.totpEnabled ? 'adminProfile.security.protected' : 'adminProfile.security.atRisk') | translate }}
+              </span>
+            </div>
+            <p class="pf-body-copy">{{ 'adminProfile.security.twoFaIntro' | translate }}</p>
+            <div class="pf-stat-grid">
+              <div class="pf-stat-item">
+                <span>{{ 'adminProfile.security.status' | translate }}</span>
+                <strong>{{ (user?.totpEnabled ? 'adminProfile.security.enabled' : 'adminProfile.security.disabled') | translate }}</strong>
+              </div>
+              <div class="pf-stat-item">
+                <span>{{ 'adminProfile.security.method' | translate }}</span>
+                <strong>{{ 'adminProfile.security.authenticatorApp' | translate }}</strong>
+              </div>
+              <div class="pf-stat-item">
+                <span>{{ 'adminProfile.security.account' | translate }}</span>
+                <strong>{{ user?.email || '—' }}</strong>
+              </div>
+            </div>
+            <div class="pf-sec-actions">
+              <a class="pf-btn-primary pf-sec-btn" routerLink="/auth/setup-2fa">
+                <i class="bi" [class.bi-shield-check]="user?.totpEnabled" [class.bi-shield-plus]="!user?.totpEnabled"></i>
+                {{ (user?.totpEnabled ? 'adminProfile.security.reconfigure2fa' : 'adminProfile.security.enable2fa') | translate }}
+              </a>
+              <a *ngIf="user?.totpEnabled" class="pf-btn-danger-outline pf-sec-btn" routerLink="/auth/disable-2fa">
+                <i class="bi bi-shield-x"></i>{{ 'adminProfile.security.disable2fa' | translate }}
+              </a>
+            </div>
+          </div>
+
+          <!-- Login status -->
+          <div class="pf-card pf-sec-card">
+            <div class="pf-card__header">
+              <span class="section-kicker">{{ 'adminProfile.login.kicker' | translate }}</span>
+              <h3>{{ 'adminProfile.login.title' | translate }}</h3>
+            </div>
+            <div class="pf-stat-grid pf-stat-grid--auto">
+              <div class="pf-stat-item" *ngFor="let s of loginStatusItems">
+                <span>{{ s.labelKey | translate }}</span>
+                <strong>{{ s.valueKey ? (s.valueKey | translate) : s.value }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme selector — full width -->
+          <div class="pf-card pf-card--full">
+            <div class="pf-card__header">
+              <span class="section-kicker">{{ 'adminProfile.security.appearance' | translate }}</span>
+              <h3>{{ 'adminProfile.security.workspaceTheme' | translate }}</h3>
+            </div>
+            <p class="pf-body-copy">{{ 'adminProfile.security.themeIntro' | translate }}</p>
+
+            <div class="pf-theme-grid">
+              <button type="button" class="pf-theme-card"
+                *ngFor="let t of themeOptions"
+                [class.pf-theme-card--active]="t.active"
+                (click)="selectTheme(t.id)">
+                <div class="pf-theme-preview">
+                  <div class="pf-theme-preview__sidebar" [style.background]="t.sidebar"></div>
+                  <div class="pf-theme-preview__body" [style.background]="t.surface">
+                    <div class="pf-theme-preview__bar" [style.background]="t.bar"></div>
+                    <div class="pf-theme-preview__card" [style.background]="t.cardBg" [style.border-color]="t.cardBorder"></div>
+                    <div class="pf-theme-preview__accent" [style.background]="t.accent"></div>
+                  </div>
+                </div>
+                <div class="pf-theme-info">
+                  <div class="pf-theme-info__left">
+                    <strong>{{ t.nameKey | translate }}</strong>
+                    <span>{{ 'adminProfile.security.themeMode' | translate: { mode: (t.modeKey | translate) } }}</span>
+                  </div>
+                  <span class="pf-theme-check" *ngIf="t.active">
+                    <i class="bi bi-check-circle-fill"></i>
+                  </span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sessions — full width -->
+          <div class="pf-card pf-card--full">
+            <div class="pf-card__header">
+              <span class="section-kicker">{{ 'adminProfile.sessions.kicker' | translate }}</span>
+              <h3>{{ 'adminProfile.sessions.title' | translate }}</h3>
+            </div>
+            <p class="pf-body-copy">{{ 'adminProfile.sessions.intro' | translate }}</p>
+
+            <div class="pf-session-toolbar">
+              <button type="button" class="pf-btn-outline" (click)="loadSessions()" [disabled]="sessionsLoading">
+                <i class="bi bi-arrow-clockwise"></i>
+                {{ (sessionsLoading ? 'adminProfile.sessions.refreshing' : 'adminProfile.sessions.refresh') | translate }}
+              </button>
+              <button type="button" class="pf-btn-primary" (click)="revokeOtherSessions()" [disabled]="revokeAllLoading">
+                <i class="bi bi-box-arrow-right"></i>
+                {{ (revokeAllLoading ? 'adminProfile.sessions.processing' : 'adminProfile.sessions.signOutOthers') | translate }}
+              </button>
+            </div>
+
+            <div class="pf-session-list" *ngIf="sessions.length > 0">
+              <article class="pf-session-item" *ngFor="let s of sessions">
+                <div class="pf-session-icon">
+                  <i class="bi" [ngClass]="s.deviceIcon"></i>
+                </div>
+                <div class="pf-session-body">
+                  <strong>{{ s.device }}</strong>
+                  <span>{{ s.browser }} · {{ s.ip }}</span>
+                  <span>{{ 'adminProfile.sessions.lastActive' | translate: { time: s.lastActiveAt } }}</span>
+                </div>
+                <div class="pf-session-side">
+                  <span class="pf-status-pill" [class.pf-status-pill--ok]="s.isCurrent">
+                    {{ (s.isCurrent ? 'adminProfile.sessions.thisDevice' : 'adminProfile.sessions.active') | translate }}
+                  </span>
+                  <button *ngIf="!s.isCurrent" type="button" class="pf-btn-danger-sm"
+                    (click)="revokeSession(s.sessionId)"
+                    [disabled]="revokingSessionId === s.sessionId">
+                    {{ (revokingSessionId === s.sessionId ? 'adminProfile.sessions.revoking' : 'adminProfile.sessions.revoke') | translate }}
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <div class="pf-empty" *ngIf="sessions.length === 0 && !sessionsLoading">
+              <i class="bi bi-laptop"></i>
+              <span>{{ 'adminProfile.sessions.empty' | translate }}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

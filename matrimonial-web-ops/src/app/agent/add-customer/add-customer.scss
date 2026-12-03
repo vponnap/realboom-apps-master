@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.form-card,
+.result-card,
+.state-card {
+  padding: 24px;
+}
+
+.state-card .actions {
+  margin-top: 12px;
+}
+
+h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 16px;
+
+  i {
+    color: var(--kumkum);
+  }
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 4px 16px;
+  margin-bottom: 12px;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fee-box {
+  background: var(--pasupu-soft);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+
+  p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 6px 0 10px;
+  }
+}
+
+.fee-amount {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+code {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.note-box {
+  display: flex;
+  gap: 10px;
+  background: var(--pasupu-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+
+  i {
+    color: var(--kumkum);
+    flex-shrink: 0;
+  }
+}
+
+.plan-label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.plan-select {
+  max-width: 420px;
+  margin-bottom: 12px;
+}
+
+.fee-caption {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+// The plan select looks like the other controls of the form (same height, border, radius and chevron).
+.plan-select {
+  min-height: 2.75rem;
+  border: 1.5px solid var(--field-border);
+  border-radius: 12px;
+  background-color: var(--field-bg);
+  color: var(--field-text);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+  background-position: right 0.75rem center;
+}

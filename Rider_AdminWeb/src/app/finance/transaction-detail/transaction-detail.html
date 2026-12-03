@@ -1,0 +1,131 @@
+<div class="txn-page container-fluid py-4">
+
+  <rou-page-header
+    [kicker]="'adminFinance.page.kicker' | translate"
+    [title]="'adminFinance.transactionDetail.title' | translate"
+    [subtitle]="payment?.invoiceNumber || payment?.paymentId || id"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="back()">
+        <i class="bi bi-arrow-left me-1"></i>{{ 'adminFinance.transactionDetail.back' | translate }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="load()" [disabled]="loading || !id">
+        <i class="bi bi-arrow-clockwise me-1"></i>{{ 'adminFinance.transactionDetail.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminTransactionDetail"></rou-screen-help>
+
+  <div *ngIf="loading && !payment" class="txn-state">
+    <span class="spinner-border spinner-border-sm me-2"></span>{{ 'adminFinance.transactionDetail.loading' | translate }}
+  </div>
+
+  <div *ngIf="!loading && !payment" class="txn-state txn-state--error">
+    <i class="bi bi-exclamation-triangle fs-3"></i>
+    <p class="mb-2">{{ loadError || ('adminFinance.transactionDetail.notFound' | translate) }}</p>
+    <div class="d-flex gap-2 justify-content-center">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="back()">{{ 'adminFinance.transactionDetail.back' | translate }}</button>
+      <button type="button" class="btn btn-primary btn-sm" (click)="load()">{{ 'adminFinance.transactionDetail.retry' | translate }}</button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="payment">
+
+    <!-- Summary -->
+    <div class="txn-hero">
+      <div class="txn-hero__main">
+        <span class="status-pill" [ngClass]="statusClass(payment.status)">{{ statusLabel(payment.status) }}</span>
+        <div class="txn-hero__amount">
+          {{ formatCurrency(payment.transactionAmount) }}
+          <small>{{ payment.transactionAmount?.code }}</small>
+        </div>
+        <div class="txn-hero__meta">
+          <span *ngIf="payment.paymentMode"><i class="bi bi-credit-card me-1"></i>{{ methodLabel(payment.paymentMode) }}</span>
+          <span *ngIf="payment.rideId"><i class="bi bi-car-front me-1"></i>{{ payment.rideId }}</span>
+          <span *ngIf="payment.createdAt"><i class="bi bi-clock me-1"></i>{{ payment.createdAt | rouDate:'medium' }}</span>
+        </div>
+      </div>
+      <div class="txn-hero__actions">
+        <ng-container *rouHasPrivilege="'ADMIN_PAYMENT_CHECK_STATUS'"><button *ngIf="canInquire" type="button" class="btn btn-primary btn-sm" (click)="inquire()" [disabled]="inquiring">
+          <span *ngIf="inquiring" class="spinner-border spinner-border-sm me-1"></span>
+          <i *ngIf="!inquiring" class="bi bi-search me-1"></i>
+          {{ (inquiring ? 'adminFinance.transactionDetail.inquiring' : 'adminFinance.transactionDetail.inquiry') | translate }}
+        </button></ng-container>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="openInvoice()">
+          <i class="bi bi-receipt me-1"></i>{{ 'adminFinance.transactionDetail.viewInvoice' | translate }}
+        </button>
+        <ng-container *rouHasPrivilege="'ADMIN_PAYMENT_REFUND'">
+          <button *ngIf="canRefund && !refunding" type="button" class="btn btn-outline-warning btn-sm" (click)="openRefund()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>{{ 'adminFinance.payments.refundTitle' | translate }}
+          </button>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Failure reason -->
+    <div *ngIf="payment.errorMessage" class="txn-error">
+      <div class="txn-error__title"><i class="bi bi-exclamation-octagon me-1"></i>{{ 'adminFinance.payments.errorDetails' | translate }}</div>
+      <div>{{ payment.errorMessage }}</div>
+    </div>
+
+    <!-- Refund form -->
+    <div *ngIf="refunding" class="rp-action-form mb-3" [formGroup]="refundForm">
+      <div class="rp-action-form__header"><i class="bi bi-arrow-counterclockwise"></i> {{ 'adminFinance.payments.initiateRefund' | translate }}</div>
+      <div class="row g-2 mt-2">
+        <div class="col-md-4">
+          <label class="form-label rp-form-label">{{ 'adminFinance.common.amount' | translate }} <span class="text-muted fw-normal">{{ 'adminFinance.payments.blankFull' | translate }}</span></label>
+          <rou-amount-input valueMode="amount" [showLabel]="false" [currency]="payment.transactionAmount?.code" [label]="'adminFinance.common.amount' | translate"
+                            [placeholder]="'adminFinance.payments.blankPlaceholder' | translate" formControlName="amount"></rou-amount-input>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label rp-form-label">{{ 'adminFinance.common.reason' | translate }}</label>
+          <input type="text" class="form-control form-control-sm" formControlName="reason">
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <button type="button" class="btn btn-warning btn-sm" (click)="submitRefund()" [disabled]="submitting">{{ 'adminFinance.payments.submitRefund' | translate }}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeRefund()">{{ 'adminFinance.common.cancel' | translate }}</button>
+      </div>
+    </div>
+
+    <!-- Detail sections -->
+    <div class="txn-sections">
+      <div class="detail-section" *ngFor="let section of visibleSections">
+        <div class="detail-section-title">{{ section.titleKey | translate }}</div>
+        <div class="detail-row" *ngFor="let field of fieldsOf(section)">
+          <span class="detail-key">{{ field.labelKey | translate }}</span>
+          <span class="detail-val" [ngSwitch]="field.kind">
+            <ng-container *ngSwitchCase="'date'">{{ $any(valueOf(field)) | rouDate:'medium' }}</ng-container>
+            <ng-container *ngSwitchCase="'method'">{{ methodLabel(valueOf(field)) }}</ng-container>
+            <ng-container *ngSwitchDefault>{{ valueOf(field) }}</ng-container>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lifecycle -->
+    <div class="detail-section mt-3">
+      <div class="detail-section-title">{{ 'adminFinance.transactionDetail.lifecycle.title' | translate }}</div>
+      <div class="p-3">
+        <p *ngIf="transitions.length === 0" class="user-meta mb-0">{{ 'adminFinance.transactionDetail.lifecycle.empty' | translate }}</p>
+        <div class="timeline" *ngIf="transitions.length > 0">
+          <div class="timeline-item" *ngFor="let step of transitions">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <div class="fw-semibold">{{ statusLabel(step.toState) }}</div>
+              <div class="user-meta" *ngIf="step.fromState">{{ statusLabel(step.fromState) }} → {{ statusLabel(step.toState) }}</div>
+              <div class="user-meta" *ngIf="step.reason">{{ step.reason }}</div>
+              <div class="user-meta">
+                {{ step.transitionedAt | rouDate:'medium' }}<span *ngIf="step.source"> · {{ transitionSourceLabel(step.source) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

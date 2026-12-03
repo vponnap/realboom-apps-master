@@ -1,0 +1,104 @@
+.my-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: 100%;
+}
+
+.my-agent__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  border-radius: 1rem;
+  background: var(--edu-surface, #fff);
+  border: 1px solid var(--edu-border, rgba(0, 0, 0, 0.08));
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.my-agent__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--edu-muted);
+}
+
+.my-agent__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.my-agent__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.my-agent__stars {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.my-agent__star {
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--edu-muted);
+  cursor: pointer;
+
+  &--on {
+    color: #f5a623;
+  }
+}
+
+.my-agent__complaint {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--edu-border, rgba(0, 0, 0, 0.08));
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.my-agent__status {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--warning {
+    background: rgba(245, 166, 35, 0.18);
+  }
+
+  &--info {
+    background: rgba(52, 120, 246, 0.16);
+  }
+
+  &--success {
+    background: rgba(40, 167, 69, 0.18);
+  }
+}
+
+.my-agent__resolution {
+  color: var(--edu-muted);
+}
+
+.my-agent__date {
+  font-size: 0.75rem;
+  color: var(--edu-muted);
+}

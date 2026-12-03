@@ -1,0 +1,97 @@
+<rou-page-header
+  [kicker]="'nav.sections.main' | translate"
+  [title]="'workspace.title' | translate"
+  [subtitle]="'workspace.subtitle' | translate"
+  [loading]="loading"
+  [loadingLabel]="'shared.pageHeader.loading' | translate">
+</rou-page-header>
+
+<div class="ws-tabs" role="tablist" [attr.aria-label]="'workspace.tabsLabel' | translate">
+  <button *ngFor="let tab of tabs" type="button" role="tab" class="ws-tab" [class.active]="tab === active"
+    [attr.aria-selected]="tab === active" (click)="selectTab(tab)">
+    <i class="bi" [ngClass]="tab.icon"></i><span>{{ tab.labelKey | translate }}</span>
+  </button>
+</div>
+
+<ng-container *rouHasPrivilege="privileges.list">
+  <!-- Add / edit form -->
+  <form class="ws-form" *rouHasPrivilege="editingId ? privileges.update : privileges.create" (ngSubmit)="submit()" #wsForm="ngForm">
+    <div class="ws-form__row">
+      <input *ngIf="active.titled" class="ws-input ws-input--grow" name="title" [(ngModel)]="form.title" [maxlength]="maxTitle"
+        [placeholder]="'workspace.form.titlePlaceholder' | translate" [attr.aria-label]="'workspace.form.title' | translate" />
+      <rou-searchable-select
+        class="ws-input"
+        *ngIf="active.priority"
+        name="priority"
+        [(ngModel)]="form.priority"
+        [ariaLabel]="'workspace.form.priority' | translate"
+        [allowOther]="false">
+        <rou-ss-option *ngFor="let p of priorities" [value]="p" [label]="priorityKeys[p] | translate"></rou-ss-option>
+      </rou-searchable-select>
+      <input *ngIf="active.due" class="ws-input" type="datetime-local" name="due" [(ngModel)]="form.due"
+        [attr.aria-label]="'workspace.form.due' | translate" [title]="'workspace.form.due' | translate" />
+      <input *ngIf="active.reminder" class="ws-input" type="datetime-local" name="remind" [(ngModel)]="form.remind"
+        [attr.aria-label]="'workspace.form.remind' | translate" [title]="'workspace.form.remind' | translate" />
+    </div>
+    <input *ngIf="active.assignee" class="ws-input" name="assignee" [(ngModel)]="form.assigneeId" maxlength="64"
+      [placeholder]="'workspace.form.assigneePlaceholder' | translate" [attr.aria-label]="'workspace.form.assignee' | translate" />
+    <textarea class="ws-input ws-textarea" name="body" rows="2" [(ngModel)]="form.body" [maxlength]="maxBody"
+      [placeholder]="(active.titled ? 'workspace.form.bodyPlaceholder' : 'workspace.form.handoverPlaceholder') | translate"
+      [attr.aria-label]="'workspace.form.body' | translate"></textarea>
+    <div class="ws-form__actions">
+      <button type="button" class="btn-secondary" *ngIf="editingId" (click)="cancelEdit()">{{ 'workspace.form.cancel' | translate }}</button>
+      <button type="submit" class="table-create-btn" [disabled]="!canSubmit">
+        <i class="bi" [ngClass]="editingId ? 'bi-check2' : 'bi-plus-lg'"></i>
+        {{ (editingId ? 'workspace.form.save' : 'workspace.form.add') | translate }}
+      </button>
+    </div>
+  </form>
+
+  <!-- List -->
+  <p class="ws-state ws-state--error" role="alert" *ngIf="loadError">{{ 'workspace.messages.loadFailed' | translate }}</p>
+  <p class="ws-state" *ngIf="loading && items.length === 0 && !loadError">{{ 'workspace.loading' | translate }}</p>
+  <p class="ws-state" *ngIf="!loading && !loadError && items.length === 0">{{ 'workspace.empty' | translate }}</p>
+
+  <ul class="ws-list" *ngIf="items.length > 0">
+    <li *ngFor="let item of items; trackBy: trackItem" class="ws-item" [class.is-done]="item.status === 'DONE'">
+      <ng-container *ngIf="active.status && canTick(item)">
+        <button *rouHasPrivilege="privileges.status" type="button" class="ws-check" [class.checked]="item.status === 'DONE'"
+          [attr.aria-pressed]="item.status === 'DONE'"
+          [attr.aria-label]="(item.status === 'DONE' ? 'workspace.actions.reopen' : 'workspace.actions.markDone') | translate"
+          (click)="toggleDone(item)">
+          <i class="bi" [ngClass]="item.status === 'DONE' ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+        </button>
+      </ng-container>
+
+      <div class="ws-item__main">
+        <p class="ws-item__title" *ngIf="item.title">{{ item.title }}</p>
+        <p class="ws-item__body" *ngIf="item.body">{{ item.body }}</p>
+        <p class="ws-item__meta">
+          <span class="ws-chip ws-chip--high" *ngIf="active.priority && item.priority === 'HIGH'">{{ priorityKeys[item.priority] | translate }}</span>
+          <span class="ws-chip" *ngIf="item.assigneeId && item.assigneeId === userId">{{ 'workspace.badge.assignedToMe' | translate }}</span>
+          <span class="ws-chip" *ngIf="item.assigneeId && item.assigneeId !== userId">{{ 'workspace.badge.assigned' | translate }}</span>
+          <span class="ws-chip" *ngIf="active.scope === 'VISIBLE' && !isMine(item)">{{ 'workspace.badge.colleague' | translate }}</span>
+          <span class="ws-chip" [class.ws-chip--overdue]="due(item) === 'overdue'" [class.ws-chip--today]="due(item) === 'today'" *ngIf="item.dueAt">
+            <i class="bi bi-calendar-event"></i>
+            {{ (due(item) === 'overdue' ? 'workspace.due.overdue' : due(item) === 'today' ? 'workspace.due.today' : 'workspace.due.on') | translate: { date: (item.dueAt | rouDate:'medium') } }}
+          </span>
+          <span class="ws-chip" *ngIf="item.remindAt && item.status !== 'DONE'">
+            <i class="bi bi-bell"></i> {{ 'workspace.remindAt' | translate: { date: (item.remindAt | rouDate:'medium') } }}
+          </span>
+          <span class="ws-item__time">{{ item.createdAt | rouDate:'medium' }}</span>
+        </p>
+      </div>
+
+      <div class="ws-item__actions" *ngIf="isMine(item)">
+        <button type="button" class="ws-icon-btn" *rouHasPrivilege="privileges.update" (click)="edit(item)"
+          [attr.aria-label]="'workspace.actions.edit' | translate" [title]="'workspace.actions.edit' | translate"><i class="bi bi-pencil"></i></button>
+        <button type="button" class="ws-icon-btn ws-icon-btn--danger" *rouHasPrivilege="privileges.remove" (click)="remove(item)"
+          [attr.aria-label]="'workspace.actions.delete' | translate" [title]="'workspace.actions.delete' | translate"><i class="bi bi-trash"></i></button>
+      </div>
+    </li>
+  </ul>
+
+  <div class="ws-more" *ngIf="hasMore">
+    <button type="button" class="btn-secondary" (click)="loadMore()" [disabled]="loading">{{ 'workspace.loadMore' | translate }}</button>
+  </div>
+</ng-container>

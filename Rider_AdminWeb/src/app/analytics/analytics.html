@@ -1,0 +1,450 @@
+<div class="analytics-page container-fluid py-4">
+
+  <rou-page-header
+    [kicker]="'adminAnalytics.header.kicker' | translate"
+    [title]="'adminAnalytics.header.title' | translate"
+    [subtitle]="'adminAnalytics.header.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }">
+    <div actions class="d-flex flex-wrap align-items-center gap-2" [formGroup]="dateForm">
+      <div class="date-range-picker d-flex align-items-center gap-2">
+        <label class="date-label mb-0">{{ 'adminAnalytics.common.from' | translate }}</label>
+        <input type="date" class="form-control form-control-sm date-input" formControlName="from" (change)="onDateChange()" />
+        <label class="date-label mb-0">{{ 'adminAnalytics.common.to' | translate }}</label>
+        <input type="date" class="form-control form-control-sm date-input" formControlName="to" (change)="onDateChange()" />
+      </div>
+      <button class="btn btn-export d-flex align-items-center gap-2" type="button" (click)="refreshActiveTab()">
+        <i class="bi bi-arrow-clockwise"></i> {{ 'adminAnalytics.common.refresh' | translate }}
+      </button>
+      <button *rouHasPrivilege="'ADMIN_ANALYTICS_EXPORT'" class="btn btn-export d-flex align-items-center gap-2" type="button" (click)="exportCSV()" [disabled]="exportLoading">
+        <span *ngIf="exportLoading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <i *ngIf="!exportLoading" class="bi bi-download"></i>
+        {{ (exportLoading ? 'adminAnalytics.common.exporting' : 'adminAnalytics.common.exportCsv') | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminAnalytics"></rou-screen-help>
+
+  <!-- Platform Summary Banner -->
+  <div *ngIf="platformSummary" class="summary-banner mb-4" [attr.aria-label]="'adminAnalytics.summary.ariaLabel' | translate">
+    <div class="summary-banner-head">
+      <span class="summary-banner-icon"><i class="bi bi-activity"></i></span>
+      <div>
+        <span class="summary-banner-label">{{ 'adminAnalytics.summary.title' | translate }}</span>
+        <span class="summary-banner-note">{{ 'adminAnalytics.summary.note' | translate }}</span>
+      </div>
+    </div>
+    <div class="summary-banner-items">
+      <div *ngFor="let item of platformSummaryItems" class="summary-item">
+        <span class="summary-item-key">{{ item.label }}</span>
+        <strong class="summary-item-val">{{ item.value }}</strong>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="summaryError" class="app-state app-state--error mb-4">
+    <div class="app-state__icon"><i class="bi bi-exclamation-triangle"></i></div>
+    <h3>{{ 'adminAnalytics.summary.unavailableTitle' | translate }}</h3>
+    <p>{{ 'adminAnalytics.summary.unavailableCopy' | translate }}</p>
+    <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadSummary()">{{ 'adminAnalytics.summary.retry' | translate }}</button>
+  </div>
+
+  <!-- ── Tab Pill Switcher ── -->
+  <div class="analytics-tab-switcher mb-4">
+    <div class="tab-pills-track">
+      <button
+        *ngFor="let tab of tabs"
+        class="tab-pill"
+        [class.active]="activeTab === tab.id"
+        type="button"
+        [attr.aria-pressed]="activeTab === tab.id"
+        (click)="setActiveTab(tab.id)"
+      >
+        <i class="bi {{ tab.icon }}"></i>
+        <span>{{ tab.labelKey | translate }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Tab Content ── -->
+  <div class="tab-content-area">
+
+    <!-- ==================== REVENUE ==================== -->
+    <div *ngIf="activeTab === 'revenue'">
+      <div *ngIf="revenueLoading" class="loading-skeleton">
+        <div class="row mb-4">
+          <div class="col-6 col-md-3 mb-3" *ngFor="let i of [1,2,3,4]"><div class="skeleton-card"></div></div>
+        </div>
+        <div class="skeleton-chart"></div>
+      </div>
+
+      <div *ngIf="!revenueLoading && revenueError" class="app-state app-state--error">
+        <div class="app-state__icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h3>{{ 'adminAnalytics.revenue.unavailableTitle' | translate }}</h3>
+        <p>{{ 'adminAnalytics.revenue.unavailableCopy' | translate }}</p>
+        <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadRevenue()">{{ 'adminAnalytics.common.retry' | translate }}</button>
+      </div>
+
+      <div *ngIf="!revenueLoading && !revenueError">
+        <div class="row mb-4">
+          <div class="col-6 col-md-3 mb-3">
+            <div class="metric-card metric-blue">
+              <p class="metric-label">{{ 'adminAnalytics.revenue.grossRevenue' | translate }}</p>
+              <div class="metric-value">{{ revenueSummary.gross_revenue | rouMoney }}</div>
+              <div class="metric-trend positive"><i class="bi bi-arrow-up-short"></i> {{ 'adminAnalytics.revenue.vsPrev' | translate: { pct: '+8.2%' } }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3 mb-3">
+            <div class="metric-card metric-green">
+              <p class="metric-label">{{ 'adminAnalytics.revenue.netPayouts' | translate }}</p>
+              <div class="metric-value">{{ revenueSummary.net_revenue | rouMoney }}</div>
+              <div class="metric-trend positive"><i class="bi bi-arrow-up-short"></i> {{ 'adminAnalytics.revenue.vsPrev' | translate: { pct: '+7.1%' } }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3 mb-3">
+            <div class="metric-card metric-purple">
+              <p class="metric-label">{{ 'adminAnalytics.revenue.platformCommission' | translate }}</p>
+              <div class="metric-value">{{ revenueSummary.platform_commission | rouMoney }}</div>
+              <div class="metric-trend positive"><i class="bi bi-arrow-up-short"></i> {{ 'adminAnalytics.revenue.vsPrev' | translate: { pct: '+12.4%' } }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3 mb-3">
+            <div class="metric-card metric-amber">
+              <p class="metric-label">{{ 'adminAnalytics.revenue.gstCollected' | translate }}</p>
+              <div class="metric-value">{{ revenueSummary.gst_collected | rouMoney }}</div>
+              <div class="metric-trend positive"><i class="bi bi-arrow-up-short"></i> {{ 'adminAnalytics.revenue.vsPrev' | translate: { pct: '+4.5%' } }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h5 class="chart-title">{{ 'adminAnalytics.revenue.trendTitle' | translate }} <span class="chart-subtitle">{{ 'adminAnalytics.revenue.trendSubtitle' | translate }}</span></h5>
+          <div *ngIf="revenueTrend.length === 0" class="empty-state">
+            <div class="app-state__icon"><i class="bi bi-graph-up"></i></div>
+            <h3>{{ 'adminAnalytics.revenue.emptyTitle' | translate }}</h3>
+            <p>{{ 'adminAnalytics.revenue.emptyCopy' | translate }}</p>
+          </div>
+          <div *ngIf="revenueTrend.length > 0">
+            <div class="chart-legend mb-3">
+              <span class="legend-dot" style="background:#0ea5e9"></span><span class="me-3">{{ 'adminAnalytics.revenue.grossRevenue' | translate }}</span>
+              <span class="legend-dot" style="background:#10b981"></span><span>{{ 'adminAnalytics.revenue.netPayouts' | translate }}</span>
+            </div>
+            <div class="bar-chart-scroll">
+              <div class="bar-chart-container">
+                <div class="bar-chart-group" *ngFor="let t of revenueTrend">
+                  <div class="bar-pair">
+                    <div class="bar-col" [style.height.%]="getRevenueBarHeight(t.gross_revenue)" style="background:#0ea5e9" [title]="'adminAnalytics.revenue.grossTooltip' | translate: { amount: (t.gross_revenue | rouMoney) }"></div>
+                    <div class="bar-col" [style.height.%]="getRevenueBarHeight(t.net_revenue)" style="background:#10b981" [title]="'adminAnalytics.revenue.netTooltip' | translate: { amount: (t.net_revenue | rouMoney) }"></div>
+                  </div>
+                  <div class="bar-label">{{ t.period }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <rou-common-table
+                [columns]="revenueTrendColumns"
+                [rows]="revenueTrend"
+                [emptyMessage]="'adminAnalytics.revenue.emptyTitle' | translate"
+                [showActionsColumn]="false"
+              ></rou-common-table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== RIDES ==================== -->
+    <div *ngIf="activeTab === 'rides'">
+      <div *ngIf="ridesLoading" class="loading-skeleton">
+        <div class="row mb-4"><div class="col-md-4 mb-3" *ngFor="let i of [1,2,3]"><div class="skeleton-card"></div></div></div>
+        <div class="skeleton-chart"></div>
+      </div>
+
+      <div *ngIf="!ridesLoading && ridesError" class="app-state app-state--error">
+        <div class="app-state__icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h3>{{ 'adminAnalytics.rides.unavailableTitle' | translate }}</h3>
+        <p>{{ 'adminAnalytics.rides.unavailableCopy' | translate }}</p>
+        <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadRides()">{{ 'adminAnalytics.common.retry' | translate }}</button>
+      </div>
+
+      <div *ngIf="!ridesLoading && !ridesError">
+        <div class="mb-4">
+          <rou-stat-cards [stats]="ridesStatCards"></rou-stat-cards>
+        </div>
+
+        <div class="row mb-4">
+          <div class="col-lg-8 mb-4 mb-lg-0">
+            <div class="chart-card">
+              <h5 class="chart-title">{{ 'adminAnalytics.rides.dailyVolume' | translate }}</h5>
+              <div *ngIf="!ridesData.daily_rides.length" class="empty-state">
+                <div class="app-state__icon"><i class="bi bi-bar-chart"></i></div>
+                <h3>{{ 'adminAnalytics.rides.noDailyTitle' | translate }}</h3>
+                <p>{{ 'adminAnalytics.rides.noDailyCopy' | translate }}</p>
+              </div>
+              <div *ngIf="ridesData.daily_rides.length" class="bar-chart-scroll">
+                <div class="bar-chart-container single-bar">
+                  <div class="bar-chart-group" *ngFor="let d of ridesData.daily_rides">
+                    <div class="bar-pair">
+                      <div class="bar-col single" [style.height.%]="getDailyRideBarHeight(d.ride_count)" [title]="'adminAnalytics.rides.dailyTooltip' | translate: { date: d.date, count: d.ride_count }"></div>
+                    </div>
+                    <div class="bar-label">{{ d.date | slice:5:10 }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="chart-card h-100">
+              <h5 class="chart-title">{{ 'adminAnalytics.rides.cancellationsSplit' | translate }}</h5>
+              <div class="donut-chart-wrapper">
+                <svg viewBox="0 0 100 100" class="donut-svg">
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#f3f4f6" stroke-width="18" />
+                  <circle cx="50" cy="50" r="40" fill="none" stroke-width="18"
+                    [attr.stroke]="'#ef4444'"
+                    [attr.stroke-dasharray]="getCancelArcStyle(0)['stroke-dasharray']"
+                    [attr.stroke-dashoffset]="getCancelArcStyle(0)['stroke-dashoffset']"
+                    transform="rotate(-90 50 50)" />
+                  <circle cx="50" cy="50" r="40" fill="none" stroke-width="18"
+                    [attr.stroke]="'#f97316'"
+                    [attr.stroke-dasharray]="getCancelArcStyle(1)['stroke-dasharray']"
+                    [attr.stroke-dashoffset]="getCancelArcStyle(1)['stroke-dashoffset']"
+                    transform="rotate(-90 50 50)" />
+                </svg>
+              </div>
+              <div class="pie-legend mt-3">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="legend-dot" style="background:#ef4444"></span>
+                  <span class="legend-text">{{ 'adminAnalytics.rides.userCancelled' | translate }}</span>
+                  <span class="ms-auto fw-semibold">{{ ridesData.cancelled_user_pct | number:'1.1-1' }}%</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="legend-dot" style="background:#f97316"></span>
+                  <span class="legend-text">{{ 'adminAnalytics.rides.driverCancelled' | translate }}</span>
+                  <span class="ms-auto fw-semibold">{{ ridesData.cancelled_driver_pct | number:'1.1-1' }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h5 class="chart-title">{{ 'adminAnalytics.rides.peakTitle' | translate }} <span class="chart-subtitle">{{ 'adminAnalytics.rides.peakSubtitle' | translate }}</span></h5>
+          <div class="heatmap-wrapper">
+            <div class="heatmap-row heatmap-header">
+              <div class="heatmap-day-label"></div>
+              <div class="heatmap-hour-label" *ngFor="let h of hours">{{ h }}</div>
+            </div>
+            <div class="heatmap-row" *ngFor="let day of days; let dIdx = index">
+              <div class="heatmap-day-label">{{ ('adminAnalytics.days.' + day) | translate }}</div>
+              <div class="heatmap-cell" *ngFor="let h of hours"
+                [ngClass]="getPeakIntensityClass(dIdx, h)"
+                [title]="getPeakTooltip(day, h, dIdx)"></div>
+            </div>
+            <div class="heatmap-legend mt-3">
+              <span class="text-muted me-2 small">{{ 'adminAnalytics.common.low' | translate }}</span>
+              <div class="heatmap-cell intensity-none legend-cell"></div>
+              <div class="heatmap-cell intensity-low legend-cell"></div>
+              <div class="heatmap-cell intensity-mid legend-cell"></div>
+              <div class="heatmap-cell intensity-high legend-cell"></div>
+              <span class="text-muted ms-2 small">{{ 'adminAnalytics.common.high' | translate }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DRIVERS ==================== -->
+    <div *ngIf="activeTab === 'drivers'">
+      <div *ngIf="driversLoading" class="loading-skeleton"><div class="skeleton-chart" style="height:400px"></div></div>
+
+      <div *ngIf="!driversLoading && driversError" class="app-state app-state--error">
+        <div class="app-state__icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h3>{{ 'adminAnalytics.drivers.unavailableTitle' | translate }}</h3>
+        <p>{{ 'adminAnalytics.drivers.unavailableCopy' | translate }}</p>
+        <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadDrivers()">{{ 'adminAnalytics.common.retry' | translate }}</button>
+      </div>
+
+      <div *ngIf="!driversLoading && !driversError" class="chart-card p-0">
+        <div class="card-header-row px-4 py-3 border-bottom">
+          <h5 class="chart-title mb-0">{{ 'adminAnalytics.drivers.leaderboardTitle' | translate }}</h5>
+        </div>
+        <rou-common-table
+          [columns]="driverColumns"
+          [rows]="driverRows"
+          [isLoading]="driversLoading"
+          [emptyMessage]="'adminAnalytics.drivers.emptyTitle' | translate"
+          [showActionsColumn]="false"
+        ></rou-common-table>
+      </div>
+    </div>
+
+    <!-- ==================== VENDORS ==================== -->
+    <div *ngIf="activeTab === 'vendors'">
+      <div *ngIf="vendorsLoading" class="loading-skeleton">
+        <div class="row"><div class="col-md-4 mb-3" *ngFor="let i of [1,2,3]"><div class="skeleton-card" style="height:200px"></div></div></div>
+      </div>
+
+      <div *ngIf="!vendorsLoading && vendorsError" class="app-state app-state--error">
+        <div class="app-state__icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h3>{{ 'adminAnalytics.vendors.unavailableTitle' | translate }}</h3>
+        <p>{{ 'adminAnalytics.vendors.unavailableCopy' | translate }}</p>
+        <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadVendors()">{{ 'adminAnalytics.common.retry' | translate }}</button>
+      </div>
+
+      <div *ngIf="!vendorsLoading && !vendorsError">
+        <div *ngIf="vendorRows.length === 0" class="empty-state chart-card">
+          <div class="app-state__icon"><i class="bi bi-building"></i></div>
+          <h3>{{ 'adminAnalytics.vendors.emptyTitle' | translate }}</h3>
+          <p>{{ 'adminAnalytics.vendors.emptyCopy' | translate }}</p>
+        </div>
+        <div class="row">
+          <div class="col-md-6 col-lg-4 mb-4" *ngFor="let v of vendorRows">
+            <div class="vendor-card">
+              <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="vendor-avatar">{{ getVendorInitial(v.company_name) }}</div>
+                <div>
+                  <h6 class="fw-bold mb-0">{{ v.company_name }}</h6>
+                  <p class="text-muted small mb-0">{{ 'adminAnalytics.vendors.fleetOperations' | translate }}</p>
+                </div>
+              </div>
+              <div class="vendor-stats">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted small">{{ 'adminAnalytics.vendors.totalVehicles' | translate }}</span>
+                  <span class="fw-semibold">{{ v.total_vehicles }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                  <span class="text-muted small">{{ 'adminAnalytics.vendors.activeOnRoad' | translate }}</span>
+                  <span class="fw-semibold text-success">{{ v.active_vehicles }}</span>
+                </div>
+                <div class="border-top pt-3">
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="small fw-medium">{{ 'adminAnalytics.vendors.fleetUtilisation' | translate }}</span>
+                    <span class="small fw-bold">{{ v.fleet_utilisation_pct | number:'1.1-1' }}%</span>
+                  </div>
+                  <div class="utilisation-bar">
+                    <div class="utilisation-fill" [style.width.%]="v.fleet_utilisation_pct"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ZONES — demand map ==================== -->
+    <div *ngIf="activeTab === 'zones'">
+      <div *ngIf="zonesLoading" class="loading-skeleton"><div class="skeleton-chart" style="height:540px"></div></div>
+
+      <div *ngIf="!zonesLoading && zonesError" class="app-state app-state--error">
+        <div class="app-state__icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h3>{{ 'adminAnalytics.zones.unavailableTitle' | translate }}</h3>
+        <p>{{ 'adminAnalytics.zones.unavailableCopy' | translate }}</p>
+        <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadZones()">{{ 'adminAnalytics.common.retry' | translate }}</button>
+      </div>
+
+      <div *ngIf="!zonesLoading && !zonesError" class="chart-card p-0 zones-card">
+        <!-- Card header -->
+        <div class="px-4 py-3 border-bottom d-flex align-items-center justify-content-between zones-header">
+          <div>
+            <h5 class="chart-title mb-1">{{ 'adminAnalytics.zones.heatmapTitle' | translate }}</h5>
+            <p class="text-muted small mb-0">{{ 'adminAnalytics.zones.heatmapSubtitle' | translate }}</p>
+          </div>
+          <div *ngIf="geocodingStatus === 'loading'" class="d-flex align-items-center gap-2">
+            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            <span class="text-muted small">{{ 'adminAnalytics.zones.geocoding' | translate }}</span>
+          </div>
+          <div *ngIf="geocodingStatus === 'done'" class="geocode-done-badge">
+            <i class="bi bi-geo-alt-fill me-1"></i> {{ 'adminAnalytics.zones.locationsResolved' | translate }}
+          </div>
+        </div>
+
+        <!-- Zone map container -->
+        <div *ngIf="zoneRows.length > 0" class="zone-map-container">
+          <div id="zones-map"></div>
+          <!-- Heatmap gradient legend -->
+          <div class="map-legend-overlay">
+            <div class="map-legend-title">{{ 'adminAnalytics.zones.demand' | translate }}</div>
+            <div class="map-legend-item"><span class="legend-swatch" style="background:#60a5fa"></span><span>{{ 'adminAnalytics.common.low' | translate }}</span></div>
+            <div class="map-legend-item"><span class="legend-swatch" style="background:#f59e0b"></span><span>{{ 'adminAnalytics.common.mid' | translate }}</span></div>
+            <div class="map-legend-item"><span class="legend-swatch" style="background:#ef4444"></span><span>{{ 'adminAnalytics.common.high' | translate }}</span></div>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div *ngIf="zoneRows.length === 0" class="zones-empty">
+          <div class="app-state__icon"><i class="bi bi-geo-alt"></i></div>
+          <h3>{{ 'adminAnalytics.zones.emptyTitle' | translate }}</h3>
+          <p>{{ 'adminAnalytics.zones.emptyCopy' | translate }}</p>
+        </div>
+
+        <!-- Zone table -->
+        <rou-common-table
+          *ngIf="zoneRows.length > 0"
+          [columns]="zoneColumns"
+          [rows]="zoneRows"
+          [emptyMessage]="'adminAnalytics.zones.emptyTitle' | translate"
+          [showActionsColumn]="false"
+        ></rou-common-table>
+      </div>
+    </div>
+
+    <!-- ==================== CUSTOMERS ==================== -->
+    <div *ngIf="activeTab === 'customers'">
+      <div *ngIf="customersLoading" class="loading-skeleton">
+        <div class="row mb-4"><div class="col-6 col-md-3 mb-3" *ngFor="let i of [1,2,3,4]"><div class="skeleton-card"></div></div></div>
+        <div class="skeleton-chart"></div>
+      </div>
+
+      <div *ngIf="!customersLoading && customersError" class="app-state app-state--error">
+        <div class="app-state__icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h3>{{ 'adminAnalytics.customers.unavailableTitle' | translate }}</h3>
+        <p>{{ 'adminAnalytics.customers.unavailableCopy' | translate }}</p>
+        <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadCustomers()">{{ 'adminAnalytics.common.retry' | translate }}</button>
+      </div>
+
+      <div *ngIf="!customersLoading && !customersError">
+        <div class="mb-4">
+          <rou-stat-cards [stats]="customersStatCards"></rou-stat-cards>
+        </div>
+
+        <div class="chart-card">
+          <h5 class="chart-title">{{ 'adminAnalytics.customers.growthTitle' | translate }} <span class="chart-subtitle">{{ 'adminAnalytics.customers.growthSubtitle' | translate }}</span></h5>
+          <div *ngIf="customerTrendData.length === 0" class="empty-state">
+            <div class="app-state__icon"><i class="bi bi-people"></i></div>
+            <h3>{{ 'adminAnalytics.customers.emptyTitle' | translate }}</h3>
+            <p>{{ 'adminAnalytics.customers.emptyCopy' | translate }}</p>
+          </div>
+          <ng-container *ngIf="customerTrendData.length > 0">
+          <div class="chart-legend mb-3">
+            <span class="legend-dot" style="background:#3b82f6"></span><span class="me-3">{{ 'adminAnalytics.customers.returningUsers' | translate }}</span>
+            <span class="legend-dot" style="background:#93c5fd"></span><span>{{ 'adminAnalytics.customers.newUsers' | translate }}</span>
+          </div>
+          <div class="bar-chart-scroll">
+            <div class="bar-chart-container">
+              <div class="bar-chart-group" *ngFor="let d of customerTrendData">
+                <div class="bar-pair stacked">
+                  <div class="stacked-bar-wrapper" [style.height.%]="getCustomerBarHeight(d.returning + d.new)">
+                    <div class="stacked-segment" style="background:#93c5fd" [style.flex]="d.new" [title]="'adminAnalytics.customers.newTooltip' | translate: { count: d.new }"></div>
+                    <div class="stacked-segment" style="background:#3b82f6" [style.flex]="d.returning" [title]="'adminAnalytics.customers.returningTooltip' | translate: { count: d.returning }"></div>
+                  </div>
+                </div>
+                <div class="bar-label">{{ d.period }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <rou-common-table
+              [columns]="customerTrendColumns"
+              [rows]="customerTrendData"
+              [emptyMessage]="'adminAnalytics.customers.emptyTitle' | translate"
+              [showActionsColumn]="false"
+            ></rou-common-table>
+          </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

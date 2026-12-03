@@ -1,0 +1,418 @@
+<div class="support-page">
+  <rou-page-header
+    [kicker]="'adminSupport.header.kicker' | translate"
+    [title]="'adminSupport.header.title' | translate"
+    [subtitle]="'adminSupport.header.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="isLoading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <button actions *rouHasPrivilege="'ADMIN_SUPPORT_TICKET_CREATE'" class="btn btn-primary btn-sm d-flex align-items-center gap-2" (click)="openCreateModal()">
+      <i class="bi bi-plus-lg"></i>
+      {{ 'adminSupport.header.newTicket' | translate }}
+    </button>
+  </rou-page-header>
+  <rou-screen-help screen="adminSupport"></rou-screen-help>
+
+  <!-- ── Metrics Cards ──────────────────────────────────────────────────── -->
+  <div class="mb-4" *ngIf="slaReport || tickets.length > 0">
+    <rou-stat-cards [stats]="statCards"></rou-stat-cards>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar mb-3">
+    <div class="filter-tabs">
+      <button
+        *ngFor="let filter of statusFilters"
+        type="button"
+        class="filter-tab-btn"
+        [class.active]="statusFilter === filter.value"
+        (click)="setStatusFilter(filter.value)"
+      >
+        {{ filter.labelKey | translate }}
+      </button>
+    </div>
+    <div class="select-filters">
+      <label class="visually-hidden" for="supportRequesterFilter">{{ 'adminSupport.filters.requesterType' | translate }}</label>
+      <select
+        id="supportRequesterFilter"
+        class="form-select form-select-sm"
+        [attr.aria-label]="'adminSupport.filters.requesterType' | translate"
+        [(ngModel)]="requesterTypeFilter"
+        (ngModelChange)="onClientFilterChange()"
+      >
+        <option *ngFor="let option of requesterFilters" [value]="option.value">{{ option.labelKey | translate }}</option>
+      </select>
+      <label class="visually-hidden" for="supportCategoryFilter">{{ 'adminSupport.filters.category' | translate }}</label>
+      <select
+        id="supportCategoryFilter"
+        class="form-select form-select-sm"
+        [attr.aria-label]="'adminSupport.filters.category' | translate"
+        [(ngModel)]="categoryFilter"
+        (ngModelChange)="onClientFilterChange()"
+      >
+        <option *ngFor="let option of categoryFilters" [value]="option.value">{{ option.labelKey | translate }}</option>
+      </select>
+    </div>
+    <div class="search-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        class="form-control form-control-sm search-input"
+        [placeholder]="'adminSupport.filters.searchPlaceholder' | translate"
+        [(ngModel)]="searchQuery"
+        (input)="onSearchChange()"
+      />
+    </div>
+  </div>
+
+  <!-- Tickets Table -->
+  <div class="app-state app-state--error" *ngIf="!isLoading && hasError">
+    <div class="app-state__icon"><i class="bi bi-wifi-off"></i></div>
+    <h3>{{ 'adminSupport.error.title' | translate }}</h3>
+    <p>{{ 'adminSupport.error.copy' | translate }}</p>
+    <button class="btn btn-outline-primary btn-sm" (click)="loadTickets()">
+      <i class="bi bi-arrow-clockwise me-1"></i>{{ 'adminSupport.error.retry' | translate }}
+    </button>
+  </div>
+
+  <div class="table-surface" *ngIf="!hasError">
+    <div class="table-surface__body">
+
+      <div *ngIf="isLoading" class="table-skeleton" [attr.aria-label]="'adminSupport.table.loadingAria' | translate">
+        <div class="skeleton-row" *ngFor="let row of [1,2,3,4,5]"></div>
+      </div>
+
+      <ng-container *ngIf="!isLoading">
+        <rou-common-table
+          [columns]="columns"
+          [rows]="filteredTickets"
+          [isLoading]="isLoading"
+          [hasError]="false"
+          [emptyMessage]="'adminSupport.table.emptyTitle' | translate"
+          [showActionsColumn]="true"
+          [clickableRows]="true"
+          (rowClick)="openTicketDetail($event)"
+        >
+          <ng-template #rowActions let-row>
+            <div class="action-buttons">
+              <ng-container *rouHasPrivilege="'ADMIN_SUPPORT_TICKET_RESOLVE'">
+                <button
+                  *ngIf="canResolve(row)"
+                  class="btn btn-sm btn-success"
+                  (click)="$event.stopPropagation(); openResolveModal(row)"
+                  [title]="'adminSupport.table.resolve' | translate"
+                >
+                  <i class="bi bi-check-lg"></i>
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'ADMIN_SUPPORT_TICKET_ESCALATE'">
+                <button
+                  *ngIf="canEscalate(row)"
+                  class="btn btn-sm btn-warning"
+                  (click)="$event.stopPropagation(); openEscalateModal(row)"
+                  [title]="'adminSupport.table.escalate' | translate"
+                >
+                  <i class="bi bi-arrow-up-circle"></i>
+                </button>
+              </ng-container>
+              <button
+                class="btn btn-sm btn-outline-primary"
+                (click)="$event.stopPropagation(); openTicketDetail(row)"
+                [title]="'adminSupport.table.viewDetails' | translate"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+              <button
+                *rouHasPrivilege="'ADMIN_SUPPORT_TICKET_ASSIGN'"
+                class="btn btn-sm btn-outline-secondary"
+                (click)="$event.stopPropagation(); assignTicket(row)"
+                [title]="'adminSupport.table.assign' | translate"
+              >
+                <i class="bi bi-person-check"></i>
+              </button>
+              <button
+                *rouHasPrivilege="'ADMIN_SUPPORT_REFUND_INITIATE'"
+                class="btn btn-sm btn-outline-warning"
+                (click)="$event.stopPropagation(); initiateRefund(row)"
+                [title]="'adminSupport.table.initiateRefund' | translate"
+              >
+                <i class="bi bi-cash-coin"></i>
+              </button>
+            </div>
+          </ng-template>
+        </rou-common-table>
+        <rou-table-footer
+          [page]="page - 1"
+          [size]="limit"
+          [itemCount]="filteredTickets.length"
+          [hasMore]="page < totalPages"
+          [totalItems]="total"
+          [loading]="isLoading"
+          [sizeOptions]="pageSizeOptions"
+          (pageChange)="onPageChange($event + 1)"
+          (sizeChange)="onPageSizeChange($event)"
+        ></rou-table-footer>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESOLVE MODAL ===== -->
+<div class="modal-overlay" *ngIf="isResolveOpen" (click)="!isResolving && closeResolveModal()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="resolveTicketTitle" (click)="$event.stopPropagation()">
+    <div class="modal-header-bar">
+      <h3 class="modal-title" id="resolveTicketTitle">
+        <i class="bi bi-check-circle text-success me-2"></i>
+        {{ 'adminSupport.resolve.title' | translate }}
+      </h3>
+      <button class="btn-close-modal" type="button" [attr.aria-label]="'adminSupport.resolve.closeAria' | translate" [disabled]="isResolving" (click)="closeResolveModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <form [formGroup]="resolveForm" (ngSubmit)="onResolve()" class="modal-body-form">
+      <div class="mb-3">
+        <label class="form-label">{{ 'adminSupport.resolve.note' | translate }} <span class="text-danger">*</span></label>
+        <textarea
+          class="form-control"
+          rows="4"
+          [placeholder]="'adminSupport.resolve.notePlaceholder' | translate"
+          formControlName="resolution_text"
+          [class.is-invalid]="hasFormError(resolveForm, 'resolution_text')"
+        ></textarea>
+        <div
+          class="form-text text-danger"
+          *ngIf="resolveForm.get('resolution_text')?.invalid && resolveForm.get('resolution_text')?.touched"
+        >
+          {{ 'adminSupport.resolve.noteRequired' | translate }}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ 'adminSupport.resolve.actionTaken' | translate }}</label>
+        <rou-searchable-select formControlName="action_taken" [disabled]="isResolving" [allowOther]="false">
+          <rou-ss-option value="none" [label]="'adminSupport.resolve.actionNone' | translate"></rou-ss-option>
+          <rou-ss-option value="warning" [label]="'adminSupport.resolve.actionWarning' | translate"></rou-ss-option>
+          <rou-ss-option value="refund" [label]="'adminSupport.resolve.actionRefund' | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </div>
+      <div class="refund-section mb-3" *ngIf="actionTakenValue === 'refund'">
+        <label class="form-label">{{ 'adminSupport.resolve.refundAmount' | translate }} <span class="text-danger">*</span></label>
+        <div class="input-group">
+          <span class="input-group-text">₹</span>
+          <input
+            type="number"
+            class="form-control"
+            placeholder="0.00"
+            min="1"
+            step="0.01"
+            formControlName="refund_amount"
+            [class.is-invalid]="hasFormError(resolveForm, 'refund_amount')"
+          />
+        </div>
+        <div
+          class="form-text text-danger"
+          *ngIf="hasFormError(resolveForm, 'refund_amount')"
+        >
+          {{ 'adminSupport.resolve.refundRequired' | translate }}
+        </div>
+        <div class="form-text text-info">
+          <i class="bi bi-info-circle me-1"></i>
+          {{ 'adminSupport.resolve.refundNote' | translate }}
+        </div>
+      </div>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isResolving" (click)="closeResolveModal()">{{ 'adminSupport.common.cancel' | translate }}</button>
+        <button type="submit" class="btn btn-success" [disabled]="isResolving || resolveForm.invalid">
+          <span *ngIf="isResolving" class="spinner-border spinner-border-sm me-1" role="status"></span>
+          {{ (isResolving ? 'adminSupport.resolve.submitting' : 'adminSupport.resolve.title') | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== ESCALATE MODAL ===== -->
+<div class="modal-overlay" *ngIf="isEscalateOpen" (click)="!isEscalating && closeEscalateModal()">
+  <div class="modal-card modal-card-warning" role="dialog" aria-modal="true" aria-labelledby="escalateTicketTitle" (click)="$event.stopPropagation()">
+    <div class="modal-header-bar modal-header-warning">
+      <h3 class="modal-title text-warning-emphasis" id="escalateTicketTitle">
+        <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+        {{ 'adminSupport.escalate.title' | translate }}
+      </h3>
+      <button class="btn-close-modal" type="button" [attr.aria-label]="'adminSupport.escalate.closeAria' | translate" [disabled]="isEscalating" (click)="closeEscalateModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <form [formGroup]="escalateForm" (ngSubmit)="onEscalate()" class="modal-body-form">
+      <div class="mb-3">
+        <label class="form-label">{{ 'adminSupport.escalate.reason' | translate }} <span class="text-danger">*</span></label>
+        <textarea
+          class="form-control"
+          rows="4"
+          [placeholder]="'adminSupport.escalate.reasonPlaceholder' | translate"
+          formControlName="escalation_note"
+          [class.is-invalid]="hasFormError(escalateForm, 'escalation_note')"
+        ></textarea>
+        <div
+          class="form-text text-danger"
+          *ngIf="escalateForm.get('escalation_note')?.invalid && escalateForm.get('escalation_note')?.touched"
+        >
+          {{ 'adminSupport.escalate.reasonRequired' | translate }}
+        </div>
+      </div>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isEscalating" (click)="closeEscalateModal()">{{ 'adminSupport.common.cancel' | translate }}</button>
+        <button type="submit" class="btn btn-warning" [disabled]="isEscalating || escalateForm.invalid">
+          <span *ngIf="isEscalating" class="spinner-border spinner-border-sm me-1" role="status"></span>
+          {{ (isEscalating ? 'adminSupport.escalate.submitting' : 'adminSupport.escalate.title') | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== CREATE TICKET MODAL ===== -->
+<div class="modal-overlay" *ngIf="isCreateOpen" (click)="!isCreating && closeCreateModal()">
+  <div class="modal-card modal-card-lg" role="dialog" aria-modal="true" aria-labelledby="createTicketTitle" (click)="$event.stopPropagation()">
+    <div class="modal-header-bar">
+      <h3 class="modal-title" id="createTicketTitle">
+        <i class="bi bi-plus-circle me-2"></i>
+        {{ 'adminSupport.create.title' | translate }}
+      </h3>
+      <button class="btn-close-modal" type="button" [attr.aria-label]="'adminSupport.create.closeAria' | translate" [disabled]="isCreating" (click)="closeCreateModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <form [formGroup]="createForm" (ngSubmit)="onCreate()" class="modal-body-form">
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label">{{ 'adminSupport.create.raisedByRole' | translate }}</label>
+          <rou-searchable-select formControlName="raised_by_type" [disabled]="isCreating" [allowOther]="false">
+            <rou-ss-option value="USER" [label]="'adminSupport.roles.user' | translate"></rou-ss-option>
+            <rou-ss-option value="DRIVER" [label]="'adminSupport.roles.driver' | translate"></rou-ss-option>
+            <rou-ss-option value="VENDOR" [label]="'adminSupport.roles.vendor' | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div class="col-6">
+          <label class="form-label">
+            {{ 'adminSupport.create.entityName' | translate: { role: roleLabel(createForm.get('raised_by_type')?.value) } }}
+            <span class="text-danger">*</span>
+          </label>
+          <div class="entity-search-wrapper">
+            <!-- Search Input -->
+            <div class="input-group">
+              <input
+                type="text"
+                class="form-control"
+                [placeholder]="(entityListLoading ? 'adminSupport.create.loading' : 'adminSupport.create.searchPlaceholder') | translate"
+                [(ngModel)]="entitySearchQuery"
+                [ngModelOptions]="{standalone: true}"
+                (focus)="onEntitySearchFocus()"
+                (blur)="onEntitySearchBlur()"
+                (input)="onEntitySearchInput()"
+                (keydown)="onEntitySearchKeydown($event)"
+                [disabled]="entityListLoading"
+                [class.is-valid]="!!createForm.get('raised_by_id')?.value"
+                [class.is-invalid]="hasFormError(createForm, 'raised_by_id')"
+                autocomplete="off"
+              />
+              <span class="input-group-text entity-search-icon">
+                <span *ngIf="entityListLoading" class="spinner-border spinner-border-sm text-secondary" role="status"></span>
+                <i *ngIf="!entityListLoading && !createForm.get('raised_by_id')?.value" class="bi bi-search text-muted"></i>
+                <i *ngIf="!entityListLoading && createForm.get('raised_by_id')?.value" class="bi bi-check-circle-fill text-success"></i>
+              </span>
+            </div>
+
+            <!-- Selected UUID hint -->
+            <div class="entity-id-hint" *ngIf="createForm.get('raised_by_id')?.value">
+              <i class="bi bi-fingerprint me-1"></i>
+              <span class="font-monospace">{{ createForm.get('raised_by_id')?.value }}</span>
+            </div>
+            <div class="form-text text-danger" *ngIf="hasFormError(createForm, 'raised_by_id')">
+              {{ 'adminSupport.create.selectError' | translate }}
+            </div>
+
+            <!-- Fallback: manual UUID entry when list failed to load -->
+            <div class="entity-fallback-hint" *ngIf="!entityListLoading && entityList.length === 0 && !showEntityDropdown">
+              <i class="bi bi-info-circle me-1"></i>
+              {{ 'adminSupport.create.fallbackHint' | translate }}
+              <button
+                type="button"
+                class="btn btn-link btn-sm p-0 ms-1"
+                (click)="setManualEntityId()">
+                {{ 'adminSupport.create.useTyped' | translate }}
+              </button>
+            </div>
+
+            <!-- Dropdown list -->
+            <div class="entity-dropdown" *ngIf="showEntityDropdown">
+              <ng-container *ngIf="filteredEntityList.length > 0">
+                <div
+                  class="entity-dropdown-item"
+                  *ngFor="let entity of filteredEntityList"
+                  (mousedown)="selectEntity(entity)">
+                  <div class="entity-item-name">
+                    <i class="bi bi-person-circle me-2 text-muted"></i>
+                    {{ entity.label }}
+                  </div>
+                  <div class="entity-item-meta">
+                    <span class="entity-item-sub" *ngIf="entity.sublabel">{{ entity.sublabel }}</span>
+                    <span class="entity-item-id">{{ entity.id }}</span>
+                  </div>
+                </div>
+              </ng-container>
+              <div class="entity-dropdown-empty" *ngIf="!entityListLoading && filteredEntityList.length === 0">
+                <i class="bi bi-inbox me-2"></i>
+                {{ 'adminSupport.create.noResults' | translate }}
+              </div>
+              <div class="entity-dropdown-loading" *ngIf="entityListLoading">
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                {{ 'adminSupport.create.loading' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label">{{ 'adminSupport.table.issueType' | translate }}</label>
+          <rou-searchable-select formControlName="issue_type" [disabled]="isCreating" [allowOther]="false">
+            <rou-ss-option value="OVERCHARGED" [label]="'adminSupport.issueTypes.overcharged' | translate"></rou-ss-option>
+            <rou-ss-option value="CANCELLED" [label]="'adminSupport.issueTypes.cancelled' | translate"></rou-ss-option>
+            <rou-ss-option value="SAFETY" [label]="'adminSupport.issueTypes.safety' | translate"></rou-ss-option>
+            <rou-ss-option value="PAYMENT" [label]="'adminSupport.issueTypes.payment' | translate"></rou-ss-option>
+            <rou-ss-option value="OTHER" [label]="'adminSupport.issueTypes.other' | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div class="col-6">
+          <label class="form-label">{{ 'adminSupport.table.priority' | translate }}</label>
+          <rou-searchable-select formControlName="priority" [disabled]="isCreating" [allowOther]="false">
+            <rou-ss-option value="LOW" [label]="'adminSupport.create.priorityLow' | translate"></rou-ss-option>
+            <rou-ss-option value="MEDIUM" [label]="'adminSupport.create.priorityMedium' | translate"></rou-ss-option>
+            <rou-ss-option value="HIGH" [label]="'adminSupport.create.priorityHigh' | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ 'adminSupport.table.description' | translate }} <span class="text-danger">*</span></label>
+        <textarea
+          class="form-control"
+          rows="3"
+          [placeholder]="'adminSupport.create.descriptionPlaceholder' | translate"
+          formControlName="description"
+          [class.is-invalid]="hasFormError(createForm, 'description')"
+        ></textarea>
+        <div class="form-text text-danger" *ngIf="hasFormError(createForm, 'description')">
+          {{ 'adminSupport.create.descriptionRequired' | translate }}
+        </div>
+      </div>
+      <div class="modal-footer-actions border-top pt-3">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="isCreating" (click)="closeCreateModal()">{{ 'adminSupport.common.cancel' | translate }}</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isCreating || createForm.invalid">
+          <span *ngIf="isCreating" class="spinner-border spinner-border-sm me-1" role="status"></span>
+          {{ (isCreating ? 'adminSupport.create.submitting' : 'adminSupport.create.submit') | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

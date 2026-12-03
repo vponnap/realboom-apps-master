@@ -1,0 +1,22 @@
+# Test catalog of realboom-reports-web (the reports portal, a federated remote mounted by Rider_Web under /reports): one line per screen = one test case.
+# These screens run inside the staff portal (Rider_Web), so the tests open them there. screenKey is the screen's key (area.screen, lower case,
+# like system.qa): where the app has its own SCREEN_KEY constant use that value; the others are derived from the route and must be set to the
+# real key when the screen gets one. tcId = ROU_RP_<number>: the stable test case number, never reused or renumbered.
+# Add a new screen at the END with the next free number, then run: node scripts/gen-screen-features.mjs
+# Columns: tcId,screenKey,path,labelKey (sidebar label, only a name in the report),area (the area tag: uam, wallet, matrimony, ...)
+tcId,screenKey,path,labelKey,area
+ROU_RP_001,reports.dashboard,/reports/home,nav.items.reportsDashboard,reports
+ROU_RP_002,reports.generated_reports,/reports/csearch/REPORTS,nav.items.reportsGenerated,reports
+ROU_RP_003,reports.report_config,/reports/csearch/REPORTS_CONFIGURATION,nav.items.reportsConfig,reports
+ROU_RP_004,reports.templates,/reports/csearch/REPORTS_TEMPLATE,nav.items.reportsTemplates,reports
+ROU_RP_005,reports.custom_fields,/reports/csearch/REPORTS_CUSTOM_FIELDS,nav.items.reportsCustomFields,reports
+ROU_RP_006,reports.system_config,/reports/csearch/SYSTEM_CONFIGURATION,nav.items.reportsSystemConfig,reports
+ROU_RP_007,reports.audit_logs,/reports/csearch/AUDITLOG,nav.items.reportsAuditLogs,reports
+ROU_RP_008,reports.report_config_form,/reports/reports-config,nav.items.reportsConfig,reports
+ROU_RP_009,reports.templates_form,/reports/report-template,nav.items.reportsTemplates,reports
+ROU_RP_010,reports.custom_fields_form,/reports/reports-custom-fields,nav.items.reportsCustomFields,reports
+ROU_RP_011,reports.system_config_form,/reports/system-config,nav.items.reportsSystemConfig,reports
+ROU_RP_012,reports.custom_fields_create,/reports/reports-custom-fields/cre,-,reports
+ROU_RP_013,reports.report_config_create,/reports/reports-config/cre,-,reports
+ROU_RP_014,reports.system_config_create,/reports/system-config/cre,-,reports
+ROU_RP_015,reports.templates_create,/reports/report-template/cre,-,reports

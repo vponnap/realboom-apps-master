@@ -1,0 +1,128 @@
+<div class="preview-dialog">
+
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-phone dialog-icon"></i>
+      <div>
+        <h2 class="dialog-title mb-0">{{ 'onboardingForms.previewDialog.title' | translate }}</h2>
+        <span class="dialog-subtitle">{{ data.typeLabel }}</span>
+      </div>
+    </div>
+    <button class="close-btn" type="button" (click)="close()" [title]="'onboardingForms.fieldDialog.close' | translate" [attr.aria-label]="'onboardingForms.fieldDialog.close' | translate">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <ng-container *ngIf="steps.length > 0; else noSteps">
+
+      <!-- Step progress -->
+      <div class="step-progress mb-3">
+        <span class="field-helper">{{ 'onboardingForms.previewDialog.stepOf' | translate: { current: stepIndex + 1, total: steps.length } }}</span>
+        <div class="progress" style="height: 6px;">
+          <div class="progress-bar" [style.width.%]="((stepIndex + 1) / steps.length) * 100"></div>
+        </div>
+      </div>
+
+      <h5 class="step-title mb-3">{{ currentStep?.title || ('onboardingForms.previewDialog.untitledStep' | translate) }}</h5>
+
+      <form *ngIf="currentForm" [formGroup]="currentForm" class="preview-form">
+        <div class="mb-3" *ngFor="let field of currentStep?.fields ?? []">
+
+          <ng-container [ngSwitch]="field.type">
+
+            <!-- CHECKBOX -->
+            <div class="form-check" *ngSwitchCase="'CHECKBOX'">
+              <input type="checkbox" class="form-check-input" [id]="field.key" [formControlName]="field.key" />
+              <label class="form-check-label" [for]="field.key">{{ fieldLabel(field) }}</label>
+            </div>
+
+            <!-- SELECT -->
+            <ng-container *ngSwitchCase="'SELECT'">
+              <label class="label">{{ fieldLabel(field) }}</label>
+              <select class="input" [formControlName]="field.key">
+                <option value="" disabled>{{ 'onboardingForms.previewDialog.chooseOption' | translate }}</option>
+                <option *ngFor="let opt of field.options" [value]="opt">{{ opt }}</option>
+              </select>
+            </ng-container>
+
+            <!-- DATE -->
+            <ng-container *ngSwitchCase="'DATE'">
+              <label class="label">{{ fieldLabel(field) }}</label>
+              <input type="date" class="input" [formControlName]="field.key" />
+            </ng-container>
+
+            <!-- NUMBER -->
+            <ng-container *ngSwitchCase="'NUMBER'">
+              <label class="label">{{ fieldLabel(field) }}</label>
+              <input type="number" class="input" [formControlName]="field.key" />
+            </ng-container>
+
+            <!-- CURRENCY -->
+            <ng-container *ngSwitchCase="'CURRENCY'">
+              <label class="label">{{ fieldLabel(field) }}</label>
+              <div class="input-group">
+                <span class="input-group-text">{{ currencySymbol }}</span>
+                <input type="number" step="0.01" class="form-control" [formControlName]="field.key" />
+              </div>
+            </ng-container>
+
+            <!-- EMAIL -->
+            <ng-container *ngSwitchCase="'EMAIL'">
+              <label class="label">{{ fieldLabel(field) }}</label>
+              <input type="email" class="input" [formControlName]="field.key" />
+            </ng-container>
+
+            <!-- PHONE -->
+            <ng-container *ngSwitchCase="'PHONE'">
+              <label class="label">{{ fieldLabel(field) }}</label>
+              <rou-phone-number-input [showLabel]="false" [formControlName]="field.key"></rou-phone-number-input>
+            </ng-container>
+
+            <!-- DOCUMENT -->
+            <ng-container *ngSwitchCase="'DOCUMENT'">
+              <label class="label">{{ fieldLabel(field) }}</label>
+              <div class="document-mock">
+                <i class="bi bi-upload me-2"></i>{{ 'onboardingForms.previewDialog.chooseFile' | translate }}
+              </div>
+              <div class="field-helper" *ngIf="field.documentCategory">
+                {{ 'onboardingForms.previewDialog.category' | translate: { category: field.documentCategory } }}
+              </div>
+            </ng-container>
+
+            <!-- TEXT (default) -->
+            <ng-container *ngSwitchDefault>
+              <label class="label">{{ fieldLabel(field) }}</label>
+              <input type="text" class="input" [formControlName]="field.key" />
+            </ng-container>
+
+          </ng-container>
+
+          <div class="text-danger small mt-1" *ngIf="displayError(field) as err">{{ err }}</div>
+        </div>
+
+        <div class="field-helper fst-italic" *ngIf="(currentStep?.fields?.length ?? 0) === 0">
+          {{ 'onboardingForms.previewDialog.noFields' | translate }}
+        </div>
+      </form>
+
+      <!-- Nav -->
+      <div class="d-flex gap-3 pt-3 border-top mt-3">
+        <button type="button" class="btn-secondary flex-fill" (click)="back()" [disabled]="isFirstStep">
+          {{ 'onboardingForms.previewDialog.back' | translate }}
+        </button>
+        <button type="button" class="btn-accent flex-fill" (click)="next()" [disabled]="!canAdvance">
+          {{ (isLastStep ? 'onboardingForms.previewDialog.submit' : 'onboardingForms.previewDialog.next') | translate }}
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-template #noSteps>
+      <div class="empty-panel">
+        <i class="bi bi-layout-text-window display-6 d-block mb-2 opacity-25"></i>
+        {{ 'onboardingForms.previewDialog.noSteps' | translate }}
+      </div>
+    </ng-template>
+  </div>
+</div>

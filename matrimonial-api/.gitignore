@@ -1,0 +1,36 @@
+# Compiled output
+build/
+/out/
+target/
+
+# Gradle
+.gradle/
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+
+# IDE
+.idea/
+*.iml
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+*.code-workspace
+
+# Logs
+logs/
+*.log
+
+# Environment secrets
+.env
+.env.local
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+# Firebase credentials
+firebase-service-account.json
+*-service-account.json
+*firebase-adminsdk*.json

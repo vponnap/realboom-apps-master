@@ -1,0 +1,55 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+.st-toolbar {
+  align-items: flex-end;
+  gap: 0.75rem;
+
+  .wk-search { flex: 1 1 280px; max-width: 420px; }
+}
+
+.st-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 150px;
+  margin: 0;
+}
+
+.st-count {
+  margin-inline-start: auto;
+  align-self: center;
+  font-size: 0.85rem;
+}
+
+.st-group {
+  margin-bottom: 1rem;
+}
+
+.st-group__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  border: 0;
+  border-bottom: 1px solid wk.$border;
+  background: transparent;
+  color: wk.$ink;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible { @include wk.focus-ring; outline-offset: -3px; }
+}
+
+.st-group__title {
+  text-transform: capitalize;
+}
+
+:host-context([dir='rtl']) .wk-dir-icon {
+  display: inline-block;
+  transform: scaleX(-1);
+}

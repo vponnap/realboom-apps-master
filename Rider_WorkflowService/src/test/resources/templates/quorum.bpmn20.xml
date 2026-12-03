@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:rider="http://rider.com/workflow/extensions"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Three reviewers look at the same time ("Reviewer one", "Reviewer two", "Reviewer three"). When all three have
+      decided, the request is approved if at least TWO approved, and rejected otherwise. Each step's decision is kept as
+      decision_<stepId>, and the end events say how it ended (rider:outcome). To change the rule, edit the two conditions
+      on the "Majority?" gateway. Give each reviewer their own roles or people in "Step settings".
+    -->
+    <process id="tpl-quorum" name="Template quorum" isExecutable="true">
+        <startEvent id="startEvent" name="Submitted"/>
+        <parallelGateway id="fork" name="Review together"/>
+        <userTask id="reviewerOne" name="Reviewer one"/>
+        <userTask id="reviewerTwo" name="Reviewer two"/>
+        <userTask id="reviewerThree" name="Reviewer three"/>
+        <parallelGateway id="join" name="All three done"/>
+        <exclusiveGateway id="majority" name="Majority?"/>
+        <endEvent id="endApproved" name="Approved" rider:outcome="APPROVED"><extensionElements><flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/></extensionElements></endEvent>
+        <endEvent id="endRejected" name="Rejected" rider:outcome="REJECTED"><extensionElements><flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/></extensionElements></endEvent>
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="fork"/>
+        <sequenceFlow id="flowToOne" sourceRef="fork" targetRef="reviewerOne"/>
+        <sequenceFlow id="flowToTwo" sourceRef="fork" targetRef="reviewerTwo"/>
+        <sequenceFlow id="flowToThree" sourceRef="fork" targetRef="reviewerThree"/>
+        <sequenceFlow id="flowOneDone" sourceRef="reviewerOne" targetRef="join"/>
+        <sequenceFlow id="flowTwoDone" sourceRef="reviewerTwo" targetRef="join"/>
+        <sequenceFlow id="flowThreeDone" sourceRef="reviewerThree" targetRef="join"/>
+        <sequenceFlow id="flowJoined" sourceRef="join" targetRef="majority"/>
+        <sequenceFlow id="flowAtLeastTwo" name="2 or more approved" sourceRef="majority" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${(decision_reviewerOne == 'APPROVED' && decision_reviewerTwo == 'APPROVED') || (decision_reviewerOne == 'APPROVED' && decision_reviewerThree == 'APPROVED') || (decision_reviewerTwo == 'APPROVED' && decision_reviewerThree == 'APPROVED')}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowFewerThanTwo" name="Fewer than 2" sourceRef="majority" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!((decision_reviewerOne == 'APPROVED' && decision_reviewerTwo == 'APPROVED') || (decision_reviewerOne == 'APPROVED' && decision_reviewerThree == 'APPROVED') || (decision_reviewerTwo == 'APPROVED' && decision_reviewerThree == 'APPROVED'))}]]></conditionExpression>
+        </sequenceFlow>
+    </process>
+</definitions>

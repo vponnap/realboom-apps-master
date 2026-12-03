@@ -1,0 +1,38 @@
+[
+  {
+    "name": "UAM login",
+    "uri": "classpath:features/uam/login.feature",
+    "tags": [{ "name": "@smoke" }],
+    "elements": [
+      {
+        "type": "background", "name": "bg",
+        "steps": [{ "result": { "status": "passed", "duration": 1000000 } }]
+      },
+      {
+        "type": "scenario", "name": "Valid login",
+        "tags": [{ "name": "@A10" }, { "name": "@regression" }],
+        "steps": [
+          { "result": { "status": "passed", "duration": 2000000000 } },
+          { "result": { "status": "passed", "duration": 500000000 } }
+        ]
+      },
+      {
+        "type": "scenario", "name": "Wrong password",
+        "tags": [{ "name": "@B2" }],
+        "steps": [
+          { "result": { "status": "passed", "duration": 1000000 } },
+          { "result": { "status": "failed", "duration": 3000000, "error_message": "java.lang.AssertionError: expected 401 but was 200\nBearer abc.def-123 password=Secret123 token: eyJhbGciOi.eyJzdWIiOiIx.sig_nature otp is 482913" } },
+          { "result": { "status": "skipped", "duration": 0 } }
+        ]
+      },
+      {
+        "type": "scenario", "name": "Customer login",
+        "tags": [{ "name": "@wip" }],
+        "steps": [
+          { "result": { "status": "passed", "duration": 1000000 } },
+          { "result": { "status": "skipped", "duration": 0 } }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,91 @@
+<rou-page-header
+  [kicker]="'nav.sections.accessManagement' | translate"
+  [title]="(adminMode ? 'accessManagement.franchiseMembers.adminTitle' : 'nav.items.franchiseMembers') | translate: { code: adminFranchiseCode }"
+  [subtitle]="(adminMode ? 'accessManagement.franchiseMembers.adminSubtitle' : 'accessManagement.franchiseMembers.tree.subtitle') | translate">
+</rou-page-header>
+
+<div class="table-surface" *ngIf="!adminMode">
+  <div class="table-surface__body">
+    <app-franchise-member-tree></app-franchise-member-tree>
+  </div>
+</div>
+
+<div class="table-surface" *ngIf="adminMode">
+  <div class="table-surface__body">
+    <div class="franchise-grid">
+      <label *ngIf="result && result.applications.length > 0">{{ 'accessManagement.franchiseMembers.application' | translate }}
+        <rou-searchable-select
+          [ngModel]="applicationCode"
+          (ngModelChange)="chooseApplication($event)"
+          name="membersApplication"
+          [allowOther]="false"
+          [placeholder]="'accessManagement.franchiseMembers.allApplications' | translate">
+          <rou-ss-option *ngFor="let application of result.applications" [value]="application.applicationCode" [label]="appName(application.applicationCode)"></rou-ss-option>
+        </rou-searchable-select>
+      </label>
+      <div class="franchise-actions">
+        <ng-container *rouHasPrivilege="privileges.adminAddAgent">
+          <button type="button" class="btn-accent" data-testid="admin-add-agent" *ngIf="result" (click)="openAddAgent()">
+            <i class="bi bi-person-plus" aria-hidden="true"></i> {{ 'accessManagement.franchiseMembers.addAgent' | translate }}
+          </button>
+        </ng-container>
+        <a class="btn-secondary" routerLink="/access-management/franchises">{{ 'accessManagement.franchiseMembers.backToFranchises' | translate }}</a>
+      </div>
+    </div>
+
+    <p class="franchise-state" *ngIf="isLoading">{{ 'accessManagement.franchiseMembers.loading' | translate }}</p>
+    <p class="franchise-state franchise-state--error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+    <ng-container *ngIf="result">
+      <section class="franchise-form">
+        <h4>{{ 'accessManagement.franchiseMembers.placesTitle' | translate }}</h4>
+        <p class="franchise-usage" data-testid="total-places">
+          {{ 'accessManagement.franchiseMembers.usage' | translate: { used: result.totalAgentCount, limit: result.totalAgentLimit } }}
+          <span class="usage-bar"><span [style.width.%]="usagePercent(result.totalAgentCount, result.totalAgentLimit)"></span></span>
+        </p>
+        <rou-common-table [columns]="placeColumns" [rows]="result.applications">
+          <ng-template rouCell="applicationCode" let-application>{{ appName(application.applicationCode) }}</ng-template>
+          <ng-template rouCell="places" let-application>{{ ((application.applicationCode === 'BESTRIDE_RIDER_APP' || application.applicationCode === 'RIDER') ? 'accessManagement.franchiseMembers.driverUsage' : 'accessManagement.franchiseMembers.usage') | translate: { used: application.agentCount, limit: application.agentLimit } }}</ng-template>
+          <ng-template rouCell="fee" let-application>{{ application.fee | rouMoney }}</ng-template>
+        </rou-common-table>
+      </section>
+
+      <section class="franchise-form">
+        <h4>{{ 'accessManagement.franchiseMembers.membersTitle' | translate }}</h4>
+        <rou-common-table
+          [columns]="memberColumns"
+          [rows]="members"
+          [isLoading]="isLoading"
+          [emptyMessage]="'accessManagement.franchiseMembers.noMembers' | translate">
+          <ng-template rouCell="applicationCode" let-member>{{ appName(member.applicationCode) }}</ng-template>
+          <ng-template rouCell="memberType" let-member>{{ typeLabel(member.memberType) }}</ng-template>
+          <ng-template rouCell="status" let-member>{{ statusLabel(member.status) }}</ng-template>
+          <ng-template rouCell="onboardedAt" let-member>{{ day(member.onboardedAt) }}</ng-template>
+          <ng-template #rowActions let-member>
+            <button *rouHasPrivilege="'FRANCHISE_AGENT_KYC_READ'" type="button" class="row-action-btn" data-testid="open-agent-kyc"
+                    [title]="'agentKyc.open' | translate" (click)="openKyc(member)">
+              <i class="bi bi-person-vcard"></i>
+            </button>
+            <ng-container *rouHasPrivilege="removePrivilege">
+              <button *ngIf="canRemove(member)" type="button" class="row-action-btn danger" data-testid="remove-agent"
+                      [title]="'accessManagement.franchises.removeAgent.button' | translate" (click)="removeAgent(member)">
+                <i class="bi bi-person-dash"></i>
+              </button>
+            </ng-container>
+          </ng-template>
+        </rou-common-table>
+        <rou-table-footer
+          [page]="page"
+          [size]="pageSize"
+          [itemCount]="members.length"
+          [hasMore]="!isLast"
+          [totalItems]="total"
+          [loading]="isLoading"
+          [sizeOptions]="pageSizeOptions"
+          (pageChange)="goToPage($event)"
+          (sizeChange)="onPageSizeChange($event)">
+        </rou-table-footer>
+      </section>
+    </ng-container>
+  </div>
+</div>

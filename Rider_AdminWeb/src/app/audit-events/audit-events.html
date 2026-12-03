@@ -1,0 +1,86 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminAuditEvents.header.kicker' | translate"
+    [title]="'adminAuditEvents.header.title' | translate"
+    [subtitle]="'adminAuditEvents.header.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <ng-container *rouHasPrivilege="'AUDIT_EVENT_EXPORT'">
+        <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="exportCsv(false)" [disabled]="exporting || loading">
+          <i class="bi bi-filetype-csv" aria-hidden="true"></i>{{ (exporting ? 'adminAuditEvents.common.exporting' : 'adminAuditEvents.common.exportCsv') | translate }}
+        </button>
+      </ng-container>
+      <ng-container *rouHasPrivilege="'AUDIT_EVENT_PAYLOAD_EXPORT'">
+        <button *ngIf="canExportPayloads" type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="exportCsv(true)" [disabled]="exporting || loading">
+          <i class="bi bi-file-earmark-lock" aria-hidden="true"></i>{{ 'adminAuditEvents.common.exportPayloads' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminAuditEvents"></rou-screen-help>
+
+  <div [hidden]="!!selected">
+  <!-- Stat cards: grand total from the API; outcome counts cover the current page only -->
+  <rou-stat-cards *ngIf="!loading && !hasError && events.length" [stats]="statCards"></rou-stat-cards>
+
+  <!-- Tabs + results count -->
+  <div class="wk-toolbar ae-tabs">
+    <div class="tab-toggle" role="tablist" [attr.aria-label]="'adminAuditEvents.tabs.ariaLabel' | translate">
+      <button *ngFor="let tab of tabs; trackBy: trackTab" type="button" role="tab" class="tab-btn"
+              [class.active]="tab.id === activeTab.id" [attr.aria-selected]="tab.id === activeTab.id" (click)="selectTab(tab)">
+        <i class="bi" [ngClass]="tab.icon" aria-hidden="true"></i><span>{{ tab.labelKey | translate }}</span>
+      </button>
+    </div>
+    <span class="wk-toolbar__count" *ngIf="!loading && !hasError" aria-live="polite">{{ 'adminAuditEvents.table.resultCount' | translate: { count: total } }}</span>
+  </div>
+
+  <app-audit-filter-bar [filter]="filter" [facets]="facets" [disabled]="loading"
+                        (apply)="onApply($event)" (reset)="onReset()"></app-audit-filter-bar>
+
+  <section class="wk-list">
+    <header class="wk-list__head">
+      <h2 class="wk-list__title">{{ activeTab.labelKey | translate }}</h2>
+      <span class="wk-chip wk-chip--brand" *ngIf="!loading && !hasError">{{ total | number }}</span>
+      <button type="button" class="btn btn-outline-secondary btn-sm ae-sort" (click)="toggleSort()" [disabled]="loading || !rows.length"
+              [attr.aria-label]="'adminAuditEvents.table.sortByTime' | translate">
+        <i class="bi" [ngClass]="sortDirection === 'asc' ? 'bi-sort-up' : 'bi-sort-down'" aria-hidden="true"></i>
+        {{ 'adminAuditEvents.table.sortByTime' | translate }}
+      </button>
+    </header>
+    <div class="wk-list__body">
+      <div *ngIf="loading" class="table-skeleton ae-skeleton" role="status" [attr.aria-label]="'adminAuditEvents.common.loading' | translate">
+        <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div>
+      </div>
+
+      <div *ngIf="!loading && hasError" class="app-state app-state--error" role="alert">
+        <div class="app-state__icon"><i class="bi bi-wifi-off" aria-hidden="true"></i></div>
+        <h3>{{ 'adminAuditEvents.error.title' | translate }}</h3>
+        <p>{{ 'adminAuditEvents.error.copy' | translate }}</p>
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="load()">
+          <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>{{ 'adminAuditEvents.common.retry' | translate }}
+        </button>
+      </div>
+
+      <rou-common-table *ngIf="!loading && !hasError" [columns]="columns" [rows]="rows" [isLoading]="loading" [hasError]="false"
+        [emptyMessage]="'adminAuditEvents.empty.title' | translate" [showActionsColumn]="true"
+        [actionsLabel]="'adminShared.buttons.view' | translate" [clickableRows]="true" (rowClick)="openRow($event)">
+        <ng-template #rowActions let-row>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="open(row.event); $event.stopPropagation()"
+                  [attr.aria-label]="'adminShared.buttons.view' | translate">
+            <i class="bi bi-chevron-right wk-dir-icon" aria-hidden="true"></i>
+          </button>
+        </ng-template>
+      </rou-common-table>
+      <rou-table-footer *ngIf="!loading && !hasError && total > 0" [page]="page - 1" [size]="size" [itemCount]="rows.length"
+        [hasMore]="page < totalPages" [totalItems]="total" [loading]="loading" [sizeOptions]="pageSizeOptions"
+        (pageChange)="goToPage($event + 1)" (sizeChange)="onPageSizeChange($event)"></rou-table-footer>
+    </div>
+  </section>
+  </div>
+
+  <app-audit-event-drawer *ngIf="selected" [event]="selected" [canViewPayload]="canViewPayload" (closed)="close()"
+                          (selectEvent)="open($event)" (viewRelated)="showRelated($event)"></app-audit-event-drawer>
+</div>

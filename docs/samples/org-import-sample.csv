@@ -1,0 +1,13 @@
+employee_code,full_name,department_code,position_name,email,phone,manager_employee_code,joined_on,is_head
+E1001,Rajesh Kumar,EXEC,Head,rajesh.kumar@example.com,,,2022-04-01,yes
+E1002,Priya Sharma,TECH,Head,priya.sharma@example.com,,E1001,2022-06-15,yes
+E1003,Arjun Reddy,BACKEND,Lead,arjun.reddy@example.com,,E1002,2023-01-09,yes
+E1004,Sneha Iyer,BACKEND,Member,sneha.iyer@example.com,,E1003,2023-07-03,
+E1005,Karthik Nair,BACKEND,Member,karthik.nair@example.com,,E1003,2024-02-12,
+E1006,Divya Menon,FRONTEND,Lead,divya.menon@example.com,,E1002,2023-03-20,yes
+E1007,Rohit Verma,FRONTEND,Member,rohit.verma@example.com,,E1006,2024-05-06,
+E1008,Anita Desai,SALES,Head,anita.desai@example.com,,E1001,2022-09-01,yes
+E1009,Vikram Singh,SALES,Member,vikram.singh@example.com,,E1008,2023-11-13,
+E1010,Meera Pillai,SALES,Member,meera.pillai@example.com,,E1008,2024-08-26,
+E1011,Suresh Babu,HR,Head,suresh.babu@example.com,,E1001,2022-10-17,yes
+E1012,Lakshmi Rao,HR,Member,lakshmi.rao@example.com,,E1011,2025-01-08,

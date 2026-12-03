@@ -1,0 +1,286 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminConfigSettings.kicker' | translate"
+    [title]="humanTitle || ('adminConfigSettings.list.title' | translate)"
+    [subtitle]="detail?.definition?.description || ''"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <a class="btn btn-outline-secondary d-flex align-items-center gap-2" [routerLink]="['..']">
+        <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminConfigSettings.detail.back' | translate }}
+      </a>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminSettingDetail"></rou-screen-help>
+
+  <app-loading-state *ngIf="loading && !detail"></app-loading-state>
+  <app-empty-state *ngIf="notFound" icon="bi-search" [title]="'adminConfigSettings.detail.notFound' | translate"></app-empty-state>
+  <app-error-state *ngIf="errorMessage" [message]="errorMessage" (retry)="load()"></app-error-state>
+
+  <ng-container *ngIf="detail && def as d">
+    <div *ngIf="pendingRequestId" class="wk-note" role="status">
+      <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+      <strong>{{ 'adminConfigSettings.pending.sentTitle' | translate }}</strong>
+      <span>{{ 'adminConfigSettings.pending.sentBody' | translate }}</span>
+      <a class="sd-link" [routerLink]="['../../change-requests', pendingRequestId]">{{ 'adminConfigSettings.pending.viewRequest' | translate }}</a>
+    </div>
+    <div *ngIf="conflict" class="wk-note wk-note--warning" role="alert">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ 'adminConfigSettings.edit.conflict' | translate }}
+    </div>
+
+    <div *ngIf="pendingAction" class="wk-note sd-action-bar" [class.wk-note--danger]="actionIsDanger" [class.wk-note--warning]="!actionIsDanger"
+      role="alertdialog" aria-live="assertive" tabindex="-1" data-action-bar [attr.aria-label]="actionTitle">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div class="sd-action-bar__body">
+        <strong>{{ actionTitle }}</strong>
+        <span>{{ actionBody }}</span>
+        <label class="form-label mt-2 mb-1" for="sd-action-reason">{{ 'adminShared.fields.reason' | translate }}</label>
+        <textarea id="sd-action-reason" class="form-control" rows="2" [formControl]="actionReason" [maxlength]="actionReasonMax"></textarea>
+        <small class="invalid-feedback d-block" *ngIf="actionReason.touched && actionReason.invalid">
+          {{ 'adminConfigSettings.edit.errors.reasonRequired' | translate }}
+        </small>
+        <div class="wk-actions mt-2">
+          <button type="button" class="btn btn-sm" [ngClass]="actionIsDanger ? 'btn-danger' : 'btn-primary'" (click)="confirmAction()" [disabled]="actionReason.invalid">
+            {{ actionConfirmKey | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelAction()">
+            {{ 'adminShared.buttons.cancel' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <section class="wk-panel">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-sliders" aria-hidden="true"></i> <code class="wk-mono sd-ltr">{{ d.key }}</code></h2>
+        <div class="wk-actions">
+          <app-status-badge [tone]="riskTone(d.risk)" [label]="riskLabel(d.risk)" [icon]="d.risk === 'HIGH' ? 'bi-shield-exclamation' : ''"></app-status-badge>
+          <app-status-badge *ngIf="!d.active" tone="neutral" [label]="'adminConfigSettings.detail.inactive' | translate"></app-status-badge>
+        </div>
+      </div>
+      <dl class="sd-dl">
+        <dt>{{ 'adminConfigSettings.detail.type' | translate }}</dt>
+        <dd>{{ (typeKeys[d.valueType] || '') ? (typeKeys[d.valueType] | translate) : d.valueType }}</dd>
+        <dt>{{ 'adminConfigSettings.detail.category' | translate }}</dt>
+        <dd>{{ d.category }}</dd>
+        <dt *ngIf="d.unit">{{ 'adminConfigSettings.detail.unit' | translate }}</dt>
+        <dd *ngIf="d.unit">{{ d.unit }}</dd>
+        <dt *ngIf="d.ownerService">{{ 'adminConfigSettings.detail.owner' | translate }}</dt>
+        <dd *ngIf="d.ownerService">{{ d.ownerService }}</dd>
+        <dt>{{ 'adminConfigSettings.detail.cityOverridable' | translate }}</dt>
+        <dd>{{ (d.cityOverridable ? 'adminShared.fields.yes' : 'adminShared.fields.no') | translate }}</dd>
+        <dt *ngIf="constraint as c">{{ 'adminConfigSettings.detail.constraint' | translate }}</dt>
+        <dd *ngIf="constraint as c">{{ c.key | translate: c.params }}</dd>
+      </dl>
+      <div *ngIf="isHigh" class="wk-note wk-note--danger mt-3 mb-0" role="note">
+        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+        {{ (isMoney ? 'adminConfigSettings.approval.money' : 'adminConfigSettings.approval.high') | translate }}
+      </div>
+    </section>
+
+    <section class="wk-panel">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title"><i class="bi bi-globe2" aria-hidden="true"></i> {{ 'adminConfigSettings.global.title' | translate }}</h2>
+        <ng-container *rouHasPrivilege="'CONFIG_SETTING_UPDATE'">
+          <button type="button" class="btn btn-primary btn-sm" (click)="startEdit('GLOBAL')" [disabled]="editing || !d.active">
+            {{ 'adminConfigSettings.global.change' | translate }}
+          </button>
+        </ng-container>
+      </div>
+      <div class="sd-value">
+        <ng-container *ngIf="show(detail.effectiveGlobal) as v">
+          <span *ngIf="v.textKey; else gplain">{{ v.textKey | translate }}</span>
+          <ng-template #gplain>
+            <code class="wk-mono sd-ltr">{{ v.text || ('adminShared.fields.none' | translate) }}</code>
+            <span *ngIf="v.text && v.unit" class="wk-hint"> {{ v.unit }}</span>
+          </ng-template>
+        </ng-container>
+        <app-status-badge [tone]="detail.globalValue ? 'info' : 'neutral'"
+          [label]="(detail.globalValue ? 'adminConfigSettings.source.global' : 'adminConfigSettings.source.default') | translate"></app-status-badge>
+      </div>
+      <dl class="sd-dl" *ngIf="detail.globalValue as g">
+        <dt>{{ 'adminConfigSettings.cols.version' | translate }}</dt><dd>{{ g.version }}</dd>
+        <dt>{{ 'adminConfigSettings.cols.setBy' | translate }}</dt><dd>{{ g.setBy || ('adminShared.fields.none' | translate) }}</dd>
+        <dt>{{ 'adminConfigSettings.cols.reason' | translate }}</dt><dd>{{ g.reason || ('adminShared.fields.none' | translate) }}</dd>
+        <dt>{{ 'adminConfigSettings.cols.effectiveFrom' | translate }}</dt>
+        <dd>{{ g.effectiveFrom ? (g.effectiveFrom | rouDate: 'medium') : ('adminShared.fields.none' | translate) }}</dd>
+      </dl>
+      <p class="wk-hint">
+        {{ 'adminConfigSettings.global.default' | translate }}:
+        <code class="wk-mono sd-ltr">{{ d.defaultValue ?? ('adminShared.fields.none' | translate) }}</code>
+      </p>
+      <div *ngIf="globalPending as p" class="wk-note wk-note--warning mt-3 mb-0" role="status">
+        <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+        <strong>{{ 'adminConfigSettings.pending.title' | translate }}</strong>
+        <span *ngIf="p.value !== null">: <code class="wk-mono sd-ltr">{{ p.value }}</code></span>
+        <span *ngIf="p.effectiveFrom"> ({{ 'adminConfigSettings.pending.from' | translate: { date: (p.effectiveFrom | rouDate: 'medium') } }})</span>
+        <a *ngIf="p.changeRequestId" class="sd-link" [routerLink]="['../../change-requests', p.changeRequestId]">
+          {{ 'adminConfigSettings.pending.viewRequest' | translate }}
+        </a>
+      </div>
+    </section>
+
+    <section class="wk-panel" *ngIf="editing">
+      <div class="wk-panel__head">
+        <h2 class="wk-panel__title" tabindex="-1" data-edit-heading><i class="bi bi-pencil-square" aria-hidden="true"></i> {{ 'adminConfigSettings.edit.title' | translate }}</h2>
+      </div>
+      <div *ngIf="isHigh" class="wk-note wk-note--danger" role="alert">
+        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+        {{ 'adminConfigSettings.edit.highWarning' | translate }}
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="sd-form" novalidate>
+        <div class="sd-row">
+          <label class="sd-field">
+            <span class="form-label">{{ 'adminConfigSettings.edit.scope' | translate }}</span>
+            <select class="form-select" formControlName="scope" (change)="applyScopeValidators()">
+              <option value="GLOBAL">{{ 'adminConfigSettings.edit.scopeGlobal' | translate }}</option>
+              <option value="CITY" [disabled]="!d.cityOverridable">{{ 'adminConfigSettings.edit.scopeCity' | translate }}</option>
+            </select>
+          </label>
+          <label class="sd-field" *ngIf="form.controls.scope.value === 'CITY'">
+            <span class="form-label">{{ 'adminConfigSettings.edit.city' | translate }}</span>
+            <rou-searchable-select
+             
+              formControlName="cityCode"
+              [allowOther]="false"
+              [placeholder]="'adminConfigSettings.edit.selectCity' | translate">
+              <rou-ss-option *ngFor="let c of cities" [value]="c.code" [label]="c.code + ' - ' + c.name"></rou-ss-option>
+            </rou-searchable-select>
+            <small class="invalid-feedback d-block" *ngIf="form.controls.cityCode.touched && form.controls.cityCode.invalid">
+              {{ 'adminConfigSettings.edit.errors.city' | translate }}
+            </small>
+          </label>
+        </div>
+
+        <label class="sd-field">
+          <span class="form-label">{{ 'adminConfigSettings.edit.value' | translate }}<ng-container *ngIf="d.unit"> ({{ d.unit }})</ng-container></span>
+          <ng-container [ngSwitch]="d.valueType">
+            <rou-searchable-select *ngSwitchCase="'BOOLEAN'" formControlName="value" [allowOther]="false">
+              <rou-ss-option *ngFor="let o of booleanOptions" [value]="o" [label]="(o === 'true' ? 'adminConfigSettings.value.enabled' : 'adminConfigSettings.value.disabled') | translate"></rou-ss-option>
+            </rou-searchable-select>
+            <rou-searchable-select *ngSwitchCase="'ENUM'" formControlName="value" [allowOther]="false">
+              <rou-ss-option *ngFor="let o of d.enumValues || []" [value]="o" [label]="o"></rou-ss-option>
+            </rou-searchable-select>
+            <textarea *ngSwitchCase="'JSON'" class="form-control sd-json" rows="8" formControlName="value" [maxlength]="valueMax"></textarea>
+            <input *ngSwitchCase="'STRING'" class="form-control" formControlName="value" [maxlength]="valueMax" />
+            <input *ngSwitchDefault class="form-control" formControlName="value" inputmode="decimal" autocomplete="off" />
+          </ng-container>
+          <small class="form-text" *ngIf="constraint as c">{{ c.key | translate: c.params }}</small>
+          <small class="invalid-feedback d-block" *ngIf="valueError() as e">{{ e.key | translate: e.params }}</small>
+        </label>
+
+        <label class="sd-field">
+          <span class="form-label">{{ 'adminShared.fields.reason' | translate }}</span>
+          <textarea class="form-control" rows="2" formControlName="reason" [maxlength]="reasonMax"></textarea>
+          <small class="invalid-feedback d-block" *ngIf="form.controls.reason.touched && form.controls.reason.invalid">
+            {{ 'adminConfigSettings.edit.errors.reasonRequired' | translate }}
+          </small>
+        </label>
+
+        <label class="sd-field">
+          <span class="form-label">{{ 'adminConfigSettings.edit.effectiveFrom' | translate }}</span>
+          <input type="datetime-local" class="form-control" formControlName="effectiveFrom" />
+          <small class="form-text">{{ 'adminConfigSettings.edit.effectiveFromHint' | translate }}</small>
+          <small class="invalid-feedback d-block" *ngIf="effectiveFromInvalid">{{ 'adminConfigSettings.edit.errors.future' | translate }}</small>
+        </label>
+
+        <p *ngIf="formError" class="invalid-feedback d-block mb-0" role="alert">{{ formError }}</p>
+        <div class="wk-actions">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="saving || (form.touched && !canSubmit)">
+            {{ (isHigh ? 'adminConfigSettings.edit.submitForApproval' : 'adminShared.buttons.save') | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelEdit()" [disabled]="saving">
+            {{ 'adminShared.buttons.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="table-surface sd-surface" *ngIf="d.cityOverridable">
+      <div class="table-surface__header">
+        <div class="table-heading"><h2>{{ 'adminConfigSettings.overrides.title' | translate }}</h2></div>
+        <ng-container *rouHasPrivilege="'CONFIG_SETTING_UPDATE'">
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="startEdit('CITY')"
+            [disabled]="editing || !d.active || !availableCities.length">
+            {{ 'adminConfigSettings.overrides.add' | translate }}
+          </button>
+        </ng-container>
+      </div>
+      <div class="table-surface__body">
+        <rou-common-table [columns]="overrideColumns" [rows]="detail.cityOverrides" [isLoading]="loading" [hasError]="false"
+                          [emptyMessage]="'adminConfigSettings.overrides.none' | translate" [showActionsColumn]="true">
+          <ng-template #rowActions let-o>
+            <div class="wk-actions wk-nowrap">
+              <ng-container *rouHasPrivilege="'CONFIG_SETTING_UPDATE'">
+                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="startEdit('CITY', o.cityCode || '')" [disabled]="editing">
+                  {{ 'adminShared.buttons.edit' | translate }}
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'CONFIG_SETTING_OVERRIDE_DELETE'">
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeOverride(o.cityCode || '')">
+                  {{ 'adminConfigSettings.overrides.remove' | translate }}
+                </button>
+              </ng-container>
+            </div>
+          </ng-template>
+        </rou-common-table>
+      </div>
+    </section>
+
+    <section class="table-surface sd-surface">
+      <div class="table-surface__header">
+        <div class="tab-toggle" role="tablist">
+          <button type="button" role="tab" class="tab-btn" [class.active]="tab === 'recent'" [attr.aria-selected]="tab === 'recent'" (click)="selectTab('recent')">
+            {{ 'adminConfigSettings.tabs.recent' | translate }}
+          </button>
+          <button type="button" role="tab" class="tab-btn" [class.active]="tab === 'history'" [attr.aria-selected]="tab === 'history'" (click)="selectTab('history')">
+            {{ 'adminConfigSettings.tabs.history' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="table-surface__body">
+        <div *ngIf="tab === 'history'" class="wk-filters">
+          <div class="wk-filter-row">
+            <label class="wk-field">
+              <span class="wk-field__label">{{ 'adminConfigSettings.history.scope' | translate }}</span>
+              <select class="form-select form-select-sm" [(ngModel)]="historyScope" (ngModelChange)="historyFilterChanged()">
+                <option value="">{{ 'adminShared.fields.all' | translate }}</option>
+                <option value="GLOBAL">{{ 'adminConfigSettings.edit.scopeGlobal' | translate }}</option>
+                <option value="CITY" [disabled]="!d.cityOverridable">{{ 'adminConfigSettings.edit.scopeCity' | translate }}</option>
+              </select>
+            </label>
+            <label class="wk-field" *ngIf="historyScope === 'CITY'">
+              <span class="wk-field__label">{{ 'adminConfigSettings.cols.city' | translate }}</span>
+              <input class="form-control form-control-sm" [(ngModel)]="historyCity" (change)="historyFilterChanged()" maxlength="20" />
+            </label>
+          </div>
+        </div>
+
+        <app-loading-state *ngIf="tab === 'history' && historyLoading"></app-loading-state>
+        <app-error-state *ngIf="tab === 'history' && historyError" [message]="historyError" (retry)="loadHistory()"></app-error-state>
+
+        <ng-container *ngIf="!(tab === 'history' && historyError)">
+          <rou-common-table [columns]="historyColumns" [rows]="changeRows" [isLoading]="tab === 'history' && historyLoading" [hasError]="false"
+                            [emptyMessage]="'adminConfigSettings.history.empty' | translate" [showActionsColumn]="true">
+            <ng-template #rowActions let-h>
+              <div class="wk-actions wk-nowrap">
+                <a *ngIf="h.changeRequestId" class="btn btn-outline-secondary btn-sm" [routerLink]="['../../change-requests', h.changeRequestId]">
+                  {{ 'adminConfigSettings.history.viewRequest' | translate }}
+                </a>
+                <ng-container *rouHasPrivilege="'CONFIG_SETTING_ROLLBACK_CREATE'">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="rollback(h)" [disabled]="!d.active">
+                    {{ 'adminConfigSettings.history.rollback' | translate }}
+                  </button>
+                </ng-container>
+              </div>
+            </ng-template>
+          </rou-common-table>
+          <rou-table-footer *ngIf="tab === 'history'" [page]="historyPage - 1" [size]="historyPageSize" [itemCount]="history.length"
+                            [hasMore]="historyPage * historyPageSize < historyTotal" [totalItems]="historyTotal" [loading]="historyLoading"
+                            [sizeOptions]="historyPageSizes" (pageChange)="onHistoryPage($event + 1)" (sizeChange)="onHistoryPageSize($event)"></rou-table-footer>
+        </ng-container>
+      </div>
+    </section>
+  </ng-container>
+</div>

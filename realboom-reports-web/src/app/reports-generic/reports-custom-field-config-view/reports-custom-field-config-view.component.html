@@ -1,0 +1,77 @@
+<div class="config-card cfv-view shadow-sm">
+    <app-loader *ngIf="isLoading"></app-loader>
+    <div class="d-flex justify-content-between align-items-start report-header">
+        <div>
+            <p class="font-xl text-white weight-regular">{{ 'reports.customFields.viewTitle' | translate }}</p>
+        </div>
+        <i class="bi bi-x-lg close-icon" (click)="cancel()"></i>
+    </div>
+    <hr>
+    <p class="ps-4"> {{ 'reports.customFields.labels.productNameLine' | translate: { name: customfieldsConfig?.productName } }}</p>
+    <div class="mapping-table rounded-4 p-3 dialog-content-scroll">
+        <div *ngFor="let item of CollectionDataSource; let i = index">
+            <div class="collection-block mb-4" *ngFor="let source of FieldsDataSource[i]; let j = index">
+                <div class="row table-row rounded-4 py-3 px-2 align-items-center mb-2">
+                    <div class="col-1">
+                        <div class="index-pill">{{ j + 1 }}</div>
+                    </div>
+                    <div class="col-7">
+                        <div class="chip chip-purple">
+                            <lucide-icon name="Database"></lucide-icon>
+                            {{ item.sourceCollection }}
+                        </div>
+                    </div>
+                </div>
+                <div class="inner-table ms-5">
+                    <div class="row inner-header py-2 px-2 fw-semibold small text-muted">
+                        <label class="font-sm weight-regular text-subheader5 col-2">{{ 'reports.customFields.labels.fieldName' | translate }}</label>
+                        <label class="font-sm weight-regular text-subheader5 col-3">{{ 'reports.customFields.labels.headerName' | translate }}</label>
+                        <label class="font-sm weight-regular text-subheader5 col-2">{{ 'reports.customFields.labels.dataType' | translate }}</label>
+                        <label class="font-sm weight-regular text-subheader5 col-1">{{ 'reports.customFields.labels.sensitive' | translate }}</label>
+                        <label class="font-sm weight-regular text-subheader5 col-1">{{ 'reports.customFields.labels.amountGroup' | translate }}</label>
+                        <label class="font-sm weight-regular text-subheader5 col-1">{{ 'reports.customFields.labels.dateGroup' | translate }}</label>
+                    </div>
+                    <ng-container>
+                        <div class="row inner-row py-2 px-2 mb-1 align-items-center">
+                            <div class="col-2">
+                                <div class="chip chip-green">
+                                    <i class="bi bi-tag"
+                                        style="width: 12px; height: 12px; display: inline-flex; margin-right: 4px;"></i>
+                                    {{ source.key }}
+                                </div>
+                            </div>
+                            <div class="col-3 weight-medium font-md text-title">
+                                {{ source.value }}
+                            </div>
+                            <div class="col-2 weight-medium font-md text-title">
+                                {{ source.dataType }}
+                            </div>
+                            <div class="col-1 weight-medium font-md text-title">
+                                {{ source.sensitive }}
+                            </div>
+                            <div class="col-1 weight-medium font-md text-title">
+                                {{ source.amountGroup }}
+                            </div>
+                            <div class="col-1 weight-medium font-md text-title">
+                                {{ source.dateGroup }}
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr>
+    <div class="dialog-footer ">
+        <div class="d-flex justify-content-between align-items-start p-4">
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel()">
+                <i class="bi bi-x-circle me-1"></i>
+                {{ 'reports.customFields.buttons.cancel' | translate }}
+            </button>
+            <button class="btn btn-primary" type="submit" (click)="edit()" *rouHasPrivilege="privileges.customFieldSave">
+                <i class="bi bi-pen me-1"></i>
+                {{ 'reports.customFields.buttons.edit' | translate }}
+            </button>
+        </div>
+    </div>
+</div>

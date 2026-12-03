@@ -1,0 +1,16 @@
+/**
+ * RealBoom Wallet web -- realboom deployment.
+ * Gateway host copied from Rider_Web's matching environment file. Every API call goes through the
+ * Rider_ApiGateway; the wallet service is reached on its /api/v1/wallet route.
+ */
+export const environment = {
+  production: false,
+  gatewayUrl: 'https://ops-dev.pasupukumkuma.net/api',
+  uamApiUrl: 'https://ops-dev.pasupukumkuma.net/api/v1/uam',
+  walletApiUrl: 'https://ops-dev.pasupukumkuma.net/api/v1/wallet',
+  // Per-deployment branding (app name, logo, tagline) fetched at startup by BrandingService.
+  // Opens the task-based Wallet home as the default landing. Off: users land on their first screen, exactly as before.
+  // The Wallet home screen itself is always reachable at /home.
+  walletHome: true,
+  configFile: 'assets/config/realboom/realboom.json',
+};

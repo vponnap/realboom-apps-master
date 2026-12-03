@@ -1,0 +1,112 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminFranchise.kicker' | translate"
+    [title]="'adminFranchise.payoutApprovals.title' | translate"
+    [subtitle]="'adminFranchise.payoutApprovals.subtitle' | translate"
+    [loading]="loading()"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="load()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <p class="fa-intro">{{ 'adminFranchise.payoutApprovals.shadowNotice' | translate }}</p>
+
+  <app-inline-confirm *ngIf="pending() as p"
+                      [variant]="p.decision === 'REJECT' ? 'danger' : 'warning'"
+                      [title]="(p.decision === 'APPROVE' ? 'adminFranchise.payoutApprovals.approveTitle' : 'adminFranchise.payoutApprovals.rejectTitle') | translate"
+                      [message]="'adminFranchise.payoutApprovals.confirmBody' | translate: { amount: (p.row.amount | franchiseMoney) }"
+                      [confirmLabel]="(p.decision === 'APPROVE' ? 'adminFranchise.payoutApprovals.approve' : 'adminFranchise.payoutApprovals.reject') | translate"
+                      [withReason]="true" [reasonRequired]="false" [maxLength]="noteMax"
+                      [reasonLabel]="'adminFranchise.payoutApprovals.note' | translate"
+                      [busy]="deciding()"
+                      (confirmed)="confirmDecision($event)" (cancelled)="cancelDecision()"></app-inline-confirm>
+
+  <app-loading-state *ngIf="loading() && !hasRows()"></app-loading-state>
+  <app-error-state *ngIf="loadError() && !loading()" [message]="loadError()" (retry)="load()"></app-error-state>
+
+  <div class="table-surface" *ngIf="!loadError()">
+    <div class="table-surface__body">
+    <form class="wk-filters" [formGroup]="filter" (ngSubmit)="applyFilter()">
+      <div class="wk-filter-row">
+        <label class="wk-field">
+          <span class="wk-field__label">{{ 'adminShared.fields.status' | translate }}</span>
+          <rou-searchable-select
+         
+            formControlName="status"
+            [allowOther]="false"
+            [placeholder]="'adminShared.fields.all' | translate">
+            <rou-ss-option *ngFor="let status of statuses" [value]="status" [label]="statusKeys[status] | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </label>
+        <label class="wk-field">
+          <span class="wk-field__label">{{ 'adminFranchise.fields.franchise' | translate }}</span>
+          <app-franchise-picker formControlName="franchiseId" inputId="fa-payout-franchise"
+                                [placeholder]="'adminShared.fields.all' | translate" [ariaLabel]="'adminFranchise.fields.franchise' | translate"></app-franchise-picker>
+        </label>
+        <label class="wk-field">
+          <span class="wk-field__label">{{ 'adminFranchise.fields.partyUserId' | translate }}</span>
+          <input class="form-control" formControlName="partyUserId" />
+        </label>
+        <div class="fa-filter-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="loading()">{{ 'adminShared.buttons.apply' | translate }}</button>
+          <button type="button" class="btn btn-outline-secondary" [disabled]="loading()" (click)="resetFilter()">{{ 'adminShared.buttons.reset' | translate }}</button>
+        </div>
+      </div>
+    </form>
+      <div class="fa-empty" *ngIf="!loading() && !hasRows()">
+        <i class="bi bi-inbox" aria-hidden="true"></i>
+        <strong>{{ 'adminFranchise.payoutApprovals.empty' | translate }}</strong>
+        <p>{{ 'adminFranchise.common.emptyHint' | translate }}</p>
+      </div>
+      <div class="fa-table-wrap" *ngIf="hasRows()">
+        <table class="fa-table">
+          <thead>
+            <tr>
+              <th>{{ 'adminFranchise.fields.requestedOn' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.franchise' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.party' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.partyUserId' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.amount' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.feeGross' | translate }}</th>
+              <th>{{ 'adminFranchise.fields.payable' | translate }}</th>
+              <th>{{ 'adminShared.fields.status' | translate }}</th>
+              <th>{{ 'adminShared.table.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of rows()">
+              <td>{{ row.createdAt | rouDate:'medium' }}</td>
+              <td class="wk-mono">{{ row.franchiseId | franchiseCode }}</td>
+              <td>{{ enumLabel(partyKeys, row.party) }}</td>
+              <td class="wk-mono">{{ row.partyUserId }}</td>
+              <td class="wk-num">{{ row.amount | franchiseMoney }}</td>
+              <td class="wk-num">
+                {{ row.feeGross | franchiseMoney }}
+                <span class="wk-sub" *ngIf="row.feeGst !== null && row.feeGst !== undefined">{{ 'adminFranchise.payoutApprovals.feeParts' | translate: { net: (row.feeNet | franchiseMoney), gst: (row.feeGst | franchiseMoney) } }}</span>
+              </td>
+              <td class="wk-num">{{ row.payable | franchiseMoney }}</td>
+              <td>
+                <app-status-badge [tone]="statusTones[row.status] || 'neutral'" [label]="enumLabel(statusKeys, row.status)"></app-status-badge>
+                <span class="wk-sub" *ngIf="row.decisionNote">{{ row.decisionNote }}</span>
+                <span class="wk-sub" *ngIf="row.decidedAt">{{ row.decidedAt | rouDate:'medium' }}</span>
+              </td>
+              <td>
+                <div class="wk-actions wk-nowrap" *ngIf="canDecide(row)">
+                  <ng-container *rouHasPrivilege="privileges.payoutDecide">
+                    <button type="button" class="btn btn-sm btn-outline-success" (click)="ask(row, 'APPROVE')">{{ 'adminFranchise.payoutApprovals.approve' | translate }}</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="ask(row, 'REJECT')">{{ 'adminFranchise.payoutApprovals.reject' | translate }}</button>
+                  </ng-container>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <app-data-pager [page]="page()" [pageSize]="pageSize()" [total]="total()" [disabled]="loading()"
+                      (pageChange)="goToPage($event)" (pageSizeChange)="changePageSize($event)"></app-data-pager>
+    </div>
+  </div>
+</div>

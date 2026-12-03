@@ -1,0 +1,213 @@
+// JOB NAME: Food Backend
+// ENVIRONMENT: PRODUCTION (branch master; containers realboom-prod-*, network realboom-prod-network,
+//               credentials realboom_prod_* -- see Production/CREDENTIALS.md)
+//
+// food-delivery-platform/backend: the modular-monolith customer API of the food delivery product. It has its own login
+// (not on UAM) and its own data stores: MongoDB (created here, its own container), the shared Redis and the shared Kafka.
+// The image is built by the backend's own Dockerfile (Gradle build, tests and format check run inside it).
+pipeline {
+    agent any
+
+    environment {
+        SPRING_PROFILES_ACTIVE = 'prod'
+        IMAGE_NAME = 'realboom-prod-food-backend-image'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        CONTAINER_NAME = 'realboom-prod-food-backend-container'
+        HOST_PORT = '9123'
+        CONTAINER_PORT = '8080'
+        DOCKER_NETWORK = 'realboom-prod-network'
+        // Per-service resource limits
+        MEM_LIMIT = '768m'
+        CPU_LIMIT = '0.5'
+        // JVM flags: the backend's Dockerfile starts "java -jar" with the JVM defaults, so cap the heap here.
+        JAVA_TOOL_OPTIONS = '-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError'
+
+        // Own MongoDB for this product (a separate container and volume from every other service).
+        MONGO_CONTAINER_NAME = 'realboom-prod-food-mongo'
+        MONGO_DB_NAME = 'food_delivery'
+        // Shared Redis and Kafka of the realboom platform (created by the other pipelines; ensured below).
+        REDIS_CONTAINER_NAME = 'realboom-prod-redis'
+        REDIS_HOST_PORT = '6579'
+        KAFKA_CONTAINER_NAME = 'realboom-prod-kafka'
+
+        // Signs this product's own access and refresh tokens. Not the platform JWT secret: this API does not use UAM.
+        FOOD_JWT_SECRET = credentials('realboom_prod_food_jwt_secret')
+        // Razorpay (live) -- same account as the Payment and Train services.
+        RAZORPAY_KEY_ID = credentials('realboom_prod_razorpay_key_id')
+        RAZORPAY_KEY_SECRET = credentials('realboom_prod_razorpay_key_secret')
+        RAZORPAY_WEBHOOK_SECRET = credentials('realboom_prod_razorpay_webhook_secret')
+
+        // Browser origin(s) of the food admin web (comma separated); the API's CORS check accepts only these. The portal's own
+        // origin comes first: the admin runs inside Rider_Web (ops.pasupukumkuma.net) and its calls are same-origin through /api/v1/food/ (the backend serves that prefix itself).
+        ALLOWED_ORIGIN_PATTERNS = 'https://ops.pasupukumkuma.net,http://35.154.15.238:8107'
+        // Public ORIGIN of the site the API is reached through; the backend adds its own /api/v1/food prefix to the image links it hands out.
+        UPLOAD_PUBLIC_BASE_URL = 'https://ops.pasupukumkuma.net'
+    }
+
+    stages {
+        stage('Sparse Checkout') {
+            steps {
+                cleanWs()
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/Rajasekhara018/realboom-apps.git',
+                        credentialsId: 'github-token'
+                    ]],
+                    extensions: [[
+                        $class: 'SparseCheckoutPaths',
+                        sparseCheckoutPaths: [[path: 'food-delivery-platform/backend']]
+                    ]]
+                ])
+            }
+        }
+
+        // Compiles, runs the unit tests and the Spotless format check inside the image build (gradle build), like mvn verify did.
+        stage('Docker Build') {
+            steps {
+                dir('food-delivery-platform/backend') {
+                    sh """
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    """
+                }
+            }
+        }
+
+        // Trivy image scan: REPORT ONLY (never fails the build). To block on CRITICAL findings, add --exit-code 1 to the trivy command (after the first reports stay clean).
+        stage('Security Scan (Trivy)') {
+            steps {
+                sh '''
+                    if ! command -v trivy >/dev/null 2>&1; then
+                        echo "trivy is not installed on this agent: skipping the scan (see docs: install once on the Jenkins server)"
+                        exit 0
+                    fi
+                    trivy image --no-progress --timeout 10m --severity HIGH,CRITICAL --ignore-unfixed \
+                        --format table --output trivy-report.txt "$IMAGE_NAME:$IMAGE_TAG" || true
+                    cat trivy-report.txt || true
+                    # Source scan: vulnerable libraries (Gradle/npm lockfiles) and passwords/keys committed by mistake
+                    trivy fs --no-progress --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed                         --skip-dirs node_modules,.git,build,.gradle --format table --output trivy-fs-report.txt . || true
+                    cat trivy-fs-report.txt || true
+                '''
+            }
+            post { always { archiveArtifacts artifacts: 'trivy-*report.txt', allowEmptyArchive: true } }
+        }
+
+        // MongoDB for the food product. Idempotent: starts a stopped container, creates it (with its own volume) when missing.
+        stage('Ensure MongoDB') {
+            steps {
+                sh """
+                    docker network create ${DOCKER_NETWORK} || true
+
+                    docker start ${MONGO_CONTAINER_NAME} >/dev/null 2>&1 || true
+
+                    if [ -z "\$(docker ps -aq -f name=^${MONGO_CONTAINER_NAME}\$)" ]; then
+                        docker run -d \
+                            --name ${MONGO_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            --restart unless-stopped \
+                            --memory=512m --memory-swap=512m \
+                            -v realboom_prod_food_mongo_data:/data/db \
+                            mongo:8.0
+                    fi
+
+                    # Wait until it answers; fail with its logs instead of carrying on against a dead container
+                    for i in \$(seq 1 30); do
+                        docker exec ${MONGO_CONTAINER_NAME} mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' 2>/dev/null | grep -q 1 && break
+                        sleep 2
+                    done
+                    if ! docker exec ${MONGO_CONTAINER_NAME} mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' 2>/dev/null | grep -q 1; then
+                        echo "MongoDB is not ready after 60s" >&2
+                        docker logs --tail 50 ${MONGO_CONTAINER_NAME} >&2 || true
+                        exit 1
+                    fi
+                """
+            }
+        }
+
+        // Dedicated cache Redis for the realboom microservices (shared). Idempotent.
+        stage('Ensure Redis') {
+            steps {
+                sh """
+                    if [ -z "\$(docker ps -q -f name=^${REDIS_CONTAINER_NAME}\$)" ]; then
+                        docker rm -f ${REDIS_CONTAINER_NAME} || true
+                        docker run -d \
+                            --name ${REDIS_CONTAINER_NAME} \
+                            --network ${DOCKER_NETWORK} \
+                            -p ${REDIS_HOST_PORT}:6379 \
+                            --restart unless-stopped \
+                            redis:7 || docker start ${REDIS_CONTAINER_NAME}
+                    fi
+                """
+            }
+        }
+
+        // The shared Kafka is created by the NMS pipeline; this job needs it running (the backend publishes and consumes events).
+        stage('Check Kafka') {
+            steps {
+                sh """
+                    docker start ${KAFKA_CONTAINER_NAME} >/dev/null 2>&1 || true
+                    if [ -z "\$(docker ps -q -f name=^${KAFKA_CONTAINER_NAME}\$)" ]; then
+                        echo "ERROR: ${KAFKA_CONTAINER_NAME} is not running. Deploy it first (the NMS pipeline creates it)." >&2
+                        exit 1
+                    fi
+                """
+            }
+        }
+
+        // Spring maps each SPRING_* / APP_* variable onto the matching property, so the prod profile's defaults are overridden here
+        // without a code change. The credentials are passed as shell variables (\$NAME) so Jenkins masks them in the log.
+        stage('Run Docker Container') {
+            steps {
+                sh """
+                    docker rm -f ${CONTAINER_NAME} || true
+
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --network ${DOCKER_NETWORK} \
+                        -p ${HOST_PORT}:${CONTAINER_PORT} \
+                        --memory=${MEM_LIMIT} --memory-swap=${MEM_LIMIT} \
+                        --cpus=${CPU_LIMIT} \
+                        --restart unless-stopped \
+                        -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE} \
+                        -e JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS}" \
+                        -e SPRING_DATA_MONGODB_URI=mongodb://${MONGO_CONTAINER_NAME}:27017/${MONGO_DB_NAME} \
+                        -e SPRING_DATA_REDIS_HOST=${REDIS_CONTAINER_NAME} \
+                        -e SPRING_KAFKA_BOOTSTRAP_SERVERS=${KAFKA_CONTAINER_NAME}:9092 \
+                        -e APP_JWT_SECRET="\$FOOD_JWT_SECRET" \
+                        -e APP_SECURITY_ALLOWED_ORIGIN_PATTERNS="${ALLOWED_ORIGIN_PATTERNS}" \
+                        -e APP_UPLOAD_PUBLIC_BASE_URL="${UPLOAD_PUBLIC_BASE_URL}" \
+                        -e RAZORPAY_KEY_ID="\$RAZORPAY_KEY_ID" \
+                        -e RAZORPAY_KEY_SECRET="\$RAZORPAY_KEY_SECRET" \
+                        -e RAZORPAY_WEBHOOK_SECRET="\$RAZORPAY_WEBHOOK_SECRET" \
+                        ${IMAGE_NAME}:${IMAGE_TAG}
+                """
+            }
+        }
+
+        // Fails the job (with the container's log) when the API does not report UP within 90 seconds.
+        stage('Health Check') {
+            steps {
+                sh """
+                    for i in \$(seq 1 45); do
+                        if docker exec ${CONTAINER_NAME} wget -q -O - http://127.0.0.1:${CONTAINER_PORT}/actuator/health 2>/dev/null | grep -q '"UP"'; then
+                            echo "${CONTAINER_NAME} is UP"
+                            exit 0
+                        fi
+                        sleep 2
+                    done
+                    echo "${CONTAINER_NAME} did not become healthy in 90s" >&2
+                    docker logs --tail 80 ${CONTAINER_NAME} >&2 || true
+                    exit 1
+                """
+            }
+        }
+
+        stage('Cleanup Old Images') {
+            steps {
+                // Removes unused images (running containers' images are kept)
+                sh 'docker image prune -af --filter "until=24h" || true'
+            }
+        }
+    }
+}

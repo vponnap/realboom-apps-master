@@ -1,0 +1,86 @@
+// Receipt Detail Page Styles
+// Primary: #003580 | Accent: #FF6600 | Font: Outfit, Poppins
+
+.receipt-detail-page {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.receipt-section-title {
+  font-weight: 700;
+  color: var(--edu-ink);
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.receipt-section-note {
+  font-size: 0.8rem;
+  color: var(--edu-muted);
+  margin: 0.4rem 0 0.75rem;
+}
+
+.font-mono {
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+}
+
+// ── Header info fields (mirrors Items' item-detail-dialog convention) ────────
+.detail-section {
+  background: var(--theme-soft-surface);
+  border: 1px solid var(--workspace-border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .field-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--edu-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+
+  .field-value {
+    font-size: 0.85rem;
+    color: var(--edu-ink);
+    font-weight: 500;
+  }
+}
+
+// ── Workflow toolbar ─────────────────────────────────────────────────────────
+.workflow-toolbar {
+  padding: 1rem 1.25rem;
+}
+
+// ── Add-line panel ────────────────────────────────────────────────────────────
+.add-line-panel {
+  animation: receipt-panel-in 0.15s ease;
+}
+
+@keyframes receipt-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// ── Line flags ─────────────────────────────────────────────────────────────
+.line-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  margin-right: 0.25rem;
+  background: var(--theme-highlight-soft);
+  color: #003580;
+  font-size: 0.8rem;
+
+  &--danger {
+    background: var(--danger-soft);
+    color: var(--danger-text);
+  }
+}

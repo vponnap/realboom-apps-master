@@ -1,0 +1,111 @@
+<section class="interests">
+  <rou-page-header
+    [kicker]="'customerApp.nav.items.interests' | translate"
+    [title]="'customerApp.interests.title' | translate"
+    [subtitle]="'customerApp.interests.subtitle' | translate"
+    [loading]="loading">
+  </rou-page-header>
+  <rou-screen-help screen="interests"></rou-screen-help>
+
+  <div class="interests-bar">
+    <div class="interests-tabs" role="tablist">
+      <button *ngFor="let d of directions" type="button" role="tab" class="interests-tab" [class.active]="direction === d && !agentView"
+        [attr.aria-selected]="direction === d && !agentView" (click)="setDirection(d)">
+        {{ 'customerApp.interests.tabs.' + d | translate }}
+      </button>
+      <button *ngIf="engagement.agentLed()" type="button" role="tab" class="interests-tab" [class.active]="agentView"
+        [attr.aria-selected]="agentView" (click)="showAgentRequests()" data-testid="agent-tab">
+        {{ 'customerApp.agent.tab' | translate }}
+      </button>
+    </div>
+    <div class="interests-filter" *ngIf="!agentView">
+      <label for="interest-status">{{ 'customerApp.interests.filter' | translate }}</label>
+      <rou-searchable-select
+       
+        inputId="interest-status"
+        [ngModel]="status"
+        (ngModelChange)="setStatus($event)"
+        [allowOther]="false">
+        <rou-ss-option *ngFor="let s of statusFilters" [value]="s" [label]="(s ? statusKey(s) : 'customerApp.interests.allStatuses') | translate"></rou-ss-option>
+      </rou-searchable-select>
+    </div>
+  </div>
+
+  <div class="cu-alert" *ngIf="failed && !loading" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span>{{ 'customerApp.interests.errors.load' | translate }}</span>
+    <button type="button" class="cu-alert__btn" (click)="load()">{{ 'customerApp.interests.retry' | translate }}</button>
+  </div>
+
+  <ul class="interests-list" *ngIf="loading && (agentView ? agentItems.length === 0 : items.length === 0)" aria-hidden="true">
+    <li class="cu-skel-row" *ngFor="let n of [1, 2, 3, 4]"><span class="cu-skel cu-skel--avatar"></span><span style="flex: 1; display: grid; gap: 0.5rem"><span class="cu-skel"></span><span class="cu-skel cu-skel--short"></span></span></li>
+  </ul>
+  <div class="cu-empty" *ngIf="!agentView && !loading && !failed && items.length === 0">
+    <span class="cu-empty__icon"><i class="bi bi-heart" aria-hidden="true"></i></span>
+    <p>{{ 'customerApp.interests.empty.' + direction | translate }}</p>
+    <a class="btn-primary" routerLink="/search" data-testid="empty-action">{{ 'customerApp.emptyActions.browse' | translate }}</a>
+  </div>
+
+  <div class="cu-empty" *ngIf="agentView && !loading && !failed && agentItems.length === 0" data-testid="agent-empty">
+    <span class="cu-empty__icon"><i class="bi bi-heart" aria-hidden="true"></i></span>
+    <p>{{ 'customerApp.agent.empty' | translate }}</p>
+    <a class="btn-primary" routerLink="/search">{{ 'customerApp.emptyActions.browse' | translate }}</a>
+  </div>
+
+  <ul class="interests-list" *ngIf="agentView && agentItems.length > 0" data-testid="agent-list">
+    <li class="interest" *ngFor="let request of agentItems">
+      <a class="interest__photo" [routerLink]="['/members', request.profileId]" [attr.aria-label]="request.fullName">
+        <app-profile-photo [profileId]="request.profileId" [photoId]="request.primaryPhotoId" [alt]="request.fullName"></app-profile-photo>
+      </a>
+      <div class="interest__body">
+        <a class="interest__name" [routerLink]="['/members', request.profileId]">{{ request.fullName }}</a>
+        <span class="interest__when">{{ request.createdAt | date: 'mediumDate' }}</span>
+        <span class="interest__status" [ngClass]="'interest__status--' + agentTones[request.status]">{{ agentStatusKey(request.status) | translate }}</span>
+        <span class="interest__when" *ngIf="request.status === 'MEETING' && request.meetingAt">
+          {{ (request.meetingVenue ? 'customerApp.agent.meeting' : 'customerApp.agent.meetingNoVenue') | translate: { date: (request.meetingAt | date: 'medium'), venue: request.meetingVenue } }}
+        </span>
+      </div>
+      <div class="interest__actions">
+        <span class="interest__when" *ngIf="!canWithdraw(request) && request.status !== 'MARRIED' && request.status !== 'CLOSED'" data-testid="agent-cancel-hint">{{ 'customerApp.agent.contactToCancel' | translate }}</span>
+        <button type="button" class="btn-secondary" *ngIf="canWithdraw(request)" [disabled]="actingId === request.id" (click)="withdrawRequest(request)" data-testid="agent-withdraw">{{ 'customerApp.interests.actions.withdraw' | translate }}</button>
+        <a class="btn-secondary" [routerLink]="['/members', request.profileId]">{{ 'customerApp.interests.actions.view' | translate }}</a>
+      </div>
+    </li>
+  </ul>
+
+  <ul class="interests-list" *ngIf="!agentView && items.length > 0">
+    <li class="interest" *ngFor="let interest of items">
+      <a class="interest__photo" [routerLink]="['/members', other(interest).profileId]" [attr.aria-label]="other(interest).fullName">
+        <app-profile-photo [profileId]="other(interest).profileId" [photoId]="other(interest).photoId" [alt]="other(interest).fullName"></app-profile-photo>
+      </a>
+      <div class="interest__body">
+        <a class="interest__name" [routerLink]="['/members', other(interest).profileId]">{{ other(interest).fullName }}</a>
+        <span class="interest__when">{{ interest.createdAt | date: 'mediumDate' }}</span>
+        <span class="interest__status" [ngClass]="'interest__status--' + tones[interest.status]">{{ statusKey(interest.status) | translate }}</span>
+      </div>
+      <div class="interest__actions">
+        <ng-container *ngIf="interest.status === 'PENDING'">
+          <ng-container *ngIf="direction === 'received'; else sentActions">
+            <button type="button" class="btn-secondary" [disabled]="actingId === interest.id" (click)="decline(interest)">{{ 'customerApp.interests.actions.decline' | translate }}</button>
+            <button type="button" class="btn-primary" [disabled]="actingId === interest.id" (click)="accept(interest)">{{ 'customerApp.interests.actions.accept' | translate }}</button>
+          </ng-container>
+          <ng-template #sentActions>
+            <button type="button" class="btn-secondary" [disabled]="actingId === interest.id" (click)="withdraw(interest)">{{ 'customerApp.interests.actions.withdraw' | translate }}</button>
+          </ng-template>
+        </ng-container>
+        <a class="btn-primary" *ngIf="interest.messagingAllowed && engagement.policy().chatAllowed" [routerLink]="['/messages']" [queryParams]="{ with: other(interest).profileId }">{{ 'customerApp.interests.actions.message' | translate }}</a>
+        <a class="btn-secondary" *ngIf="interest.status !== 'PENDING'" [routerLink]="['/members', other(interest).profileId]">{{ 'customerApp.interests.actions.view' | translate }}</a>
+      </div>
+    </li>
+  </ul>
+
+  <nav class="cu-pager" *ngIf="!agentView && items.length > 0 && (page > 0 || hasMore)" [attr.aria-label]="'customerApp.interests.pager' | translate">
+    <button type="button" class="btn-secondary" [disabled]="page === 0 || loading" (click)="goTo(page - 1)">
+      <i class="bi bi-chevron-left flip-rtl" aria-hidden="true"></i> {{ 'customerApp.interests.previous' | translate }}
+    </button>
+    <span>{{ 'customerApp.interests.pageOf' | translate: { page: page + 1, total: total } }}</span>
+    <button type="button" class="btn-secondary" [disabled]="!hasMore || loading" (click)="goTo(page + 1)">
+      {{ 'customerApp.interests.next' | translate }} <i class="bi bi-chevron-right flip-rtl" aria-hidden="true"></i>
+    </button>
+  </nav>
+</section>

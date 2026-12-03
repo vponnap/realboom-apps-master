@@ -1,0 +1,7 @@
+@use '../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+.table-surface__header { padding-block-end: 0.5rem; }
+
+.customer-search { min-width: 16rem; }

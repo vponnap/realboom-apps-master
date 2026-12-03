@@ -1,0 +1,1408 @@
+{
+  "walletApp": {
+    "app": {
+      "title": "{{appName}} Wallet"
+    },
+    "login": {
+      "title": "Sign in",
+      "errors": {
+        "loginFailed": "Sign-in failed. Check your username and password and try again.",
+        "accessDenied": "This portal is for {{appName}} agents and administrators. Your account does not have access to it.",
+        "passwordChangeRequired": "You need to change your password before you can sign in. Change it in the main {{appName}} portal, then sign in here again.",
+        "sessionExpired": "Your session has expired. Please sign in again."
+      },
+      "ariaLabel": "Sign in to {{appName}} Wallet",
+      "subtitle": "Sign in to manage wallets, credits and earnings.",
+      "logoAlt": "{{appName}} logo",
+      "form": {
+        "username": {
+          "label": "Username",
+          "placeholder": "Enter your username",
+          "required": "Username is required."
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Enter your password",
+          "required": "Password is required.",
+          "show": "Show password",
+          "hide": "Hide password"
+        },
+        "totp": {
+          "label": "Authentication code",
+          "invalid": "Enter the {{count}}-digit code from your authenticator app."
+        }
+      },
+      "mfa": {
+        "title": "Two-step verification",
+        "description": "Enter the code shown in your authenticator app to finish signing in."
+      },
+      "actions": {
+        "signIn": "Sign in",
+        "signingIn": "Signing in...",
+        "verify": "Verify and sign in",
+        "back": "Back to sign in"
+      }
+    },
+    "idleTimeout": {
+      "warningTitle": "Are you still there?",
+      "warningMessage": "You have been inactive. You will be logged out in {{seconds}} seconds.",
+      "stayActive": "Stay signed in",
+      "logout": "Log out",
+      "expiredTitle": "Session timed out",
+      "expiredMessage": "You were signed out because of inactivity. Please log in again.",
+      "loginAgain": "Log in again"
+    },
+    "language": {
+      "label": "Language",
+      "change": "Change language"
+    },
+    "shared": {
+      "toastHost": {
+        "dismiss": "Dismiss"
+      },
+      "appDialog": {
+        "defaultConfirm": "OK",
+        "defaultCancel": "Cancel",
+        "defaultLoading": "Working...",
+        "fieldRequired": "{{label}} is required",
+        "invalidNumber": "{{label}} must be a valid number",
+        "min": "{{label}} must be at least {{min}}",
+        "max": "{{label}} must be {{max}} or less"
+      },
+      "commonTable": {
+        "noRecords": "No records found.",
+        "loadFailed": "Failed to load data.",
+        "actions": "Actions",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "tableFooter": {
+        "noResults": "No results",
+        "showing": "Showing",
+        "of": "of",
+        "rows": "Rows",
+        "firstPage": "First page",
+        "previousPage": "Previous page",
+        "nextPage": "Next page"
+      },
+      "phoneNumberInput": {
+        "label": "Phone number",
+        "placeholder": "10-digit mobile number",
+        "required": "{{label}} is required.",
+        "invalid": "Enter a valid 10-digit Indian mobile number."
+      }
+    },
+    "nav": {
+      "sections": {
+        "access": "Wallet · Step 1 · Access",
+        "configuration": "Wallet · Step 2 · Configuration",
+        "operations": "Wallet · Step 3 · Daily operations"
+      },
+      "items": {
+        "agentWallet": "My wallet",
+        "agentLoad": "Load credits",
+        "agentCustomers": "My customers",
+        "agentEarnings": "Earnings",
+        "adminOverview": "Overview",
+        "adminUsers": "User wallets",
+        "adminAgents": "Agents",
+        "adminJournals": "Journals",
+        "adminSystemAccounts": "System accounts",
+        "adminReports": "Reports",
+        "adminReconciliation": "Reconciliation",
+        "agentTeam": "Share with my team",
+        "agentTeamMovement": "Team money movement"
+      }
+    },
+    "shell": {
+      "skipToContent": "Skip to main content",
+      "sidebar": {
+        "ariaLabel": "{{appName}} Wallet navigation",
+        "collapse": "Collapse menu",
+        "expand": "Expand menu",
+        "close": "Close menu"
+      },
+      "header": {
+        "openMenu": "Open menu",
+        "themeToDark": "Switch to dark mode",
+        "themeToLight": "Switch to light mode",
+        "logout": "Log out"
+      },
+      "logoutConfirm": {
+        "title": "Log out?",
+        "message": "You will be signed out of {{appName}} Wallet."
+      }
+    }
+  },
+  "walletAdminShared": {
+    "buttons": {
+      "apply": "Apply",
+      "back": "Back",
+      "backToList": "Back to list",
+      "cancel": "Cancel",
+      "close": "Close",
+      "confirm": "Confirm",
+      "copy": "Copy",
+      "edit": "Edit",
+      "refresh": "Refresh",
+      "reset": "Reset",
+      "retry": "Retry",
+      "save": "Save"
+    },
+    "errors": {
+      "badRequest": "The request could not be processed. Check the details and try again.",
+      "conflict": "This item was changed or already processed. Refresh and try again.",
+      "forbidden": "You do not have permission to do this.",
+      "network": "Cannot reach the server. Check your connection and try again.",
+      "notFound": "The requested item was not found.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "server": "The service had an unexpected error. Try again shortly.",
+      "unauthorized": "Your session is not accepted by this service. Sign in again.",
+      "unavailable": "The service is temporarily unavailable. Try again shortly.",
+      "unknown": "Something went wrong. Try again.",
+      "validation": "Some fields are invalid. Fix them and try again."
+    },
+    "fields": {
+      "all": "All",
+      "from": "From",
+      "no": "No",
+      "none": "—",
+      "reason": "Reason",
+      "status": "Status",
+      "to": "To",
+      "yes": "Yes"
+    },
+    "pageHeader": {
+      "lastUpdated": "Last updated {{time}}",
+      "loading": "Loading…"
+    },
+    "states": {
+      "empty": "Nothing to show",
+      "error": "Something went wrong",
+      "errorBody": "Check your connection and retry.",
+      "loading": "Loading…"
+    },
+    "table": {
+      "actions": "Actions",
+      "next": "Next page",
+      "page": "Page {{page}} of {{pages}}",
+      "perPage": "Per page",
+      "previous": "Previous page",
+      "showing": "Showing {{start}}–{{end}} of {{total}}"
+    },
+    "toast": {
+      "copied": "{{label}} copied",
+      "copyFailed": "Could not copy {{label}}"
+    },
+    "validation": {
+      "dateOrder": "“To” must be on or after “From”",
+      "pattern": "{{field}} has an invalid format",
+      "required": "{{field}} is required"
+    }
+  },
+  "adminWallet": {
+    "kicker": "Wallet",
+    "nav": {
+      "label": "Wallet sections",
+      "users": "User wallets",
+      "agents": "Agents",
+      "journals": "Journals",
+      "systemAccounts": "System accounts",
+      "reports": "Reports",
+      "reconciliation": "Reconciliation",
+      "teamMovement": "Team money movement"
+    },
+    "filters": {
+      "title": "Filters"
+    },
+    "fields": {
+      "account": "Account",
+      "accountNo": "Account no.",
+      "accountType": "Account type",
+      "accountsChecked": "Accounts checked",
+      "active": "Active",
+      "actual": "Actual",
+      "agent": "Agent",
+      "agentId": "Agent user ID",
+      "amount": "Amount",
+      "app": "App",
+      "appCodeHint": "UAM application code in capitals, e.g. MATRIMONY.",
+      "balance": "Balance",
+      "balanceAfter": "Balance after",
+      "commission": "Commission",
+      "consumed": "Consumed",
+      "consumingApp": "Consuming app",
+      "correlationId": "Correlation ID",
+      "counterparty": "Counterparty",
+      "createdAt": "Created",
+      "credit": "Credit",
+      "creditLimit": "Credit limit",
+      "customer": "Customer",
+      "customerId": "Customer user ID",
+      "debit": "Debit",
+      "description": "Description",
+      "direction": "Direction",
+      "displayName": "Display name",
+      "effective": "Effective",
+      "effectiveFrom": "Effective from",
+      "effectiveTo": "Effective to",
+      "endedAt": "Ended",
+      "expected": "Expected",
+      "expired": "Expired",
+      "finishedAt": "Finished",
+      "floatBalance": "Float balance",
+      "idempotencyKey": "Idempotency key",
+      "initiatedBy": "Initiated by",
+      "issued": "Issued",
+      "journalId": "Journal ID",
+      "journalType": "Journal type",
+      "kind": "Kind",
+      "linkedAt": "Linked",
+      "lotId": "Lot ID",
+      "maxPerEvent": "Max per event",
+      "mismatches": "Mismatches",
+      "newAgentId": "New agent user ID",
+      "normalSide": "Normal side",
+      "originalAmount": "Original amount",
+      "owner": "Owner",
+      "pickApp": "Choose an app",
+      "postedAt": "Posted",
+      "purchased": "Purchased",
+      "rateType": "Rate type",
+      "reasonHint": "Recorded in the journal and the audit trail.",
+      "reference": "Reference",
+      "refunded": "Refunded",
+      "remainingAmount": "Remaining",
+      "runId": "Run ID",
+      "source": "Source",
+      "sourceAgent": "Source agent",
+      "sourceApp": "Source app",
+      "sourceType": "Source type",
+      "startedAt": "Started",
+      "subject": "Subject user",
+      "trigger": "Trigger",
+      "updatedAt": "Updated",
+      "updatedBy": "Updated by",
+      "user": "User",
+      "userId": "User ID",
+      "value": "Value"
+    },
+    "validation": {
+      "amount": "Enter an amount with up to 2 decimals, e.g. 100 or 99.50.",
+      "positive": "The amount must be greater than zero.",
+      "percentRange": "A percentage must be between 0 and 100."
+    },
+    "errors": {
+      "INSUFFICIENT_BALANCE": "The account does not have enough credits for this.",
+      "ACCOUNT_FROZEN": "The account is frozen. Unfreeze it before moving credits.",
+      "APP_NOT_ENABLED": "This app is not enabled for the wallet, or may not issue or consume credits.",
+      "APP_NOT_GRANTED": "The user does not have access to this app.",
+      "IDEMPOTENCY_KEY_REQUIRED": "The request was sent without its safety key. Try again.",
+      "IDEMPOTENCY_CONFLICT": "This submission was already used with different details. Close the form and start again.",
+      "HOLD_NOT_OPEN": "The hold is no longer open.",
+      "LIMIT_EXCEEDED": "The amount is above the allowed limit.",
+      "CUSTOMER_NOT_FOUND": "No customer was found with this user ID.",
+      "PURCHASE_DISABLED": "Buying credits is not enabled.",
+      "PERIOD_CLOSED": "This posting belongs to a closed period and can no longer be reversed. Use a new adjustment instead.",
+      "FOUR_EYES_REQUIRED": "A different administrator must resolve a dispute you raised when money moves.",
+      "TREASURY_EXHAUSTED": "The organization's budget for this app is too small for this grant. Ask for the budget to be increased."
+    },
+    "enums": {
+      "accountType": {
+        "CUSTOMER_WALLET": "Customer wallet",
+        "CUSTOMER_HELD": "Customer held",
+        "AGENT_FLOAT": "Agent float",
+        "AGENT_EARNINGS": "Agent earnings",
+        "SYS_ISSUANCE": "Issuance",
+        "SYS_PURCHASE_CLEARING": "Purchase clearing",
+        "SYS_APP_REVENUE": "App revenue",
+        "SYS_COMMISSION_EXPENSE": "Commission expense",
+        "SYS_EXPIRED": "Expired credits",
+        "SYS_ADJUSTMENT": "Adjustments",
+        "COLLECTOR_CASH": "Cash in hand",
+        "SYS_CASH_RECEIVED": "Cash received",
+        "SYS_WRITE_OFF": "Cash written off"
+      },
+      "ownerType": {
+        "CUSTOMER": "Customer",
+        "AGENT": "Agent",
+        "SYSTEM": "System"
+      },
+      "direction": {
+        "CREDIT": "Credit",
+        "DEBIT": "Debit"
+      },
+      "journalType": {
+        "AGENT_LOAD": "Agent load",
+        "ADMIN_GRANT": "Admin grant",
+        "PURCHASE": "Purchase",
+        "CONSUME": "Consumption",
+        "HOLD": "Hold",
+        "HOLD_CAPTURE": "Hold capture",
+        "HOLD_RELEASE": "Hold release",
+        "REFUND": "Refund",
+        "AGENT_FLOAT_TOPUP": "Agent float top-up",
+        "AGENT_COMMISSION": "Agent commission",
+        "ADJUSTMENT": "Adjustment",
+        "REVERSAL": "Reversal",
+        "MEMBER_TRANSFER": "Shared with team",
+        "OFFLINE_COLLECTION": "Cash collected",
+        "OFFLINE_SETTLEMENT": "Cash handed over",
+        "WRITE_OFF": "Cash written off",
+        "RIDE_SETTLEMENT": "Ride payment"
+      },
+      "journalStatus": {
+        "POSTED": "Posted",
+        "REVERSED": "Reversed"
+      },
+      "accountStatus": {
+        "ACTIVE": "Active",
+        "FROZEN": "Frozen",
+        "CLOSED": "Closed"
+      },
+      "linkStatus": {
+        "ACTIVE": "Active",
+        "ENDED": "Ended"
+      },
+      "linkSource": {
+        "MATRIMONY_REFERRAL": "Matrimony referral",
+        "AGENT_CREATED_CUSTOMER": "Created by agent",
+        "AGENT_LOAD": "Agent load",
+        "ADMIN": "Admin"
+      },
+      "reconStatus": {
+        "RUNNING": "Running",
+        "PASSED": "Passed",
+        "FAILED": "Failed"
+      }
+    },
+    "actions": {
+      "review": "Review",
+      "grant": {
+        "title": "Grant credits",
+        "confirm": "Grant {{amount}} credits in {{app}} to user {{user}}?",
+        "submit": "Grant credits",
+        "success": "Credits granted.",
+        "error": "Could not grant the credits."
+      },
+      "adjust": {
+        "title": "Adjust balance",
+        "pickAccount": "Choose an account",
+        "increase": "Increase",
+        "decrease": "Decrease",
+        "directionHint": "Increase adds credits to the holder's balance; decrease takes them away.",
+        "confirm": "{{direction}} the balance of account {{account}} by {{amount}} credits (app {{app}})?",
+        "submit": "Post adjustment",
+        "success": "Adjustment posted.",
+        "error": "Could not post the adjustment."
+      },
+      "topup": {
+        "title": "Top up float",
+        "confirm": "Add {{amount}} credits to the float of agent {{user}} (app {{app}})?",
+        "submit": "Top up",
+        "success": "Float topped up.",
+        "error": "Could not top up the float."
+      },
+      "creditLimit": {
+        "title": "Set credit limit",
+        "hint": "How far the agent's float may go below zero. 0 means prepaid only.",
+        "confirm": "Set the credit limit of agent {{user}} to {{amount}} credits?",
+        "submit": "Save limit",
+        "success": "Credit limit saved.",
+        "error": "Could not save the credit limit."
+      }
+    },
+    "entries": {
+      "title": "Ledger",
+      "appTabs": "Apps",
+      "directionTabs": "Debit or credit",
+      "allApps": "All apps",
+      "creditLedger": "Credit ledger",
+      "debitLedger": "Debit ledger",
+      "totalCredit": "Total credit",
+      "totalDebit": "Total debit",
+      "empty": "No entries for this selection.",
+      "loadError": "Could not load the ledger entries.",
+      "noPrivilege": "You do not have permission to view ledger entries.",
+      "accountApp": "App: {{app}}"
+    },
+    "overview": {
+      "title": "Wallet overview",
+      "subtitle": "Platform credit position across all apps.",
+      "loadError": "Could not load the wallet overview.",
+      "tiles": {
+        "totalLiability": "Total liability",
+        "totalLiabilityHint": "Customer, held, agent float and earnings credits",
+        "customerOutstanding": "Customer credits",
+        "customerHeld": "Held for open bookings",
+        "agentFloat": "Agent float",
+        "agentEarnings": "Agent earnings owed",
+        "customerCount": "Customers with a wallet",
+        "agentCount": "Agents"
+      },
+      "perAppTitle": "Per app",
+      "perAppEmpty": "No app activity yet.",
+      "lastReconciliation": "Last reconciliation",
+      "noReconciliation": "No reconciliation has run yet.",
+      "openReconciliation": "View runs"
+    },
+    "users": {
+      "title": "User wallets",
+      "subtitle": "Look up a customer's or agent's wallet by user ID.",
+      "agentTitle": "Agent wallet",
+      "agentSubtitle": "Float, earnings and ledger of one agent.",
+      "searchPlaceholder": "Paste a user ID",
+      "open": "Open wallet",
+      "prompt": "Enter a user ID to see the wallet.",
+      "loadError": "Could not load this wallet.",
+      "accountsTitle": "Accounts",
+      "noAccounts": "This user has no wallet accounts yet.",
+      "linkedAgent": "Linked agent",
+      "noAgentLink": "Not linked to an agent.",
+      "viewLedger": "Ledger",
+      "freeze": "Freeze",
+      "unfreeze": "Unfreeze",
+      "freezeTitle": "Freeze account?",
+      "freezeMessage": "Account {{account}} will not be able to send or receive credits until it is unfrozen.",
+      "unfreezeTitle": "Unfreeze account?",
+      "unfreezeMessage": "Account {{account}} will be able to send and receive credits again.",
+      "frozen": "Account frozen.",
+      "unfrozen": "Account unfrozen.",
+      "statusError": "Could not change the account status."
+    },
+    "agents": {
+      "title": "Agents",
+      "subtitle": "Agent float accounts, credit limits and status.",
+      "tableTitle": "Agent float accounts",
+      "searchPlaceholder": "Agent user ID",
+      "empty": "No agent accounts match.",
+      "loadError": "Could not load the agents.",
+      "openWallet": "Open wallet",
+      "backToList": "Back to agents"
+    },
+    "journals": {
+      "title": "Journals",
+      "subtitle": "Every posted wallet transaction.",
+      "tableTitle": "Journals",
+      "empty": "No journals match the filters.",
+      "loadError": "Could not load the journals.",
+      "whatHappened": "What happened"
+    },
+    "journal": {
+      "title": "Journal",
+      "summary": "Summary",
+      "entries": "Entries",
+      "lots": "Credit lots",
+      "allocations": "Lot allocations",
+      "reversalOf": "This journal reverses",
+      "isReversed": "This journal has been reversed.",
+      "noPrivilege": "You do not have permission to view journal details.",
+      "loadError": "Could not load the journal.",
+      "reverse": "Reverse",
+      "reverseTitle": "Reverse this journal?",
+      "reverseMessage": "A mirror journal will undo this {{type}} of {{amount}} credits. This cannot be undone.",
+      "reversed": "Journal reversed.",
+      "reverseError": "Could not reverse the journal.",
+      "sentence": {
+        "AGENT_LOAD": "{{by}} loaded {{amount}} {{app}} credits into {{who}}'s wallet.",
+        "ADMIN_GRANT": "{{by}} granted {{amount}} {{app}} credits to {{who}}.",
+        "PURCHASE": "{{who}} bought {{amount}} {{app}} credits.",
+        "CONSUME": "{{who}} spent {{amount}} {{app}} credits.",
+        "HOLD": "{{amount}} {{app}} credits of {{who}} were reserved.",
+        "HOLD_CAPTURE": "A reserved {{amount}} {{app}} was charged to {{who}}.",
+        "HOLD_RELEASE": "A reserved {{amount}} {{app}} was released back to {{who}}.",
+        "REFUND": "{{amount}} {{app}} credits were refunded to {{who}}.",
+        "AGENT_FLOAT_TOPUP": "{{by}} gave {{who}} {{amount}} {{app}} of float.",
+        "AGENT_COMMISSION": "{{who}} earned {{amount}} {{app}} commission.",
+        "ADJUSTMENT": "{{by}} adjusted an account by {{amount}} {{app}}.",
+        "REVERSAL": "An earlier posting of {{amount}} {{app}} was reversed.",
+        "OFFLINE_COLLECTION": "{{who}} collected {{amount}} {{app}} in cash and holds it until they hand it over.",
+        "OFFLINE_SETTLEMENT": "{{who}} handed over {{amount}} {{app}} in cash; the organization confirmed it.",
+        "MEMBER_TRANSFER": "{{by}} shared {{amount}} {{app}} credits with their team.",
+        "generic": "{{type}} of {{amount}} {{app}}.",
+        "WRITE_OFF": "{{who}}'s cash of {{amount}} {{app}} was written off as lost.",
+        "RIDE_SETTLEMENT": "{{who}} paid {{amount}} {{app}} credits for a ride."
+      }
+    },
+    "systemAccounts": {
+      "title": "System accounts",
+      "subtitle": "Platform ledger accounts per app and type.",
+      "tableTitle": "System accounts",
+      "platformWide": "All apps",
+      "empty": "No system accounts match.",
+      "loadError": "Could not load the system accounts.",
+      "appFilterLabel": "Filter by app",
+      "tabs": {
+        "label": "System accounts and cash",
+        "accounts": "Accounts",
+        "cash": "Cash collected"
+      }
+    },
+    "reports": {
+      "title": "Wallet reports",
+      "subtitle": "App totals and inter-app settlement for a period.",
+      "tabs": {
+        "appSummary": "App summary",
+        "settlement": "Inter-app settlement"
+      },
+      "settlementHint": "Rows: app the credits came from. Columns: app where they were spent.",
+      "sourceVsConsuming": "Source app / spent in",
+      "total": "Total",
+      "empty": "No data for this period.",
+      "loadError": "Could not load the report.",
+      "noPrivilege": "You do not have permission to view any wallet report."
+    },
+    "reconciliation": {
+      "title": "Reconciliation",
+      "subtitle": "Ledger integrity checks and their mismatches.",
+      "tableTitle": "Runs",
+      "expand": "Show mismatches",
+      "empty": "No reconciliation runs yet.",
+      "loadError": "Could not load the reconciliation runs."
+    },
+    "departmentFunding": {
+      "title": "Fund department heads",
+      "subtitle": "Add credits to the heads of your departments in one go.",
+      "hint": "Credits go to each head's own wallet. From there the head shares them with their team under Share with my team.",
+      "readOnly": "You can see the heads but not add credits.",
+      "noHeads": "No department has a head with a user account yet. Set heads in the Org builder.",
+      "app": "App",
+      "appPlaceholder": "Choose an app",
+      "noApps": "No app is enabled for issuing credits.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Shown in each head's transactions",
+      "sameAmount": "Same amount for selected",
+      "applyToSelected": "Apply",
+      "submit": "Add credits",
+      "selectAll": "Select all",
+      "select": "Select {{department}}",
+      "department": "Department",
+      "head": "Head",
+      "amount": "Amount",
+      "status": "Status",
+      "total": "Total",
+      "statusDone": "Added",
+      "statusSending": "Adding…",
+      "statusFailed": "Failed",
+      "confirmTitle": "Add credits to {{count}} department heads?",
+      "confirmMessage": "A total of {{total}} credits in {{app}} will be added to their wallets.",
+      "sent": "Credits added to {{done}} heads.",
+      "partial": "{{done}} added, {{failed}} failed. Fix the failed rows and try again.",
+      "loadError": "Could not load the department heads.",
+      "rowFailed": "Could not add credits."
+    },
+    "help": {
+      "systemAccounts": "These are the platform's own books, per app: where credits are issued from, what has been received as revenue, and cash received from staff. The staff cash waiting to be handed over is listed below. Customer and agent wallets are on the User wallets and Agents screens."
+    },
+    "cash": {
+      "title": "Cash collected, not yet handed over",
+      "hint": "When an agent takes cash from a customer, they hold that cash until they hand it to the organization. Confirm here when it has reached the organization; their cash in hand then goes down by that amount.",
+      "none": "No staff member is holding cash right now.",
+      "person": "Collected by",
+      "held": "Cash held",
+      "receive": "Receive cash",
+      "amount": "Amount received",
+      "note": "Note",
+      "notePlaceholder": "For example: handed over at head office",
+      "confirm": "Confirm received",
+      "confirmTitle": "Confirm the cash was received?",
+      "confirmMessage": "{{amount}} {{app}} will be marked as received by the organization. This cannot be undone except by a reversal.",
+      "done": "{{amount}} {{app}} marked as received.",
+      "failed": "Could not record the handover.",
+      "chooseApp": "Choose the app",
+      "requestsTitle": "Cash handover requests",
+      "requestsHint": "Staff who collected cash have asked to hand it over. Confirm when the cash has reached the organization, or reject with a reason.",
+      "requestedAt": "Requested",
+      "reject": "Reject",
+      "confirmReceived": "Confirm received",
+      "rejectTitle": "Reject this handover request?",
+      "rejectMessage": "The request for {{amount}} will be rejected and the person's cash stays as it is. They will see your reason."
+    },
+    "approvals": {
+      "sent": "This amount needs a second person's approval, so it was sent for approval. Follow it under Change Requests."
+    },
+    "alerts": {
+      "title": "Alerts",
+      "subtitle": "Things in the wallet that need a person's attention, and who is told about them.",
+      "openCount": "Open alerts",
+      "listTitle": "Alerts",
+      "show": "Show",
+      "showAll": "All alerts",
+      "empty": "No alerts. Everything is within your limits.",
+      "loadError": "Could not load the alerts.",
+      "saveError": "Could not save the settings.",
+      "ackError": "Could not mark the alert as seen.",
+      "ackDone": "Alert marked as seen.",
+      "saved": "Alert settings saved.",
+      "seenBy": "Seen by {{name}}",
+      "acknowledge": "Mark as seen",
+      "toldYes": "Emailed",
+      "toldNo": "Not emailed",
+      "columns": {
+        "type": "Alert",
+        "what": "What happened",
+        "raised": "Raised",
+        "told": "Told",
+        "status": "Status"
+      },
+      "types": {
+        "LOW_FLOAT": "Low agent float",
+        "LARGE_TRANSFER": "Large posting",
+        "RECONCILIATION_MISMATCH": "Ledger check failed",
+        "EVENTS_UNDELIVERED": "Events not delivered"
+      },
+      "statuses": {
+        "OPEN": "Open",
+        "ACKNOWLEDGED": "Seen"
+      },
+      "messages": {
+        "LOW_FLOAT": "{{who}}'s float is {{amount}} in {{app}}, below your limit.",
+        "LARGE_TRANSFER": "A posting of {{amount}} in {{app}} reached your limit.",
+        "RECONCILIATION_MISMATCH": "The nightly ledger check found a mismatch. Nothing was changed; see Reconciliation.",
+        "EVENTS_UNDELIVERED": "Some wallet events could not be delivered to other services."
+      },
+      "settingsTitle": "Who is told and when",
+      "settingsHint": "Alerts are checked every few minutes. Each situation is raised once and emailed to the people listed here.",
+      "enabled": "Raise alerts for this organization",
+      "lowFloat": "Low float limit",
+      "lowFloatHint": "An agent whose float falls below this raises an alert. Leave empty to switch off.",
+      "large": "Large posting limit",
+      "largeHint": "A single posting at or above this raises an alert. Leave empty to switch off.",
+      "recipients": "People to email",
+      "recipientsPlaceholder": "one email address per line",
+      "recipientsHint": "Up to 10 addresses. Leave empty to see alerts here without emails.",
+      "invalidEmail": "Not a valid email address: {{email}}"
+    },
+    "periodClose": {
+      "title": "Period close",
+      "subtitle": "Close the books up to a finished day so its numbers are final.",
+      "formTitle": "Close a period",
+      "day": "Close up to and including",
+      "note": "Note (optional)",
+      "notePlaceholder": "for example: September month end",
+      "submit": "Close period",
+      "formHint": "Only a day that is over can be closed, and days are closed in order. Closing does not move any money.",
+      "listTitle": "Closed periods",
+      "empty": "No period has been closed yet.",
+      "loadError": "Could not load the closed periods.",
+      "closeError": "Could not close the period.",
+      "done": "Books closed up to {{day}}.",
+      "confirmTitle": "Close the period?",
+      "confirmMessage": "Everything posted up to and including {{day}} becomes final: those postings can no longer be reversed. This cannot be undone.",
+      "showSummary": "Show summary",
+      "hideSummary": "Hide summary",
+      "noPostings": "Nothing was posted in this period.",
+      "columns": {
+        "closedThrough": "Closed through",
+        "closedBy": "Closed by",
+        "closedAt": "Closed on",
+        "note": "Note",
+        "app": "App",
+        "type": "Posting type",
+        "count": "Postings",
+        "total": "Total"
+      }
+    },
+    "disputes": {
+      "title": "Disputes",
+      "subtitle": "Questions about a posting or a person's balance, and how they were settled.",
+      "raiseTitle": "Raise a dispute",
+      "journalId": "Posting ID",
+      "journalHint": "Optional. Copy it from the journal.",
+      "person": "Person (user ID)",
+      "personHint": "Optional. Needed for a write-off.",
+      "amount": "Amount in question",
+      "reason": "Reason",
+      "raise": "Raise dispute",
+      "listTitle": "Disputes",
+      "show": "Show",
+      "showAll": "All disputes",
+      "empty": "No disputes.",
+      "loadError": "Could not load the disputes.",
+      "raiseError": "Could not raise the dispute.",
+      "resolveError": "Could not resolve the dispute.",
+      "raised": "Dispute raised.",
+      "resolved": "Dispute resolved.",
+      "viewPosting": "View posting",
+      "resolve": "Resolve",
+      "outcome": "Outcome",
+      "app": "App",
+      "chooseApp": "Choose an app",
+      "writeOffAmount": "Amount to write off",
+      "note": "Note (required)",
+      "submitResolution": "Resolve dispute",
+      "columns": {
+        "about": "About",
+        "amount": "Amount",
+        "reason": "Reason",
+        "raised": "Raised",
+        "status": "Status"
+      },
+      "statuses": {
+        "OPEN": "Open",
+        "RESOLVED": "Resolved"
+      },
+      "outcomes": {
+        "REJECTED": "Rejected",
+        "REVERSED": "Posting reversed",
+        "WRITTEN_OFF": "Cash written off"
+      },
+      "outcomeHints": {
+        "REJECTED": "No money moves. The dispute is closed.",
+        "REVERSED": "Reverses the disputed posting. Needs a different administrator than the one who raised it.",
+        "WRITTEN_OFF": "Removes cash the person held from their books as a loss. Never more than they hold. Final, and needs a different administrator."
+      },
+      "confirmTitle": {
+        "REVERSED": "Reverse the posting?",
+        "WRITTEN_OFF": "Write off the cash?"
+      },
+      "confirmMessage": {
+        "REVERSED": "The disputed posting will be reversed. This cannot be undone.",
+        "WRITTEN_OFF": "{{amount}} {{app}} of the person's cash will be written off as lost. This is final."
+      }
+    },
+    "treasury": {
+      "title": "Treasury",
+      "subtitle": "How many credits the organization may still issue in each app.",
+      "left": "left to issue",
+      "notLimited": "No app has a budget yet, so issuing is not limited. Add a budget to an app to limit it.",
+      "formTitle": "Change a budget",
+      "app": "App",
+      "chooseApp": "Choose an app",
+      "direction": "Change",
+      "directions": {
+        "ADD": "Add to the budget",
+        "REMOVE": "Remove from the budget"
+      },
+      "amount": "Amount",
+      "note": "Note (optional)",
+      "notePlaceholder": "for example: yearly marketing budget",
+      "formHint": "The first budget of an app switches limiting on for it. Reversing a grant does not return credits to the budget; add them back here.",
+      "submit": "Save",
+      "saved": "Budget updated.",
+      "loadError": "Could not load the treasury.",
+      "saveError": "Could not change the budget.",
+      "movementsTitle": "Recent movements",
+      "empty": "No movements yet.",
+      "columns": {
+        "when": "When",
+        "app": "App",
+        "what": "What",
+        "amount": "Amount",
+        "after": "Left after",
+        "by": "By"
+      },
+      "kinds": {
+        "ALLOCATION": "Budget added",
+        "REMOVAL": "Budget removed",
+        "ISSUE": "Used by a grant"
+      },
+      "confirmTitle": {
+        "ADD": "Add to the budget?",
+        "REMOVE": "Remove from the budget?"
+      },
+      "confirmMessage": {
+        "ADD": "{{amount}} {{app}} will be added to the budget of credits the organization may issue.",
+        "REMOVE": "{{amount}} {{app}} will be removed from the budget of credits the organization may issue."
+      }
+    }
+  },
+  "agentWallet": {
+    "common": {
+      "app": "App",
+      "anyApp": "Any app",
+      "anyDirection": "Any direction",
+      "from": "From date",
+      "to": "To date",
+      "refresh": "Refresh",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "loading": "Loading…",
+      "lastUpdated": "Last updated {{time}}",
+      "columns": {
+        "date": "Date",
+        "type": "Type",
+        "direction": "Direction",
+        "amount": "Amount",
+        "balanceAfter": "Balance after",
+        "reference": "Reference"
+      }
+    },
+    "overview": {
+      "title": "My wallet",
+      "subtitle": "Your float, credit limit and earnings across all apps",
+      "stats": {
+        "float": "Float balance",
+        "creditLimit": "Credit limit",
+        "available": "Available to load",
+        "earnings": "Earnings balance"
+      },
+      "frozen": "Wallet status: {{status}}. Loading credits is blocked until it is active again.",
+      "perAppTitle": "Totals per app",
+      "perAppEmpty": "No activity in any app yet.",
+      "columns": {
+        "floatCredit": "Float received",
+        "floatDebit": "Float used",
+        "earningsCredit": "Commission earned",
+        "lastEntryAt": "Last activity"
+      }
+    },
+    "load": {
+      "title": "Load credits",
+      "subtitle": "Load credits into a customer's wallet - from cash you received or from your float",
+      "backToWallet": "My wallet",
+      "availableToLoad": "Available to load",
+      "customer": {
+        "title": "Customer",
+        "queryLabel": "Customer phone number or email",
+        "queryPlaceholder": "Phone number or email",
+        "search": "Search",
+        "queryMinLength": "Enter at least {{min}} characters.",
+        "noResults": "No customer matches that phone number or email.",
+        "userId": "User ID: {{id}}",
+        "change": "Change"
+      },
+      "details": {
+        "title": "Amount and app",
+        "amount": "Amount (credits)",
+        "amountPlaceholder": "500.00",
+        "amountInvalid": "Enter a positive amount with at most 2 decimal places.",
+        "exceedsAvailable": "This is more than you have available, so the load will be refused.",
+        "app": "App",
+        "appPlaceholder": "Select an app",
+        "appRequired": "Select the app to load the credits in.",
+        "noApps": "You have not been granted any app to load credits in.",
+        "note": "Note (optional)",
+        "notePlaceholder": "Shown in the transaction details",
+        "fundingSource": "How is this load paid?",
+        "funding": {
+          "CASH_FROM_CUSTOMER": "Cash received from the customer",
+          "CASH_FROM_CUSTOMERHint": "You took the money from the customer. No float is needed; the cash is recorded against you until you hand it over.",
+          "AGENT_FLOAT": "From my wallet float",
+          "AGENT_FLOATHint": "Deducted from your float balance (and credit limit)."
+        },
+        "noAppsHint": "Ask a wallet administrator to add the app on the Apps screen and grant it to you.",
+        "appsLoadFailed": "The list of apps could not be loaded. Reload the page or try again later."
+      },
+      "submit": "Load credits",
+      "submitting": "Loading credits…",
+      "confirm": {
+        "title": "Confirm load",
+        "message": "Load {{amount}} credits into the wallet of {{customer}} for {{app}}?",
+        "note": "Note: {{note}}",
+        "confirm": "Load now",
+        "messageCash": "Load {{amount}} credits into the wallet of {{customer}} for {{app}}? You confirm that you received this amount in cash from the customer."
+      },
+      "success": "{{amount}} credits loaded ({{app}}).",
+      "lastLoad": "Last load: {{amount}} credits in {{app}}, reference {{reference}}."
+    },
+    "transactions": {
+      "title": "Transactions",
+      "subtitle": "Every movement in your float and earnings ledgers",
+      "tabsLabel": "Ledger",
+      "tabs": {
+        "FLOAT": "Float",
+        "EARNINGS": "Earnings"
+      },
+      "empty": "No transactions match these filters."
+    },
+    "customers": {
+      "title": "My customers",
+      "subtitle": "Customers linked to you, with what you loaded and what they used",
+      "empty": "No customers are linked to you yet.",
+      "loadCredits": "Load credits",
+      "columns": {
+        "customer": "Customer ID",
+        "source": "Linked through",
+        "linkedAt": "Linked on",
+        "loaded": "Loaded by you",
+        "consumed": "Used",
+        "commission": "Commission generated",
+        "balance": "Current balance"
+      },
+      "viewStatement": "View statement"
+    },
+    "earnings": {
+      "title": "Earnings",
+      "subtitle": "Commission you earned from your customers' activity",
+      "empty": "No earnings match these filters.",
+      "pageTotal": "Total on this page",
+      "columns": {
+        "customer": "Customer ID"
+      }
+    },
+    "journalTypes": {
+      "AGENT_LOAD": "Agent load",
+      "ADMIN_GRANT": "Admin grant",
+      "PURCHASE": "Purchase",
+      "CONSUME": "Spent",
+      "HOLD": "Hold",
+      "HOLD_CAPTURE": "Hold captured",
+      "HOLD_RELEASE": "Hold released",
+      "REFUND": "Refund",
+      "AGENT_FLOAT_TOPUP": "Float top-up",
+      "AGENT_COMMISSION": "Commission",
+      "ADJUSTMENT": "Adjustment",
+      "REVERSAL": "Reversal",
+      "MEMBER_TRANSFER": "Shared with team",
+      "OFFLINE_COLLECTION": "Cash collected",
+      "OFFLINE_SETTLEMENT": "Cash handed over",
+      "WRITE_OFF": "Cash written off",
+      "RIDE_SETTLEMENT": "Ride payment"
+    },
+    "directions": {
+      "CREDIT": "Credit",
+      "DEBIT": "Debit"
+    },
+    "linkSources": {
+      "MATRIMONY_REFERRAL": "Matrimony referral",
+      "AGENT_CREATED_CUSTOMER": "Registered by you",
+      "AGENT_LOAD": "First load",
+      "ADMIN": "Assigned by admin"
+    },
+    "accountStatuses": {
+      "ACTIVE": "Active",
+      "FROZEN": "Frozen",
+      "CLOSED": "Closed"
+    },
+    "errors": {
+      "INSUFFICIENT_BALANCE": "Not enough float to load this amount. Ask your admin to top up your float.",
+      "LIMIT_EXCEEDED": "This load is over your per-load or daily limit.",
+      "APP_NOT_GRANTED": "You are not allowed to load credits in this app.",
+      "APP_NOT_ENABLED": "Credits are currently disabled for this app.",
+      "CUSTOMER_NOT_FOUND": "Customer not found.",
+      "ACCOUNT_FROZEN": "The wallet is frozen. Contact support.",
+      "DOWNSTREAM_UNAVAILABLE": "The wallet service is temporarily unavailable. Try again in a moment.",
+      "IDEMPOTENCY_CONFLICT": "This load was already submitted with different details. Check your transactions before trying again.",
+      "VALIDATION_ERROR": "Some details are not valid. Check them and try again.",
+      "FORBIDDEN": "You do not have access to agent wallet features.",
+      "GENERIC": "Something went wrong. Please try again."
+    },
+    "adminHint": {
+      "text": "You are viewing your own agent wallet. To add money to an agent's float or change their credit limit, open Agents, pick the agent and use Top up.",
+      "open": "Open Agents"
+    },
+    "team": {
+      "title": "Share with my team",
+      "subtitle": "Share credits from your wallet with the people who report to you - the same amount for everyone or a different amount each",
+      "backToWallet": "My wallet",
+      "myBalance": "My wallet balance",
+      "loading": "Loading your team…",
+      "retry": "Try again",
+      "empty": "Nobody reports to you in the organization structure yet.",
+      "people": {
+        "title": "Your team",
+        "amountFor": "Amount for {{name}}",
+        "amountPlaceholder": "0.00"
+      },
+      "split": {
+        "total": "Total to share",
+        "totalPlaceholder": "1000.00",
+        "equally": "Split equally among selected",
+        "clear": "Clear amounts"
+      },
+      "details": {
+        "title": "Details",
+        "totalShared": "Total to share",
+        "people": "{{count}} people selected",
+        "exceedsBalance": "This is more than your wallet balance, so it will be refused.",
+        "app": "App",
+        "appPlaceholder": "Select an app",
+        "appRequired": "Select the app to share the credits in.",
+        "note": "Note (optional)",
+        "notePlaceholder": "Shown in the transaction details"
+      },
+      "errors": {
+        "invalidAmount": "Enter a positive amount with at most 2 decimal places for every selected person."
+      },
+      "submit": "Share credits",
+      "submitting": "Sharing credits…",
+      "confirm": {
+        "title": "Confirm",
+        "message": "Share {{total}} credits with {{count}} people for {{app}}?",
+        "confirm": "Share now"
+      },
+      "success": "{{total}} credits shared with {{count}} people.",
+      "lastShare": "Last share: {{total}} credits in {{app}}, reference {{reference}}."
+    },
+    "cash": {
+      "title": "Hand over cash",
+      "subtitle": "Cash you took from customers, and what you have handed over.",
+      "inHand": "Cash in hand",
+      "waiting": "Waiting for confirmation",
+      "available": "You can hand over",
+      "requestTitle": "Ask to hand over cash",
+      "nothing": "You have no cash to hand over.",
+      "amount": "Amount",
+      "note": "Note",
+      "notePlaceholder": "For example: handing over at head office",
+      "submit": "Send request",
+      "history": "My requests",
+      "noRequests": "You have not asked to hand over any cash yet.",
+      "requested": "Requested",
+      "status": "Status",
+      "cancel": "Withdraw",
+      "requestFailed": "Could not send the request.",
+      "cancelFailed": "Could not withdraw the request.",
+      "loadError": "Could not load your cash.",
+      "cancelled": "Request withdrawn.",
+      "statuses": {
+        "PENDING": "Waiting",
+        "CONFIRMED": "Received",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Withdrawn"
+      }
+    },
+    "customerStatement": {
+      "title": "Customer statement",
+      "subtitle": "Month-by-month credits and debits of the wallet of {{customer}}",
+      "back": "Back to my customers",
+      "month": "Month",
+      "opening": "Opening balance",
+      "credits": "Total credits",
+      "debits": "Total debits",
+      "closing": "Closing balance",
+      "empty": "No wallet activity in this month.",
+      "columns": {
+        "date": "Date",
+        "description": "Description",
+        "credit": "Credit",
+        "debit": "Debit",
+        "balance": "Balance"
+      }
+    }
+  },
+  "walletNav": {
+    "sections": {
+      "agent": "Agent"
+    }
+  },
+  "walletShared": {
+    "listPage": {
+      "clear": "Clear",
+      "filter": "Filter",
+      "total": "{{count}} total"
+    }
+  },
+  "teamMovement": {
+    "title": "Team money movement",
+    "subtitle": "Where credits went down the team: what each person holds, received, shared on and used.",
+    "open": "Team money movement",
+    "backToTeam": "Share with my team",
+    "you": "You",
+    "columns": {
+      "person": "Person",
+      "balance": "Balance",
+      "funded": "Funded",
+      "received": "Received",
+      "shared": "Shared on",
+      "spent": "Used",
+      "teamBalance": "Team balance",
+      "teamSpent": "Team used"
+    },
+    "hint": "Funded means credits that came from outside the team (admin grants, agent loads, purchases). Received means credits a manager shared. The team columns add up the person and everyone below them.",
+    "alone": "Nobody reports to this person yet, so only their own row is shown.",
+    "filters": {
+      "app": "App",
+      "allApps": "All apps",
+      "from": "From",
+      "to": "To",
+      "apply": "Show"
+    },
+    "userId": "Manager's user ID",
+    "userPlaceholder": "Paste the manager's user ID",
+    "userRequired": "Enter a user ID.",
+    "loading": "Loading team movement…",
+    "retry": "Try again",
+    "loadError": "Could not load the team money movement.",
+    "pickHead": "Choose a department head",
+    "pickHint": "Pick a head to see where their credits went. You can still paste a user id below.",
+    "pickPlaceholder": "Pick a department head…"
+  },
+  "walletHome": {
+    "kicker": "Wallet",
+    "title": "What would you like to do?",
+    "subtitle": "Pick a task. You only see what you are allowed to do.",
+    "empty": "Nothing is available to you yet. Ask your administrator for wallet access.",
+    "sections": {
+      "addCredits": "Add credits",
+      "myMoney": "My money",
+      "team": "My team",
+      "finance": "Check the books",
+      "setup": "Set up"
+    },
+    "cards": {
+      "fundHeads": {
+        "title": "Add credits to department heads",
+        "text": "Give credits to the heads of your departments in one go."
+      },
+      "addToPerson": {
+        "title": "Add credits to a person",
+        "text": "Give credits to one person and see their wallet."
+      },
+      "loadCustomer": {
+        "title": "Load credits for a customer",
+        "text": "Take the customer's money and add credits to their wallet."
+      },
+      "myBalance": {
+        "title": "My balance",
+        "text": "What I have now, in each app."
+      },
+      "myHistory": {
+        "title": "My history",
+        "text": "Every credit and debit on my wallet."
+      },
+      "myEarnings": {
+        "title": "My earnings",
+        "text": "Commission I have earned and what is still to be paid."
+      },
+      "myCustomers": {
+        "title": "My customers",
+        "text": "The customers I look after."
+      },
+      "shareTeam": {
+        "title": "Share with my team",
+        "text": "Give some of my credits to the people who report to me."
+      },
+      "whereTeam": {
+        "title": "Where did my credits go?",
+        "text": "Follow credits down my team."
+      },
+      "whereAdmin": {
+        "title": "Where did credits go?",
+        "text": "Follow a manager's credits down their team."
+      },
+      "overview": {
+        "title": "Money in the system",
+        "text": "Total credits, reserved amounts and commission owed."
+      },
+      "journals": {
+        "title": "All postings",
+        "text": "Every posting made, with who and why."
+      },
+      "reconciliation": {
+        "title": "Check the totals",
+        "text": "Make sure the wallet totals add up."
+      },
+      "reports": {
+        "title": "Reports",
+        "text": "Summaries by app and for settlement."
+      },
+      "agents": {
+        "title": "Agents and their float",
+        "text": "Agent balances and limits."
+      },
+      "systemAccounts": {
+        "title": "System accounts",
+        "text": "The platform's own accounts."
+      },
+      "handOverCash": {
+        "title": "Hand over cash",
+        "text": "Hand the cash I collected over to the organization."
+      },
+      "approvals": {
+        "title": "Approvals",
+        "text": "Large money movements waiting for a second person (Change Requests)."
+      }
+    },
+    "kpisLabel": "Wallet figures at a glance",
+    "kpis": {
+      "totalLiability": "Total owed",
+      "customerOutstanding": "Customer balances",
+      "agentFloat": "Agent float",
+      "agentEarnings": "Agent earnings owed",
+      "customers": "Customers",
+      "agents": "Agents"
+    },
+    "charts": {
+      "liabilityTitle": "Who the wallet owes",
+      "liabilitySubtitle": "Customer balances, agent float and agent earnings",
+      "perAppTitle": "Credits per app",
+      "perAppSubtitle": "Credits issued and consumed in each app",
+      "noData": "Nothing to show yet",
+      "issued": "Issued",
+      "consumed": "Consumed"
+    },
+    "briefing": {
+      "headline": "The wallet owes in total",
+      "customers": "{{count}} customers",
+      "agents": "{{count}} agents",
+      "mismatches": "Last reconciliation found {{count}} mismatches",
+      "reconciled": "Last reconciliation matched with no mismatches"
+    },
+    "scope": {
+      "showingAll": "Showing every organization together (read-only totals).",
+      "showingOwn": "Showing this organization only.",
+      "switchToOwn": "Show this organization only",
+      "switchToAll": "Show all organizations"
+    }
+  },
+  "walletHelp": {
+    "title": "How this screen works",
+    "agentOverview": {
+      "what": "Your wallet at a glance: what you hold in each app, how much you may still load, and the commission you have earned.",
+      "step1": "Check Available before you load credits for a customer.",
+      "step2": "Open My history to see every credit and debit on your wallet.",
+      "step3": "Use Share with my team to give some of your credits to the people who report to you.",
+      "tip": "Available is what you hold plus your credit limit."
+    },
+    "agentLoad": {
+      "what": "Add credits to a customer's wallet after you take their money.",
+      "step1": "Find the customer by phone number or email.",
+      "step2": "Choose how you are paying: cash you took from them, or your own wallet float.",
+      "step3": "Enter the amount and pick the app.",
+      "step4": "Confirm. The customer's wallet is credited at once.",
+      "tip": "Cash you take is recorded against you until you hand it over to the organization."
+    },
+    "agentTransactions": {
+      "what": "Every credit and debit on your wallet, newest first.",
+      "step1": "Filter by app, direction or dates to find a posting.",
+      "step2": "Open a line to see the full posting.",
+      "tip": "Money you share with your team shows here as a debit."
+    },
+    "agentCustomers": {
+      "what": "The customers who are linked to you. You earn commission when they buy or spend credits.",
+      "step1": "Search for a customer.",
+      "step2": "Use Load credits next to a customer to add credits for them.",
+      "tip": "A customer becomes yours the first time you load credits for them."
+    },
+    "agentEarnings": {
+      "what": "The commission you have earned and what is still to be paid.",
+      "step1": "Pick an app or dates to narrow the list.",
+      "step2": "Each line says which customer's activity earned it.",
+      "tip": "Earnings are paid by the organization; this screen only shows them."
+    },
+    "agentTeam": {
+      "what": "Share some of your credits with the people who report to you.",
+      "step1": "Choose the app.",
+      "step2": "Pick who gets credits and enter an amount for each, or use the same amount for everyone.",
+      "step3": "Confirm. The credits move from your wallet to theirs.",
+      "tip": "You can only share what you hold, and only with your direct reports in the organization structure."
+    },
+    "agentTeamMovement": {
+      "what": "Follow your credits down your team: what each person holds, received, shared on and used.",
+      "step1": "Pick an app or dates if you want to narrow it.",
+      "step2": "Read down the team; each row shows one person.",
+      "tip": "This screen only reads; it never moves money."
+    },
+    "adminOverview": {
+      "what": "The state of all wallet money: credits held by customers, reserved amounts, agent float and commission owed.",
+      "step1": "Check the tiles for anything that looks wrong.",
+      "step2": "Open Reconciliation if the last check did not pass.",
+      "step3": "The Per app table splits everything by app.",
+      "tip": "Total liability is everything the platform owes in credits: customers, reserved amounts, float and commission."
+    },
+    "adminUserWallet": {
+      "what": "One person's wallets, balances and history. You can add credits, adjust, freeze or unfreeze from here.",
+      "step1": "Enter the person's user id, or arrive from another screen.",
+      "step2": "Read the balances per app and open an account to see its postings.",
+      "step3": "Use Grant to add credits (with a reason).",
+      "tip": "Every action asks for a reason and is recorded in the journals."
+    },
+    "adminAgentWallet": {
+      "what": "One agent's float, credit limit, earnings and linked customers.",
+      "step1": "Check the float and the credit limit.",
+      "step2": "Use Top up float to give the agent more to load with.",
+      "step3": "Use Credit limit to change how far the float may go below zero.",
+      "tip": "Cash an agent has collected is shown under System accounts until it is handed over."
+    },
+    "adminAgents": {
+      "what": "Every agent with their float, credit limit and earnings.",
+      "step1": "Search for an agent.",
+      "step2": "Open an agent to top up their float or change their limit.",
+      "tip": "An agent with a low float cannot load credits for customers."
+    },
+    "adminJournals": {
+      "what": "Every posting the wallet has made, with a plain sentence saying what happened.",
+      "step1": "Filter by type, app, person or dates.",
+      "step2": "Read the What happened column for the meaning.",
+      "step3": "Open a line for the debits, credits and who did it.",
+      "tip": "A posting is never edited. A mistake is fixed by reversing it, which creates a new posting."
+    },
+    "adminJournal": {
+      "what": "One posting in full: what happened, who did it, and exactly which accounts moved.",
+      "step1": "Read the sentence at the top.",
+      "step2": "Entries shows the debit and the credit; they always match.",
+      "step3": "Use Reverse to undo it if it was a mistake (with a reason).",
+      "tip": "Reversing creates a new posting that cancels this one; the original stays on record."
+    },
+    "adminSystemAccounts": {
+      "what": "The platform's own books per app, and any cash that staff collected and have not yet handed over.",
+      "step1": "Filter by app or account type to find an account.",
+      "step2": "Open a line to see its postings.",
+      "step3": "Under Cash collected, press Receive cash when cash has reached the organization.",
+      "tip": "Receiving cash lowers what the staff member holds; they can never hand over more than they hold."
+    },
+    "adminReports": {
+      "what": "Summaries of wallet activity by app, and the settlement figures finance needs.",
+      "step1": "Choose the report and the dates.",
+      "step2": "Compare the totals with your own records.",
+      "tip": "Reports only read; they do not change anything."
+    },
+    "adminReconciliation": {
+      "what": "A check that the wallet books add up.",
+      "step1": "Look at the latest run; Passed means all totals match.",
+      "step2": "If it failed, open the run to see which accounts do not match.",
+      "step3": "Ask for help before changing anything.",
+      "tip": "A mismatch is a signal to investigate, not something to fix by adjusting."
+    },
+    "adminTeamMovement": {
+      "what": "Follow one manager's credits down their team.",
+      "step1": "Pick a department head, or paste a user id.",
+      "step2": "Narrow by app or dates if needed.",
+      "step3": "Read each person's balance, what they received, shared on and used.",
+      "tip": "The head appears at the top; the people below them follow."
+    },
+    "adminDepartmentFunding": {
+      "what": "Add credits to the heads of your departments in one go.",
+      "step1": "Tick the heads you want to fund.",
+      "step2": "Choose the app and give a reason.",
+      "step3": "Enter an amount for each, or one amount for all ticked, then Add credits.",
+      "step4": "Confirm. A failed row stays ticked so you can retry safely.",
+      "tip": "Credits go to each head's own wallet; from there the head shares them with their team."
+    },
+    "agentCash": {
+      "what": "Hand over the cash you collected from customers to the organization.",
+      "step1": "Check how much cash you hold and how much can still be handed over.",
+      "step2": "Enter the amount (up to what is available) and a note, then send the request.",
+      "step3": "Hand the cash to the administrator. They confirm it here and your cash in hand goes down.",
+      "step4": "You can withdraw a request while it is still waiting.",
+      "tip": "A request that is waiting counts against what you can ask for, so you can never ask for more than you hold."
+    },
+    "adminApprovals": {
+      "what": "Large grants, float top-ups and adjustments are posted only after a second administrator approves them under Change Requests.",
+      "step1": "Open Change Requests and look at what is waiting for you.",
+      "step2": "Check who it is for, the amount and the reason.",
+      "step3": "Approve to post exactly what was asked, or reject with a reason.",
+      "tip": "The person who asked cannot approve their own request."
+    },
+    "adminAlerts": {
+      "what": "Shows what needs attention in the wallet: a low agent float, a large posting, a failed ledger check or undelivered events.",
+      "step1": "Look at the open alerts and what each one says.",
+      "step2": "Check the account or posting behind it, and fix it if needed.",
+      "step3": "Mark the alert as seen so the team knows it has been looked at.",
+      "tip": "Set the limits and the people to email at the bottom of this page."
+    },
+    "adminPeriodClose": {
+      "what": "Freezes the wallet's numbers up to a finished day, for example at month end, and keeps a summary of what was posted.",
+      "step1": "Check Reconciliation first: a period cannot be closed while the latest ledger check is failing.",
+      "step2": "Choose the last day of the period and add a note if useful.",
+      "step3": "Close it, then open the summary to see what was posted per app and type.",
+      "tip": "After closing, postings from that period can no longer be reversed. Fix mistakes with a new adjustment instead."
+    },
+    "adminDisputes": {
+      "what": "Track questions about postings and balances, and settle them: reject, reverse the posting, or write off lost cash.",
+      "step1": "Raise a dispute with the posting ID, the person, or both, and the reason.",
+      "step2": "A different administrator opens it and chooses an outcome with a note.",
+      "step3": "Check the result under Journals: reversals and write-offs appear as their own postings.",
+      "tip": "The person who raised a dispute cannot reverse or write off for it. A write-off is final."
+    },
+    "adminTreasury": {
+      "what": "Sets how many credits the organization may still issue per app, and shows what each grant used.",
+      "step1": "Choose the app and add the credits the organization may issue.",
+      "step2": "Grants and department funding now use this budget and stop when it is empty.",
+      "step3": "Check the movements below to see who changed it and what was used.",
+      "tip": "An app with no budget is not limited at all."
+    }
+  }
+}

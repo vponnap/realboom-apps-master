@@ -1,0 +1,145 @@
+<div class="transfers-page container-fluid py-4">
+
+  <app-page-header
+    kicker="Inventory"
+    title="Inter-site Transfers"
+    subtitle="Move stock between sites and track each transfer through release, despatch, and receipt"
+    [lastUpdated]="lastUpdated"
+    [loading]="sitesLoading">
+    <button actions class="btn btn-primary d-flex align-items-center gap-2" (click)="toggleNewTransferPanel()">
+      <i class="bi" [ngClass]="showNewTransferPanel ? 'bi-dash-lg' : 'bi-plus-lg'"></i>
+      New Transfer
+    </button>
+  </app-page-header>
+
+  <!-- ── New Transfer (inline expandable panel) ─────────────────────────── -->
+  <div class="card mb-4 new-transfer-panel" *ngIf="showNewTransferPanel">
+    <h5 class="transfers-section-title mb-3">Create New Transfer</h5>
+
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Source Site <span class="text-danger">*</span></label>
+        <select class="form-select" [(ngModel)]="newTransfer.sourceSiteId">
+          <option value="">Select source site...</option>
+          <option *ngFor="let s of sites" [value]="s.id">{{ s.code }} — {{ s.name }}</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Source Location Id <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="newTransfer.sourceLocationId" placeholder="Location UUID" />
+        <small class="form-text-hint">Location UUID within the source site</small>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Destination Site <span class="text-danger">*</span></label>
+        <select class="form-select" [(ngModel)]="newTransfer.destSiteId">
+          <option value="">Select destination site...</option>
+          <option *ngFor="let s of sites" [value]="s.id">{{ s.code }} — {{ s.name }}</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Item Id <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="newTransfer.itemId" placeholder="Item UUID" />
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-semibold">Quantity <span class="text-danger">*</span></label>
+        <input type="number" min="0" step="any" class="form-control" [(ngModel)]="newTransfer.quantity" placeholder="0" />
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label fw-semibold">Lot</label>
+        <input type="text" class="form-control" [(ngModel)]="newTransfer.lot" placeholder="Optional" />
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label fw-semibold">Serial</label>
+        <input type="text" class="form-control" [(ngModel)]="newTransfer.serial" placeholder="Optional" />
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="creating" (click)="cancelNewTransfer()">Cancel</button>
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="creating" (click)="submitNewTransfer()">
+        <span *ngIf="creating" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!creating" class="bi bi-check2-circle"></i>
+        Create Transfer
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Open Transfer by Id ─────────────────────────────────────────────── -->
+  <div class="card mb-4">
+    <h5 class="transfers-section-title mb-2">Open Transfer by Id</h5>
+    <p class="transfers-session-note">
+      <i class="bi bi-info-circle me-1"></i>
+      IMS has no endpoint to list or search transfers -- if you already know a transfer's id, jump straight to it.
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+      <input
+        type="text"
+        class="form-control"
+        style="max-width: 420px;"
+        placeholder="Transfer id (UUID)"
+        [(ngModel)]="openByIdValue"
+        (keyup.enter)="openTransferById()" />
+      <button type="button" class="btn btn-outline-primary d-flex align-items-center gap-2" [disabled]="openingById" (click)="openTransferById()">
+        <span *ngIf="openingById" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!openingById" class="bi bi-arrow-right-circle"></i>
+        Open
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Recent Activity (session-only) ─────────────────────────────────── -->
+  <div class="table-surface">
+    <div class="table-surface__body">
+
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h5 class="transfers-section-title mb-0">Recent Transfers <span class="text-muted fw-normal">(this session)</span></h5>
+      </div>
+      <p class="transfers-session-note">
+        <i class="bi bi-info-circle me-1"></i>
+        This list only reflects transfers created or opened during this browser session and resets on page reload.
+        It is not a persisted history view, and a row's state may go stale once you leave its detail page.
+      </p>
+
+      <div class="empty-state" *ngIf="sessionActivity.length === 0">
+        <div class="empty-state__icon"><i class="bi bi-truck"></i></div>
+        <h3>No transfers yet</h3>
+        <p>Create a new transfer or open one by id to get started.</p>
+      </div>
+
+      <div class="table-frame" *ngIf="sessionActivity.length > 0">
+        <table class="table table-hover common-table mb-0">
+          <thead>
+            <tr>
+              <th>Transfer Id</th>
+              <th>Item Id</th>
+              <th>Source Site</th>
+              <th>Dest Site</th>
+              <th>Quantity</th>
+              <th>State</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of sessionActivity" class="transfer-row" [routerLink]="[t.id]">
+              <td class="font-mono" [title]="t.id">{{ shortId(t.id) }}</td>
+              <td class="font-mono" [title]="t.itemId">{{ shortId(t.itemId) }}</td>
+              <td [title]="t.sourceSiteId">{{ getSiteLabel(t.sourceSiteId) }}</td>
+              <td [title]="t.destSiteId">{{ getSiteLabel(t.destSiteId) }}</td>
+              <td class="text-end fw-semibold">{{ t.quantity }}</td>
+              <td><span [ngClass]="getStatePillClass(t.state)">{{ formatEnum(t.state) }}</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="row-action-btn" title="Open Transfer" [routerLink]="[t.id]" (click)="$event.stopPropagation()">
+                    <i class="bi bi-arrow-right-circle"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>

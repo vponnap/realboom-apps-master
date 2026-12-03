@@ -1,0 +1,24 @@
+@if (hasContent) {
+  <section class="sh" [class.sh--closed]="closed">
+    <button type="button" class="sh__toggle" (click)="toggle()" [attr.aria-expanded]="!closed">
+      <i class="bi bi-lightbulb" aria-hidden="true"></i>
+      <span>{{ 'matrimonyOps.help.title' | translate }}</span>
+      <i class="bi" [ngClass]="closed ? 'bi-chevron-down' : 'bi-chevron-up'" aria-hidden="true"></i>
+    </button>
+    @if (!closed) {
+      <div class="sh__body">
+        <p class="sh__what">{{ what }}</p>
+        @if (steps.length) {
+          <ol class="sh__steps">
+            @for (step of steps; track $index) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+        }
+        @if (tip) {
+          <p class="sh__tip"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ tip }}</p>
+        }
+      </div>
+    }
+  </section>
+}

@@ -1,0 +1,59 @@
+// Phones only: on wider screens the sidebar is the menu. It sits at the end of the shell's column, so the page above it never
+// slides underneath. The bottom padding keeps it clear of the home indicator on phones that have one.
+:host {
+  display: none;
+
+  @media (max-width: 768px) {
+    display: block;
+  }
+}
+
+.bottom-nav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding-block-end: env(safe-area-inset-bottom, 0);
+  border-block-start: 1px solid var(--workspace-border, rgba(15, 23, 42, 0.1));
+  background: var(--workspace-panel, #fff);
+  box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.bottom-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.2rem;
+  color: var(--edu-muted, #5a6a7e);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s;
+
+  .bi {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--button-accent-start, #0d6b4f);
+    outline-offset: -3px;
+  }
+
+  &.active {
+    color: var(--button-accent-start, #0d6b4f);
+
+    .bi {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.bottom-nav__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

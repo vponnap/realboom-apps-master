@@ -1,0 +1,207 @@
+<section class="edit">
+  <rou-page-header
+    [kicker]="'customerApp.nav.items.profile' | translate"
+    [title]="(isEdit ? 'customerApp.profile.editTitle' : 'customerApp.profile.createTitle') | translate"
+    [subtitle]="'customerApp.profile.editSubtitle' | translate"
+    [loading]="loading"
+    [showBack]="true"
+    [backLabel]="'customerApp.profile.actions.back' | translate">
+  </rou-page-header>
+  <rou-screen-help screen="profileEdit"></rou-screen-help>
+
+  <p class="edit__state" *ngIf="loading">{{ 'customerApp.home.loading' | translate }}</p>
+  <p class="edit__state edit__state--error" *ngIf="failed && !loading" role="alert">{{ 'customerApp.profile.errors.load' | translate }}</p>
+
+  <form *ngIf="!loading && !failed" [formGroup]="form" (ngSubmit)="save()" novalidate class="edit-form">
+    <p class="edit__state edit__state--error" *ngIf="errorKey" role="alert">{{ errorKey | translate }}</p>
+
+    <fieldset class="edit-card">
+      <legend>{{ 'customerApp.profile.sections.basics' | translate }}</legend>
+      <div class="edit-grid">
+        <div class="edit-field edit-field--wide">
+          <label for="pf-fullName">{{ 'customerApp.profile.fields.fullName' | translate }} *</label>
+          <input id="pf-fullName" type="text" formControlName="fullName" class="form-control" maxlength="100" required autocomplete="name" />
+          <p class="field-hint" *ngIf="detailsLocked" data-testid="locked-hint">{{ 'customerApp.agent.verifiedHint' | translate }}</p>
+          <p class="field-error" *ngIf="control('fullName').touched && control('fullName').invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+        </div>
+
+        <div class="edit-field">
+          <label for="pf-gender">{{ 'customerApp.profile.fields.gender' | translate }} *</label>
+          <select id="pf-gender" formControlName="gender" class="form-select" required>
+            <option value="" disabled>{{ 'customerApp.profile.choose' | translate }}</option>
+            <option *ngFor="let v of choices.gender" [value]="v">{{ enumKey('Gender', v) | translate }}</option>
+          </select>
+          <p class="field-error" *ngIf="control('gender').touched && control('gender').invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+        </div>
+
+        <div class="edit-field">
+          <label for="pf-dob">{{ 'customerApp.profile.fields.dateOfBirth' | translate }} *</label>
+          <input id="pf-dob" type="date" formControlName="dateOfBirth" class="form-control" [max]="today" required autocomplete="bday" />
+          <p class="field-error" *ngIf="control('dateOfBirth').touched && control('dateOfBirth').invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+        </div>
+
+        <div class="edit-field">
+          <label for="pf-marital">{{ 'customerApp.profile.fields.maritalStatus' | translate }} *</label>
+          <select id="pf-marital" formControlName="maritalStatus" class="form-select" required>
+            <option value="" disabled>{{ 'customerApp.profile.choose' | translate }}</option>
+            <option *ngFor="let v of choices.maritalStatus" [value]="v">{{ enumKey('MaritalStatus', v) | translate }}</option>
+          </select>
+          <p class="field-error" *ngIf="control('maritalStatus').touched && control('maritalStatus').invalid">{{ 'customerApp.profile.errors.required' | translate }}</p>
+        </div>
+
+        <div class="edit-field">
+          <label for="pf-height">{{ 'customerApp.profile.fields.heightCm' | translate }}</label>
+          <input id="pf-height" type="number" formControlName="heightCm" class="form-control" [min]="heightRange.min" [max]="heightRange.max" inputmode="numeric" />
+          <p class="field-error" *ngIf="control('heightCm').touched && control('heightCm').invalid">{{ 'customerApp.profile.errors.height' | translate: { min: heightRange.min, max: heightRange.max } }}</p>
+        </div>
+
+        <div class="edit-field">
+          <label for="pf-createdBy">{{ 'customerApp.profile.fields.createdBy' | translate }}</label>
+          <rou-searchable-select inputId="pf-createdBy" formControlName="createdBy" [allowOther]="false">
+            <rou-ss-option *ngFor="let v of choices.createdBy" [value]="v" [label]="enumKey('CreatedBy', v) | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="edit-card">
+      <legend>{{ 'customerApp.profile.sections.background' | translate }}</legend>
+      <div class="edit-grid">
+        <div class="edit-field">
+          <label for="pf-religion">{{ 'customerApp.profile.fields.religion' | translate }}</label>
+          <input id="pf-religion" type="text" formControlName="religion" class="form-control" list="pf-religion-list" />
+          <datalist id="pf-religion-list"><option *ngFor="let o of suggestions['religion']" [value]="o"></option></datalist>
+        </div>
+        <div class="edit-field">
+          <label for="pf-community">{{ 'customerApp.profile.fields.community' | translate }}</label>
+          <input id="pf-community" type="text" formControlName="community" class="form-control" list="pf-community-list" />
+          <datalist id="pf-community-list"><option *ngFor="let o of suggestions['community']" [value]="o"></option></datalist>
+        </div>
+        <div class="edit-field">
+          <label for="pf-tongue">{{ 'customerApp.profile.fields.motherTongue' | translate }}</label>
+          <input id="pf-tongue" type="text" formControlName="motherTongue" class="form-control" list="pf-tongue-list" />
+          <datalist id="pf-tongue-list"><option *ngFor="let o of suggestions['motherTongue']" [value]="o"></option></datalist>
+        </div>
+        <div class="edit-field">
+          <label for="pf-gothram">{{ 'customerApp.profile.fields.gothram' | translate }}</label>
+          <input id="pf-gothram" type="text" formControlName="gothram" class="form-control" list="pf-gothram-list" />
+          <datalist id="pf-gothram-list"><option *ngFor="let o of suggestions['gothram']" [value]="o"></option></datalist>
+        </div>
+        <div class="edit-field">
+          <label for="pf-nakshatra">{{ 'customerApp.profile.fields.nakshatra' | translate }}</label>
+          <input id="pf-nakshatra" type="text" formControlName="nakshatra" class="form-control" list="pf-nakshatra-list" />
+          <datalist id="pf-nakshatra-list"><option *ngFor="let o of suggestions['nakshatra']" [value]="o"></option></datalist>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="edit-card">
+      <legend>{{ 'customerApp.profile.sections.career' | translate }}</legend>
+      <div class="edit-grid">
+        <div class="edit-field">
+          <label for="pf-education">{{ 'customerApp.profile.fields.education' | translate }}</label>
+          <input id="pf-education" type="text" formControlName="education" class="form-control" list="pf-education-list" />
+          <datalist id="pf-education-list"><option *ngFor="let o of suggestions['education']" [value]="o"></option></datalist>
+        </div>
+        <div class="edit-field">
+          <label for="pf-profession">{{ 'customerApp.profile.fields.profession' | translate }}</label>
+          <input id="pf-profession" type="text" formControlName="profession" class="form-control" list="pf-profession-list" />
+          <datalist id="pf-profession-list"><option *ngFor="let o of suggestions['profession']" [value]="o"></option></datalist>
+        </div>
+        <div class="edit-field">
+          <label for="pf-income">{{ 'customerApp.profile.fields.annualIncome' | translate }}</label>
+          <rou-amount-input inputId="pf-income" formControlName="annualIncome" valueMode="amount" [min]="0" [showLabel]="false"></rou-amount-input>
+          <p class="field-error" *ngIf="control('annualIncome').touched && control('annualIncome').invalid">{{ 'customerApp.profile.errors.income' | translate }}</p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="edit-card">
+      <legend>{{ 'customerApp.profile.sections.location' | translate }}</legend>
+      <div class="edit-grid">
+        <div class="edit-field">
+          <label for="pf-city">{{ 'customerApp.profile.fields.city' | translate }}</label>
+          <input id="pf-city" type="text" formControlName="city" class="form-control" autocomplete="off" list="pf-city-list" />
+          <datalist id="pf-city-list"><option *ngFor="let o of suggestions['city']" [value]="o"></option></datalist>
+        </div>
+        <div class="edit-field">
+          <label for="pf-state">{{ 'customerApp.profile.fields.state' | translate }}</label>
+          <input id="pf-state" type="text" formControlName="state" class="form-control" autocomplete="off" list="pf-state-list" />
+          <datalist id="pf-state-list"><option *ngFor="let o of suggestions['state']" [value]="o"></option></datalist>
+        </div>
+        <div class="edit-field">
+          <label for="pf-country">{{ 'customerApp.profile.fields.country' | translate }}</label>
+          <input id="pf-country" type="text" formControlName="country" class="form-control" autocomplete="off" list="pf-country-list" />
+          <datalist id="pf-country-list"><option *ngFor="let o of suggestions['country']" [value]="o"></option></datalist>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="edit-card">
+      <legend>{{ 'customerApp.profile.sections.lifestyle' | translate }}</legend>
+      <div class="edit-grid">
+        <div class="edit-field">
+          <label for="pf-diet">{{ 'customerApp.profile.fields.diet' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="pf-diet"
+            formControlName="diet"
+            [allowOther]="false"
+            [placeholder]="'customerApp.profile.choose' | translate">
+            <rou-ss-option *ngFor="let v of choices.diet" [value]="v" [label]="enumKey('Diet', v) | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div class="edit-field">
+          <label for="pf-body">{{ 'customerApp.profile.fields.bodyType' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="pf-body"
+            formControlName="bodyType"
+            [allowOther]="false"
+            [placeholder]="'customerApp.profile.choose' | translate">
+            <rou-ss-option *ngFor="let v of choices.bodyType" [value]="v" [label]="enumKey('BodyType', v) | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div class="edit-field">
+          <label for="pf-ftype">{{ 'customerApp.profile.fields.familyType' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="pf-ftype"
+            formControlName="familyType"
+            [allowOther]="false"
+            [placeholder]="'customerApp.profile.choose' | translate">
+            <rou-ss-option *ngFor="let v of choices.familyType" [value]="v" [label]="enumKey('FamilyType', v) | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+        <div class="edit-field">
+          <label for="pf-fvalues">{{ 'customerApp.profile.fields.familyValues' | translate }}</label>
+          <rou-searchable-select
+           
+            inputId="pf-fvalues"
+            formControlName="familyValues"
+            [allowOther]="false"
+            [placeholder]="'customerApp.profile.choose' | translate">
+            <rou-ss-option *ngFor="let v of choices.familyValues" [value]="v" [label]="enumKey('FamilyValues', v) | translate"></rou-ss-option>
+          </rou-searchable-select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="edit-card">
+      <legend>{{ 'customerApp.profile.fields.aboutMe' | translate }}</legend>
+      <div class="edit-field">
+        <label class="visually-hidden" for="pf-about">{{ 'customerApp.profile.fields.aboutMe' | translate }}</label>
+        <textarea id="pf-about" formControlName="aboutMe" class="form-control" rows="5" [attr.maxlength]="aboutMax"></textarea>
+        <p class="edit-field__hint">{{ aboutLength }} / {{ aboutMax }}</p>
+      </div>
+    </fieldset>
+
+    <div class="edit-actions">
+      <a class="btn-secondary" [routerLink]="overviewPath">{{ 'customerApp.profile.actions.cancel' | translate }}</a>
+      <button type="submit" class="btn-primary" [disabled]="saving" [attr.aria-busy]="saving">
+        <span *ngIf="saving" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        {{ (saving ? 'customerApp.profile.actions.saving' : isEdit ? 'customerApp.profile.actions.save' : 'customerApp.profile.actions.createProfile') | translate }}
+      </button>
+    </div>
+  </form>
+</section>

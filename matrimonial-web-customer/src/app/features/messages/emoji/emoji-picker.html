@@ -1,0 +1,19 @@
+<div class="emoji" role="dialog" [attr.aria-label]="'customerApp.messages.emoji.title' | translate">
+  <div class="emoji__tabs" role="tablist">
+    <button *ngFor="let category of categories" type="button" role="tab" class="emoji__tab" [class.active]="category === active"
+      [attr.aria-selected]="category === active" [attr.aria-label]="category.labelKey | translate" [title]="category.labelKey | translate"
+      (click)="select(category)">{{ category.icon }}</button>
+  </div>
+
+  <div class="emoji__recent" *ngIf="recent.length > 0">
+    <span class="emoji__heading">{{ 'customerApp.messages.emoji.recent' | translate }}</span>
+    <div class="emoji__row">
+      <button *ngFor="let emoji of recent; trackBy: trackEmoji" type="button" class="emoji__item" [attr.aria-label]="emoji" (click)="choose(emoji)">{{ emoji }}</button>
+    </div>
+  </div>
+
+  <span class="emoji__heading">{{ active.labelKey | translate }}</span>
+  <div class="emoji__grid">
+    <button *ngFor="let emoji of active.emojis; trackBy: trackEmoji" type="button" class="emoji__item" [attr.aria-label]="emoji" (click)="choose(emoji)">{{ emoji }}</button>
+  </div>
+</div>

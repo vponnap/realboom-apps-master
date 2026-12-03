@@ -1,0 +1,236 @@
+<div class="wk-page py-4">
+  <rou-page-header
+    [kicker]="'adminDrivers.page.kicker' | translate"
+    [title]="'adminDrivers.onboardingForm.title' | translate"
+    [subtitle]="'adminDrivers.onboardingForm.subtitle' | translate"
+    [loading]="loading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions" *ngIf="!isPublic">
+      <button *ngIf="canShare" type="button" class="btn btn-primary" [disabled]="saving || loading" (click)="shareWithDriver()" data-testid="share-driver-onboarding">
+        {{ 'adminDrivers.onboardingForm.share.button' | translate }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="backToDrivers()">
+        <i class="bi bi-arrow-left wk-dir-icon" aria-hidden="true"></i> {{ 'adminDrivers.onboarding.back.toDrivers' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help *ngIf="!isPublic" screen="adminDriverOnboarding"></rou-screen-help>
+  <section class="wk-panel" *ngIf="shareUrl">
+    <label for="driver-share-link">{{ 'adminDrivers.onboardingForm.share.copy' | translate }}</label>
+    <input id="driver-share-link" class="form-control" type="url" readonly [value]="shareUrl" (click)="$any($event.target).select()" />
+    <p class="wk-hint">{{ 'adminDrivers.onboardingForm.share.hint' | translate }}</p>
+  </section>
+
+  <app-loading-state *ngIf="loading" [label]="'adminDrivers.onboardingForm.loading' | translate"></app-loading-state>
+  <app-error-state *ngIf="loadFailed" [message]="'adminDrivers.onboardingForm.loadFailed' | translate" (retry)="loadSchema()"></app-error-state>
+  <app-empty-state *ngIf="notConfigured" icon="bi-ui-checks" [title]="'adminDrivers.onboardingForm.notConfigured' | translate"></app-empty-state>
+
+  <!-- Submitted -->
+  <section class="wk-panel ob-done" *ngIf="submitted">
+    <div class="ob-done__icon"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+    <h2 class="ob-done__title">{{ 'adminDrivers.onboardingForm.done.title' | translate }}</h2>
+    <p class="wk-hint">{{ 'adminDrivers.onboardingForm.done.copy' | translate }}</p>
+    <app-key-value-list class="ob-done__facts" [items]="[
+      { labelKey: 'adminDrivers.onboardingForm.done.reference', value: submitted.reference ?? submitted.id, mono: true, copyable: true },
+      { labelKey: 'adminDrivers.onboardingForm.done.status', value: submitted.status }
+    ]"></app-key-value-list>
+    <div class="wk-actions justify-content-center" *ngIf="!isPublic">
+      <button type="button" class="btn btn-outline-secondary" (click)="startAnother()">{{ 'adminDrivers.onboardingForm.buttons.startAnother' | translate }}</button>
+      <button type="button" class="btn btn-primary" (click)="backToDrivers()">{{ 'adminDrivers.onboardingForm.buttons.viewDrivers' | translate }}</button>
+    </div>
+  </section>
+
+  <!-- Owner mode opened without a franchise -->
+  <section class="wk-panel ob-missing" *ngIf="missingFranchise" role="alert">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <p class="mb-0">{{ 'adminDrivers.onboardingForm.placement.missingFranchise' | translate }}</p>
+    <button type="button" class="btn btn-outline-secondary" (click)="backToDrivers()">{{ 'adminDrivers.onboardingForm.buttons.viewDrivers' | translate }}</button>
+  </section>
+
+  <ng-container *ngIf="form && !submitted">
+    <!-- Where the driver will work: the session's organization and the franchise (or company-run) -->
+    <section class="wk-panel ob-placement" aria-labelledby="ob-placement-title">
+      <header class="ob-head">
+        <h2 class="ob-head__title" id="ob-placement-title">{{ 'adminDrivers.onboardingForm.placement.title' | translate }}</h2>
+      </header>
+      <div class="row g-3">
+        <div class="col-12 col-md-4" *ngIf="!isPublic">
+          <span class="wk-field__label">{{ 'adminDrivers.onboardingForm.placement.organization' | translate }}</span>
+          <div class="ob-placement__value" data-testid="ob-organization">
+            {{ organizationName || ('adminDrivers.onboardingForm.placement.organizationCurrent' | translate) }}
+          </div>
+          <span class="wk-hint" *ngIf="!isOwner">{{ 'adminDrivers.onboardingForm.placement.organizationHint' | translate }}</span>
+        </div>
+
+        <!-- Owner: their own franchise, preset -->
+        <div class="col-12 col-md-8" *ngIf="isOwner || isPublic">
+          <span class="wk-field__label">{{ 'adminDrivers.onboardingForm.placement.franchise' | translate }}</span>
+          <div class="ob-placement__value" data-testid="ob-owner-franchise">{{ ownerFranchiseLabel }}</div>
+          <span class="wk-hint">{{ 'adminDrivers.onboardingForm.placement.ownerHint' | translate }}</span>
+        </div>
+
+        <ng-container *ngIf="!isOwner && !isPublic">
+          <!-- Staff who may choose: city, then franchise or company-run -->
+          <ng-container *ngIf="canPickFranchise && !placementLocked; else fixedFranchise">
+            <ng-container *rouHasPrivilege="privileges.franchiseList">
+              <div class="col-12 col-md-4" data-testid="ob-franchise-picker">
+                <label class="wk-field__label" for="ob-city">{{ 'adminDrivers.onboardingForm.placement.city' | translate }}</label>
+                <select id="ob-city" class="form-select" [ngModel]="selectedCityId" (ngModelChange)="onCityChange($event)"
+                  [disabled]="franchisesLoading || !cities.length">
+                  <option [ngValue]="null">{{ 'adminDrivers.onboardingForm.placement.selectCity' | translate }}</option>
+                  <option *ngFor="let city of cities" [ngValue]="city.cityId">{{ city.cityName }}</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="wk-field__label" for="ob-franchise">{{ 'adminDrivers.onboardingForm.placement.franchise' | translate }}</label>
+                <select id="ob-franchise" class="form-select" [ngModel]="selectedFranchiseId" (ngModelChange)="onFranchiseChange($event)"
+                  [disabled]="!selectedCityId">
+                  <option [ngValue]="null">{{ 'adminDrivers.onboardingForm.placement.companyRun' | translate }}</option>
+                  <option *ngFor="let franchise of franchisesOfCity" [ngValue]="franchise.franchiseId">{{ franchise.name }} ({{ franchise.code }})</option>
+                </select>
+                <span class="wk-hint" *ngIf="franchisesLoading">{{ 'adminDrivers.onboardingForm.placement.loadingFranchises' | translate }}</span>
+                <span class="wk-hint" *ngIf="!franchisesLoading && !franchisesFailed && !cities.length">{{ 'adminDrivers.onboardingForm.placement.noFranchises' | translate }}</span>
+                <span class="wk-field__error" role="alert" *ngIf="franchisesFailed">
+                  {{ 'adminDrivers.onboardingForm.placement.franchisesFailed' | translate }}
+                  <button type="button" class="btn btn-link btn-sm p-0" (click)="loadFranchiseOptions()">{{ 'adminShared.buttons.retry' | translate }}</button>
+                </span>
+              </div>
+            </ng-container>
+          </ng-container>
+          <!-- No choice: company-run, or the franchise the submission was created in -->
+          <ng-template #fixedFranchise>
+            <div class="col-12 col-md-8">
+              <span class="wk-field__label">{{ 'adminDrivers.onboardingForm.placement.franchise' | translate }}</span>
+              <div class="ob-placement__value" data-testid="ob-fixed-franchise">
+                {{ selectedFranchise ? (selectedFranchise.name + ' (' + selectedFranchise.code + ')') : ('adminDrivers.onboardingForm.placement.companyRun' | translate) }}
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </div>
+    </section>
+
+    <!-- Stepper -->
+    <ol class="ob-steps" [attr.aria-label]="'adminDrivers.onboardingForm.progress' | translate">
+      <li *ngFor="let step of steps; let i = index" class="ob-steps__item"
+        [class.is-active]="i === stepIndex" [class.is-done]="i < stepIndex">
+        <button type="button" class="ob-steps__btn" [disabled]="i >= stepIndex" (click)="goToStep(i)">
+          <span class="ob-steps__dot"><i *ngIf="i < stepIndex" class="bi bi-check-lg" aria-hidden="true"></i><span *ngIf="i >= stepIndex">{{ i + 1 }}</span></span>
+          <span class="ob-steps__label">{{ step.title }}</span>
+        </button>
+      </li>
+      <li class="ob-steps__item" [class.is-active]="isReview">
+        <span class="ob-steps__btn">
+          <span class="ob-steps__dot"><span>{{ steps.length + 1 }}</span></span>
+          <span class="ob-steps__label">{{ 'adminDrivers.onboardingForm.review.title' | translate }}</span>
+        </span>
+      </li>
+    </ol>
+
+    <form [formGroup]="form" (ngSubmit)="isReview ? submit() : next()" novalidate>
+      <!-- A step of the published form -->
+      <section class="wk-panel" *ngIf="currentStep as step">
+        <header class="ob-head">
+          <span class="wk-hint">{{ 'adminDrivers.onboardingForm.stepOf' | translate: { current: stepIndex + 1, total: steps.length + 1 } }}</span>
+          <h2 class="ob-head__title">{{ step.title }}</h2>
+        </header>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6" *ngFor="let field of step.fields" [class.col-md-12]="field.type === 'DOCUMENT'">
+            <ng-container [ngSwitch]="field.type">
+              <!-- Yes / no -->
+              <div *ngSwitchCase="'CHECKBOX'" class="form-check ob-check">
+                <input type="checkbox" class="form-check-input" [id]="'f-' + field.key" [formControlName]="field.key" />
+                <label class="form-check-label" [for]="'f-' + field.key">{{ field.label }}<span class="ob-req" *ngIf="field.required"> *</span></label>
+              </div>
+
+              <!-- Document upload -->
+              <div *ngSwitchCase="'DOCUMENT'" class="ob-doc">
+                <div class="ob-doc__done" *ngIf="control(field)?.value">
+                  <i class="bi bi-file-earmark-check-fill" aria-hidden="true"></i>
+                  <strong>{{ documentNames[field.key] || ('adminDrivers.onboardingForm.document.uploaded' | translate) }}</strong>
+                  <span class="wk-hint" *ngIf="documentNames[field.key]">{{ 'adminDrivers.onboardingForm.document.uploaded' | translate }}</span>
+                </div>
+                <rou-file-drop
+                  [compact]="true"
+                  [inputId]="'f-' + field.key"
+                  [label]="field.label"
+                  [isRequired]="!!field.required"
+                  [hints]="documentHints"
+                  [accept]="documentAccept"
+                  [maxSizeMB]="documentMaxMb"
+                  [validate]="false"
+                  [loading]="!!uploading[field.key]"
+                  (picked)="onFilesPicked(field, $event)">
+                </rou-file-drop>
+                <div class="wk-field__error" role="alert" *ngIf="documentErrors[field.key] as e">{{ e }}</div>
+              </div>
+
+              <!-- Everything else is a labelled input -->
+              <div *ngSwitchDefault>
+                <label class="wk-field__label" [for]="'f-' + field.key">{{ field.label }}<span class="ob-req" *ngIf="field.required"> *</span></label>
+                <rou-searchable-select
+                 
+                  *ngIf="field.type === 'SELECT'; else plainInput"
+                  [inputId]="'f-' + field.key"
+                  [formControlName]="field.key"
+                  [hasError]="!!(errorFor(field))"
+                  [allowOther]="false">
+                  <rou-ss-option [value]="null" [label]="'adminDrivers.onboardingForm.selectPlaceholder' | translate"></rou-ss-option>
+                  <rou-ss-option *ngFor="let option of field.options" [value]="option" [label]="optionLabel(field, option)"></rou-ss-option>
+                </rou-searchable-select>
+                <ng-template #plainInput>
+                  <rou-phone-number-input *ngIf="field.type === 'PHONE'; else textInput" class="ob-phone" [formControlName]="field.key"
+                    [showLabel]="false" [isRequired]="field.required"></rou-phone-number-input>
+                </ng-template>
+                <ng-template #textInput>
+                  <input class="form-control" [id]="'f-' + field.key" [formControlName]="field.key" [class.is-invalid]="errorFor(field)"
+                    [attr.type]="field.type === 'NUMBER' || field.type === 'CURRENCY' ? 'number' : field.type === 'DATE' ? 'date' : field.type === 'EMAIL' ? 'email' : 'text'"
+                    [attr.step]="field.type === 'CURRENCY' ? '0.01' : null" />
+                </ng-template>
+              </div>
+            </ng-container>
+
+            <div class="wk-field__error" role="alert" *ngIf="field.type !== 'DOCUMENT' && errorFor(field) as e">
+              {{ e.message ?? ((e.key ?? '') | translate: (e.params ?? {})) }}
+            </div>
+            <div class="wk-field__error" role="alert" *ngIf="field.type === 'DOCUMENT' && errorFor(field)">
+              {{ 'adminDrivers.onboardingForm.errors.required' | translate }}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Review -->
+      <section class="wk-panel" *ngIf="isReview">
+        <header class="ob-head">
+          <span class="wk-hint">{{ 'adminDrivers.onboardingForm.stepOf' | translate: { current: steps.length + 1, total: steps.length + 1 } }}</span>
+          <h2 class="ob-head__title">{{ 'adminDrivers.onboardingForm.review.title' | translate }}</h2>
+          <p class="wk-hint mb-0">{{ 'adminDrivers.onboardingForm.review.subtitle' | translate }}</p>
+        </header>
+        <div class="ob-review" *ngFor="let step of steps; let i = index">
+          <div class="ob-review__head">
+            <strong>{{ step.title }}</strong>
+            <button type="button" class="btn btn-link btn-sm p-0" (click)="stepIndex = i">{{ 'adminShared.buttons.edit' | translate }}</button>
+          </div>
+          <dl class="ob-review__list">
+            <ng-container *ngFor="let field of step.fields">
+              <dt>{{ field.label }}</dt>
+              <dd>{{ reviewValue(field) }}</dd>
+            </ng-container>
+          </dl>
+        </div>
+      </section>
+
+      <div class="ob-footer">
+        <button type="button" class="btn btn-outline-secondary" *ngIf="stepIndex > 0" [disabled]="saving" (click)="back()">
+          {{ 'adminDrivers.onboardingForm.buttons.back' | translate }}
+        </button>
+        <button type="submit" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="saving || anyUploading">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          {{ (isReview ? 'adminDrivers.onboardingForm.buttons.submit' : 'adminDrivers.onboardingForm.buttons.next') | translate }}
+        </button>
+      </div>
+    </form>
+  </ng-container>
+</div>

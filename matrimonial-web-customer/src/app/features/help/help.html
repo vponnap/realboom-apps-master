@@ -1,0 +1,55 @@
+<section class="help">
+  <rou-page-header
+    [kicker]="'customerApp.nav.sections.more' | translate"
+    [title]="'customerApp.help.title' | translate"
+    [subtitle]="'customerApp.help.subtitle' | translate">
+  </rou-page-header>
+  <rou-screen-help screen="helpCentre"></rou-screen-help>
+
+  <div class="help__layout">
+    <article class="cu-card help__faq">
+      <header class="block-head">
+        <span class="block-icon"><i class="bi bi-patch-question" aria-hidden="true"></i></span>
+        <div><h2>{{ 'customerApp.help.faqTitle' | translate }}</h2></div>
+      </header>
+      <div class="faq">
+        <details class="faq__item" *ngFor="let k of faqKeys">
+          <summary>
+            <span>{{ 'customerApp.help.faq.' + k + '.q' | translate }}</span>
+            <i class="bi bi-chevron-down faq__chevron" aria-hidden="true"></i>
+          </summary>
+          <p>{{ 'customerApp.help.faq.' + k + '.a' | translate }}</p>
+        </details>
+      </div>
+    </article>
+
+    <aside class="help__side">
+      <article class="cu-card">
+        <header class="block-head">
+          <span class="block-icon"><i class="bi bi-headset" aria-hidden="true"></i></span>
+          <div><h2>{{ 'customerApp.help.contactTitle' | translate }}</h2></div>
+        </header>
+        <ul class="contact" *ngIf="channels.length > 0; else noContact">
+          <li *ngFor="let c of channels">
+            <a class="contact__row" [href]="c.href" [attr.target]="c.key === 'whatsapp' ? '_blank' : null" [attr.rel]="c.key === 'whatsapp' ? 'noopener' : null">
+              <span class="contact__icon"><i class="bi" [ngClass]="c.icon" aria-hidden="true"></i></span>
+              <span class="contact__text"><small>{{ c.labelKey | translate }}</small><strong>{{ c.text }}</strong></span>
+            </a>
+          </li>
+        </ul>
+        <ng-template #noContact><p class="help__none">{{ 'customerApp.help.contactNone' | translate }}</p></ng-template>
+      </article>
+
+      <article class="cu-card">
+        <header class="block-head">
+          <span class="block-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+          <div><h2>{{ 'customerApp.help.policiesTitle' | translate }}</h2></div>
+        </header>
+        <ul class="policies">
+          <li><a routerLink="/legal/terms">{{ 'customerApp.legal.termsLink' | translate }}<i class="bi bi-chevron-right flip-rtl" aria-hidden="true"></i></a></li>
+          <li><a routerLink="/legal/privacy">{{ 'customerApp.legal.privacyLink' | translate }}<i class="bi bi-chevron-right flip-rtl" aria-hidden="true"></i></a></li>
+        </ul>
+      </article>
+    </aside>
+  </div>
+</section>

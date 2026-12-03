@@ -1,0 +1,35 @@
+@use '../../styles/ops-theme' as ops;
+
+// The portal's design system, scoped to the shell element (see styles/_ops-theme.scss). Material's own
+// theme is not repeated here: inside the host, Material components use the host's theme.
+:where(.pkm-ops-host) {
+  @include ops.ops-styles;
+}
+
+// A routed page's own root element is a fresh DOM node on every navigation, so a plain CSS animation on it
+// replays per route change (the standalone layout does the same).
+.pkm-ops-content {
+  width: 100%;
+  min-width: 0;
+}
+
+// Every portal screen fills the page, whatever the monitor, and may shrink below its content on a phone.
+.pkm-ops-content > * {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  animation: page-fade-in 0.22s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pkm-ops-content > * {
+    animation: none;
+  }
+}
+
+// Wide data tables scroll sideways inside their own box on a narrow screen instead of widening the whole page.
+.pkm-ops-content rou-common-table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}

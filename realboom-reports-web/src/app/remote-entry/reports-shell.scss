@@ -1,0 +1,53 @@
+/*
+ * Portal-wide styles, scoped to the shell's class so they cannot leak onto Rider_Web's own pages (the shell uses
+ * ViewEncapsulation.None). Colours, fonts, spacing and dark mode come from the host's CSS variables; nothing global
+ * (resets, fonts, theme imports) is shipped from this remote.
+ */
+.rpt-host {
+  display: block;
+  color: var(--text, inherit);
+  font-family: inherit;
+  min-width: 0;
+}
+
+.rpt-host .rpt-spacer {
+  flex: 1 1 auto;
+}
+
+/*
+ * Bootstrap-styled dialogs (RptDialogService). The overlay renders outside the shell, so these rules are keyed on the
+ * dialog's own classes; the pane is a transparent holder (it also carries `rpt-host`); each dialog component draws its own card surface.
+ */
+.rpt-dialog-backdrop {
+  // The CDK forces the backdrop's opacity to 1 while it is showing, so the dimming is in the colour itself.
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.rpt-dialog-pane {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  overflow: auto;
+  background: transparent;
+  color: var(--bs-body-color, inherit);
+  border-radius: 0.75rem;
+}
+
+.rpt-dialog-pane--end {
+  border-radius: 0;
+  animation: rpt-dialog-slide-in 0.25s ease forwards;
+}
+
+[dir='rtl'] .rpt-dialog-pane--end {
+  animation-name: rpt-dialog-slide-in-rtl;
+}
+
+@keyframes rpt-dialog-slide-in {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes rpt-dialog-slide-in-rtl {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}

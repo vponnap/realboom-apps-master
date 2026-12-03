@@ -1,0 +1,28 @@
+<rou-page-header
+  [kicker]="'nav.sections.qaAutomation' | translate"
+  [title]="title"
+  [subtitle]="subtitle"
+  [loading]="loading"
+  [loadingLabel]="'shared.pageHeader.loading' | translate">
+</rou-page-header>
+
+<div class="qa-header-bar qa-no-print">
+  <div class="qa-switch" role="radiogroup" *ngIf="showWorkspace" [attr.aria-label]="'qaDashboard.workspace.label' | translate">
+    <button type="button" *ngFor="let w of workspaces" class="qa-switch__option" [class.qa-switch__option--active]="w === workspace"
+            role="radio" [attr.aria-checked]="w === workspace" [attr.data-workspace]="w" (click)="choose(w)">
+      {{ workspaceKeys[w] | translate }}
+    </button>
+  </div>
+  <span class="qa-actions">
+    <button type="button" class="btn-secondary qa-refresh" (click)="refresh.emit()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'qaDashboard.actions.refresh' | translate }}
+    </button>
+    <ng-container *ngIf="exportPrivilege">
+      <ng-container *rouHasPrivilege="exportPrivilege">
+        <button type="button" class="btn-secondary qa-export" (click)="exported.emit()" [disabled]="loading">
+          <i class="bi bi-download"></i> {{ 'qaDashboard.actions.export' | translate }}
+        </button>
+      </ng-container>
+    </ng-container>
+  </span>
+</div>

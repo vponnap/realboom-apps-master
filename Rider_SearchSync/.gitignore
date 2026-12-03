@@ -1,0 +1,34 @@
+# Compiled output
+build/
+/out/
+target/
+bin/
+
+# Gradle
+.gradle/
+.gradle-*/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# Environment secrets (connection URLs, passwords): never commit
+.env
+.env.*
+*.env
+config/*-local.yml
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,37 @@
+<main class="login-page">
+  <rou-language-switcher></rou-language-switcher>
+
+  <section class="login-card" [attr.aria-label]="i18n.ariaLabel | translate: { appName: branding.appName }">
+    <div class="login-brand">
+      <div class="login-logo-box">
+        <img [src]="branding.logoImagePath" [alt]="i18n.logoAlt | translate: { appName: branding.appName }" class="login-logo" />
+      </div>
+      <div class="login-brand-text">
+        <h1>{{ branding.appName }}</h1>
+        <p>{{ branding.tagline }}</p>
+      </div>
+    </div>
+
+    <div class="status-panel" role="status" data-testid="register-done" [attr.data-outcome]="outcome">
+      <div class="status-icon status-icon--success" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+      <p class="status-eyebrow">{{ i18n.doneTitle | translate }}</p>
+      <h2>{{ i18n.outcomeTitle + '.' + outcome | translate }}</h2>
+      <p class="status-note">{{ i18n.outcomeText + '.' + outcome | translate: { appName: branding.appName } }}</p>
+
+      <ul class="register-next" *ngIf="signedIn" data-testid="register-next">
+        <li><i class="bi bi-person-lines-fill" aria-hidden="true"></i><span>{{ i18n.nextProfile | translate }}</span></li>
+        <li><i class="bi bi-eye" aria-hidden="true"></i><span>{{ i18n.nextPlans | translate }}</span></li>
+        <li><i class="bi bi-hourglass-split" aria-hidden="true"></i><span>{{ i18n.nextActivation | translate }}</span></li>
+      </ul>
+
+      <div class="register-actions">
+        <a *ngIf="signedIn" routerLink="/profile/edit" class="login-submit register-link" data-testid="done-profile">{{ i18n.goProfile | translate }}</a>
+        <a *ngIf="signedIn" [routerLink]="photoPath" [queryParams]="photoQuery" class="text-button register-link" data-testid="done-photo">{{ i18n.addPhoto | translate }}</a>
+        <a *ngIf="signedIn" routerLink="/home" class="text-button register-link" data-testid="done-home">{{ i18n.goHome | translate }}</a>
+        <a *ngIf="!signedIn" routerLink="/login" class="login-submit register-link" data-testid="done-sign-in">{{ i18n.goSignIn | translate }}</a>
+      </div>
+    </div>
+  </section>
+
+  <span class="powered-by">{{ branding.poweredBy }}</span>
+</main>

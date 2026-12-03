@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rider_ride
+      POSTGRES_USER: rider
+      POSTGRES_PASSWORD: rider
+    ports:
+      - "5433:5432"
+    volumes:
+      - ride-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rider -d rider_ride"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ride-service:
+    build: .
+    ports:
+      - "9115:9115"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DATASOURCE_URL: jdbc:postgresql://postgres:5432/rider_ride
+      DATASOURCE_USERNAME: rider
+      DATASOURCE_PASSWORD: rider
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PRICING_SERVICE_URL: http://host.docker.internal:9114
+      DISPATCH_SERVICE_URL: http://host.docker.internal:9108
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  ride-postgres-data:

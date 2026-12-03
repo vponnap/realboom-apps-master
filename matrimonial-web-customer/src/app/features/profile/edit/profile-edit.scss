@@ -1,0 +1,87 @@
+.edit {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.edit__state {
+  margin: 0;
+  color: var(--edu-muted);
+}
+
+.edit__state--error {
+  color: var(--bs-danger, #dc3545);
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.edit-card {
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 1.25rem;
+  background: var(--workspace-panel);
+
+  legend {
+    float: none;
+    width: auto;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+
+.edit-field--wide {
+  grid-column: 1 / -1;
+}
+
+.edit-field__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  text-align: end;
+  color: var(--edu-muted);
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--bs-danger, #dc3545);
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.field-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--edu-muted);
+}

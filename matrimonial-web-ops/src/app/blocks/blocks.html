@@ -1,0 +1,35 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.blocks.kicker' | translate"
+  [title]="'matrimonyOps.blocks.title' | translate"
+  [subtitle]="'matrimonyOps.blocks.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.blocks.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="blocks"></app-screen-help>
+
+<rou-common-table
+  [columns]="columns"
+  [rows]="blocks"
+  [isLoading]="loading"
+  [hasError]="!!errorMessage"
+  [errorMessage]="errorMessage ?? ''"
+  [emptyMessage]="emptyKey | translate"
+  [showActionsColumn]="false"
+></rou-common-table>
+<rou-table-footer
+  [page]="page"
+  [size]="size"
+  [itemCount]="blocks.length"
+  [hasMore]="hasMore"
+  [totalItems]="totalItems"
+  [loading]="loading"
+  [sizeOptions]="sizeOptions"
+  (pageChange)="goToPage($event)"
+  (sizeChange)="changeSize($event)"
+></rou-table-footer>

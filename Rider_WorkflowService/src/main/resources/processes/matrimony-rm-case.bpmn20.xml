@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:rider="http://rider.com/workflow/extensions"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://rider.com/workflow">
+
+    <!--
+      Matrimony relationship-manager (RM) case. The matrimony API starts one instance (subjectType RM_CASE, subjectId =
+      profile id) when ops open an assisted-matchmaking case for a member. The single step is the RM's ticket: the
+      allocation settings (workflow.allocation.rules, for example matrimony-rm-case=LEAST_LOADED) hand it to one RM, and
+      because the step has rider:reportAllocation="true" the matrimony API is told who that is and records them as the
+      member's RM. The RM closes the case with decision = RESOLVED (or CLOSED) and an optional "reason".
+
+        Start -> "Manage case" (offered to MATRIMONY_RM) -> Closed
+
+      Interaction notes stay in the matrimony API (RM notes); this ticket only carries ownership and the open/closed state.
+    -->
+    <process id="matrimony-rm-case" name="Matrimony RM case" isExecutable="true">
+
+        <startEvent id="startEvent" name="Case opened"/>
+
+        <userTask id="manageCase" name="Manage case" flowable:candidateGroups="MATRIMONY_RM"
+                  rider:reportAllocation="true"/>
+
+        <endEvent id="endClosed" name="Closed" rider:outcome="CLOSED">
+            <extensionElements>
+                <flowable:executionListener event="end" delegateExpression="${workflowCallbackListener}"/>
+            </extensionElements>
+        </endEvent>
+
+        <sequenceFlow id="flowStart" sourceRef="startEvent" targetRef="manageCase"/>
+        <sequenceFlow id="flowClosed" sourceRef="manageCase" targetRef="endClosed"/>
+
+    </process>
+</definitions>

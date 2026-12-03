@@ -1,0 +1,83 @@
+<div class="wk-page">
+  <rou-page-header
+    [kicker]="'adminWallet.kicker' | translate"
+    [title]="'adminWallet.reconciliation.title' | translate"
+    [subtitle]="'adminWallet.reconciliation.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'walletAdminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate: 'shortTime') }"
+    [loading]="loading"
+    [loadingLabel]="'walletAdminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions wk-page-actions">
+      <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'walletAdminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+
+  <app-screen-help screen="adminReconciliation"></app-screen-help>
+
+  <div class="table-surface">
+    <div class="table-surface__header">
+      <div class="table-heading"><h2>{{ 'adminWallet.reconciliation.tableTitle' | translate }}</h2></div>
+      <span class="wk-chip wk-chip--neutral">{{ total | number }}</span>
+    </div>
+    <div class="table-surface__body">
+      <app-loading-state *ngIf="loading && !rows.length"></app-loading-state>
+      <rou-common-table
+        [columns]="columns"
+        [rows]="rows"
+        [isLoading]="loading"
+        [hasError]="!!errorMessage"
+        [errorMessage]="errorMessage"
+        [emptyMessage]="'adminWallet.reconciliation.empty' | translate"
+        [showActionsColumn]="false"
+        [clickableRows]="true"
+        [isRowExpanded]="isExpanded"
+        (rowClick)="toggle($event)">
+        <ng-template rouCell="expand" let-r>
+          <i *ngIf="canExpand(r)" class="bi wk-dir-icon" [ngClass]="expanded.has(r.runId) ? 'bi-chevron-down' : 'bi-chevron-right'" aria-hidden="true"></i>
+        </ng-template>
+        <ng-template rouCell="startedAt" let-r>{{ r.startedAt | rouDate: 'medium' }}</ng-template>
+        <ng-template rouCell="finishedAt" let-r>{{ r.finishedAt ? (r.finishedAt | rouDate: 'medium') : ('walletAdminShared.fields.none' | translate) }}</ng-template>
+        <ng-template rouCell="status" let-r>
+          <app-status-badge [tone]="r.status | walletTone: statusTones" [label]="r.status | walletLabel: 'reconStatus' | translate"></app-status-badge>
+        </ng-template>
+        <ng-template rouCell="accountsChecked" let-r>{{ r.accountsChecked | number }}</ng-template>
+        <ng-template rouCell="mismatchCount" let-r>{{ r.mismatchCount | number }}</ng-template>
+        <ng-template rouCell="runId" let-r><span class="wk-mono wk-clip">{{ r.runId }}</span></ng-template>
+        <ng-template #rowDetail let-r>
+          <table class="table table-sm align-middle mb-0 recon-mismatches">
+            <thead>
+              <tr>
+                <th>{{ 'adminWallet.fields.kind' | translate }}</th>
+                <th>{{ 'adminWallet.fields.reference' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.expected' | translate }}</th>
+                <th class="wk-num">{{ 'adminWallet.fields.actual' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of r.mismatches">
+                <td class="wk-mono">{{ m.kind }}</td>
+                <td class="wk-mono">{{ m.ref }}</td>
+                <td class="wk-num">{{ m.expected }}</td>
+                <td class="wk-num">{{ m.actual }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </ng-template>
+      </rou-common-table>
+
+      <rou-table-footer
+        [page]="page - 1"
+        [size]="pageSize"
+        [itemCount]="rows.length"
+        [hasMore]="page * pageSize < total"
+        [totalItems]="total"
+        [loading]="loading"
+        [sizeOptions]="pageSizeOptions"
+        (pageChange)="onPage($event + 1)"
+        (sizeChange)="onPageSize($event)">
+      </rou-table-footer>
+    </div>
+  </div>
+</div>

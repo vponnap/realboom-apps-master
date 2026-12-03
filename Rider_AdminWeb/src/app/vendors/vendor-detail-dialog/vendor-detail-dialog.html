@@ -1,0 +1,240 @@
+<div class="vendor-dialog">
+
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-info">
+      <h2 class="dialog-title">
+        <i class="bi bi-building me-2"></i>{{ vendor.business_name }}
+      </h2>
+      <p class="dialog-subtitle">
+        {{ 'adminVendors.detail.application' | translate: { number: vendor.application_number || ('adminVendors.common.na' | translate) } }}
+      </p>
+    </div>
+    <button class="close-btn" (click)="close()" mat-icon-button>
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Status Badge -->
+  <div class="dialog-status px-4 pb-2">
+    <span class="badge" [ngClass]="getStatusBadge(vendor.status)">
+      {{ statusKey(vendor.status) ? (statusKey(vendor.status)! | translate) : formatStatus(vendor.status) }}
+    </span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="dialog-tabs">
+    <button
+      class="dialog-tab"
+      [class.active]="activeTab === 'business'"
+      (click)="activeTab = 'business'">
+      {{ 'adminVendors.detail.tabs.business' | translate }}
+    </button>
+    <button
+      class="dialog-tab"
+      [class.active]="activeTab === 'documents'"
+      (click)="activeTab = 'documents'">
+      {{ 'adminVendors.detail.tabs.documents' | translate }}
+    </button>
+  </div>
+
+  <!-- Scrollable Content -->
+  <div class="dialog-body" *ngIf="approvalAction === null">
+
+    <!-- Business Tab -->
+    <ng-container *ngIf="activeTab === 'business'">
+
+      <!-- Contact Details -->
+      <section class="info-section">
+        <h3 class="section-label">{{ 'adminVendors.detail.contactDetails' | translate }}</h3>
+        <div class="info-list">
+          <div class="info-item">
+            <i class="bi bi-person info-icon"></i>
+            <span class="fw-semibold">{{ vendor.owner_name }}</span>
+          </div>
+          <div class="info-item">
+            <i class="bi bi-telephone info-icon"></i>
+            <span>{{ vendor.phone }}</span>
+          </div>
+          <div class="info-item">
+            <i class="bi bi-envelope info-icon"></i>
+            <span>{{ vendor.email }}</span>
+          </div>
+          <div class="info-item">
+            <i class="bi bi-geo-alt info-icon"></i>
+            <span>{{ vendor.city || ('adminVendors.common.na' | translate) }}</span>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <!-- Tax Information -->
+      <section class="info-section">
+        <h3 class="section-label">{{ 'adminVendors.detail.taxInformation' | translate }}</h3>
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="info-card">
+              <p class="info-card-label">{{ 'adminVendors.detail.gstNumber' | translate }}</p>
+              <p class="info-card-value font-monospace">{{ vendor.gst_number || ('adminVendors.common.na' | translate) }}</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="info-card">
+              <p class="info-card-label">{{ 'adminVendors.detail.panNumber' | translate }}</p>
+              <p class="info-card-value font-monospace">{{ vendor.pan_number || ('adminVendors.common.na' | translate) }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <!-- Platform Stats -->
+      <section class="info-section">
+        <h3 class="section-label">{{ 'adminVendors.detail.platformStats' | translate }}</h3>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <div class="info-card">
+              <p class="info-card-label">{{ 'adminVendors.detail.totalVehicles' | translate }}</p>
+              <p class="info-card-value fw-bold">{{ vendor.total_vehicles || 0 }}</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="info-card">
+              <p class="info-card-label">{{ 'adminVendors.detail.totalRides' | translate }}</p>
+              <p class="info-card-value fw-bold">{{ vendor.total_rides || 0 }}</p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="info-card">
+              <p class="info-card-label">{{ 'adminVendors.detail.totalEarnings' | translate }}</p>
+              <p class="info-card-value earnings-value">
+                {{ (vendor.total_earnings ?? 0) | rouMoney }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bank Details -->
+        <div class="bank-card" *ngIf="vendor.bank_details">
+          <p class="bank-card-title">{{ 'adminVendors.detail.bank.title' | translate }}</p>
+          <div class="bank-detail-row">
+            <span class="bank-label">{{ 'adminVendors.detail.bank.accountName' | translate }}</span>
+            <span class="bank-value fw-semibold">{{ vendor.bank_details.account_name }}</span>
+          </div>
+          <div class="bank-detail-row">
+            <span class="bank-label">{{ 'adminVendors.detail.bank.accountNumber' | translate }}</span>
+            <span class="bank-value font-monospace">{{ vendor.bank_details.account_number }}</span>
+          </div>
+          <div class="bank-detail-row">
+            <span class="bank-label">{{ 'adminVendors.detail.bank.ifsc' | translate }}</span>
+            <span class="bank-value font-monospace">{{ vendor.bank_details.ifsc }}</span>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- Documents Tab -->
+    <ng-container *ngIf="activeTab === 'documents'">
+      <section class="info-section">
+        <p class="text-muted small mb-3">{{ 'adminVendors.detail.documentsIntro' | translate }}</p>
+
+        <div class="doc-list" *ngIf="vendorId; else noDocs">
+          <div class="doc-item" *ngFor="let doc of documentTypes">
+            <div class="d-flex align-items-center gap-3">
+              <div class="doc-icon">
+                <i class="bi bi-file-earmark-text"></i>
+              </div>
+              <span class="doc-name">{{ doc.labelKey | translate }}</span>
+            </div>
+            <!-- Read-only view of the document in Rider_DMS; click the chip to open it. -->
+            <rou-doc-upload
+              [inputId]="'vendorDoc_' + doc.id"
+              [disabled]="true"
+              [category]="'vendor-' + doc.id"
+              [ownerId]="vendorId"
+              [autoLoad]="true">
+            </rou-doc-upload>
+          </div>
+        </div>
+
+        <ng-template #noDocs>
+          <div class="text-center py-4 text-muted small">
+            <i class="bi bi-folder2-open fs-3 d-block mb-2"></i>
+            {{ 'adminVendors.detail.noDocuments' | translate }}
+          </div>
+        </ng-template>
+      </section>
+    </ng-container>
+
+  </div>
+
+  <!-- Approval / Rejection Form (replaces body when action selected) -->
+  <div class="dialog-body approval-body" *ngIf="approvalAction !== null">
+    <div class="approval-icon" [class.approve-icon]="isApprove" [class.reject-icon]="!isApprove">
+      <i class="bi" [ngClass]="isApprove ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+    </div>
+    <h3 class="approval-title">
+      {{ (isApprove ? 'adminVendors.detail.approval.approveTitle' : 'adminVendors.detail.approval.rejectTitle') | translate }}
+    </h3>
+    <p class="approval-description">
+      {{ (isApprove ? 'adminVendors.detail.approval.aboutToApprove' : 'adminVendors.detail.approval.aboutToReject') | translate }}
+      <strong>{{ vendor.business_name }}</strong>.
+      <ng-container *ngIf="!isApprove"> {{ 'adminVendors.detail.approval.provideReason' | translate }}</ng-container>
+    </p>
+
+    <form [formGroup]="approvalForm" (ngSubmit)="submitApproval()">
+      <div class="mb-4">
+        <label class="form-label approval-label">
+          {{ (isApprove ? 'adminVendors.detail.approval.notesOptional' : 'adminVendors.detail.approval.reasonRequired') | translate }}
+        </label>
+        <textarea
+          formControlName="notes"
+          class="form-control approval-textarea"
+          rows="4"
+          [placeholder]="(isApprove ? 'adminVendors.detail.approval.notesPlaceholder' : 'adminVendors.detail.approval.reasonPlaceholder') | translate">
+        </textarea>
+        <div
+          *ngIf="!isApprove && approvalForm.get('notes')?.touched && approvalForm.get('notes')?.invalid"
+          class="text-danger small mt-1">
+          {{ 'adminVendors.detail.approval.reasonError' | translate }}
+        </div>
+      </div>
+
+      <div class="d-flex gap-3">
+        <button
+          type="submit"
+          class="btn flex-fill approval-submit-btn"
+          [class.btn-success]="isApprove"
+          [class.btn-danger]="!isApprove"
+          [disabled]="submitting || (!isApprove && !approvalForm.get('notes')?.value?.trim())">
+          <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2"></span>
+          <i *ngIf="!submitting && isApprove" class="bi bi-check-circle me-2"></i>
+          <i *ngIf="!submitting && !isApprove" class="bi bi-x-circle me-2"></i>
+          {{ (submitting ? 'adminVendors.detail.approval.processing' : (isApprove ? 'adminVendors.detail.approval.confirmApproval' : 'adminVendors.detail.approval.confirmRejection')) | translate }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary px-4" (click)="cancelApproval()">
+          {{ 'adminVendors.common.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Footer Actions (visible when NOT in approval flow) -->
+  <div class="dialog-footer" *ngIf="isPending && approvalAction === null">
+    <button
+      *rouHasPrivilege="'ADMIN_VENDOR_APPROVE'"
+      class="btn btn-success flex-fill footer-btn"
+      (click)="openApproval('approve')">
+      <i class="bi bi-check-circle me-2"></i>{{ 'adminVendors.detail.approve' | translate }}
+    </button>
+    <button
+      *rouHasPrivilege="'ADMIN_VENDOR_REJECT'"
+      class="btn btn-danger flex-fill footer-btn"
+      (click)="openApproval('reject')">
+      <i class="bi bi-x-circle me-2"></i>{{ 'adminVendors.detail.reject' | translate }}
+    </button>
+  </div>
+
+</div>

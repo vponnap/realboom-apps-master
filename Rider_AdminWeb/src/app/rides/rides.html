@@ -1,0 +1,334 @@
+<div class="wk-page py-4">
+
+  <rou-page-header
+    [kicker]="'rides.pageHeader.kicker' | translate"
+    [title]="'rides.pageHeader.title' | translate"
+    [subtitle]="'rides.pageHeader.subtitle' | translate"
+    [lastUpdated]="lastUpdated"
+    [lastUpdatedLabel]="'adminShared.pageHeader.lastUpdated' | translate: { time: (lastUpdated | rouDate:'shortTime') }"
+    [loading]="isLoading"
+    [loadingLabel]="'adminShared.pageHeader.loading' | translate">
+    <div actions class="wk-actions">
+      <ng-container *rouHasPrivilege="'ADMIN_RIDE_EXPORT'">
+        <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" (click)="exportCsv()" [disabled]="exporting">
+          <span *ngIf="exporting" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          <i *ngIf="!exporting" class="bi bi-filetype-csv" aria-hidden="true"></i>
+          {{ 'rides.filters.exportCsv' | translate }}
+        </button>
+      </ng-container>
+      <button type="button" class="btn btn-primary d-flex align-items-center gap-2" (click)="loadRides()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ 'adminShared.buttons.refresh' | translate }}
+      </button>
+    </div>
+  </rou-page-header>
+  <rou-screen-help screen="adminRides"></rou-screen-help>
+
+  <!-- Stat cards -->
+  <rou-stat-cards *ngIf="!isLoading || rides.length" data-testid="ride-stats" [stats]="statCards"></rou-stat-cards>
+
+  <!-- Filters -->
+  <form class="wk-filters" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <div class="wk-filters__head">
+      <i class="bi bi-funnel-fill" aria-hidden="true"></i>
+      <span>{{ 'adminRides.filters.title' | translate }}</span>
+    </div>
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="wk-field__label" for="rides-status">{{ 'rides.filters.status' | translate }}</label>
+        <rou-searchable-select inputId="rides-status" formControlName="status" [allowOther]="false">
+          <rou-ss-option *ngFor="let opt of statusOptions" [value]="opt.value" [label]="opt.label | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="wk-field__label" for="rides-city">{{ 'rides.filters.city' | translate }}</label>
+        <input id="rides-city" formControlName="city" type="text" class="form-control form-control-sm"
+          [placeholder]="'rides.filters.cityPlaceholder' | translate" />
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="wk-field__label" for="rides-vehicle">{{ 'rides.filters.vehicleType' | translate }}</label>
+        <rou-searchable-select inputId="rides-vehicle" formControlName="vehicle_type" [allowOther]="false">
+          <rou-ss-option *ngFor="let opt of vehicleTypeOptions" [value]="opt.value" [label]="opt.label | translate"></rou-ss-option>
+        </rou-searchable-select>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="wk-field__label" for="rides-driver">{{ 'rides.filters.driverId' | translate }}</label>
+        <input id="rides-driver" formControlName="driver_id" type="text" class="form-control form-control-sm"
+          [placeholder]="'rides.filters.optional' | translate" />
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="wk-field__label" for="rides-user">{{ 'rides.filters.userId' | translate }}</label>
+        <input id="rides-user" formControlName="user_id" type="text" class="form-control form-control-sm"
+          [placeholder]="'rides.filters.optional' | translate" />
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="wk-field__label" for="rides-from">{{ 'adminShared.fields.from' | translate }}</label>
+        <input id="rides-from" formControlName="from" type="date" class="form-control form-control-sm"
+          [class.is-invalid]="dateRangeInvalid" [attr.max]="filterForm.value.to || null" />
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <label class="wk-field__label" for="rides-to">{{ 'adminShared.fields.to' | translate }}</label>
+        <input id="rides-to" formControlName="to" type="date" class="form-control form-control-sm"
+          [class.is-invalid]="dateRangeInvalid" [attr.min]="filterForm.value.from || null" />
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="wk-actions">
+          <button type="submit" class="btn btn-primary btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-search" aria-hidden="true"></i> {{ 'rides.filters.search' | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">
+            {{ 'adminShared.buttons.reset' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="wk-field__error mt-2" role="alert" *ngIf="dateRangeInvalid">{{ 'adminShared.validation.dateOrder' | translate }}</div>
+  </form>
+
+  <!-- Table -->
+  <div class="wk-list">
+    <div class="wk-list__head">
+      <div class="table-heading">
+        <h2 class="wk-list__title">
+          {{ 'adminRides.table.title' | translate }}
+          <span class="wk-chip wk-chip--brand">{{ 'adminRides.count' | translate: { count: total } }}</span>
+        </h2>
+      </div>
+    </div>
+    <div>
+      <app-loading-state *ngIf="isLoading && !rides.length" [label]="'adminRides.loading' | translate"></app-loading-state>
+      <app-error-state *ngIf="hasError && !isLoading" [title]="'rides.error.title' | translate"
+        [message]="'rides.error.copy' | translate" (retry)="loadRides()"></app-error-state>
+
+      <ng-container *ngIf="!hasError">
+        <rou-common-table
+          [columns]="columns"
+          [rows]="rides"
+          [isLoading]="isLoading"
+          [hasError]="false"
+          [emptyMessage]="'rides.emptyState.copy' | translate"
+          [actionsLabel]="'rides.table.actions' | translate"
+          [showActionsColumn]="true"
+          [clickableRows]="true"
+          (rowClick)="openDetail($event)">
+          <ng-template #rowActions let-ride>
+            <div class="wk-actions wk-nowrap" (click)="$event.stopPropagation()">
+              <button type="button" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" (click)="openDetail(ride)">
+                <i class="bi bi-eye" aria-hidden="true"></i> {{ 'adminShared.buttons.view' | translate }}
+              </button>
+              <ng-container *rouHasPrivilege="['ADMIN_RIDE_FORCE_COMPLETE', 'ADMIN_RIDE_REASSIGN', 'ADMIN_RIDE_CANCEL']">
+                <select
+                  *ngIf="isLive(ride)"
+                  class="form-select form-select-sm action-select"
+                  [attr.aria-label]="'rides.table.actions' | translate"
+                  #inProgressSelect
+                  (change)="onActionChange(ride.id, inProgressSelect.value, inProgressSelect)">
+                  <option value="" disabled selected>{{ 'rides.actions.placeholder' | translate }}</option>
+                  <option *rouHasPrivilege="'ADMIN_RIDE_FORCE_COMPLETE'" value="force_complete">{{ 'rides.actions.forceComplete' | translate }}</option>
+                  <option *rouHasPrivilege="'ADMIN_RIDE_REASSIGN'" value="reassign">{{ 'rides.actions.reassignDriver' | translate }}</option>
+                  <option *rouHasPrivilege="'ADMIN_RIDE_CANCEL'" value="cancel">{{ 'rides.actions.cancelRide' | translate }}</option>
+                </select>
+              </ng-container>
+              <ng-container *rouHasPrivilege="'ADMIN_RIDE_OVERRIDE_CANCELLATION_FEE'">
+                <button *ngIf="isCancelled(ride)" type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" (click)="openFeeModal(ride)">
+                  <i class="bi bi-cash-coin" aria-hidden="true"></i> {{ 'rides.actions.overrideCancellationFee' | translate }}
+                </button>
+              </ng-container>
+              <ng-container *rouHasPrivilege="['ADMIN_RIDE_REASSIGN', 'ADMIN_RIDE_CANCEL']">
+                <select
+                  *ngIf="isScheduled(ride)"
+                  class="form-select form-select-sm action-select"
+                  [attr.aria-label]="'rides.table.actions' | translate"
+                  #scheduledSelect
+                  (change)="onActionChange(ride.id, scheduledSelect.value, scheduledSelect)">
+                  <option value="" disabled selected>{{ 'rides.actions.placeholder' | translate }}</option>
+                  <option *rouHasPrivilege="'ADMIN_RIDE_REASSIGN'" value="reassign">{{ 'rides.actions.reassignDriver' | translate }}</option>
+                  <option *rouHasPrivilege="'ADMIN_RIDE_CANCEL'" value="cancel">{{ 'rides.actions.cancelRide' | translate }}</option>
+                </select>
+              </ng-container>
+            </div>
+          </ng-template>
+        </rou-common-table>
+
+        <rou-table-footer
+          [page]="page - 1"
+          [size]="pageSize"
+          [itemCount]="rides.length"
+          [hasMore]="page * pageSize < total"
+          [totalItems]="total"
+          [loading]="isLoading"
+          [sizeOptions]="pageSizeOptions"
+          (pageChange)="onPage($event + 1)"
+          (sizeChange)="onPageSize($event)"></rou-table-footer>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<!-- Force Complete Modal -->
+<div class="modal-backdrop-custom" *ngIf="forceCompleteRideId !== null" (click)="closeForceCompleteModal()"></div>
+<div class="action-modal" *ngIf="forceCompleteRideId !== null">
+  <div class="action-modal-content" role="dialog" aria-modal="true" aria-labelledby="forceCompleteRideTitle" (click)="$event.stopPropagation()">
+    <div class="action-modal-header">
+      <h5 class="action-modal-title text-danger" id="forceCompleteRideTitle">
+        <i class="bi bi-check-circle me-2"></i>{{ 'rides.forceCompleteModal.title' | translate }}
+      </h5>
+      <button class="btn-close" type="button" aria-label="Close force complete dialog" [disabled]="forceCompleteLoading" (click)="closeForceCompleteModal()"></button>
+    </div>
+    <div class="action-modal-body">
+      <p class="text-muted mb-4">{{ 'rides.forceCompleteModal.confirmText' | translate }}</p>
+      <div class="mb-3">
+        <label class="form-label fw-medium">{{ 'rides.forceCompleteModal.reasonLabel' | translate }} <span class="text-danger">*</span></label>
+        <textarea
+          class="form-control"
+          rows="3"
+          [(ngModel)]="forceCompleteReason"
+          [class.is-invalid]="!forceCompleteReason.trim()"
+          [placeholder]="'rides.forceCompleteModal.reasonPlaceholder' | translate"></textarea>
+        <div class="form-text text-danger" *ngIf="!forceCompleteReason.trim()">{{ 'rides.forceCompleteModal.reasonRequired' | translate }}</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-medium">{{ 'rides.forceCompleteModal.overrideFareLabel' | translate }} <span class="text-muted">{{ 'rides.forceCompleteModal.optional' | translate }}</span></label>
+        <input
+          type="number"
+          class="form-control"
+          [(ngModel)]="forceCompleteOverrideFare"
+          [placeholder]="'rides.forceCompleteModal.overrideFarePlaceholder' | translate" />
+      </div>
+    </div>
+    <div class="action-modal-footer">
+      <button class="btn btn-outline-secondary" [disabled]="forceCompleteLoading" (click)="closeForceCompleteModal()">{{ 'rides.forceCompleteModal.cancel' | translate }}</button>
+      <button
+        class="btn btn-danger"
+        [disabled]="!forceCompleteReason || forceCompleteLoading"
+        (click)="submitForceComplete()">
+        <span *ngIf="forceCompleteLoading" class="spinner-border spinner-border-sm me-2" role="status"></span>
+        {{ (forceCompleteLoading ? 'rides.forceCompleteModal.processing' : 'rides.forceCompleteModal.submit') | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Reassign Driver Modal -->
+<div class="modal-backdrop-custom" *ngIf="reassignRideId !== null" (click)="closeReassignModal()"></div>
+<div class="action-modal" *ngIf="reassignRideId !== null">
+  <div class="action-modal-content" role="dialog" aria-modal="true" aria-labelledby="reassignRideTitle" (click)="$event.stopPropagation()">
+    <div class="action-modal-header">
+      <h5 class="action-modal-title" id="reassignRideTitle">
+        <i class="bi bi-person-fill-gear me-2"></i>{{ 'rides.reassignModal.title' | translate }}
+      </h5>
+      <button class="btn-close" type="button" aria-label="Close reassign dialog" [disabled]="reassignLoading" (click)="closeReassignModal()"></button>
+    </div>
+    <div class="action-modal-body">
+      <div class="mb-3">
+        <label class="form-label fw-medium">{{ 'rides.reassignModal.newDriverIdLabel' | translate }} <span class="text-danger">*</span></label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="reassignNewDriverId"
+          [class.is-invalid]="!reassignNewDriverId.trim()"
+          [placeholder]="'rides.reassignModal.newDriverIdPlaceholder' | translate" />
+        <div class="form-text text-danger" *ngIf="!reassignNewDriverId.trim()">{{ 'rides.reassignModal.newDriverIdRequired' | translate }}</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-medium">{{ 'rides.reassignModal.reasonLabel' | translate }} <span class="text-danger">*</span></label>
+        <textarea
+          class="form-control"
+          rows="2"
+          [(ngModel)]="reassignReason"
+          [class.is-invalid]="!reassignReason.trim()"
+          [placeholder]="'rides.reassignModal.reasonPlaceholder' | translate"></textarea>
+        <div class="form-text text-danger" *ngIf="!reassignReason.trim()">{{ 'rides.reassignModal.reasonRequired' | translate }}</div>
+      </div>
+    </div>
+    <div class="action-modal-footer">
+      <button class="btn btn-outline-secondary" [disabled]="reassignLoading" (click)="closeReassignModal()">{{ 'rides.reassignModal.cancel' | translate }}</button>
+      <button
+        class="btn btn-primary"
+        [disabled]="!reassignNewDriverId || !reassignReason || reassignLoading"
+        (click)="submitReassign()">
+        <span *ngIf="reassignLoading" class="spinner-border spinner-border-sm me-2" role="status"></span>
+        {{ (reassignLoading ? 'rides.reassignModal.processing' : 'rides.reassignModal.submit') | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Ride Modal -->
+<div class="modal-backdrop-custom" *ngIf="cancelRideId !== null" (click)="closeCancelModal()"></div>
+<div class="action-modal" *ngIf="cancelRideId !== null">
+  <div class="action-modal-content" role="dialog" aria-modal="true" aria-labelledby="cancelRideTitle" (click)="$event.stopPropagation()">
+    <div class="action-modal-header">
+      <h5 class="action-modal-title text-danger" id="cancelRideTitle">
+        <i class="bi bi-x-octagon me-2"></i>{{ 'rides.cancelModal.title' | translate }}
+      </h5>
+      <button class="btn-close" type="button" aria-label="Close cancel ride dialog" [disabled]="cancelLoading" (click)="closeCancelModal()"></button>
+    </div>
+    <div class="action-modal-body">
+      <div class="mb-3">
+        <label class="form-label fw-medium">{{ 'rides.cancelModal.reasonLabel' | translate }} <span class="text-danger">*</span></label>
+        <textarea
+          class="form-control"
+          rows="3"
+          [(ngModel)]="cancelReason"
+          [class.is-invalid]="!cancelReason.trim()"
+          [placeholder]="'rides.cancelModal.reasonPlaceholder' | translate"></textarea>
+        <div class="form-text text-danger" *ngIf="!cancelReason.trim()">{{ 'rides.cancelModal.reasonRequired' | translate }}</div>
+      </div>
+      <div class="mb-3 form-check">
+        <input
+          type="checkbox"
+          class="form-check-input"
+          id="applyPenalty"
+          [(ngModel)]="cancelApplyPenalty" />
+        <label class="form-check-label fw-medium" for="applyPenalty">
+          {{ 'rides.cancelModal.applyPenalty' | translate }}
+        </label>
+      </div>
+    </div>
+    <div class="action-modal-footer">
+      <button class="btn btn-outline-secondary" [disabled]="cancelLoading" (click)="closeCancelModal()">{{ 'rides.cancelModal.close' | translate }}</button>
+      <button
+        class="btn btn-danger"
+        [disabled]="!cancelReason || cancelLoading"
+        (click)="submitCancel()">
+        <span *ngIf="cancelLoading" class="spinner-border spinner-border-sm me-2" role="status"></span>
+        {{ (cancelLoading ? 'rides.cancelModal.processing' : 'rides.cancelModal.submit') | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Override Cancellation Fee Modal -->
+<div class="modal-backdrop-custom" *ngIf="feeRideId !== null" (click)="closeFeeModal()"></div>
+<div class="action-modal" *ngIf="feeRideId !== null">
+  <div class="action-modal-content" role="dialog" aria-modal="true" aria-labelledby="feeRideTitle" (click)="$event.stopPropagation()">
+    <div class="action-modal-header">
+      <h5 class="action-modal-title" id="feeRideTitle">
+        <i class="bi bi-cash-coin me-2"></i>{{ 'rides.feeModal.title' | translate }}
+      </h5>
+      <button class="btn-close" type="button" [attr.aria-label]="'rides.feeModal.close' | translate" [disabled]="feeLoading" (click)="closeFeeModal()"></button>
+    </div>
+    <div class="action-modal-body">
+      <p class="text-muted mb-3">{{ 'rides.feeModal.help' | translate }}</p>
+      <div class="mb-3">
+        <label class="form-label fw-medium" for="feeAmount">{{ 'rides.feeModal.amountLabel' | translate }} <span class="text-danger">*</span></label>
+        <input id="feeAmount" type="number" min="0" step="0.01" class="form-control" [(ngModel)]="feeAmount"
+          [class.is-invalid]="feeAmount !== '' && !feeAmountValid" [placeholder]="'rides.feeModal.amountPlaceholder' | translate" />
+        <div class="form-text text-danger" *ngIf="feeAmount !== '' && !feeAmountValid">{{ 'rides.feeModal.amountInvalid' | translate }}</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-medium" for="feeReason">{{ 'rides.feeModal.reasonLabel' | translate }} <span class="text-danger">*</span></label>
+        <textarea id="feeReason" class="form-control" rows="3" maxlength="500" [(ngModel)]="feeReason"
+          [class.is-invalid]="!feeReason.trim()" [placeholder]="'rides.feeModal.reasonPlaceholder' | translate"></textarea>
+        <div class="form-text text-danger" *ngIf="!feeReason.trim()">{{ 'rides.feeModal.reasonRequired' | translate }}</div>
+      </div>
+    </div>
+    <div class="action-modal-footer">
+      <button class="btn btn-outline-secondary" [disabled]="feeLoading" (click)="closeFeeModal()">{{ 'rides.feeModal.close' | translate }}</button>
+      <button class="btn btn-primary" [disabled]="!feeAmountValid || !feeReason.trim() || feeLoading" (click)="submitFee()">
+        <span *ngIf="feeLoading" class="spinner-border spinner-border-sm me-2" role="status"></span>
+        {{ (feeLoading ? 'rides.feeModal.processing' : 'rides.feeModal.submit') | translate }}
+      </button>
+    </div>
+  </div>
+</div>

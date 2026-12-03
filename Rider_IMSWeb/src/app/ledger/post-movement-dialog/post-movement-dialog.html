@@ -1,0 +1,172 @@
+<div class="movement-dialog">
+
+  <!-- Header -->
+  <div class="dialog-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon">
+        <i class="bi bi-arrow-left-right"></i>
+      </div>
+      <div>
+        <h2 class="dialog-title mb-0">Post Movement</h2>
+        <p class="dialog-subtitle mb-0">Balanced source → destination stock movement</p>
+      </div>
+    </div>
+    <button type="button" class="close-btn" (click)="cancel()" title="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="dialog-body">
+
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Effective Date <span class="text-danger">*</span></label>
+        <input type="date" class="form-control" [(ngModel)]="effectiveDate" />
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Reason Code <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="reasonCode" placeholder="e.g. CYCLE_COUNT_ADJUSTMENT" />
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold">Document Ref</label>
+        <input type="text" class="form-control" [(ngModel)]="documentRef" placeholder="Optional" />
+      </div>
+    </div>
+
+    <div class="movement-lines">
+      <div class="movement-line-card" *ngFor="let line of lines; let i = index">
+
+        <div class="movement-line-card__header">
+          <span class="movement-line-card__title">Line {{ i + 1 }}</span>
+          <button
+            type="button"
+            class="row-action-btn danger"
+            title="Remove line"
+            [disabled]="lines.length <= 1"
+            (click)="removeLine(i)">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+
+        <div class="row g-3">
+
+          <!-- Source endpoint -->
+          <div class="col-12 col-lg-6">
+            <div class="endpoint-block">
+              <div class="endpoint-block__label">Source</div>
+              <div class="endpoint-type-toggle">
+                <button type="button" [class.active]="line.source.type === 'SYSTEM'" (click)="line.source.type = 'SYSTEM'">System Bucket</button>
+                <button type="button" [class.active]="line.source.type === 'LOCATION'" (click)="line.source.type = 'LOCATION'">Location Bucket</button>
+              </div>
+
+              <div *ngIf="line.source.type === 'SYSTEM'" class="mt-2">
+                <select class="form-select form-select-sm" [(ngModel)]="line.source.system">
+                  <option value="">Select system bucket...</option>
+                  <option *ngFor="let s of systemBuckets" [value]="s">{{ s }}</option>
+                </select>
+              </div>
+
+              <div *ngIf="line.source.type === 'LOCATION'" class="mt-2">
+                <div class="row g-2">
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.source.legalEntityId" placeholder="Legal Entity Id" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.source.siteId" placeholder="Site Id" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.source.locationId" placeholder="Location Id" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.source.itemId" placeholder="Item Id *" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.source.lot" placeholder="Lot" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.source.serial" placeholder="Serial" /></div>
+                  <div class="col-6">
+                    <select class="form-select form-select-sm" [(ngModel)]="line.source.ownership">
+                      <option value="">Ownership</option>
+                      <option *ngFor="let o of ownershipTypes" [value]="o">{{ o }}</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <select class="form-select form-select-sm" [(ngModel)]="line.source.status">
+                      <option value="">Status</option>
+                      <option *ngFor="let s of bucketStatuses" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dest endpoint -->
+          <div class="col-12 col-lg-6">
+            <div class="endpoint-block">
+              <div class="endpoint-block__label">Destination</div>
+              <div class="endpoint-type-toggle">
+                <button type="button" [class.active]="line.dest.type === 'SYSTEM'" (click)="line.dest.type = 'SYSTEM'">System Bucket</button>
+                <button type="button" [class.active]="line.dest.type === 'LOCATION'" (click)="line.dest.type = 'LOCATION'">Location Bucket</button>
+              </div>
+
+              <div *ngIf="line.dest.type === 'SYSTEM'" class="mt-2">
+                <select class="form-select form-select-sm" [(ngModel)]="line.dest.system">
+                  <option value="">Select system bucket...</option>
+                  <option *ngFor="let s of systemBuckets" [value]="s">{{ s }}</option>
+                </select>
+              </div>
+
+              <div *ngIf="line.dest.type === 'LOCATION'" class="mt-2">
+                <div class="row g-2">
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.dest.legalEntityId" placeholder="Legal Entity Id" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.dest.siteId" placeholder="Site Id" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.dest.locationId" placeholder="Location Id" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.dest.itemId" placeholder="Item Id *" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.dest.lot" placeholder="Lot" /></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" [(ngModel)]="line.dest.serial" placeholder="Serial" /></div>
+                  <div class="col-6">
+                    <select class="form-select form-select-sm" [(ngModel)]="line.dest.ownership">
+                      <option value="">Ownership</option>
+                      <option *ngFor="let o of ownershipTypes" [value]="o">{{ o }}</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <select class="form-select form-select-sm" [(ngModel)]="line.dest.status">
+                      <option value="">Status</option>
+                      <option *ngFor="let s of bucketStatuses" [value]="s">{{ s }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-12 col-md-4">
+            <label class="form-label">Quantity <span class="text-danger">*</span></label>
+            <input type="number" min="0" step="any" class="form-control" [(ngModel)]="line.quantity" placeholder="0.00" />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label">Unit Cost</label>
+            <input type="number" min="0" step="any" class="form-control" [(ngModel)]="line.unitCost" placeholder="Optional" />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label">Currency</label>
+            <input type="text" class="form-control" [(ngModel)]="line.currency" placeholder="e.g. INR" />
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-outline-primary btn-sm mt-1" (click)="addLine()">
+      <i class="bi bi-plus-lg me-1"></i>Add Line
+    </button>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="dialog-footer d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()" [disabled]="loading">Cancel</button>
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2" [disabled]="loading" (click)="submit()">
+      <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status"></span>
+      <i *ngIf="!loading" class="bi bi-check2-circle"></i>
+      Post Movement
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,103 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<rou-page-header
+  [kicker]="pageKickerKey | translate"
+  [title]="pageHeader.title | translate"
+  [subtitle]="pageHeader.subtitle | translate">
+</rou-page-header>
+
+<div class="table-surface rpt-list">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'reports.common.page.total' | translate: { count: totalElements } }}</span>
+    </div>
+    <ng-container *ngIf="privileges?.create as createCode">
+      <ng-container *rouHasPrivilege="createCode">
+        <button type="button" id="rpt-list-create" class="table-create-btn" (click)="new(tableID)">
+          <i class="bi bi-plus-lg"></i> {{ 'reports.common.table.create' | translate }}
+        </button>
+      </ng-container>
+    </ng-container>
+  </div>
+  <div class="table-surface__body reportContainer">
+    <ng-container *ngIf="privileges as priv">
+      <app-common-search *rouHasPrivilege="priv.search" [tableID]="tableID" [appliedFilters]="filters"
+        (applied)="onFiltersApplied($event)" (cleared)="clearSearch()"></app-common-search>
+    </ng-container>
+    <app-chat [isOpen]="chatOpen" [context]="chatContext" [prefillMessage]="chatPrefill" (closed)="chatOpen=false">
+    </app-chat>
+    <rou-common-table
+      [columns]="columns"
+      [rows]="rows"
+      [isLoading]="isLoading"
+      [emptyMessage]="'reports.common.table.noData' | translate"
+      [actionsLabel]="'reports.common.columns.actions' | translate">
+      <ng-template #rowActions let-element>
+        <div class="action-buttons">
+          <ng-container *ngIf="privileges?.view as viewCode">
+            <button type="button" class="row-action-btn" (click)="view(tableID, element)"
+              *rouHasPrivilege="viewCode" [title]="'reports.common.table.view' | translate"
+              [attr.aria-label]="'reports.common.table.view' | translate">
+              <i class="bi bi-eye"></i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="privileges?.edit as editCode">
+            <button type="button" class="row-action-btn" (click)="edit(tableID, element)"
+              *rouHasPrivilege="rowPrivilege('edit', element, editCode)" [title]="'reports.common.table.edit' | translate"
+              [attr.aria-label]="'reports.common.table.edit' | translate">
+              <i class="bi bi-pencil"></i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="privileges?.preview as previewCode">
+            <button type="button" class="row-action-btn" (click)="edit(tableID, element)"
+              *rouHasPrivilege="previewCode" [title]="'reports.common.table.preview' | translate"
+              [attr.aria-label]="'reports.common.table.preview' | translate">
+              <i class="bi bi-file-earmark-text"></i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="privileges?.delete as deleteCode">
+            <button type="button" class="row-action-btn row-action-btn--danger" (click)="deleteRecord(element, rowIndex(element))"
+              *rouHasPrivilege="rowPrivilege('delete', element, deleteCode)" [title]="'reports.common.table.delete' | translate"
+              [attr.aria-label]="'reports.common.table.delete' | translate">
+              <i class="bi bi-trash"></i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="privileges?.download as downloadCode">
+            <ng-container *ngIf="element.fileStatus === 'GENERATED'">
+              <button type="button" class="row-action-btn" (click)="downloadReport(element)"
+                *rouHasPrivilege="downloadCode" [title]="'reports.common.table.download' | translate"
+                [attr.aria-label]="'reports.common.table.download' | translate">
+                <i class="bi bi-download"></i>
+              </button>
+            </ng-container>
+          </ng-container>
+          <ng-container *ngIf="privileges?.retry as retryCode">
+            <ng-container *ngIf="element.fileStatus != 'GENERATED'">
+              <button type="button" class="row-action-btn" (click)="retryReport(element)"
+                *rouHasPrivilege="retryCode" [title]="'reports.common.table.retry' | translate"
+                [attr.aria-label]="'reports.common.table.retry' | translate">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </ng-container>
+          </ng-container>
+          <button type="button" class="row-action-btn" (click)="askRow(element, rowIndex(element)); $event.stopPropagation()"
+            [title]="'reports.common.table.askAi' | translate"
+            [attr.aria-label]="'reports.common.table.askAi' | translate"
+            *ngIf="tableID === 'REPORTS' && element.fileStatus ==='GENERATED'">
+            <i class="bi bi-chat-dots"></i>
+          </button>
+        </div>
+      </ng-template>
+    </rou-common-table>
+    <rou-table-footer
+      [page]="currentPage - 1"
+      [size]="pageSize"
+      [itemCount]="rows.length"
+      [hasMore]="hasMore"
+      [totalItems]="totalElements"
+      [loading]="isLoading"
+      [sizeOptions]="pageSizeOptions"
+      (pageChange)="onFooterPage($event)"
+      (sizeChange)="onFooterSize($event)">
+    </rou-table-footer>
+  </div>
+</div>

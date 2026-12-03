@@ -1,0 +1,130 @@
+<rou-page-header
+  [kicker]="'nav.sections.documentManagement' | translate"
+  [title]="'documentManagement.lifecycle.list.title' | translate"
+  [subtitle]="(organizationName$ | async) ? ('documentManagement.lifecycle.list.subtitleOrg' | translate: { organization: (organizationName$ | async) }) : ('documentManagement.lifecycle.list.subtitle' | translate)"
+  [loading]="isLoading"
+  [loadingLabel]="'shared.pageHeader.loading' | translate">
+</rou-page-header>
+
+<nav class="lc-tabs" [attr.aria-label]="'documentManagement.lifecycle.tabs.label' | translate">
+  <a [routerLink]="lifecycleRoute" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'documentManagement.lifecycle.tabs.documents' | translate }}</a>
+  <ng-container *rouHasPrivilege="privileges.audit">
+    <a class="lc-tab-link" [routerLink]="auditRoute" [queryParams]="auditFailedQuery">
+      <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> {{ 'documentManagement.lifecycle.tabs.failuresInAudit' | translate }}
+    </a>
+  </ng-container>
+</nav>
+
+<div class="table-surface">
+  <div class="table-surface__header">
+    <div class="table-heading">
+      <span class="table-kicker">{{ 'shared.listPage.total' | translate: { count: totalElements } }}</span>
+    </div>
+  </div>
+
+  <div class="table-surface__body">
+    <div class="lc-filters">
+      <input class="input" style="flex: 2 1 240px" type="search" [(ngModel)]="filter.query" name="query" (keyup.enter)="applyFilters()"
+             [placeholder]="'documentManagement.lifecycle.filters.query' | translate" [attr.aria-label]="'documentManagement.lifecycle.filters.query' | translate" />
+      <input class="input" type="text" [(ngModel)]="filter.ownerId" name="ownerId" (keyup.enter)="applyFilters()"
+             [placeholder]="'documentManagement.lifecycle.filters.owner' | translate" [attr.aria-label]="'documentManagement.lifecycle.filters.owner' | translate" />
+      <input class="input" type="text" [(ngModel)]="filter.category" name="category" (keyup.enter)="applyFilters()"
+             [placeholder]="'documentManagement.lifecycle.filters.category' | translate" [attr.aria-label]="'documentManagement.lifecycle.filters.category' | translate" />
+      <input class="input" type="text" [(ngModel)]="filter.documentType" name="documentType" (keyup.enter)="applyFilters()"
+             [placeholder]="'documentManagement.lifecycle.filters.documentType' | translate" [attr.aria-label]="'documentManagement.lifecycle.filters.documentType' | translate" />
+      <rou-searchable-select
+        [(ngModel)]="filter.status"
+        name="status"
+        [ariaLabel]="'documentManagement.lifecycle.filters.status' | translate"
+        [allowOther]="false"
+        [placeholder]="'documentManagement.lifecycle.filters.anyStatus' | translate">
+        <rou-ss-option *ngFor="let s of documentStatuses" [value]="s" [label]="statusLabel(s)"></rou-ss-option>
+      </rou-searchable-select>
+      <rou-searchable-select
+        [(ngModel)]="filter.scanStatus"
+        name="scanStatus"
+        [ariaLabel]="'documentManagement.lifecycle.filters.scanStatus' | translate"
+        [allowOther]="false"
+        [placeholder]="'documentManagement.lifecycle.filters.anyScan' | translate">
+        <rou-ss-option *ngFor="let s of scanStatuses" [value]="s" [label]="statusLabel(s)"></rou-ss-option>
+      </rou-searchable-select>
+      <div class="lc-field">
+        <label for="lcFrom">{{ 'documentManagement.lifecycle.filters.from' | translate }}</label>
+        <input id="lcFrom" class="input" type="date" [(ngModel)]="filter.from" name="from" />
+      </div>
+      <div class="lc-field">
+        <label for="lcTo">{{ 'documentManagement.lifecycle.filters.to' | translate }}</label>
+        <input id="lcTo" class="input" type="date" [(ngModel)]="filter.to" name="to" />
+      </div>
+      <label class="lc-check">
+        <input type="checkbox" [(ngModel)]="filter.includeDeleted" name="includeDeleted" />
+        {{ 'documentManagement.lifecycle.filters.includeDeleted' | translate }}
+      </label>
+      <button type="button" class="btn-accent" (click)="applyFilters()"><i class="bi bi-search"></i> {{ 'documentManagement.lifecycle.filters.search' | translate }}</button>
+      <button type="button" class="btn-secondary" (click)="clearFilters()">{{ 'shared.listPage.clear' | translate }}</button>
+    </div>
+
+    <div class="lc-state" *ngIf="isLoading && !rows.length" role="status">{{ 'documentManagement.lifecycle.loading' | translate }}</div>
+    <div class="lc-state" *ngIf="hasError && !isLoading" role="alert">{{ 'documentManagement.lifecycle.list.loadFailed' | translate }}</div>
+    <div class="lc-state" *ngIf="searched && !hasError && !isLoading && !rows.length">{{ 'documentManagement.lifecycle.list.empty' | translate }}</div>
+
+    <div class="lc-table-wrap" *ngIf="rows.length">
+      <table class="table table-hover align-middle lc-table lc-clickable">
+        <thead>
+          <tr>
+            <th>{{ 'documentManagement.lifecycle.columns.file' | translate }}</th>
+            <th>{{ 'documentManagement.lifecycle.columns.documentType' | translate }}</th>
+            <th>{{ 'documentManagement.lifecycle.columns.owner' | translate }}</th>
+            <th>{{ 'documentManagement.lifecycle.columns.size' | translate }}</th>
+            <th>{{ 'documentManagement.lifecycle.columns.status' | translate }}</th>
+            <th>{{ 'documentManagement.lifecycle.columns.scan' | translate }}</th>
+            <th>{{ 'documentManagement.lifecycle.columns.uploaded' | translate }}</th>
+            <th><span class="visually-hidden">{{ 'documentManagement.lifecycle.columns.actions' | translate }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows" (click)="open(row)">
+            <td>
+              <div class="fw-semibold">{{ row.originalFileName || '—' }}</div>
+              <div class="lc-muted lc-mono">{{ row.id }}</div>
+            </td>
+            <td>
+              <div>{{ row.documentType || '—' }}</div>
+              <div class="lc-muted">{{ row.category || '' }}</div>
+            </td>
+            <td class="lc-mono">{{ row.ownerId || '—' }}</td>
+            <td>{{ size(row.sizeBytes) }}</td>
+            <td>
+              <span class="lc-chip" [ngClass]="'lc-chip--' + tone(row.deleted ? 'DELETED' : row.status)">{{ statusLabel(row.deleted ? 'DELETED' : row.status) || '—' }}</span>
+              <span class="lc-chip lc-chip--warning ms-1" *ngIf="row.legalHold" [title]="'documentManagement.lifecycle.legalHoldTitle' | translate"><i class="bi bi-lock-fill"></i> {{ 'documentManagement.lifecycle.legalHold' | translate }}</span>
+            </td>
+            <td><span class="lc-chip" *ngIf="row.scanStatus" [ngClass]="'lc-chip--' + tone(row.scanStatus)">{{ statusLabel(row.scanStatus) }}</span></td>
+            <td>
+              <div>{{ absolute(row.createdAt) || '—' }}</div>
+              <div class="lc-muted">{{ relative(row.createdAt) }}</div>
+            </td>
+            <td class="text-end">
+              <ng-container *rouHasPrivilege="privileges.read">
+                <button type="button" class="row-action-btn" [title]="'documentManagement.lifecycle.view' | translate" [attr.aria-label]="'documentManagement.lifecycle.view' | translate" (click)="open(row); $event.stopPropagation()">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <rou-table-footer
+      [page]="page"
+      [size]="pageSize"
+      [itemCount]="rows.length"
+      [hasMore]="page + 1 < totalPages"
+      [totalItems]="totalElements"
+      [loading]="isLoading"
+      [sizeOptions]="pageSizeOptions"
+      (pageChange)="goToPage($event)"
+      (sizeChange)="onPageSizeChange($event)">
+    </rou-table-footer>
+  </div>
+</div>

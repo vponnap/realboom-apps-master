@@ -1,0 +1,145 @@
+<!-- <header class="app-header">
+  <div class="header-left">
+    <button class="menu-btn d-md-none" type="button" aria-label="Open navigation menu" (click)="onMenuClick()">
+      <i class="bi bi-list"></i>
+    </button>
+    <a routerLink="/dashboard" class="header-brand d-none d-md-flex" aria-label="BEST RIDE Admin home">
+      <img src="assets/bestride-wordmark.svg" alt="BEST RIDE Admin" class="header-brand-logo" />
+    </a>
+    <div class="header-title-group">
+      <nav class="header-path" *ngIf="breadcrumbs.length > 1" aria-label="Breadcrumb">
+        <ng-container *ngFor="let crumb of breadcrumbs; let last = last; let first = first">
+          <ng-container *ngIf="!last">
+            <span class="header-path-sep" *ngIf="!first">·</span>
+            <span class="header-path-crumb">{{ crumb.label }}</span>
+          </ng-container>
+        </ng-container>
+      </nav>
+      <h1 class="header-title">{{ title }}</h1>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="search-box d-none d-md-flex">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        placeholder="Quick navigate…"
+        class="search-input"
+        aria-label="Quick navigate"
+        autocomplete="off"
+        [(ngModel)]="searchQuery"
+        (focus)="onSearchFocus()"
+        (blur)="onSearchBlur()"
+        (keydown)="onSearchKeydown($event)"
+      />
+      <div class="search-dropdown" *ngIf="searchOpen && searchSuggestions.length > 0">
+        <div
+          class="search-item"
+          *ngFor="let item of searchSuggestions; let i = index"
+          [class.focused]="i === searchFocusIndex"
+          (mousedown)="navigateTo(item)"
+        >
+          <i class="bi search-item-icon" [ngClass]="item.icon"></i>
+          <span class="search-item-label">{{ item.label }}</span>
+          <span class="search-item-section">{{ item.section }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="notif-wrapper position-relative">
+      <button
+        class="icon-btn position-relative"
+        type="button"
+        aria-label="Open notifications"
+        [attr.aria-expanded]="dropdownOpen"
+        (click)="toggleDropdown()"
+      >
+        <i class="bi bi-bell"></i>
+        <span class="badge-count" *ngIf="unreadCount > 0">{{ badgeLabel }}</span>
+      </button>
+      <div class="notif-dropdown" *ngIf="dropdownOpen">
+        <div class="notif-dropdown-header">
+          <span class="notif-dropdown-title">Notifications</span>
+          <button class="mark-all-btn" type="button" *ngIf="unreadCount > 0" (click)="onMarkAllRead()">
+            Mark all read
+          </button>
+        </div>
+        <div class="notif-list">
+          <ng-container *ngIf="notifications.length > 0; else emptyTpl">
+            <div
+              class="notif-item"
+              [class.unread]="!n.read"
+              *ngFor="let n of notifications"
+              (click)="onNotificationClick(n)"
+            >
+              <div class="notif-icon-wrap" [ngClass]="notificationIconColor(n.type)">
+                <i class="bi" [ngClass]="notificationIcon(n.type)"></i>
+              </div>
+              <div class="notif-body">
+                <div class="notif-item-title">{{ n.title }}</div>
+                <div class="notif-item-msg">{{ n.message }}</div>
+                <div class="notif-item-time">{{ timeAgo(n.createdAt) }}</div>
+              </div>
+              <div class="unread-dot" *ngIf="!n.read"></div>
+            </div>
+          </ng-container>
+          <ng-template #emptyTpl>
+            <div class="notif-empty">
+              <i class="bi bi-bell-slash"></i>
+              <span>No notifications</span>
+            </div>
+          </ng-template>
+        </div>
+        <div class="notif-dropdown-footer">
+          <button class="view-all-btn" type="button" (click)="viewAll()">View all notifications</button>
+        </div>
+      </div>
+    </div>
+    <div class="avatar-wrapper">
+      <button class="avatar-btn" type="button" (click)="toggleAvatarMenu()" [attr.aria-expanded]="avatarMenuOpen" aria-label="User menu">
+        <div class="user-avatar">{{ userInitial }}</div>
+        <div class="avatar-meta d-none d-sm-flex">
+          <span class="avatar-name">{{ userName || userRole }}</span>
+          <span class="avatar-role text-capitalize">{{ userRole }}</span>
+        </div>
+        <i class="bi bi-chevron-down avatar-chevron" [class.rotated]="avatarMenuOpen"></i>
+      </button>
+
+      <div class="avatar-dropdown" *ngIf="avatarMenuOpen">
+        <div class="avatar-dropdown-header">
+          <div class="user-avatar user-avatar--lg">{{ userInitial }}</div>
+          <div class="avatar-dropdown-meta">
+            <div class="avatar-dropdown-name">{{ userName || 'Admin User' }}</div>
+            <div class="avatar-dropdown-email">{{ userEmail }}</div>
+            <span class="avatar-dropdown-role text-capitalize">{{ userRole }}</span>
+          </div>
+        </div>
+        <div class="avatar-dropdown-divider"></div>
+        <a class="avatar-menu-item" routerLink="/profile" (click)="closeAvatarMenu()">
+          <i class="bi bi-person-fill"></i>
+          My Profile
+        </a>
+        <button class="avatar-menu-item avatar-menu-item--toggle" type="button" (click)="theme.toggle()">
+          <span class="theme-icon-wrap">
+            <i class="bi" [class.bi-moon-stars-fill]="theme.isDark" [class.bi-sun-fill]="!theme.isDark"></i>
+          </span>
+          <span class="theme-label-group">
+            <span class="theme-label-main">{{ theme.isDark ? 'Dark Mode' : 'Light Mode' }}</span>
+            <span class="theme-label-sub">{{ theme.isDark ? 'Switch to light' : 'Switch to dark' }}</span>
+          </span>
+          <span class="theme-toggle-pill" [class.theme-toggle-pill--on]="theme.isDark">
+            <span class="theme-toggle-thumb"></span>
+          </span>
+        </button>
+        <a class="avatar-menu-item" routerLink="/auth/change-password" (click)="closeAvatarMenu()">
+          <i class="bi bi-key-fill"></i>
+          Change Password
+        </a>
+        <div class="avatar-dropdown-divider"></div>
+        <button class="avatar-menu-item avatar-menu-item--danger" type="button" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+</header> -->

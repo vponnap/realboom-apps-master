@@ -1,0 +1,19 @@
+package com.rider.customerservice.security;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties(prefix = "jwt")
+public record JwtProperties(String secret, long expiryDays) {
+
+    public JwtProperties {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("jwt.secret must be configured");
+        }
+        if (secret.length() < SecurityConstants.MIN_JWT_SECRET_LENGTH) {
+            throw new IllegalStateException("jwt.secret must be at least 32 characters for HS256");
+        }
+        if (expiryDays <= 0) {
+            expiryDays = SecurityConstants.DEFAULT_JWT_EXPIRY_DAYS;
+        }
+    }
+}

@@ -1,0 +1,104 @@
+<rou-page-header
+  [kicker]="'matrimonyOps.rmCases.kicker' | translate"
+  [title]="'matrimonyOps.rmCases.title' | translate"
+  [subtitle]="'matrimonyOps.rmCases.subtitle' | translate"
+  [loading]="loading"
+>
+  <div actions>
+    <button type="button" class="btn-secondary" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i> {{ 'matrimonyOps.rmCases.refresh' | translate }}
+    </button>
+  </div>
+</rou-page-header>
+
+<app-screen-help screen="rmCases"></app-screen-help>
+
+<div class="card assign-card" *rouHasPrivilege="privileges.assign">
+  <div class="assign-row">
+    <div class="input-with-icon" style="flex: 1">
+      <i class="bi bi-person-plus"></i>
+      <input
+        type="text"
+        class="form-control"
+        [placeholder]="'matrimonyOps.rmCases.assign.placeholder' | translate"
+        [(ngModel)]="assignProfileId"
+      />
+    </div>
+    <rou-searchable-select
+     
+      style="max-width: 240px"
+      [(ngModel)]="assignToOpsUserId"
+      [allowOther]="false"
+      [placeholder]="'matrimonyOps.rmCases.assign.toMyself' | translate">
+      <rou-ss-option [value]="autoAllocate" [label]="'matrimonyOps.rmCases.assign.automatic' | translate"></rou-ss-option>
+      @for (u of staff; track u.id) {
+      <rou-ss-option [value]="u.id" [label]="u.displayName"></rou-ss-option>
+      }
+    </rou-searchable-select>
+    <button
+      type="button"
+      class="btn-primary"
+      [disabled]="assigning || !assignProfileId.trim()"
+      (click)="assignProfile()"
+    >
+      @if (assigning) {
+        <span class="spinner-border spinner-border-sm"></span>
+      } @else {
+        <i class="bi bi-plus-lg"></i>
+      }
+      {{ 'matrimonyOps.rmCases.assign.button' | translate }}
+    </button>
+  </div>
+</div>
+
+<rou-common-table
+  [columns]="columns"
+  [rows]="cases"
+  [isLoading]="loading"
+  [hasError]="!!errorMessage"
+  [errorMessage]="errorMessage ?? ''"
+  [emptyMessage]="emptyMessage"
+  [clickableRows]="true"
+  [showActionsColumn]="canActOnRows"
+  (rowClick)="openNotes($event)"
+>
+  <ng-template #rowActions let-rmCase>
+    <!-- The picker lives inside a clickable row: stop its clicks from opening the notes dialog. -->
+    <select
+      *rouHasPrivilege="privileges.assign"
+      class="form-select form-select-sm reassign-select"
+      [title]="'matrimonyOps.rmCases.reassignTo' | translate"
+      [disabled]="reassigningProfileId === rmCase.profileId"
+      (click)="$event.stopPropagation()"
+      (change)="onReassignPicked(rmCase, $event)"
+    >
+      <option value="" selected disabled>{{ 'matrimonyOps.rmCases.reassignTo' | translate }}</option>
+      @for (u of staff; track u.id) {
+        @if (u.id !== rmCase.opsUserId) {
+          <option [value]="u.id">{{ u.displayName }}</option>
+        }
+      }
+    </select>
+    <button
+      *rouHasPrivilege="[privileges.noteList, privileges.noteCreate]"
+      type="button"
+      class="row-action-btn"
+      [title]="'matrimonyOps.rmCases.viewNotes' | translate"
+      [attr.aria-label]="'matrimonyOps.rmCases.viewNotes' | translate"
+      (click)="openNotes(rmCase); $event.stopPropagation()"
+    >
+      <i class="bi bi-journal-text"></i>
+    </button>
+  </ng-template>
+</rou-common-table>
+<rou-table-footer
+  [page]="page"
+  [size]="size"
+  [itemCount]="cases.length"
+  [hasMore]="hasMore"
+  [totalItems]="totalItems"
+  [loading]="loading"
+  [sizeOptions]="sizeOptions"
+  (pageChange)="goToPage($event)"
+  (sizeChange)="changeSize($event)"
+></rou-table-footer>

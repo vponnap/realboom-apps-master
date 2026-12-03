@@ -1,0 +1,256 @@
+// Ported (simplified) from Rider_Web sidebar. Pinned to the inline-start edge (right in RTL) through logical
+// properties; only the off-canvas slide direction needs an RTL override.
+.sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 256px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sidebar-bg-start), var(--sidebar-bg-end));
+  color: var(--sidebar-text);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.collapsed {
+    width: 64px;
+  }
+
+  @media (max-width: 768px) {
+    width: min(286px, calc(100vw - 48px));
+    transform: translateX(-100%);
+
+    &.mobile-open {
+      transform: translateX(0);
+    }
+  }
+}
+
+:host-context([dir='rtl']) .sidebar {
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.18);
+
+  @media (max-width: 768px) {
+    transform: translateX(100%);
+
+    &.mobile-open {
+      transform: translateX(0);
+    }
+  }
+}
+
+:host-context([dir='rtl']) .flip-rtl {
+  transform: scaleX(-1);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 64px;
+  padding: 1rem;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.brand-logo-img {
+  height: 38px;
+  max-width: 110px;
+  flex-shrink: 0;
+  object-fit: contain;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.brand-name {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.brand-rail-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+}
+
+.brand-logo-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+
+  img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--sidebar-muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+
+  &:hover {
+    color: var(--sidebar-text);
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 2px;
+  }
+}
+
+.mobile-close-btn {
+  @media (min-width: 769px) {
+    display: none;
+  }
+}
+
+.collapse-btn--desktop {
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 0.5rem 0 1rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.nav-section-label {
+  padding: 1rem 1rem 0.45rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sidebar-muted);
+  opacity: 0.75;
+}
+
+.nav-section-rule {
+  margin: 0.6rem 0.9rem;
+  border-color: rgba(255, 255, 255, 0.18);
+  opacity: 1;
+}
+
+.nav-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1px 0;
+  padding: 0.62rem 1rem;
+  color: var(--sidebar-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+
+  .bi {
+    flex-shrink: 0;
+    min-width: 1.1rem;
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--sidebar-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.75);
+    outline-offset: -3px;
+    color: var(--sidebar-text);
+  }
+
+  &.active {
+    background: rgba(255, 255, 255, 0.13);
+    color: var(--sidebar-text);
+    font-weight: 600;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 3px;
+      border-start-end-radius: 3px;
+      border-end-end-radius: 3px;
+      background: var(--brand-chip);
+    }
+  }
+}
+
+.nav-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar.collapsed {
+  .brand {
+    justify-content: center;
+    padding-inline: 0.75rem;
+  }
+
+  .nav-item {
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 0;
+  }
+}

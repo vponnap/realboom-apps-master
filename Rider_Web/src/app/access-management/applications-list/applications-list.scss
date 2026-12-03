@@ -1,0 +1,17 @@
+
+
+:host {
+  display: block;
+}
+
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+
+  .input {
+    flex: 1 1 160px;
+    min-width: 140px;
+  }
+}

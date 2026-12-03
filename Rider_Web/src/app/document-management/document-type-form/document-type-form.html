@@ -1,0 +1,274 @@
+<div class="dms-page">
+
+  <div class="dms-page-header">
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="dms-back-btn" (click)="cancel()" [title]="'shared.adminCrud.backToList' | translate">
+        <i class="bi bi-arrow-left-short"></i>
+      </button>
+      <div>
+        <h1 class="dms-title">{{ (isEdit ? 'documentManagement.editor.editTitle' : 'documentManagement.editor.newTitle') | translate }}</h1>
+        <nav class="dms-breadcrumb">
+          <span class="dms-bc-link" (click)="cancel()">{{ 'nav.sections.documentManagement' | translate }}</span>
+          <i class="bi bi-chevron-right dms-bc-sep"></i>
+          <span class="dms-bc-link" (click)="cancel()">{{ 'documentManagement.list.title' | translate }}</span>
+          <ng-container *ngIf="organizationName$ | async as orgName">
+            <i class="bi bi-chevron-right dms-bc-sep"></i>
+            <span class="dms-bc-org"><i class="bi bi-building"></i> {{ orgName }}</span>
+          </ng-container>
+        </nav>
+      </div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="dms-dirty-pill" *ngIf="hasChanges"><i class="bi bi-dot"></i> {{ 'shared.adminCrud.unsavedChanges' | translate }}</span>
+      <button class="btn btn-outline-secondary btn-sm px-3" type="button" (click)="cancel()">{{ 'shared.adminCrud.cancel' | translate }}</button>
+      <ng-container *rouHasPrivilege="isEdit ? 'DMS_DOCUMENT_TYPE_UPDATE' : 'DMS_DOCUMENT_TYPE_CREATE'">
+        <button class="btn btn-primary btn-sm px-4" type="button" (click)="save()" [disabled]="saving || sentForApproval || loading || loadFailed || !hasChanges">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-2" role="status"></span>
+          <i *ngIf="!saving" class="bi bi-send-check me-1"></i>
+          {{ 'documentManagement.editor.submit' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Maker-checker explanation -->
+  <div class="dms-banner" *ngIf="!sentForApproval">
+    <i class="bi bi-patch-check"></i>
+    <span>{{ 'documentManagement.banner.text' | translate }}</span>
+  </div>
+
+  <!-- After a successful save -->
+  <div class="dms-sent" *ngIf="sentForApproval" role="status">
+    <i class="bi bi-check-circle-fill"></i>
+    <div>
+      <strong>{{ 'documentManagement.editor.sent.title' | translate }}</strong>
+      <p>{{ 'documentManagement.editor.sent.text' | translate }}</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary btn-sm" [routerLink]="changeRequestsRoute">
+          <i class="bi bi-patch-check me-1"></i>{{ 'documentManagement.editor.sent.openReview' | translate }}
+        </a>
+        <a class="btn btn-outline-secondary btn-sm" [routerLink]="listRoute">{{ 'documentManagement.editor.sent.backToList' | translate }}</a>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="saveErrorMessage" class="alert alert-danger dms-alert" role="alert">
+    {{ saveErrorMessage }}
+    <button type="button" class="btn btn-link btn-sm p-0 ms-2" *ngIf="isEdit && saveErrorMessage" (click)="reload()">{{ 'documentManagement.editor.reload' | translate }}</button>
+  </div>
+
+  <div *ngIf="loading" class="dms-loading">
+    <div class="spinner-border text-primary" role="status"></div>
+    <span class="ms-3 text-muted">{{ 'documentManagement.editor.loading' | translate }}</span>
+  </div>
+
+  <div *ngIf="loadFailed" class="alert alert-danger dms-alert" role="alert">
+    {{ 'documentManagement.editor.messages.loadFailed' | translate }}
+    <button type="button" class="btn btn-link btn-sm p-0 ms-2" (click)="reload()">{{ 'documentManagement.editor.reload' | translate }}</button>
+  </div>
+
+  <form class="dms-layout" *ngIf="!loading && !loadFailed" (ngSubmit)="save()" novalidate>
+    <fieldset class="dms-main" [disabled]="sentForApproval">
+
+      <!-- Live summary -->
+      <div class="dms-summary" aria-live="polite">
+        <div class="dms-summary-label">{{ 'documentManagement.editor.summaryLabel' | translate }}</div>
+        <div class="dms-summary-text">{{ summary }}</div>
+      </div>
+
+      <div class="card dms-card">
+        <div class="dms-card-header"><i class="bi bi-file-earmark-check me-2"></i>{{ 'documentManagement.editor.details' | translate }}</div>
+        <div class="card-body p-4">
+          <div class="row g-4">
+
+            <div class="col-12 col-md-6">
+              <label class="dms-label" for="dtCode">{{ 'documentManagement.editor.fields.code.label' | translate }} <span class="text-danger">*</span></label>
+              <input id="dtCode" name="code" type="text" class="form-control dms-input dms-mono" autocomplete="off"
+                     [(ngModel)]="form.code" (ngModelChange)="onFieldChange()" [disabled]="isEdit"
+                     [maxlength]="limits.codeMax" [class.is-invalid]="submitted && errors.code"
+                     [placeholder]="'documentManagement.editor.fields.code.placeholder' | translate">
+              <div class="form-text" *ngIf="!(submitted && errors.code)">{{ (isEdit ? 'documentManagement.editor.fields.code.lockedHint' : 'documentManagement.editor.fields.code.hint') | translate }}</div>
+              <div class="invalid-feedback d-block" *ngIf="submitted && errors.code">{{ errors.code | translate: { min: limits.codeMin, max: limits.codeMax } }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="dms-label" for="dtCategory">{{ 'documentManagement.editor.fields.category.label' | translate }} <span class="text-danger">*</span></label>
+              <input id="dtCategory" name="category" type="text" class="form-control dms-input"
+                     [(ngModel)]="form.category" (ngModelChange)="onFieldChange()" [maxlength]="limits.categoryMax"
+                     [class.is-invalid]="submitted && errors.category"
+                     [placeholder]="'documentManagement.editor.fields.category.placeholder' | translate">
+              <div class="invalid-feedback d-block" *ngIf="submitted && errors.category">{{ errors.category | translate }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="dms-label" for="dtFlow">{{ 'documentManagement.editor.fields.flow.label' | translate }} <span class="text-muted fw-normal">({{ 'shared.optional' | translate }})</span></label>
+              <input id="dtFlow" name="flow" type="text" class="form-control dms-input"
+                     [(ngModel)]="form.flow" [maxlength]="limits.categoryMax"
+                     [placeholder]="'documentManagement.editor.fields.flow.placeholder' | translate">
+              <div class="form-text">{{ 'documentManagement.editor.fields.flow.hint' | translate }}</div>
+            </div>
+
+            <!-- Names -->
+            <div class="col-12">
+              <div class="dms-label">{{ 'documentManagement.editor.fields.names.label' | translate }}</div>
+              <div class="form-text mb-2">{{ 'documentManagement.editor.fields.names.hint' | translate }}</div>
+              <div class="row g-3">
+                <div class="col-12 col-md-6" *ngFor="let lang of languages">
+                  <label class="dms-sublabel" [for]="'dtName-' + lang">
+                    {{ languageNames[lang] }}
+                    <span class="text-danger" *ngIf="lang === 'en'">*</span>
+                  </label>
+                  <input [id]="'dtName-' + lang" [name]="'name-' + lang" type="text" class="form-control dms-input"
+                         [attr.lang]="lang" [attr.dir]="lang === 'ar' ? 'rtl' : 'ltr'"
+                         [(ngModel)]="form.names[lang]" (ngModelChange)="onFieldChange()" [maxlength]="limits.nameMax"
+                         [class.is-invalid]="lang === 'en' && submitted && errors.nameEn">
+                  <div class="invalid-feedback d-block" *ngIf="lang === 'en' && submitted && errors.nameEn">{{ errors.nameEn | translate }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Formats -->
+            <div class="col-12">
+              <div class="dms-label">{{ 'documentManagement.editor.fields.formats.label' | translate }} <span class="text-danger">*</span></div>
+              <div class="dms-formats" role="group" [attr.aria-label]="'documentManagement.editor.fields.formats.label' | translate">
+                <label class="dms-format" *ngFor="let f of formats" [class.dms-format--on]="isFormatSelected(f.key)">
+                  <input type="checkbox" class="form-check-input" [name]="'fmt-' + f.key"
+                         [checked]="isFormatSelected(f.key)" (change)="toggleFormat(f.key, $any($event.target).checked)">
+                  <span>{{ f.labelKey | translate }}</span>
+                  <small class="dms-mono">{{ f.key }}</small>
+                </label>
+              </div>
+              <div class="invalid-feedback d-block" *ngIf="submitted && errors.formats">{{ errors.formats | translate }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="dms-label" for="dtSize">{{ 'documentManagement.editor.fields.maxSize.label' | translate }} <span class="text-danger">*</span></label>
+              <input id="dtSize" name="maxFileSizeMb" type="number" class="form-control dms-input" inputmode="numeric"
+                     [min]="limits.maxFileSizeMbMin" [max]="limits.maxFileSizeMbMax" step="1"
+                     [(ngModel)]="form.maxFileSizeMb" (ngModelChange)="onFieldChange()"
+                     [class.is-invalid]="submitted && errors.maxFileSizeMb">
+              <div class="form-text" *ngIf="!(submitted && errors.maxFileSizeMb)">{{ 'documentManagement.editor.fields.maxSize.hint' | translate: { min: limits.maxFileSizeMbMin, max: limits.maxFileSizeMbMax } }}</div>
+              <div class="invalid-feedback d-block" *ngIf="submitted && errors.maxFileSizeMb">{{ errors.maxFileSizeMb | translate: { min: limits.maxFileSizeMbMin, max: limits.maxFileSizeMbMax } }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="dms-label" for="dtExpiry">{{ 'documentManagement.editor.fields.expiry.label' | translate }} <span class="text-muted fw-normal">({{ 'shared.optional' | translate }})</span></label>
+              <input id="dtExpiry" name="expiryYears" type="number" class="form-control dms-input" inputmode="numeric"
+                     [min]="limits.expiryYearsMin" [max]="limits.expiryYearsMax" step="1"
+                     [(ngModel)]="form.expiryYears" (ngModelChange)="onFieldChange()"
+                     [class.is-invalid]="submitted && errors.expiryYears">
+              <div class="form-text" *ngIf="!(submitted && errors.expiryYears)">{{ 'documentManagement.editor.fields.expiry.hint' | translate: { min: limits.expiryYearsMin, max: limits.expiryYearsMax } }}</div>
+              <div class="invalid-feedback d-block" *ngIf="submitted && errors.expiryYears">{{ errors.expiryYears | translate: { min: limits.expiryYearsMin, max: limits.expiryYearsMax } }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="dms-label" for="dtRetention">{{ 'documentManagement.editor.fields.retention.label' | translate }} <span class="text-muted fw-normal">({{ 'shared.optional' | translate }})</span></label>
+              <input id="dtRetention" name="retentionDays" type="number" class="form-control dms-input" inputmode="numeric"
+                     [min]="limits.retentionDaysMin" [max]="limits.retentionDaysMax" step="1"
+                     [(ngModel)]="form.retentionDays" (ngModelChange)="onFieldChange()"
+                     [class.is-invalid]="submitted && errors.retentionDays">
+              <div class="form-text" *ngIf="!(submitted && errors.retentionDays)">{{ 'documentManagement.editor.fields.retention.hint' | translate: { min: limits.retentionDaysMin, max: limits.retentionDaysMax } }}</div>
+              <div class="invalid-feedback d-block" *ngIf="submitted && errors.retentionDays">{{ errors.retentionDays | translate: { min: limits.retentionDaysMin, max: limits.retentionDaysMax } }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="dms-toggle">
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="dtScan" name="scanRequired" [(ngModel)]="form.scanRequired">
+                  <label class="form-check-label" for="dtScan">{{ 'documentManagement.editor.fields.scan.label' | translate }}</label>
+                </div>
+                <small class="text-muted">{{ 'documentManagement.editor.fields.scan.hint' | translate }}</small>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="dms-toggle">
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="dtVerify" name="verificationRequired"
+                         [(ngModel)]="form.verificationRequired" (ngModelChange)="onVerificationToggle($event)">
+                  <label class="form-check-label" for="dtVerify">{{ 'documentManagement.editor.fields.verification.label' | translate }}</label>
+                </div>
+                <small class="text-muted">{{ 'documentManagement.editor.fields.verification.hint' | translate }}</small>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6" *ngIf="form.verificationRequired">
+              <label class="dms-label" for="dtVerifyMethod">{{ 'documentManagement.editor.fields.verificationMethod.label' | translate }}</label>
+              <select id="dtVerifyMethod" name="verificationMethod" class="form-select dms-input" [(ngModel)]="form.verificationMethod"
+                      (ngModelChange)="onFieldChange()" [class.is-invalid]="submitted && errors.verificationMethod">
+                <option value="NONE" disabled>{{ 'documentManagement.editor.fields.verificationMethod.choose' | translate }}</option>
+                <option *ngFor="let method of verificationMethods" [value]="method">{{ (verificationKeyPrefix + method) | translate }}</option>
+              </select>
+              <div class="form-text" *ngIf="!(submitted && errors.verificationMethod)">{{ 'documentManagement.editor.fields.verificationMethod.hint' | translate }}</div>
+              <div class="invalid-feedback d-block" *ngIf="submitted && errors.verificationMethod">{{ errors.verificationMethod | translate }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="dms-toggle">
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="dtRequired" name="required" [(ngModel)]="form.required">
+                  <label class="form-check-label" for="dtRequired">{{ 'documentManagement.editor.fields.required.label' | translate }}</label>
+                </div>
+                <small class="text-muted">{{ 'documentManagement.editor.fields.required.hint' | translate }}</small>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="dms-toggle">
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="dtActive" name="active" [(ngModel)]="form.active">
+                  <label class="form-check-label" for="dtActive">{{ 'documentManagement.editor.fields.active.label' | translate }}</label>
+                </div>
+                <small class="text-muted">{{ 'documentManagement.editor.fields.active.hint' | translate }}</small>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Test a file: only for a saved type, and only for people allowed to run the check -->
+    <ng-container *ngIf="isEdit">
+      <div class="card dms-card dms-test" *rouHasPrivilege="'DMS_DOCUMENT_TYPE_CHECK_CREATE'">
+        <div class="dms-card-header"><i class="bi bi-clipboard2-check me-2"></i>{{ 'documentManagement.test.title' | translate }}</div>
+        <div class="card-body p-4">
+          <p class="dms-test-intro">{{ 'documentManagement.test.intro' | translate }}</p>
+          <p class="dms-test-note"><i class="bi bi-shield-lock me-1"></i>{{ 'documentManagement.test.notStored' | translate }}</p>
+          <p class="dms-test-note" *ngIf="hasChanges"><i class="bi bi-info-circle me-1"></i>{{ 'documentManagement.test.savedRuleOnly' | translate }}</p>
+
+          <rou-file-drop inputId="dms-test-file" [disabled]="testing" (picked)="onFilesPicked($event)"></rou-file-drop>
+
+          <div class="dms-test-file" *ngIf="testFile">
+            <i class="bi bi-file-earmark"></i>
+            <span class="dms-test-file-name">{{ testFile.name }}</span>
+            <span class="text-muted">{{ 'documentManagement.test.fileSize' | translate: { size: formatSize(testFile) } }}</span>
+            <button type="button" class="btn btn-primary btn-sm" (click)="runTest()" [disabled]="testing">
+              <span *ngIf="testing" class="spinner-border spinner-border-sm me-2" role="status"></span>
+              {{ 'documentManagement.test.run' | translate }}
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearTest()" [disabled]="testing">{{ 'documentManagement.test.clear' | translate }}</button>
+          </div>
+
+          <div class="alert alert-warning mt-3 mb-0" role="alert" *ngIf="testError">{{ testError }}</div>
+
+          <div class="dms-result mt-3" *ngIf="testResult as r" [class.dms-result--ok]="r.accepted" [class.dms-result--bad]="!r.accepted" role="status">
+            <div class="dms-result-head">
+              <i class="bi" [ngClass]="r.accepted ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+              <strong>{{ (r.accepted ? 'documentManagement.test.accepted' : 'documentManagement.test.rejected') | translate }}</strong>
+            </div>
+            <ul class="dms-result-reasons" *ngIf="r.reasons.length">
+              <li *ngFor="let reason of r.reasons">{{ reason.message }}</li>
+            </ul>
+            <div class="dms-result-rule" *ngIf="r.rule as rule">
+              <div class="dms-summary-label">{{ 'documentManagement.test.ruleApplied' | translate }}</div>
+              <div>{{ 'documentManagement.test.ruleFormats' | translate: { formats: rule.allowedFormats.join(', ') } }}</div>
+              <div>{{ 'documentManagement.test.ruleExtensions' | translate: { extensions: rule.allowedExtensions.join(', ') } }}</div>
+              <div>{{ 'documentManagement.test.ruleSize' | translate: { size: rule.maxFileSizeMb } }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </form>
+</div>

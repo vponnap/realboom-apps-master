@@ -1,0 +1,51 @@
+@use '../../shared/styles/workspace-ui' as wk;
+
+@include wk.kit;
+
+.svc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+.svc-point,
+.svc-estimate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+
+  .wk-field {
+    min-width: 140px;
+  }
+}
+
+.svc-dl {
+  display: grid;
+  grid-template-columns: minmax(140px, 40%) 1fr;
+  gap: 0.35rem 1rem;
+  margin-block: 0.75rem;
+
+  dt {
+    font-weight: 600;
+    color: wk.$muted;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.svc-subtitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-block: 1rem 0.5rem;
+}
+
+.svc-key {
+  font-size: 0.7rem;
+  color: wk.$muted;
+}

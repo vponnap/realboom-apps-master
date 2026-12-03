@@ -1,0 +1,113 @@
+<form [formGroup]="form" (ngSubmit)="review()" novalidate class="value-form">
+  <div class="wk-note value-form__target">
+    <i class="bi" [ngClass]="texts.icon" aria-hidden="true"></i>
+    <span>{{ (action === 'grant' || action === 'adjust' ? 'adminWallet.fields.user' : 'adminWallet.fields.agent') | translate }}:
+      <strong class="wk-mono">{{ userId | personName }}</strong></span>
+  </div>
+
+  <fieldset [disabled]="confirming || saving" class="value-form__fields">
+    <ng-container *ngIf="action === 'adjust'">
+      <div class="mb-3">
+        <label class="form-label" for="walletAdjustAccount">{{ 'adminWallet.fields.account' | translate }}</label>
+        <select id="walletAdjustAccount" class="form-select" formControlName="accountId"
+                [class.is-invalid]="form.controls.accountId.touched && form.controls.accountId.invalid">
+          <option value="" disabled>{{ 'adminWallet.actions.adjust.pickAccount' | translate }}</option>
+          <option *ngFor="let a of accounts" [value]="a.accountId">
+            {{ a.accountNo }} · {{ a.accountType | walletLabel: 'accountType' | translate }} · {{ a.balance | walletMoney }}
+          </option>
+        </select>
+        <div class="invalid-feedback d-block" *ngIf="form.controls.accountId.touched && form.controls.accountId.invalid">
+          {{ 'walletAdminShared.validation.required' | translate: { field: ('adminWallet.fields.account' | translate) } }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <span class="form-label d-block">{{ 'adminWallet.fields.direction' | translate }}</span>
+        <div class="tab-toggle" role="radiogroup" [attr.aria-label]="'adminWallet.fields.direction' | translate">
+          <button type="button" role="radio" class="tab-btn" *ngFor="let d of directions"
+                  [class.active]="form.controls.direction.value === d" [attr.aria-checked]="form.controls.direction.value === d"
+                  (click)="form.controls.direction.setValue(d)">
+            <i class="bi" [ngClass]="d === 'CREDIT' ? 'bi-plus-lg' : 'bi-dash-lg'" aria-hidden="true"></i>
+            {{ (d === 'CREDIT' ? 'adminWallet.actions.adjust.increase' : 'adminWallet.actions.adjust.decrease') | translate }}
+          </button>
+        </div>
+        <div class="wk-hint">{{ 'adminWallet.actions.adjust.directionHint' | translate }}</div>
+      </div>
+    </ng-container>
+
+    <div class="mb-3" *ngIf="action !== 'creditLimit'">
+      <label class="form-label" for="walletValueAmount">{{ 'adminWallet.fields.amount' | translate }}</label>
+      <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="walletValueAmount" class="form-control wk-mono" formControlName="amount" inputmode="decimal" autocomplete="off"
+             [placeholder]="'0.00'" [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid" /></div>
+      <div class="invalid-feedback d-block" *ngIf="form.controls.amount.touched && form.controls.amount.errors as e">
+        <ng-container *ngIf="e['required']">{{ 'walletAdminShared.validation.required' | translate: { field: ('adminWallet.fields.amount' | translate) } }}</ng-container>
+        <ng-container *ngIf="e['amount']">{{ 'adminWallet.validation.amount' | translate }}</ng-container>
+        <ng-container *ngIf="e['positive']">{{ 'adminWallet.validation.positive' | translate }}</ng-container>
+      </div>
+    </div>
+
+    <div class="mb-3" *ngIf="action === 'creditLimit'">
+      <label class="form-label" for="walletValueLimit">{{ 'adminWallet.fields.creditLimit' | translate }}</label>
+      <div class="input-group"><span class="input-group-text" aria-hidden="true">{{ '' | walletCurrency }}</span><input walletAmountInput id="walletValueLimit" class="form-control wk-mono" formControlName="creditLimit" inputmode="decimal" autocomplete="off"
+             [placeholder]="'0.00'" [class.is-invalid]="form.controls.creditLimit.touched && form.controls.creditLimit.invalid" /></div>
+      <div class="wk-hint">{{ 'adminWallet.actions.creditLimit.hint' | translate }}</div>
+      <div class="invalid-feedback d-block" *ngIf="form.controls.creditLimit.touched && form.controls.creditLimit.errors as e">
+        <ng-container *ngIf="e['required']">{{ 'walletAdminShared.validation.required' | translate: { field: ('adminWallet.fields.creditLimit' | translate) } }}</ng-container>
+        <ng-container *ngIf="e['amount']">{{ 'adminWallet.validation.amount' | translate }}</ng-container>
+      </div>
+    </div>
+
+    <div class="mb-3" *ngIf="action !== 'creditLimit'">
+      <label class="form-label" for="walletValueApp">{{ 'adminWallet.fields.app' | translate }}</label>
+      <select *ngIf="appOptions.length; else typedApp" id="walletValueApp" class="form-select" formControlName="appCode"
+              [class.is-invalid]="form.controls.appCode.touched && form.controls.appCode.invalid">
+        <option value="" disabled>{{ 'adminWallet.fields.pickApp' | translate }}</option>
+        <option *ngFor="let a of appOptions" [value]="a.appCode">{{ a.displayName }} ({{ a.appCode }})</option>
+      </select>
+      <ng-template #typedApp>
+        <input id="walletValueApp" class="form-control wk-mono" formControlName="appCode" autocomplete="off" (input)="upperApp()"
+               [class.is-invalid]="form.controls.appCode.touched && form.controls.appCode.invalid" />
+        <div class="wk-hint">{{ 'adminWallet.fields.appCodeHint' | translate }}</div>
+      </ng-template>
+      <div class="invalid-feedback d-block" *ngIf="form.controls.appCode.touched && form.controls.appCode.errors as e">
+        <ng-container *ngIf="e['required']; else appPattern">{{ 'walletAdminShared.validation.required' | translate: { field: ('adminWallet.fields.app' | translate) } }}</ng-container>
+        <ng-template #appPattern>{{ 'walletAdminShared.validation.pattern' | translate: { field: ('adminWallet.fields.app' | translate) } }}</ng-template>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="walletValueReason">{{ 'walletAdminShared.fields.reason' | translate }}</label>
+      <textarea id="walletValueReason" class="form-control" rows="3" formControlName="reason" [maxlength]="reasonMax"
+                [class.is-invalid]="form.controls.reason.touched && form.controls.reason.invalid"></textarea>
+      <div class="wk-hint">{{ 'adminWallet.fields.reasonHint' | translate }}</div>
+      <div class="invalid-feedback d-block" *ngIf="form.controls.reason.touched && form.controls.reason.invalid">
+        {{ 'walletAdminShared.validation.required' | translate: { field: ('walletAdminShared.fields.reason' | translate) } }}
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="wk-note wk-note--warning" *ngIf="confirming" role="alert">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    <span>{{ texts.confirmKey | translate: {
+      amount: (normalizedAmount | walletMoney),
+      app: form.controls.appCode.value,
+      user: userId,
+      account: selectedAccount?.accountNo || '',
+      direction: ((form.controls.direction.value === 'CREDIT' ? 'adminWallet.actions.adjust.increase' : 'adminWallet.actions.adjust.decrease') | translate)
+    } }}</span>
+  </div>
+
+  <div class="wk-actions value-form__footer">
+    <ng-container *ngIf="!confirming; else confirmButtons">
+      <button type="button" class="btn btn-outline-secondary" (click)="cancel()">{{ 'walletAdminShared.buttons.cancel' | translate }}</button>
+      <button type="submit" class="btn btn-primary">{{ 'adminWallet.actions.review' | translate }}</button>
+    </ng-container>
+    <ng-template #confirmButtons>
+      <button type="button" class="btn btn-outline-secondary" (click)="back()" [disabled]="saving">{{ 'walletAdminShared.buttons.back' | translate }}</button>
+      <button type="button" class="btn btn-primary" (click)="submit()" [disabled]="saving">
+        <span class="spinner-border spinner-border-sm me-1" *ngIf="saving" aria-hidden="true"></span>
+        {{ texts.submitKey | translate }}
+      </button>
+    </ng-template>
+  </div>
+</form>

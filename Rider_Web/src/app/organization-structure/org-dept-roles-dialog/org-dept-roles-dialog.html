@@ -1,0 +1,62 @@
+<div class="roles-dialog">
+  <h2 class="roles-dialog__title" [id]="titleId">{{ 'orgStructure.tree.rolesDialog.title' | translate: { name: data.unitName } }}</h2>
+
+  <p class="roles-dialog__explain" data-testid="roles-explain">{{ 'orgStructure.tree.rolesDialog.explanation' | translate }}</p>
+  <p class="roles-dialog__people" data-testid="roles-headcount" *ngIf="data.headcount !== null">
+    <i class="bi bi-people" aria-hidden="true"></i> {{ 'orgStructure.tree.rolesDialog.headcount' | translate: { count: data.headcount } }}
+  </p>
+
+  <div role="status" aria-live="polite" data-testid="roles-loading" *ngIf="state === 'loading'">{{ 'orgStructure.tree.rolesDialog.loading' | translate }}</div>
+
+  <div role="alert" class="roles-dialog__error" data-testid="roles-load-error" *ngIf="state === 'error'">
+    <span><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ 'orgStructure.tree.rolesDialog.loadError' | translate }}</span>
+    <button type="button" class="btn-secondary" data-testid="roles-retry" (click)="retry()">{{ 'orgStructure.tree.rolesDialog.retry' | translate }}</button>
+  </div>
+
+  <ng-container *ngIf="state === 'ready'">
+    <p class="roles-dialog__muted" data-testid="roles-empty" *ngIf="unitRules.length === 0">{{ 'orgStructure.tree.rolesDialog.empty' | translate }}</p>
+    <ul class="roles-dialog__list" data-testid="roles-list" *ngIf="unitRules.length > 0">
+      <li class="roles-dialog__item" *ngFor="let rule of unitRules" [attr.data-testid]="'roles-rule-' + rule.id">
+        <span class="roles-dialog__role">
+          <strong>{{ rule.roleCode }}</strong>
+          <span class="roles-dialog__muted" *ngIf="roleName(rule.roleCode) as name">{{ name }}</span>
+          <span class="roles-dialog__position" *ngIf="rule.positionName" data-testid="roles-position">{{ 'orgStructure.tree.rolesDialog.position' | translate: { name: rule.positionName } }}</span>
+        </span>
+        <ng-container *rouHasPrivilege="privileges.ruleDelete">
+          <button type="button" class="btn-secondary danger" data-testid="roles-delete" [disabled]="busy"
+                  [attr.aria-label]="'orgStructure.tree.rolesDialog.removeLabel' | translate: { role: rule.roleCode }"
+                  (click)="remove(rule)">
+            <i class="bi bi-trash" aria-hidden="true"></i> {{ 'orgStructure.logins.deleteRule' | translate }}
+          </button>
+        </ng-container>
+      </li>
+    </ul>
+
+    <ng-container *rouHasPrivilege="privileges.ruleCreate">
+      <div class="roles-dialog__add" data-testid="roles-add">
+        <label for="org-dept-roles-select">{{ 'orgStructure.tree.rolesDialog.addLabel' | translate }}</label>
+        <select id="org-dept-roles-select" class="input" name="role" [(ngModel)]="newRole" [disabled]="busy || offeredRoles.length === 0"
+                [attr.aria-describedby]="rolesFailed ? 'org-dept-roles-note' : null">
+          <option value="">{{ 'orgStructure.tree.rolesDialog.pick' | translate }}</option>
+          <option *ngFor="let role of offeredRoles" [value]="role.code">{{ role.code }}<ng-container *ngIf="role.name"> — {{ role.name }}</ng-container></option>
+        </select>
+        <button type="button" class="btn-accent" data-testid="roles-add-button" [disabled]="!canAdd" (click)="add()">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'orgStructure.tree.rolesDialog.add' | translate }}
+        </button>
+      </div>
+      <p class="roles-dialog__muted" id="org-dept-roles-note" role="note" data-testid="roles-roles-failed" *ngIf="rolesFailed">{{ 'orgStructure.tree.rolesDialog.rolesFailed' | translate }}</p>
+      <p class="roles-dialog__muted" role="note" data-testid="roles-none-left" *ngIf="!rolesFailed && roles.length > 0 && offeredRoles.length === 0">{{ 'orgStructure.tree.rolesDialog.noneLeft' | translate }}</p>
+    </ng-container>
+
+    <p class="roles-dialog__error" role="alert" data-testid="roles-action-error" *ngIf="actionError">{{ actionError }}</p>
+  </ng-container>
+
+  <div class="roles-dialog__footer">
+    <ng-container *rouHasPrivilege="privileges.loginCreate">
+      <a class="btn-secondary" data-testid="roles-logins-link" [routerLink]="loginsRoute" (click)="close()">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> {{ 'orgStructure.tree.rolesDialog.createLogins' | translate }}
+      </a>
+    </ng-container>
+    <button type="button" class="btn-accent" data-testid="roles-close" (click)="close()">{{ 'orgStructure.tree.rolesDialog.close' | translate }}</button>
+  </div>
+</div>

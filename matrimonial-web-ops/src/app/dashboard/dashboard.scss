@@ -1,0 +1,69 @@
+.overview-card {
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.stat-group {
+  padding: 20px;
+}
+
+.skeleton-card {
+  padding: 20px;
+}
+
+.stat-group-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 14.5px;
+  margin-bottom: 18px;
+  color: var(--text-primary);
+
+  i {
+    color: var(--kumkum);
+    font-size: 17px;
+  }
+}
+
+// Money row - deliberately the first thing on the dashboard, since it was the one
+// thing ops previously had no way to see at all.
+.revenue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.revenue-tile {
+  padding: 18px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+  }
+
+  &__value {
+    margin-top: 10px;
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__hint {
+    margin-top: 6px;
+    font-size: 12px;
+    opacity: 0.65;
+  }
+}
